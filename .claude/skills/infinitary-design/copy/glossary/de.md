@@ -30,6 +30,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | Appearance | Erscheinungsbild | As macOS German names it. |
 | approval mode (`allowedApprovalModes`) | Genehmigungsmodus | One of the Crew actions modes an organization's policy allows. |
 | Approves secret uses (switch) | Gibt Geheimnisse frei | The computer's Settings → Devices should show the same words. |
+| artifact (of a workflow run) | Artefakt | |
 | Ask first | Vorher fragen | a Crew actions mode |
 | Asks first | Fragt vorher | |
 | audit event | Audit-Ereignis | Neuter, plural "Audit-Ereignisse"; one record of the audit log an administrator's collector receives. |
@@ -57,6 +58,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | claim (recorded claim) | Aussage | "Festgehaltene Aussage" |
 | clipboard | Zwischenablage | Where Copy value puts a secret's value. |
 | clone | klonen | "geklont", never "kopiert". |
+| collaborator (on a repository) | Mitwirkende | |
 | collection | Sammlung | |
 | collector (an organization's OpenTelemetry collector) | Collector | Masculine ("dein Collector"), as OpenTelemetry's own German docs keep it; "OpenTelemetry-Collector" in full. |
 | command search | Befehlssuche | |
@@ -143,10 +145,12 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | median (Usage, Cost per task) | Median | The middle task of a week's finished tasks; never "average". |
 | merge | zusammenführen, Zusammenführen | GitHub's German docs say "Zusammenführen eines Pull Requests"; "mergen" is avoided as jargon. |
 | merge queue (the host's own) | Merge-Warteschlange | |
+| merge request (GitLab) | Merge Request | |
 | merged locally | lokal zusammengeführt | The "local merge" pill is "Lokal zusammengeführt". |
 | Merges on its own | Führt selbst zusammen | |
 | message box | Nachrichtenfeld | |
 | middle half (Usage, Cost per task) | mittlere Hälfte | The band between the quarter and three-quarter marks of a week's tasks. |
+| milestone (of issues) | Meilenstein | |
 | model | Modell | |
 | Models board | Modelltafel | The board of models under Intelligenz in the settings. |
 | mount (a FUSE file system's, on Linux) | Mount | Masculine, plural "Mounts"; the Linux word, kept. |
@@ -161,6 +165,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | passcode (iOS) | Code | iOS German says "Face ID & Code". |
 | phone | Telefon | |
 | pin / unpin (a task) | anheften / nicht mehr angeheftet | |
+| pipeline (GitLab, Bitbucket) | Pipeline | |
 | plan (a task's steps) | Plan | |
 | plan (subscription) | Tarif | Kept apart from a task's "Plan". |
 | Point at | Zeigen auf | The button; in a sentence "zeig darauf". |
@@ -187,6 +192,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | rebase merges, merge commits (the host's settings) | Rebase-Merges, Merge-Commits | Named only as the settings where the project lives, as GitHub's German docs say them; the app's own action stays "auf den neuesten Stand bringen". |
 | record (a Usage record) | Eintrag | Kept apart from a task's Protokoll. |
 | relay (Infinitary's push relay) | Relay von Infinitary | Neuter ("das Relay"); it passes sealed notifications and notes it cannot read; a sealed note is "versiegelte Nachricht". |
+| release (where the project lives) | Release | |
 | Remote Login (macOS's own name) | „Entfernte Anmeldung“ | macOS's own German name in Sharing, quoted mid-sentence. |
 | Remove (a device) | Entfernen | |
 | repair (the task repairing a held batch) | Reparatur | Feminine ("die Reparatur"); "{key} repariert es" for the task at work; the change it makes stays Korrektur. |
@@ -238,11 +244,14 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | Use on (an account's setting) | Verwenden für | Which projects an account may serve; „Alle Projekte“ or „Ausgewählte Projekte“. |
 | Use this client for an AI-powered agent (Google Cloud's checkbox) | „Use this client for an AI-powered agent“ | Google's console shows its own translation, which the app cannot check, so the label stays English in quotes. |
 | user (another user account on this computer) | Benutzer | "as {user}" is "als {user}"; "Läuft als {user}" for running as that user. |
+| variable (GitHub Actions, GitLab CI/CD) | Variable | |
 | version (replaces SHA, hash) | Version | |
 | waiting on others (sub-line under Working) | wartet auf andere | |
 | Waiting on you (board lane) | Wartet auf dich | |
 | web search (Settings > Intelligence list) | Websuche | Exa Free keeps its own name. |
+| webhook | Webhook | |
 | where the project lives | wo das Projekt liegt | "dort, wo das Projekt liegt". |
+| workflow (GitHub Actions) | Workflow | |
 | working copy | Arbeitskopie | Replaces worktree. |
 | workspace (the personal one) | Arbeitsbereich | Kept apart from "Arbeitskopie". |
 | Wrapped (the Usage view) | Wrapped | The feature's name, never translated. |

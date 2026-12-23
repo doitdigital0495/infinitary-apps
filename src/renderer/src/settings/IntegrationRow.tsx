@@ -28,9 +28,9 @@ export type IntegrationRowPlace = {
  * and "mcp.linear.app · 3 actions" for an address, never the command,
  * which can hold a key's name or a path and stays in the open row. A code
  * host's sign-in in its computer's group, whose title already names who:
- * "clones and pushes · 2 actions". A paused one says so first, a server
+ * "clones and pushes · 75 actions". A paused one says so first, a server
  * names its kind, and a sign-in through GitHub CLI says so before the
- * count: "clones and pushes · through GitHub CLI · 2 actions".
+ * count: "clones and pushes · through GitHub CLI · 75 actions".
  */
 export function integrationRowSub(
   integration: IntegrationView,

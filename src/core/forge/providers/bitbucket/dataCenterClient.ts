@@ -10,6 +10,7 @@ import {
 } from "../../api";
 import { ForgeAllowanceSpent, ForgeError, type ForgeFailure, ForgeWriteError } from "../../forge";
 import { dataCenterNextLink } from "./dataCenterApi";
+import { formOf } from "./form";
 
 /**
  * A Bitbucket Data Center server's address (`docs/forge.md`, "Bitbucket
@@ -172,7 +173,9 @@ export class DataCenterClient {
    * which reaches the gateway as a `Link` header's `rel="next"` so every
    * forge pages one way.
    */
-  async call(method: string, path: string, body?: string): Promise<ForgeApiResponse> {
+  async call(method: string, path: string, body?: string, form?: true): Promise<ForgeApiResponse> {
+    // Built first, so a body that is no form is refused before the sign-in is read.
+    const sent = body !== undefined && form ? formOf(body) : body;
     if (!path.startsWith("/rest/"))
       throw new ForgeError("refused", `${this.place} was asked for a page outside its API.`, true);
     const token = await this.options.token();
@@ -191,9 +194,10 @@ export class DataCenterClient {
             Authorization: `Bearer ${token}`,
             Accept: "application/json",
             "X-Atlassian-Token": "no-check",
-            ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+            // A form names its own boundary, which only fetch knows.
+            ...(typeof sent === "string" ? { "Content-Type": "application/json" } : {}),
           },
-          ...(body === undefined ? {} : { body }),
+          ...(sent === undefined ? {} : { body: sent }),
           redirect: "manual",
         },
       );

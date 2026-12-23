@@ -75485,37 +75485,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Request`;
   }
-  function integrationsAskStillChanges() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `إضافة أي شيء فيه أو تغييره لا يزال يطلب إذنك.`;
-      case "de":
-        return `Darin etwas hinzuzufügen oder zu ändern, fragt weiterhin.`;
-      case "es":
-        return `Añadir o cambiar cualquier cosa en él sigue preguntando.`;
-      case "fr":
-        return `Ajouter ou modifier quoi que ce soit dedans demande toujours.`;
-      case "ja":
-        return `その中の追加や変更は引き続き確認します。`;
-      case "ko":
-        return `그 안의 추가나 변경은 계속 확인합니다.`;
-      case "pt-BR":
-        return `Adicionar ou alterar qualquer coisa nele ainda pede permissão.`;
-      case "ru":
-        return `Добавление или изменение чего-либо в нём по-прежнему требует разрешения.`;
-      case "vi":
-        return `Việc thêm hoặc thay đổi bất kỳ thứ gì trong đó vẫn sẽ hỏi.`;
-      case "zh-Hans":
-        return `在其中添加或更改任何内容仍会询问。`;
-      case "zh-Hant":
-        return `在其中新增或變更任何內容仍會詢問。`;
-      case "en-XA":
-        return `[Åððîñĝ öŕ çĥáñĝîñĝ áñýţĥîñĝ îñ îţ šţîļļ ášķš. ~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Adding or changing anything in it still asks.‬`;
-    }
-    return `Adding or changing anything in it still asks.`;
-  }
   function integrationsAskStillElse() {
     switch (currentLanguage()) {
       case "ar":
@@ -75546,37 +75515,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Anything else still asks.‬`;
     }
     return `Anything else still asks.`;
-  }
-  function integrationsAskStillRemovals() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `حذف أي شيء فيه لا يزال يطلب إذنك.`;
-      case "de":
-        return `Etwas darin zu löschen, fragt weiterhin.`;
-      case "es":
-        return `Eliminar cualquier cosa en él sigue preguntando.`;
-      case "fr":
-        return `Supprimer quoi que ce soit dedans demande toujours.`;
-      case "ja":
-        return `その中の削除は引き続き確認します。`;
-      case "ko":
-        return `그 안의 삭제는 계속 확인합니다.`;
-      case "pt-BR":
-        return `Excluir qualquer coisa nele ainda pede permissão.`;
-      case "ru":
-        return `Удаление чего-либо в нём по-прежнему требует разрешения.`;
-      case "vi":
-        return `Việc xóa bất kỳ thứ gì trong đó vẫn sẽ hỏi.`;
-      case "zh-Hans":
-        return `删除其中任何内容仍会询问。`;
-      case "zh-Hant":
-        return `刪除其中任何內容仍會詢問。`;
-      case "en-XA":
-        return `[Ðéļéţîñĝ áñýţĥîñĝ îñ îţ šţîļļ ášķš. ~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Deleting anything in it still asks.‬`;
-    }
-    return `Deleting anything in it still asks.`;
   }
   function integrationsAskStillScreened() {
     switch (currentLanguage()) {
@@ -75639,37 +75577,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Allow for this task‬`;
     }
     return `Allow for this task`;
-  }
-  function integrationsAskTaskChanges() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `أي إضافة أو تغيير في هذا المشروع`;
-      case "de":
-        return `Jedes Hinzufügen oder Ändern in diesem Projekt`;
-      case "es":
-        return `Cualquier adición o cambio en este proyecto`;
-      case "fr":
-        return `Tout ajout ou toute modification dans ce projet`;
-      case "ja":
-        return `このプロジェクト内の追加や変更すべて`;
-      case "ko":
-        return `이 프로젝트의 모든 추가 또는 변경`;
-      case "pt-BR":
-        return `Qualquer adição ou alteração neste projeto`;
-      case "ru":
-        return `Любое добавление или изменение в этом проекте`;
-      case "vi":
-        return `Mọi thao tác thêm hoặc thay đổi trong dự án này`;
-      case "zh-Hans":
-        return `此项目中的任何添加或更改`;
-      case "zh-Hant":
-        return `此專案中的任何新增或變更`;
-      case "en-XA":
-        return `[Åñý áðð öŕ çĥáñĝé îñ ţĥîš þŕöĵéçţ ~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Any add or change in this project‬`;
-    }
-    return `Any add or change in this project`;
   }
   function integrationsAskTaskExact() {
     switch (currentLanguage()) {
@@ -75734,6 +75641,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `This action for ${covers}`;
   }
+  function integrationsAskTaskInProject() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذا الإجراء في هذا المشروع`;
+      case "de":
+        return `Diese Aktion in diesem Projekt`;
+      case "es":
+        return `Esta acción en este proyecto`;
+      case "fr":
+        return `Cette action dans ce projet`;
+      case "ja":
+        return `このプロジェクトでのこの操作`;
+      case "ko":
+        return `이 프로젝트에서의 이 동작`;
+      case "pt-BR":
+        return `Esta ação neste projeto`;
+      case "ru":
+        return `Это действие в этом проекте`;
+      case "vi":
+        return `Thao tác này trong dự án này`;
+      case "zh-Hans":
+        return `此项目中的此操作`;
+      case "zh-Hant":
+        return `此專案中的此動作`;
+      case "en-XA":
+        return `[Ţĥîš áçţîöñ áñýŵĥéŕé îñ ţĥîš þŕöĵéçţ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This action anywhere in this project‬`;
+    }
+    return `This action anywhere in this project`;
+  }
   function integrationsAskTaskProject() {
     switch (currentLanguage()) {
       case "ar":
@@ -75764,37 +75702,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮The same kind of request to the project itself‬`;
     }
     return `The same kind of request to the project itself`;
-  }
-  function integrationsAskTaskRemovals() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `أي حذف في هذا المشروع`;
-      case "de":
-        return `Jedes Entfernen in diesem Projekt`;
-      case "es":
-        return `Cualquier eliminación en este proyecto`;
-      case "fr":
-        return `Toute suppression dans ce projet`;
-      case "ja":
-        return `このプロジェクト内の削除すべて`;
-      case "ko":
-        return `이 프로젝트의 모든 삭제`;
-      case "pt-BR":
-        return `Qualquer remoção neste projeto`;
-      case "ru":
-        return `Любое удаление в этом проекте`;
-      case "vi":
-        return `Mọi thao tác xóa trong dự án này`;
-      case "zh-Hans":
-        return `此项目中的任何删除`;
-      case "zh-Hant":
-        return `此專案中的任何刪除`;
-      case "en-XA":
-        return `[Åñý ŕéɱöṽáļ îñ ţĥîš þŕöĵéçţ ~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Any removal in this project‬`;
-    }
-    return `Any removal in this project`;
   }
   function integrationsAskTaskWhole() {
     switch (currentLanguage()) {
@@ -80786,6 +80693,4315 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Paste your e-Boekhouden API token`;
   }
+  function integrationsForgeAddIssueLabels() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إضافة تسميات إلى بلاغ`;
+      case "de":
+        return `Labels zu einem Issue hinzufügen`;
+      case "es":
+        return `Agregar etiquetas a una incidencia`;
+      case "fr":
+        return `Ajouter des étiquettes à un ticket`;
+      case "ja":
+        return `Issue にラベルを追加`;
+      case "ko":
+        return `이슈에 레이블 추가`;
+      case "pt-BR":
+        return `Adicionar etiquetas a uma issue`;
+      case "ru":
+        return `Добавить метки к issue`;
+      case "vi":
+        return `Thêm nhãn vào vấn đề`;
+      case "zh-Hans":
+        return `为议题添加标记`;
+      case "zh-Hant":
+        return `為議題加上標籤`;
+      case "en-XA":
+        return `[Åðð ļáƀéļš ţö áñ îššûé ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Add labels to an issue‬`;
+    }
+    return `Add labels to an issue`;
+  }
+  function integrationsForgeApproveMergeRequest() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الموافقة على طلب دمج`;
+      case "de":
+        return `Einen Merge Request genehmigen`;
+      case "es":
+        return `Aprobar una solicitud de fusión`;
+      case "fr":
+        return `Approuver une demande de fusion`;
+      case "ja":
+        return `マージリクエストを承認`;
+      case "ko":
+        return `병합 요청 승인`;
+      case "pt-BR":
+        return `Aprovar uma solicitação de mesclagem`;
+      case "ru":
+        return `Одобрить запрос на слияние`;
+      case "vi":
+        return `Phê duyệt merge request`;
+      case "zh-Hans":
+        return `批准合并请求`;
+      case "zh-Hant":
+        return `核准合併請求`;
+      case "en-XA":
+        return `[Åþþŕöṽé á ɱéŕĝé ŕéǫûéšţ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Approve a merge request‬`;
+    }
+    return `Approve a merge request`;
+  }
+  function integrationsForgeApprovePullRequest() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الموافقة على طلب سحب`;
+      case "de":
+        return `Einen Pull Request genehmigen`;
+      case "es":
+        return `Aprobar una solicitud de incorporación de cambios`;
+      case "fr":
+        return `Approuver une demande de tirage`;
+      case "ja":
+        return `プルリクエストを承認`;
+      case "ko":
+        return `끌어오기 요청 승인`;
+      case "pt-BR":
+        return `Aprovar uma solicitação de pull`;
+      case "ru":
+        return `Одобрить пул-реквест`;
+      case "vi":
+        return `Phê duyệt pull request`;
+      case "zh-Hans":
+        return `批准拉取请求`;
+      case "zh-Hant":
+        return `核准 pull request`;
+      case "en-XA":
+        return `[Åþþŕöṽé á þûļļ ŕéǫûéšţ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Approve a pull request‬`;
+    }
+    return `Approve a pull request`;
+  }
+  function integrationsForgeAssignIssue() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إسناد بلاغ`;
+      case "de":
+        return `Ein Issue zuweisen`;
+      case "es":
+        return `Asignar una incidencia`;
+      case "fr":
+        return `Attribuer un ticket`;
+      case "ja":
+        return `Issue の担当者を決める`;
+      case "ko":
+        return `이슈 담당자 지정`;
+      case "pt-BR":
+        return `Atribuir uma issue`;
+      case "ru":
+        return `Назначить исполнителя issue`;
+      case "vi":
+        return `Giao vấn đề`;
+      case "zh-Hans":
+        return `分配议题`;
+      case "zh-Hant":
+        return `指派議題`;
+      case "en-XA":
+        return `[Åššîĝñ áñ îššûé ~~~~~]`;
+      case "ar-XB":
+        return `‮Assign an issue‬`;
+    }
+    return `Assign an issue`;
+  }
+  function integrationsForgeCancelPipeline() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إلغاء مسار متتابع`;
+      case "de":
+        return `Eine Pipeline abbrechen`;
+      case "es":
+        return `Cancelar un pipeline`;
+      case "fr":
+        return `Annuler un pipeline`;
+      case "ja":
+        return `パイプラインをキャンセル`;
+      case "ko":
+        return `파이프라인 취소`;
+      case "pt-BR":
+        return `Cancelar um pipeline`;
+      case "ru":
+        return `Отменить пайплайн`;
+      case "vi":
+        return `Hủy pipeline`;
+      case "zh-Hans":
+        return `取消流水线`;
+      case "zh-Hant":
+        return `取消管線`;
+      case "en-XA":
+        return `[Çáñçéļ á þîþéļîñé ~~~~~~]`;
+      case "ar-XB":
+        return `‮Cancel a pipeline‬`;
+    }
+    return `Cancel a pipeline`;
+  }
+  function integrationsForgeCancelWorkflowRun() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إلغاء عملية تشغيل مسار عمل`;
+      case "de":
+        return `Einen Workflow-Lauf abbrechen`;
+      case "es":
+        return `Cancelar una ejecución de flujo de trabajo`;
+      case "fr":
+        return `Annuler une exécution de workflow`;
+      case "ja":
+        return `ワークフローの実行をキャンセル`;
+      case "ko":
+        return `워크플로 실행 취소`;
+      case "pt-BR":
+        return `Cancelar uma execução de fluxo de trabalho`;
+      case "ru":
+        return `Отменить запуск рабочего процесса`;
+      case "vi":
+        return `Hủy lần chạy workflow`;
+      case "zh-Hans":
+        return `取消工作流运行`;
+      case "zh-Hant":
+        return `取消工作流程執行`;
+      case "en-XA":
+        return `[Çáñçéļ á ŵöŕķƒļöŵ ŕûñ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Cancel a workflow run‬`;
+    }
+    return `Cancel a workflow run`;
+  }
+  function integrationsForgeChangeBranchRestrictions() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغيير قيود الفروع`;
+      case "de":
+        return `Branch-Einschränkungen ändern`;
+      case "es":
+        return `Cambiar restricciones de ramas`;
+      case "fr":
+        return `Modifier les restrictions de branche`;
+      case "ja":
+        return `ブランチの制限を変更`;
+      case "ko":
+        return `분기 제한 변경`;
+      case "pt-BR":
+        return `Alterar restrições de branches`;
+      case "ru":
+        return `Изменить ограничения веток`;
+      case "vi":
+        return `Thay đổi giới hạn nhánh`;
+      case "zh-Hans":
+        return `更改分支限制`;
+      case "zh-Hant":
+        return `變更分支限制`;
+      case "en-XA":
+        return `[Çĥáñĝé ƀŕáñçĥ ŕéšţŕîçţîöñš ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Change branch restrictions‬`;
+    }
+    return `Change branch restrictions`;
+  }
+  function integrationsForgeChangeCollaborators() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغيير المتعاونين`;
+      case "de":
+        return `Mitwirkende ändern`;
+      case "es":
+        return `Cambiar colaboradores`;
+      case "fr":
+        return `Modifier les collaborateurs`;
+      case "ja":
+        return `共同作業者を変更`;
+      case "ko":
+        return `공동 작업자 변경`;
+      case "pt-BR":
+        return `Alterar colaboradores`;
+      case "ru":
+        return `Изменить соавторов`;
+      case "vi":
+        return `Thay đổi cộng tác viên`;
+      case "zh-Hans":
+        return `更改协作者`;
+      case "zh-Hant":
+        return `變更協作者`;
+      case "en-XA":
+        return `[Çĥáñĝé çöļļáƀöŕáţöŕš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Change collaborators‬`;
+    }
+    return `Change collaborators`;
+  }
+  function integrationsForgeChangeMembers() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغيير الأعضاء`;
+      case "de":
+        return `Mitglieder ändern`;
+      case "es":
+        return `Cambiar miembros`;
+      case "fr":
+        return `Modifier les membres`;
+      case "ja":
+        return `メンバーを変更`;
+      case "ko":
+        return `구성원 변경`;
+      case "pt-BR":
+        return `Alterar membros`;
+      case "ru":
+        return `Изменить участников`;
+      case "vi":
+        return `Thay đổi thành viên`;
+      case "zh-Hans":
+        return `更改成员`;
+      case "zh-Hant":
+        return `變更成員`;
+      case "en-XA":
+        return `[Çĥáñĝé ɱéɱƀéŕš ~~~~~]`;
+      case "ar-XB":
+        return `‮Change members‬`;
+    }
+    return `Change members`;
+  }
+  function integrationsForgeChangeProtectedBranches() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغيير الفروع المحمية`;
+      case "de":
+        return `Geschützte Branches ändern`;
+      case "es":
+        return `Cambiar ramas protegidas`;
+      case "fr":
+        return `Modifier les branches protégées`;
+      case "ja":
+        return `保護されたブランチを変更`;
+      case "ko":
+        return `보호된 분기 변경`;
+      case "pt-BR":
+        return `Alterar branches protegidos`;
+      case "ru":
+        return `Изменить защищённые ветки`;
+      case "vi":
+        return `Thay đổi nhánh được bảo vệ`;
+      case "zh-Hans":
+        return `更改受保护的分支`;
+      case "zh-Hant":
+        return `變更受保護的分支`;
+      case "en-XA":
+        return `[Çĥáñĝé þŕöţéçţéð ƀŕáñçĥéš ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Change protected branches‬`;
+    }
+    return `Change protected branches`;
+  }
+  function integrationsForgeChangeRulesets() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغيير قواعد الفروع`;
+      case "de":
+        return `Branch-Regeln ändern`;
+      case "es":
+        return `Cambiar reglas de ramas`;
+      case "fr":
+        return `Modifier les règles de branche`;
+      case "ja":
+        return `ブランチのルールを変更`;
+      case "ko":
+        return `분기 규칙 변경`;
+      case "pt-BR":
+        return `Alterar regras de branches`;
+      case "ru":
+        return `Изменить правила веток`;
+      case "vi":
+        return `Thay đổi quy tắc nhánh`;
+      case "zh-Hans":
+        return `更改分支规则`;
+      case "zh-Hant":
+        return `變更分支規則`;
+      case "en-XA":
+        return `[Çĥáñĝé ƀŕáñçĥ ŕûļéš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Change branch rules‬`;
+    }
+    return `Change branch rules`;
+  }
+  function integrationsForgeCloseIssue() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إغلاق بلاغ`;
+      case "de":
+        return `Ein Issue schließen`;
+      case "es":
+        return `Cerrar una incidencia`;
+      case "fr":
+        return `Fermer un ticket`;
+      case "ja":
+        return `Issue を閉じる`;
+      case "ko":
+        return `이슈 닫기`;
+      case "pt-BR":
+        return `Fechar uma issue`;
+      case "ru":
+        return `Закрыть issue`;
+      case "vi":
+        return `Đóng vấn đề`;
+      case "zh-Hans":
+        return `关闭议题`;
+      case "zh-Hant":
+        return `關閉議題`;
+      case "en-XA":
+        return `[Çļöšé áñ îššûé ~~~~~]`;
+      case "ar-XB":
+        return `‮Close an issue‬`;
+    }
+    return `Close an issue`;
+  }
+  function integrationsForgeCommentOnIssue() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التعليق على بلاغ`;
+      case "de":
+        return `Ein Issue kommentieren`;
+      case "es":
+        return `Comentar en una incidencia`;
+      case "fr":
+        return `Commenter un ticket`;
+      case "ja":
+        return `Issue にコメント`;
+      case "ko":
+        return `이슈에 댓글 달기`;
+      case "pt-BR":
+        return `Comentar em uma issue`;
+      case "ru":
+        return `Прокомментировать issue`;
+      case "vi":
+        return `Bình luận về vấn đề`;
+      case "zh-Hans":
+        return `评论议题`;
+      case "zh-Hant":
+        return `在議題留言`;
+      case "en-XA":
+        return `[Çöɱɱéñţ öñ áñ îššûé ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Comment on an issue‬`;
+    }
+    return `Comment on an issue`;
+  }
+  function integrationsForgeCommentOnMergeRequest() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التعليق على طلب دمج`;
+      case "de":
+        return `Einen Merge Request kommentieren`;
+      case "es":
+        return `Comentar en una solicitud de fusión`;
+      case "fr":
+        return `Commenter une demande de fusion`;
+      case "ja":
+        return `マージリクエストにコメント`;
+      case "ko":
+        return `병합 요청에 댓글 달기`;
+      case "pt-BR":
+        return `Comentar em uma solicitação de mesclagem`;
+      case "ru":
+        return `Прокомментировать запрос на слияние`;
+      case "vi":
+        return `Bình luận về merge request`;
+      case "zh-Hans":
+        return `评论合并请求`;
+      case "zh-Hant":
+        return `在合併請求留言`;
+      case "en-XA":
+        return `[Çöɱɱéñţ öñ á ɱéŕĝé ŕéǫûéšţ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Comment on a merge request‬`;
+    }
+    return `Comment on a merge request`;
+  }
+  function integrationsForgeCommentOnPullRequest() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التعليق على طلب سحب`;
+      case "de":
+        return `Einen Pull Request kommentieren`;
+      case "es":
+        return `Comentar en una solicitud de incorporación de cambios`;
+      case "fr":
+        return `Commenter une demande de tirage`;
+      case "ja":
+        return `プルリクエストにコメント`;
+      case "ko":
+        return `끌어오기 요청에 댓글 달기`;
+      case "pt-BR":
+        return `Comentar em uma solicitação de pull`;
+      case "ru":
+        return `Прокомментировать пул-реквест`;
+      case "vi":
+        return `Bình luận về pull request`;
+      case "zh-Hans":
+        return `评论拉取请求`;
+      case "zh-Hant":
+        return `在 pull request 留言`;
+      case "en-XA":
+        return `[Çöɱɱéñţ öñ á þûļļ ŕéǫûéšţ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Comment on a pull request‬`;
+    }
+    return `Comment on a pull request`;
+  }
+  function integrationsForgeCommitFile() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إيداع ملف`;
+      case "de":
+        return `Eine Datei committen`;
+      case "es":
+        return `Confirmar un archivo`;
+      case "fr":
+        return `Commiter un fichier`;
+      case "ja":
+        return `ファイルをコミット`;
+      case "ko":
+        return `파일 커밋`;
+      case "pt-BR":
+        return `Fazer commit de um arquivo`;
+      case "ru":
+        return `Закоммитить файл`;
+      case "vi":
+        return `Commit một tệp`;
+      case "zh-Hans":
+        return `提交一个文件`;
+      case "zh-Hant":
+        return `提交一個檔案`;
+      case "en-XA":
+        return `[Çöɱɱîţ á ƒîļé ~~~~~]`;
+      case "ar-XB":
+        return `‮Commit a file‬`;
+    }
+    return `Commit a file`;
+  }
+  function integrationsForgeCommitFiles() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إيداع ملفات`;
+      case "de":
+        return `Dateien committen`;
+      case "es":
+        return `Confirmar archivos`;
+      case "fr":
+        return `Commiter des fichiers`;
+      case "ja":
+        return `複数のファイルをコミット`;
+      case "ko":
+        return `여러 파일 커밋`;
+      case "pt-BR":
+        return `Fazer commit de arquivos`;
+      case "ru":
+        return `Закоммитить файлы`;
+      case "vi":
+        return `Commit nhiều tệp`;
+      case "zh-Hans":
+        return `提交多个文件`;
+      case "zh-Hant":
+        return `提交多個檔案`;
+      case "en-XA":
+        return `[Çöɱɱîţ ƒîļéš ~~~~]`;
+      case "ar-XB":
+        return `‮Commit files‬`;
+    }
+    return `Commit files`;
+  }
+  function integrationsForgeCompareCommits() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مقارنة الإيداعات`;
+      case "de":
+        return `Commits vergleichen`;
+      case "es":
+        return `Comparar confirmaciones`;
+      case "fr":
+        return `Comparer des commits`;
+      case "ja":
+        return `コミットを比較`;
+      case "ko":
+        return `커밋 비교`;
+      case "pt-BR":
+        return `Comparar commits`;
+      case "ru":
+        return `Сравнить коммиты`;
+      case "vi":
+        return `So sánh các commit`;
+      case "zh-Hans":
+        return `比较提交`;
+      case "zh-Hant":
+        return `比較提交`;
+      case "en-XA":
+        return `[Çöɱþáŕé çöɱɱîţš ~~~~~]`;
+      case "ar-XB":
+        return `‮Compare commits‬`;
+    }
+    return `Compare commits`;
+  }
+  function integrationsForgeCreateBranch() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إنشاء فرع`;
+      case "de":
+        return `Einen Branch erstellen`;
+      case "es":
+        return `Crear una rama`;
+      case "fr":
+        return `Créer une branche`;
+      case "ja":
+        return `ブランチを作成`;
+      case "ko":
+        return `분기 만들기`;
+      case "pt-BR":
+        return `Criar um branch`;
+      case "ru":
+        return `Создать ветку`;
+      case "vi":
+        return `Tạo nhánh`;
+      case "zh-Hans":
+        return `创建分支`;
+      case "zh-Hant":
+        return `建立分支`;
+      case "en-XA":
+        return `[Çŕéáţé á ƀŕáñçĥ ~~~~~]`;
+      case "ar-XB":
+        return `‮Create a branch‬`;
+    }
+    return `Create a branch`;
+  }
+  function integrationsForgeCreateDraftRelease() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إنشاء مسودة إصدار`;
+      case "de":
+        return `Einen Release-Entwurf erstellen`;
+      case "es":
+        return `Crear un borrador de versión`;
+      case "fr":
+        return `Créer un brouillon de version`;
+      case "ja":
+        return `リリースの下書きを作成`;
+      case "ko":
+        return `릴리스 초안 만들기`;
+      case "pt-BR":
+        return `Criar um rascunho de versão`;
+      case "ru":
+        return `Создать черновик релиза`;
+      case "vi":
+        return `Tạo bản nháp phát hành`;
+      case "zh-Hans":
+        return `创建发行版草稿`;
+      case "zh-Hant":
+        return `建立發行版本草稿`;
+      case "en-XA":
+        return `[Çŕéáţé á ðŕáƒţ ŕéļéášé ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Create a draft release‬`;
+    }
+    return `Create a draft release`;
+  }
+  function integrationsForgeCreateIssue() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إنشاء بلاغ`;
+      case "de":
+        return `Ein Issue erstellen`;
+      case "es":
+        return `Crear una incidencia`;
+      case "fr":
+        return `Créer un ticket`;
+      case "ja":
+        return `Issue を作成`;
+      case "ko":
+        return `이슈 만들기`;
+      case "pt-BR":
+        return `Criar uma issue`;
+      case "ru":
+        return `Создать issue`;
+      case "vi":
+        return `Tạo vấn đề`;
+      case "zh-Hans":
+        return `创建议题`;
+      case "zh-Hant":
+        return `建立議題`;
+      case "en-XA":
+        return `[Çŕéáţé áñ îššûé ~~~~~]`;
+      case "ar-XB":
+        return `‮Create an issue‬`;
+    }
+    return `Create an issue`;
+  }
+  function integrationsForgeCreateLabel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إنشاء تسمية`;
+      case "de":
+        return `Ein Label erstellen`;
+      case "es":
+        return `Crear una etiqueta`;
+      case "fr":
+        return `Créer une étiquette`;
+      case "ja":
+        return `ラベルを作成`;
+      case "ko":
+        return `레이블 만들기`;
+      case "pt-BR":
+        return `Criar uma etiqueta`;
+      case "ru":
+        return `Создать метку`;
+      case "vi":
+        return `Tạo nhãn`;
+      case "zh-Hans":
+        return `创建标记`;
+      case "zh-Hant":
+        return `建立標籤`;
+      case "en-XA":
+        return `[Çŕéáţé á ļáƀéļ ~~~~~]`;
+      case "ar-XB":
+        return `‮Create a label‬`;
+    }
+    return `Create a label`;
+  }
+  function integrationsForgeCreateMergeRequest() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فتح طلب دمج`;
+      case "de":
+        return `Einen Merge Request öffnen`;
+      case "es":
+        return `Abrir una solicitud de fusión`;
+      case "fr":
+        return `Ouvrir une demande de fusion`;
+      case "ja":
+        return `マージリクエストを開く`;
+      case "ko":
+        return `병합 요청 열기`;
+      case "pt-BR":
+        return `Abrir uma solicitação de mesclagem`;
+      case "ru":
+        return `Открыть запрос на слияние`;
+      case "vi":
+        return `Mở merge request`;
+      case "zh-Hans":
+        return `打开合并请求`;
+      case "zh-Hant":
+        return `開啟合併請求`;
+      case "en-XA":
+        return `[Öþéñ á ɱéŕĝé ŕéǫûéšţ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Open a merge request‬`;
+    }
+    return `Open a merge request`;
+  }
+  function integrationsForgeCreateMilestone() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إنشاء مرحلة`;
+      case "de":
+        return `Einen Meilenstein erstellen`;
+      case "es":
+        return `Crear un hito`;
+      case "fr":
+        return `Créer un jalon`;
+      case "ja":
+        return `マイルストーンを作成`;
+      case "ko":
+        return `마일스톤 만들기`;
+      case "pt-BR":
+        return `Criar um marco`;
+      case "ru":
+        return `Создать веху`;
+      case "vi":
+        return `Tạo cột mốc`;
+      case "zh-Hans":
+        return `创建里程碑`;
+      case "zh-Hant":
+        return `建立里程碑`;
+      case "en-XA":
+        return `[Çŕéáţé á ɱîļéšţöñé ~~~~~~]`;
+      case "ar-XB":
+        return `‮Create a milestone‬`;
+    }
+    return `Create a milestone`;
+  }
+  function integrationsForgeCreateProject() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إنشاء مشروع`;
+      case "de":
+        return `Ein Projekt erstellen`;
+      case "es":
+        return `Crear un proyecto`;
+      case "fr":
+        return `Créer un projet`;
+      case "ja":
+        return `プロジェクトを作成`;
+      case "ko":
+        return `프로젝트 만들기`;
+      case "pt-BR":
+        return `Criar um projeto`;
+      case "ru":
+        return `Создать проект`;
+      case "vi":
+        return `Tạo dự án`;
+      case "zh-Hans":
+        return `创建项目`;
+      case "zh-Hant":
+        return `建立專案`;
+      case "en-XA":
+        return `[Çŕéáţé á þŕöĵéçţ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Create a project‬`;
+    }
+    return `Create a project`;
+  }
+  function integrationsForgeCreatePullRequest() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فتح طلب سحب`;
+      case "de":
+        return `Einen Pull Request öffnen`;
+      case "es":
+        return `Abrir una solicitud de incorporación de cambios`;
+      case "fr":
+        return `Ouvrir une demande de tirage`;
+      case "ja":
+        return `プルリクエストを開く`;
+      case "ko":
+        return `끌어오기 요청 열기`;
+      case "pt-BR":
+        return `Abrir uma solicitação de pull`;
+      case "ru":
+        return `Открыть пул-реквест`;
+      case "vi":
+        return `Mở pull request`;
+      case "zh-Hans":
+        return `打开拉取请求`;
+      case "zh-Hant":
+        return `開啟 pull request`;
+      case "en-XA":
+        return `[Öþéñ á þûļļ ŕéǫûéšţ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Open a pull request‬`;
+    }
+    return `Open a pull request`;
+  }
+  function integrationsForgeCreateRelease() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إنشاء إصدار`;
+      case "de":
+        return `Ein Release erstellen`;
+      case "es":
+        return `Crear una versión publicada`;
+      case "fr":
+        return `Créer une version publiée`;
+      case "ja":
+        return `リリースを作成`;
+      case "ko":
+        return `릴리스 만들기`;
+      case "pt-BR":
+        return `Criar uma versão publicada`;
+      case "ru":
+        return `Создать релиз`;
+      case "vi":
+        return `Tạo bản phát hành`;
+      case "zh-Hans":
+        return `创建发行版`;
+      case "zh-Hant":
+        return `建立發行版本`;
+      case "en-XA":
+        return `[Çŕéáţé á ŕéļéášé ~~~~~~]`;
+      case "ar-XB":
+        return `‮Create a release‬`;
+    }
+    return `Create a release`;
+  }
+  function integrationsForgeCreateRepository() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إنشاء مستودع`;
+      case "de":
+        return `Ein Repository erstellen`;
+      case "es":
+        return `Crear un repositorio`;
+      case "fr":
+        return `Créer un dépôt`;
+      case "ja":
+        return `リポジトリを作成`;
+      case "ko":
+        return `저장소 만들기`;
+      case "pt-BR":
+        return `Criar um repositório`;
+      case "ru":
+        return `Создать репозиторий`;
+      case "vi":
+        return `Tạo kho lưu trữ`;
+      case "zh-Hans":
+        return `创建仓库`;
+      case "zh-Hant":
+        return `建立存放庫`;
+      case "en-XA":
+        return `[Çŕéáţé á ŕéþöšîţöŕý ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Create a repository‬`;
+    }
+    return `Create a repository`;
+  }
+  function integrationsForgeDeclinePullRequest() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `رفض طلب سحب`;
+      case "de":
+        return `Einen Pull Request ablehnen`;
+      case "es":
+        return `Rechazar una solicitud de incorporación de cambios`;
+      case "fr":
+        return `Refuser une demande de tirage`;
+      case "ja":
+        return `プルリクエストを却下`;
+      case "ko":
+        return `끌어오기 요청 거절`;
+      case "pt-BR":
+        return `Recusar uma solicitação de pull`;
+      case "ru":
+        return `Отклонить пул-реквест`;
+      case "vi":
+        return `Từ chối pull request`;
+      case "zh-Hans":
+        return `拒绝拉取请求`;
+      case "zh-Hant":
+        return `拒絕 pull request`;
+      case "en-XA":
+        return `[Ðéçļîñé á þûļļ ŕéǫûéšţ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Decline a pull request‬`;
+    }
+    return `Decline a pull request`;
+  }
+  function integrationsForgeDeleteBranch() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حذف فرع`;
+      case "de":
+        return `Einen Branch löschen`;
+      case "es":
+        return `Eliminar una rama`;
+      case "fr":
+        return `Supprimer une branche`;
+      case "ja":
+        return `ブランチを削除`;
+      case "ko":
+        return `분기 삭제`;
+      case "pt-BR":
+        return `Excluir um branch`;
+      case "ru":
+        return `Удалить ветку`;
+      case "vi":
+        return `Xóa một nhánh`;
+      case "zh-Hans":
+        return `删除分支`;
+      case "zh-Hant":
+        return `刪除分支`;
+      case "en-XA":
+        return `[Ðéļéţé á ƀŕáñçĥ ~~~~~]`;
+      case "ar-XB":
+        return `‮Delete a branch‬`;
+    }
+    return `Delete a branch`;
+  }
+  function integrationsForgeDeleteComment() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حذف تعليق`;
+      case "de":
+        return `Einen Kommentar löschen`;
+      case "es":
+        return `Eliminar un comentario`;
+      case "fr":
+        return `Supprimer un commentaire`;
+      case "ja":
+        return `コメントを削除`;
+      case "ko":
+        return `댓글 삭제`;
+      case "pt-BR":
+        return `Excluir um comentário`;
+      case "ru":
+        return `Удалить комментарий`;
+      case "vi":
+        return `Xóa bình luận`;
+      case "zh-Hans":
+        return `删除评论`;
+      case "zh-Hant":
+        return `刪除留言`;
+      case "en-XA":
+        return `[Ðéļéţé á çöɱɱéñţ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Delete a comment‬`;
+    }
+    return `Delete a comment`;
+  }
+  function integrationsForgeDeleteDownload() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حذف ملف من التنزيلات`;
+      case "de":
+        return `Einen Download löschen`;
+      case "es":
+        return `Eliminar una descarga`;
+      case "fr":
+        return `Supprimer un téléchargement`;
+      case "ja":
+        return `ダウンロードを削除`;
+      case "ko":
+        return `다운로드 삭제`;
+      case "pt-BR":
+        return `Excluir um download`;
+      case "ru":
+        return `Удалить файл из загрузок`;
+      case "vi":
+        return `Xóa tệp tải xuống`;
+      case "zh-Hans":
+        return `删除下载文件`;
+      case "zh-Hant":
+        return `刪除下載項目`;
+      case "en-XA":
+        return `[Ðéļéţé á ðöŵñļöáð ~~~~~~]`;
+      case "ar-XB":
+        return `‮Delete a download‬`;
+    }
+    return `Delete a download`;
+  }
+  function integrationsForgeDeleteFile() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حذف ملف`;
+      case "de":
+        return `Eine Datei löschen`;
+      case "es":
+        return `Eliminar un archivo`;
+      case "fr":
+        return `Supprimer un fichier`;
+      case "ja":
+        return `ファイルを削除`;
+      case "ko":
+        return `파일 삭제`;
+      case "pt-BR":
+        return `Excluir um arquivo`;
+      case "ru":
+        return `Удалить файл`;
+      case "vi":
+        return `Xóa một tệp`;
+      case "zh-Hans":
+        return `删除文件`;
+      case "zh-Hant":
+        return `刪除檔案`;
+      case "en-XA":
+        return `[Ðéļéţé á ƒîļé ~~~~~]`;
+      case "ar-XB":
+        return `‮Delete a file‬`;
+    }
+    return `Delete a file`;
+  }
+  function integrationsForgeDeletePipeline() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حذف مسار متتابع`;
+      case "de":
+        return `Eine Pipeline löschen`;
+      case "es":
+        return `Eliminar un pipeline`;
+      case "fr":
+        return `Supprimer un pipeline`;
+      case "ja":
+        return `パイプラインを削除`;
+      case "ko":
+        return `파이프라인 삭제`;
+      case "pt-BR":
+        return `Excluir um pipeline`;
+      case "ru":
+        return `Удалить пайплайн`;
+      case "vi":
+        return `Xóa pipeline`;
+      case "zh-Hans":
+        return `删除流水线`;
+      case "zh-Hant":
+        return `刪除管線`;
+      case "en-XA":
+        return `[Ðéļéţé á þîþéļîñé ~~~~~~]`;
+      case "ar-XB":
+        return `‮Delete a pipeline‬`;
+    }
+    return `Delete a pipeline`;
+  }
+  function integrationsForgeDeleteProject() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حذف مشروع`;
+      case "de":
+        return `Ein Projekt löschen`;
+      case "es":
+        return `Eliminar un proyecto`;
+      case "fr":
+        return `Supprimer un projet`;
+      case "ja":
+        return `プロジェクトを削除`;
+      case "ko":
+        return `프로젝트 삭제`;
+      case "pt-BR":
+        return `Excluir um projeto`;
+      case "ru":
+        return `Удалить проект`;
+      case "vi":
+        return `Xóa một dự án`;
+      case "zh-Hans":
+        return `删除项目`;
+      case "zh-Hant":
+        return `刪除專案`;
+      case "en-XA":
+        return `[Ðéļéţé á þŕöĵéçţ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Delete a project‬`;
+    }
+    return `Delete a project`;
+  }
+  function integrationsForgeDeleteRelease() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حذف إصدار`;
+      case "de":
+        return `Ein Release löschen`;
+      case "es":
+        return `Eliminar una versión publicada`;
+      case "fr":
+        return `Supprimer une version publiée`;
+      case "ja":
+        return `リリースを削除`;
+      case "ko":
+        return `릴리스 삭제`;
+      case "pt-BR":
+        return `Excluir uma versão publicada`;
+      case "ru":
+        return `Удалить релиз`;
+      case "vi":
+        return `Xóa bản phát hành`;
+      case "zh-Hans":
+        return `删除发行版`;
+      case "zh-Hant":
+        return `刪除發行版本`;
+      case "en-XA":
+        return `[Ðéļéţé á ŕéļéášé ~~~~~~]`;
+      case "ar-XB":
+        return `‮Delete a release‬`;
+    }
+    return `Delete a release`;
+  }
+  function integrationsForgeDeleteRepository() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حذف مستودع`;
+      case "de":
+        return `Ein Repository löschen`;
+      case "es":
+        return `Eliminar un repositorio`;
+      case "fr":
+        return `Supprimer un dépôt`;
+      case "ja":
+        return `リポジトリを削除`;
+      case "ko":
+        return `저장소 삭제`;
+      case "pt-BR":
+        return `Excluir um repositório`;
+      case "ru":
+        return `Удалить репозиторий`;
+      case "vi":
+        return `Xóa một kho lưu trữ`;
+      case "zh-Hans":
+        return `删除仓库`;
+      case "zh-Hant":
+        return `刪除存放庫`;
+      case "en-XA":
+        return `[Ðéļéţé á ŕéþöšîţöŕý ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Delete a repository‬`;
+    }
+    return `Delete a repository`;
+  }
+  function integrationsForgeDeleteWorkflowRun() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حذف عملية تشغيل مسار عمل`;
+      case "de":
+        return `Einen Workflow-Lauf löschen`;
+      case "es":
+        return `Eliminar una ejecución de flujo de trabajo`;
+      case "fr":
+        return `Supprimer une exécution de workflow`;
+      case "ja":
+        return `ワークフローの実行を削除`;
+      case "ko":
+        return `워크플로 실행 삭제`;
+      case "pt-BR":
+        return `Excluir uma execução de fluxo de trabalho`;
+      case "ru":
+        return `Удалить запуск рабочего процесса`;
+      case "vi":
+        return `Xóa lần chạy workflow`;
+      case "zh-Hans":
+        return `删除工作流运行`;
+      case "zh-Hant":
+        return `刪除工作流程執行`;
+      case "en-XA":
+        return `[Ðéļéţé á ŵöŕķƒļöŵ ŕûñ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Delete a workflow run‬`;
+    }
+    return `Delete a workflow run`;
+  }
+  function integrationsForgeDisableWorkflow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعطيل مسار عمل`;
+      case "de":
+        return `Einen Workflow ausschalten`;
+      case "es":
+        return `Desactivar un flujo de trabajo`;
+      case "fr":
+        return `Désactiver un workflow`;
+      case "ja":
+        return `ワークフローをオフにする`;
+      case "ko":
+        return `워크플로 끄기`;
+      case "pt-BR":
+        return `Desativar um fluxo de trabalho`;
+      case "ru":
+        return `Выключить рабочий процесс`;
+      case "vi":
+        return `Tắt workflow`;
+      case "zh-Hans":
+        return `关闭工作流`;
+      case "zh-Hant":
+        return `關閉工作流程`;
+      case "en-XA":
+        return `[Ţûŕñ öƒƒ á ŵöŕķƒļöŵ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Turn off a workflow‬`;
+    }
+    return `Turn off a workflow`;
+  }
+  function integrationsForgeEditComment() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعديل تعليق`;
+      case "de":
+        return `Einen Kommentar bearbeiten`;
+      case "es":
+        return `Editar un comentario`;
+      case "fr":
+        return `Modifier un commentaire`;
+      case "ja":
+        return `コメントを編集`;
+      case "ko":
+        return `댓글 편집`;
+      case "pt-BR":
+        return `Editar um comentário`;
+      case "ru":
+        return `Изменить комментарий`;
+      case "vi":
+        return `Sửa bình luận`;
+      case "zh-Hans":
+        return `编辑评论`;
+      case "zh-Hant":
+        return `編輯留言`;
+      case "en-XA":
+        return `[Éðîţ á çöɱɱéñţ ~~~~~]`;
+      case "ar-XB":
+        return `‮Edit a comment‬`;
+    }
+    return `Edit a comment`;
+  }
+  function integrationsForgeEditIssue() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعديل بلاغ`;
+      case "de":
+        return `Ein Issue bearbeiten`;
+      case "es":
+        return `Editar una incidencia`;
+      case "fr":
+        return `Modifier un ticket`;
+      case "ja":
+        return `Issue を編集`;
+      case "ko":
+        return `이슈 편집`;
+      case "pt-BR":
+        return `Editar uma issue`;
+      case "ru":
+        return `Изменить issue`;
+      case "vi":
+        return `Sửa vấn đề`;
+      case "zh-Hans":
+        return `编辑议题`;
+      case "zh-Hant":
+        return `編輯議題`;
+      case "en-XA":
+        return `[Éðîţ áñ îššûé ~~~~~]`;
+      case "ar-XB":
+        return `‮Edit an issue‬`;
+    }
+    return `Edit an issue`;
+  }
+  function integrationsForgeEditMergeRequest() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعديل طلب دمج`;
+      case "de":
+        return `Einen Merge Request bearbeiten`;
+      case "es":
+        return `Editar una solicitud de fusión`;
+      case "fr":
+        return `Modifier une demande de fusion`;
+      case "ja":
+        return `マージリクエストを編集`;
+      case "ko":
+        return `병합 요청 편집`;
+      case "pt-BR":
+        return `Editar uma solicitação de mesclagem`;
+      case "ru":
+        return `Изменить запрос на слияние`;
+      case "vi":
+        return `Sửa merge request`;
+      case "zh-Hans":
+        return `编辑合并请求`;
+      case "zh-Hant":
+        return `編輯合併請求`;
+      case "en-XA":
+        return `[Éðîţ á ɱéŕĝé ŕéǫûéšţ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Edit a merge request‬`;
+    }
+    return `Edit a merge request`;
+  }
+  function integrationsForgeEditPullRequest() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعديل طلب سحب`;
+      case "de":
+        return `Einen Pull Request bearbeiten`;
+      case "es":
+        return `Editar una solicitud de incorporación de cambios`;
+      case "fr":
+        return `Modifier une demande de tirage`;
+      case "ja":
+        return `プルリクエストを編集`;
+      case "ko":
+        return `끌어오기 요청 편집`;
+      case "pt-BR":
+        return `Editar uma solicitação de pull`;
+      case "ru":
+        return `Изменить пул-реквест`;
+      case "vi":
+        return `Sửa pull request`;
+      case "zh-Hans":
+        return `编辑拉取请求`;
+      case "zh-Hant":
+        return `編輯 pull request`;
+      case "en-XA":
+        return `[Éðîţ á þûļļ ŕéǫûéšţ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Edit a pull request‬`;
+    }
+    return `Edit a pull request`;
+  }
+  function integrationsForgeEditRelease() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعديل إصدار`;
+      case "de":
+        return `Ein Release bearbeiten`;
+      case "es":
+        return `Editar una versión publicada`;
+      case "fr":
+        return `Modifier une version publiée`;
+      case "ja":
+        return `リリースを編集`;
+      case "ko":
+        return `릴리스 편집`;
+      case "pt-BR":
+        return `Editar uma versão publicada`;
+      case "ru":
+        return `Изменить релиз`;
+      case "vi":
+        return `Sửa bản phát hành`;
+      case "zh-Hans":
+        return `编辑发行版`;
+      case "zh-Hant":
+        return `編輯發行版本`;
+      case "en-XA":
+        return `[Éðîţ á ŕéļéášé ~~~~~]`;
+      case "ar-XB":
+        return `‮Edit a release‬`;
+    }
+    return `Edit a release`;
+  }
+  function integrationsForgeEnableWorkflow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تفعيل مسار عمل`;
+      case "de":
+        return `Einen Workflow einschalten`;
+      case "es":
+        return `Activar un flujo de trabajo`;
+      case "fr":
+        return `Activer un workflow`;
+      case "ja":
+        return `ワークフローをオンにする`;
+      case "ko":
+        return `워크플로 켜기`;
+      case "pt-BR":
+        return `Ativar um fluxo de trabalho`;
+      case "ru":
+        return `Включить рабочий процесс`;
+      case "vi":
+        return `Bật workflow`;
+      case "zh-Hans":
+        return `开启工作流`;
+      case "zh-Hant":
+        return `開啟工作流程`;
+      case "en-XA":
+        return `[Ţûŕñ öñ á ŵöŕķƒļöŵ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Turn on a workflow‬`;
+    }
+    return `Turn on a workflow`;
+  }
+  function integrationsForgeGetBranch() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة فرع`;
+      case "de":
+        return `Einen Branch lesen`;
+      case "es":
+        return `Leer una rama`;
+      case "fr":
+        return `Lire une branche`;
+      case "ja":
+        return `ブランチを読む`;
+      case "ko":
+        return `분기 읽기`;
+      case "pt-BR":
+        return `Ler um branch`;
+      case "ru":
+        return `Прочитать ветку`;
+      case "vi":
+        return `Đọc một nhánh`;
+      case "zh-Hans":
+        return `读取分支`;
+      case "zh-Hant":
+        return `讀取分支`;
+      case "en-XA":
+        return `[Ŕéáð á ƀŕáñçĥ ~~~~~]`;
+      case "ar-XB":
+        return `‮Read a branch‬`;
+    }
+    return `Read a branch`;
+  }
+  function integrationsForgeGetCommit() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة إيداع`;
+      case "de":
+        return `Einen Commit lesen`;
+      case "es":
+        return `Leer una confirmación`;
+      case "fr":
+        return `Lire un commit`;
+      case "ja":
+        return `コミットを読む`;
+      case "ko":
+        return `커밋 읽기`;
+      case "pt-BR":
+        return `Ler um commit`;
+      case "ru":
+        return `Прочитать коммит`;
+      case "vi":
+        return `Đọc một commit`;
+      case "zh-Hans":
+        return `读取提交`;
+      case "zh-Hant":
+        return `讀取提交`;
+      case "en-XA":
+        return `[Ŕéáð á çöɱɱîţ ~~~~~]`;
+      case "ar-XB":
+        return `‮Read a commit‬`;
+    }
+    return `Read a commit`;
+  }
+  function integrationsForgeGetIssue() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة بلاغ`;
+      case "de":
+        return `Ein Issue lesen`;
+      case "es":
+        return `Leer una incidencia`;
+      case "fr":
+        return `Lire un ticket`;
+      case "ja":
+        return `Issue を読む`;
+      case "ko":
+        return `이슈 읽기`;
+      case "pt-BR":
+        return `Ler uma issue`;
+      case "ru":
+        return `Прочитать issue`;
+      case "vi":
+        return `Đọc một vấn đề`;
+      case "zh-Hans":
+        return `读取议题`;
+      case "zh-Hant":
+        return `讀取議題`;
+      case "en-XA":
+        return `[Ŕéáð áñ îššûé ~~~~~]`;
+      case "ar-XB":
+        return `‮Read an issue‬`;
+    }
+    return `Read an issue`;
+  }
+  function integrationsForgeGetMe() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة حسابك`;
+      case "de":
+        return `Dein Konto lesen`;
+      case "es":
+        return `Leer tu cuenta`;
+      case "fr":
+        return `Lire votre compte`;
+      case "ja":
+        return `自分のアカウントを読む`;
+      case "ko":
+        return `내 계정 읽기`;
+      case "pt-BR":
+        return `Ler sua conta`;
+      case "ru":
+        return `Прочитать ваш аккаунт`;
+      case "vi":
+        return `Đọc tài khoản của bạn`;
+      case "zh-Hans":
+        return `读取你的账户`;
+      case "zh-Hant":
+        return `讀取你的帳戶`;
+      case "en-XA":
+        return `[Ŕéáð ýöûŕ áççöûñţ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Read your account‬`;
+    }
+    return `Read your account`;
+  }
+  function integrationsForgeGetMergeRequest() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة طلب دمج`;
+      case "de":
+        return `Einen Merge Request lesen`;
+      case "es":
+        return `Leer una solicitud de fusión`;
+      case "fr":
+        return `Lire une demande de fusion`;
+      case "ja":
+        return `マージリクエストを読む`;
+      case "ko":
+        return `병합 요청 읽기`;
+      case "pt-BR":
+        return `Ler uma solicitação de mesclagem`;
+      case "ru":
+        return `Прочитать запрос на слияние`;
+      case "vi":
+        return `Đọc một merge request`;
+      case "zh-Hans":
+        return `读取合并请求`;
+      case "zh-Hant":
+        return `讀取合併請求`;
+      case "en-XA":
+        return `[Ŕéáð á ɱéŕĝé ŕéǫûéšţ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Read a merge request‬`;
+    }
+    return `Read a merge request`;
+  }
+  function integrationsForgeGetPipeline() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة مسار متتابع`;
+      case "de":
+        return `Eine Pipeline lesen`;
+      case "es":
+        return `Leer un pipeline`;
+      case "fr":
+        return `Lire un pipeline`;
+      case "ja":
+        return `パイプラインを読む`;
+      case "ko":
+        return `파이프라인 읽기`;
+      case "pt-BR":
+        return `Ler um pipeline`;
+      case "ru":
+        return `Прочитать пайплайн`;
+      case "vi":
+        return `Đọc một pipeline`;
+      case "zh-Hans":
+        return `读取流水线`;
+      case "zh-Hant":
+        return `讀取管線`;
+      case "en-XA":
+        return `[Ŕéáð á þîþéļîñé ~~~~~]`;
+      case "ar-XB":
+        return `‮Read a pipeline‬`;
+    }
+    return `Read a pipeline`;
+  }
+  function integrationsForgeGetProject() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة مشروع`;
+      case "de":
+        return `Ein Projekt lesen`;
+      case "es":
+        return `Leer un proyecto`;
+      case "fr":
+        return `Lire un projet`;
+      case "ja":
+        return `プロジェクトを読む`;
+      case "ko":
+        return `프로젝트 읽기`;
+      case "pt-BR":
+        return `Ler um projeto`;
+      case "ru":
+        return `Прочитать проект`;
+      case "vi":
+        return `Đọc một dự án`;
+      case "zh-Hans":
+        return `读取项目`;
+      case "zh-Hant":
+        return `讀取專案`;
+      case "en-XA":
+        return `[Ŕéáð á þŕöĵéçţ ~~~~~]`;
+      case "ar-XB":
+        return `‮Read a project‬`;
+    }
+    return `Read a project`;
+  }
+  function integrationsForgeGetPullRequest() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة طلب سحب`;
+      case "de":
+        return `Einen Pull Request lesen`;
+      case "es":
+        return `Leer una solicitud de incorporación de cambios`;
+      case "fr":
+        return `Lire une demande de tirage`;
+      case "ja":
+        return `プルリクエストを読む`;
+      case "ko":
+        return `끌어오기 요청 읽기`;
+      case "pt-BR":
+        return `Ler uma solicitação de pull`;
+      case "ru":
+        return `Прочитать пул-реквест`;
+      case "vi":
+        return `Đọc một pull request`;
+      case "zh-Hans":
+        return `读取拉取请求`;
+      case "zh-Hant":
+        return `讀取 pull request`;
+      case "en-XA":
+        return `[Ŕéáð á þûļļ ŕéǫûéšţ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Read a pull request‬`;
+    }
+    return `Read a pull request`;
+  }
+  function integrationsForgeGetRelease() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة إصدار`;
+      case "de":
+        return `Ein Release lesen`;
+      case "es":
+        return `Leer una versión publicada`;
+      case "fr":
+        return `Lire une version publiée`;
+      case "ja":
+        return `リリースを読む`;
+      case "ko":
+        return `릴리스 읽기`;
+      case "pt-BR":
+        return `Ler uma versão publicada`;
+      case "ru":
+        return `Прочитать релиз`;
+      case "vi":
+        return `Đọc một bản phát hành`;
+      case "zh-Hans":
+        return `读取发行版`;
+      case "zh-Hant":
+        return `讀取發行版本`;
+      case "en-XA":
+        return `[Ŕéáð á ŕéļéášé ~~~~~]`;
+      case "ar-XB":
+        return `‮Read a release‬`;
+    }
+    return `Read a release`;
+  }
+  function integrationsForgeGetRepository() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة مستودع`;
+      case "de":
+        return `Ein Repository lesen`;
+      case "es":
+        return `Leer un repositorio`;
+      case "fr":
+        return `Lire un dépôt`;
+      case "ja":
+        return `リポジトリを読む`;
+      case "ko":
+        return `저장소 읽기`;
+      case "pt-BR":
+        return `Ler um repositório`;
+      case "ru":
+        return `Прочитать репозиторий`;
+      case "vi":
+        return `Đọc một kho lưu trữ`;
+      case "zh-Hans":
+        return `读取仓库`;
+      case "zh-Hant":
+        return `讀取存放庫`;
+      case "en-XA":
+        return `[Ŕéáð á ŕéþöšîţöŕý ~~~~~~]`;
+      case "ar-XB":
+        return `‮Read a repository‬`;
+    }
+    return `Read a repository`;
+  }
+  function integrationsForgeGetWorkflowRun() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة عملية تشغيل مسار عمل`;
+      case "de":
+        return `Einen Workflow-Lauf lesen`;
+      case "es":
+        return `Leer una ejecución de flujo de trabajo`;
+      case "fr":
+        return `Lire une exécution de workflow`;
+      case "ja":
+        return `ワークフローの実行を読む`;
+      case "ko":
+        return `워크플로 실행 읽기`;
+      case "pt-BR":
+        return `Ler uma execução de fluxo de trabalho`;
+      case "ru":
+        return `Прочитать запуск рабочего процесса`;
+      case "vi":
+        return `Đọc một lần chạy workflow`;
+      case "zh-Hans":
+        return `读取工作流运行`;
+      case "zh-Hant":
+        return `讀取工作流程執行`;
+      case "en-XA":
+        return `[Ŕéáð á ŵöŕķƒļöŵ ŕûñ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Read a workflow run‬`;
+    }
+    return `Read a workflow run`;
+  }
+  function integrationsForgeGroupAccount() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الحساب والإدارة`;
+      case "de":
+        return `Konto und Verwaltung`;
+      case "es":
+        return `Cuenta y administración`;
+      case "fr":
+        return `Compte et administration`;
+      case "ja":
+        return `アカウントと管理`;
+      case "ko":
+        return `계정과 관리`;
+      case "pt-BR":
+        return `Conta e administração`;
+      case "ru":
+        return `Аккаунт и администрирование`;
+      case "vi":
+        return `Tài khoản và quản trị`;
+      case "zh-Hans":
+        return `账户和管理`;
+      case "zh-Hant":
+        return `帳戶和管理`;
+      case "en-XA":
+        return `[Åççöûñţ áñð áðɱîñîšţŕáţîöñ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Account and administration‬`;
+    }
+    return `Account and administration`;
+  }
+  function integrationsForgeGroupActions() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `GitHub Actions`;
+      case "de":
+        return `GitHub Actions`;
+      case "es":
+        return `GitHub Actions`;
+      case "fr":
+        return `GitHub Actions`;
+      case "ja":
+        return `GitHub Actions`;
+      case "ko":
+        return `GitHub Actions`;
+      case "pt-BR":
+        return `GitHub Actions`;
+      case "ru":
+        return `GitHub Actions`;
+      case "vi":
+        return `GitHub Actions`;
+      case "zh-Hans":
+        return `GitHub Actions`;
+      case "zh-Hant":
+        return `GitHub Actions`;
+      case "en-XA":
+        return `[ĜîţĤûƀ Åçţîöñš ~~~~~]`;
+      case "ar-XB":
+        return `‮GitHub Actions‬`;
+    }
+    return `GitHub Actions`;
+  }
+  function integrationsForgeGroupCode() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة الكود`;
+      case "de":
+        return `Code lesen`;
+      case "es":
+        return `Leer código`;
+      case "fr":
+        return `Lire le code`;
+      case "ja":
+        return `コードを読む`;
+      case "ko":
+        return `코드 읽기`;
+      case "pt-BR":
+        return `Ler código`;
+      case "ru":
+        return `Чтение кода`;
+      case "vi":
+        return `Đọc mã`;
+      case "zh-Hans":
+        return `读取代码`;
+      case "zh-Hant":
+        return `讀取程式碼`;
+      case "en-XA":
+        return `[Ŕéáð çöðé ~~~]`;
+      case "ar-XB":
+        return `‮Read code‬`;
+    }
+    return `Read code`;
+  }
+  function integrationsForgeGroupCodeChanges() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغيير الكود والمستودع`;
+      case "de":
+        return `Code und Repository ändern`;
+      case "es":
+        return `Cambiar código y repositorio`;
+      case "fr":
+        return `Modifier le code et le dépôt`;
+      case "ja":
+        return `コードとリポジトリを変更`;
+      case "ko":
+        return `코드와 저장소 변경`;
+      case "pt-BR":
+        return `Alterar código e repositório`;
+      case "ru":
+        return `Изменение кода и репозитория`;
+      case "vi":
+        return `Thay đổi mã và kho lưu trữ`;
+      case "zh-Hans":
+        return `更改代码和仓库`;
+      case "zh-Hant":
+        return `變更程式碼和存放庫`;
+      case "en-XA":
+        return `[Çĥáñĝé çöðé áñð ŕéþöšîţöŕý ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Change code and repository‬`;
+    }
+    return `Change code and repository`;
+  }
+  function integrationsForgeGroupCodeChangesProject() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغيير الكود والمشروع`;
+      case "de":
+        return `Code und Projekt ändern`;
+      case "es":
+        return `Cambiar código y proyecto`;
+      case "fr":
+        return `Modifier le code et le projet`;
+      case "ja":
+        return `コードとプロジェクトを変更`;
+      case "ko":
+        return `코드와 프로젝트 변경`;
+      case "pt-BR":
+        return `Alterar código e projeto`;
+      case "ru":
+        return `Изменение кода и проекта`;
+      case "vi":
+        return `Thay đổi mã và dự án`;
+      case "zh-Hans":
+        return `更改代码和项目`;
+      case "zh-Hant":
+        return `變更程式碼和專案`;
+      case "en-XA":
+        return `[Çĥáñĝé çöðé áñð þŕöĵéçţ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Change code and project‬`;
+    }
+    return `Change code and project`;
+  }
+  function integrationsForgeGroupDownloads() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التنزيلات`;
+      case "de":
+        return `Downloads`;
+      case "es":
+        return `Descargas`;
+      case "fr":
+        return `Téléchargements`;
+      case "ja":
+        return `ダウンロード`;
+      case "ko":
+        return `다운로드`;
+      case "pt-BR":
+        return `Downloads`;
+      case "ru":
+        return `Загрузки`;
+      case "vi":
+        return `Tệp tải xuống`;
+      case "zh-Hans":
+        return `下载`;
+      case "zh-Hant":
+        return `下載項目`;
+      case "en-XA":
+        return `[Ðöŵñļöáðš ~~~]`;
+      case "ar-XB":
+        return `‮Downloads‬`;
+    }
+    return `Downloads`;
+  }
+  function integrationsForgeGroupIssues() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `البلاغات`;
+      case "de":
+        return `Issues`;
+      case "es":
+        return `Incidencias`;
+      case "fr":
+        return `Tickets`;
+      case "ja":
+        return `Issue`;
+      case "ko":
+        return `이슈`;
+      case "pt-BR":
+        return `Issues`;
+      case "ru":
+        return `Issues`;
+      case "vi":
+        return `Vấn đề (issue)`;
+      case "zh-Hans":
+        return `议题`;
+      case "zh-Hant":
+        return `議題`;
+      case "en-XA":
+        return `[Îššûéš ~~]`;
+      case "ar-XB":
+        return `‮Issues‬`;
+    }
+    return `Issues`;
+  }
+  function integrationsForgeGroupMergeRequests() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `طلبات الدمج`;
+      case "de":
+        return `Merge Requests`;
+      case "es":
+        return `Solicitudes de fusión`;
+      case "fr":
+        return `Demandes de fusion`;
+      case "ja":
+        return `マージリクエスト`;
+      case "ko":
+        return `병합 요청`;
+      case "pt-BR":
+        return `Solicitações de mesclagem`;
+      case "ru":
+        return `Запросы на слияние`;
+      case "vi":
+        return `Merge request`;
+      case "zh-Hans":
+        return `合并请求`;
+      case "zh-Hant":
+        return `合併請求`;
+      case "en-XA":
+        return `[Ṁéŕĝé ŕéǫûéšţš ~~~~~]`;
+      case "ar-XB":
+        return `‮Merge requests‬`;
+    }
+    return `Merge requests`;
+  }
+  function integrationsForgeGroupOther() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أخرى`;
+      case "de":
+        return `Weiteres`;
+      case "es":
+        return `Otros`;
+      case "fr":
+        return `Autres`;
+      case "ja":
+        return `その他`;
+      case "ko":
+        return `기타`;
+      case "pt-BR":
+        return `Outros`;
+      case "ru":
+        return `Прочее`;
+      case "vi":
+        return `Khác`;
+      case "zh-Hans":
+        return `其他`;
+      case "zh-Hant":
+        return `其他`;
+      case "en-XA":
+        return `[Öţĥéŕ ~~]`;
+      case "ar-XB":
+        return `‮Other‬`;
+    }
+    return `Other`;
+  }
+  function integrationsForgeGroupPipelines() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المسارات المتتابعة`;
+      case "de":
+        return `Pipelines`;
+      case "es":
+        return `Pipelines`;
+      case "fr":
+        return `Pipelines`;
+      case "ja":
+        return `パイプライン`;
+      case "ko":
+        return `파이프라인`;
+      case "pt-BR":
+        return `Pipelines`;
+      case "ru":
+        return `Пайплайны`;
+      case "vi":
+        return `Pipeline`;
+      case "zh-Hans":
+        return `流水线`;
+      case "zh-Hant":
+        return `管線`;
+      case "en-XA":
+        return `[Þîþéļîñéš ~~~]`;
+      case "ar-XB":
+        return `‮Pipelines‬`;
+    }
+    return `Pipelines`;
+  }
+  function integrationsForgeGroupPullRequests() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `طلبات السحب`;
+      case "de":
+        return `Pull Requests`;
+      case "es":
+        return `Solicitudes de incorporación de cambios`;
+      case "fr":
+        return `Demandes de tirage`;
+      case "ja":
+        return `プルリクエスト`;
+      case "ko":
+        return `끌어오기 요청`;
+      case "pt-BR":
+        return `Solicitações de pull`;
+      case "ru":
+        return `Пул-реквесты`;
+      case "vi":
+        return `Pull request`;
+      case "zh-Hans":
+        return `拉取请求`;
+      case "zh-Hant":
+        return `Pull request`;
+      case "en-XA":
+        return `[Þûļļ ŕéǫûéšţš ~~~~~]`;
+      case "ar-XB":
+        return `‮Pull requests‬`;
+    }
+    return `Pull requests`;
+  }
+  function integrationsForgeGroupReleases() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الإصدارات`;
+      case "de":
+        return `Releases`;
+      case "es":
+        return `Versiones publicadas`;
+      case "fr":
+        return `Versions publiées`;
+      case "ja":
+        return `リリース`;
+      case "ko":
+        return `릴리스`;
+      case "pt-BR":
+        return `Versões publicadas`;
+      case "ru":
+        return `Релизы`;
+      case "vi":
+        return `Bản phát hành`;
+      case "zh-Hans":
+        return `发行版`;
+      case "zh-Hant":
+        return `發行版本`;
+      case "en-XA":
+        return `[Ŕéļéášéš ~~~]`;
+      case "ar-XB":
+        return `‮Releases‬`;
+    }
+    return `Releases`;
+  }
+  function integrationsForgeListActionsSecretNames() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض أسماء أسرار Actions`;
+      case "de":
+        return `Namen von Actions-Geheimnissen auflisten`;
+      case "es":
+        return `Listar nombres de secretos de Actions`;
+      case "fr":
+        return `Lister les noms des secrets Actions`;
+      case "ja":
+        return `Actions のシークレット名を一覧表示`;
+      case "ko":
+        return `Actions 비밀 이름 목록 보기`;
+      case "pt-BR":
+        return `Listar nomes de segredos do Actions`;
+      case "ru":
+        return `Показать имена секретов Actions`;
+      case "vi":
+        return `Liệt kê tên bí mật Actions`;
+      case "zh-Hans":
+        return `列出 Actions 密钥名称`;
+      case "zh-Hant":
+        return `列出 Actions 機密名稱`;
+      case "en-XA":
+        return `[Ļîšţ Åçţîöñš šéçŕéţ ñáɱéš ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮List Actions secret names‬`;
+    }
+    return `List Actions secret names`;
+  }
+  function integrationsForgeListActionsVariables() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض أسماء متغيرات Actions`;
+      case "de":
+        return `Namen von Actions-Variablen auflisten`;
+      case "es":
+        return `Listar nombres de variables de Actions`;
+      case "fr":
+        return `Lister les noms des variables Actions`;
+      case "ja":
+        return `Actions の変数名を一覧表示`;
+      case "ko":
+        return `Actions 변수 이름 목록 보기`;
+      case "pt-BR":
+        return `Listar nomes de variáveis do Actions`;
+      case "ru":
+        return `Показать имена переменных Actions`;
+      case "vi":
+        return `Liệt kê tên biến Actions`;
+      case "zh-Hans":
+        return `列出 Actions 变量名称`;
+      case "zh-Hant":
+        return `列出 Actions 變數名稱`;
+      case "en-XA":
+        return `[Ļîšţ Åçţîöñš ṽáŕîáƀļé ñáɱéš ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮List Actions variable names‬`;
+    }
+    return `List Actions variable names`;
+  }
+  function integrationsForgeListBranchRestrictions() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض قيود الفروع`;
+      case "de":
+        return `Branch-Einschränkungen auflisten`;
+      case "es":
+        return `Listar restricciones de ramas`;
+      case "fr":
+        return `Lister les restrictions de branche`;
+      case "ja":
+        return `ブランチの制限を一覧表示`;
+      case "ko":
+        return `분기 제한 목록 보기`;
+      case "pt-BR":
+        return `Listar restrições de branches`;
+      case "ru":
+        return `Показать ограничения веток`;
+      case "vi":
+        return `Liệt kê giới hạn nhánh`;
+      case "zh-Hans":
+        return `列出分支限制`;
+      case "zh-Hant":
+        return `列出分支限制`;
+      case "en-XA":
+        return `[Ļîšţ ƀŕáñçĥ ŕéšţŕîçţîöñš ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮List branch restrictions‬`;
+    }
+    return `List branch restrictions`;
+  }
+  function integrationsForgeListBranches() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض الفروع`;
+      case "de":
+        return `Branches auflisten`;
+      case "es":
+        return `Listar ramas`;
+      case "fr":
+        return `Lister les branches`;
+      case "ja":
+        return `ブランチを一覧表示`;
+      case "ko":
+        return `분기 목록 보기`;
+      case "pt-BR":
+        return `Listar branches`;
+      case "ru":
+        return `Показать список веток`;
+      case "vi":
+        return `Liệt kê nhánh`;
+      case "zh-Hans":
+        return `列出分支`;
+      case "zh-Hant":
+        return `列出分支`;
+      case "en-XA":
+        return `[Ļîšţ ƀŕáñçĥéš ~~~~~]`;
+      case "ar-XB":
+        return `‮List branches‬`;
+    }
+    return `List branches`;
+  }
+  function integrationsForgeListBuildStatuses() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة حالات البناء`;
+      case "de":
+        return `Build-Status lesen`;
+      case "es":
+        return `Leer estados de compilación`;
+      case "fr":
+        return `Lire les états de build`;
+      case "ja":
+        return `ビルドの状態を読む`;
+      case "ko":
+        return `빌드 상태 읽기`;
+      case "pt-BR":
+        return `Ler status de build`;
+      case "ru":
+        return `Прочитать статусы сборок`;
+      case "vi":
+        return `Đọc trạng thái bản dựng`;
+      case "zh-Hans":
+        return `读取构建状态`;
+      case "zh-Hant":
+        return `讀取建置狀態`;
+      case "en-XA":
+        return `[Ŕéáð ƀûîļð šţáţûšéš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Read build statuses‬`;
+    }
+    return `Read build statuses`;
+  }
+  function integrationsForgeListChecks() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة الفحوصات`;
+      case "de":
+        return `Überprüfungen lesen`;
+      case "es":
+        return `Leer comprobaciones`;
+      case "fr":
+        return `Lire les vérifications`;
+      case "ja":
+        return `チェックを読む`;
+      case "ko":
+        return `검사 읽기`;
+      case "pt-BR":
+        return `Ler verificações`;
+      case "ru":
+        return `Прочитать проверки`;
+      case "vi":
+        return `Đọc các kiểm tra`;
+      case "zh-Hans":
+        return `读取检查`;
+      case "zh-Hant":
+        return `讀取檢查`;
+      case "en-XA":
+        return `[Ŕéáð çĥéçķš ~~~~]`;
+      case "ar-XB":
+        return `‮Read checks‬`;
+    }
+    return `Read checks`;
+  }
+  function integrationsForgeListCollaborators() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض المتعاونين`;
+      case "de":
+        return `Mitwirkende auflisten`;
+      case "es":
+        return `Listar colaboradores`;
+      case "fr":
+        return `Lister les collaborateurs`;
+      case "ja":
+        return `共同作業者を一覧表示`;
+      case "ko":
+        return `공동 작업자 목록 보기`;
+      case "pt-BR":
+        return `Listar colaboradores`;
+      case "ru":
+        return `Показать соавторов`;
+      case "vi":
+        return `Liệt kê cộng tác viên`;
+      case "zh-Hans":
+        return `列出协作者`;
+      case "zh-Hant":
+        return `列出協作者`;
+      case "en-XA":
+        return `[Ļîšţ çöļļáƀöŕáţöŕš ~~~~~~]`;
+      case "ar-XB":
+        return `‮List collaborators‬`;
+    }
+    return `List collaborators`;
+  }
+  function integrationsForgeListCommits() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض الإيداعات`;
+      case "de":
+        return `Commits auflisten`;
+      case "es":
+        return `Listar confirmaciones`;
+      case "fr":
+        return `Lister les commits`;
+      case "ja":
+        return `コミットを一覧表示`;
+      case "ko":
+        return `커밋 목록 보기`;
+      case "pt-BR":
+        return `Listar commits`;
+      case "ru":
+        return `Показать список коммитов`;
+      case "vi":
+        return `Liệt kê commit`;
+      case "zh-Hans":
+        return `列出提交`;
+      case "zh-Hant":
+        return `列出提交`;
+      case "en-XA":
+        return `[Ļîšţ çöɱɱîţš ~~~~]`;
+      case "ar-XB":
+        return `‮List commits‬`;
+    }
+    return `List commits`;
+  }
+  function integrationsForgeListDownloads() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض التنزيلات`;
+      case "de":
+        return `Downloads auflisten`;
+      case "es":
+        return `Listar descargas`;
+      case "fr":
+        return `Lister les téléchargements`;
+      case "ja":
+        return `ダウンロードを一覧表示`;
+      case "ko":
+        return `다운로드 목록 보기`;
+      case "pt-BR":
+        return `Listar downloads`;
+      case "ru":
+        return `Показать список загрузок`;
+      case "vi":
+        return `Liệt kê tệp tải xuống`;
+      case "zh-Hans":
+        return `列出下载文件`;
+      case "zh-Hant":
+        return `列出下載項目`;
+      case "en-XA":
+        return `[Ļîšţ ðöŵñļöáðš ~~~~~]`;
+      case "ar-XB":
+        return `‮List downloads‬`;
+    }
+    return `List downloads`;
+  }
+  function integrationsForgeListFiles() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض الملفات`;
+      case "de":
+        return `Dateien auflisten`;
+      case "es":
+        return `Listar archivos`;
+      case "fr":
+        return `Lister les fichiers`;
+      case "ja":
+        return `ファイルを一覧表示`;
+      case "ko":
+        return `파일 목록 보기`;
+      case "pt-BR":
+        return `Listar arquivos`;
+      case "ru":
+        return `Показать список файлов`;
+      case "vi":
+        return `Liệt kê tệp`;
+      case "zh-Hans":
+        return `列出文件`;
+      case "zh-Hant":
+        return `列出檔案`;
+      case "en-XA":
+        return `[Ļîšţ ƒîļéš ~~~~]`;
+      case "ar-XB":
+        return `‮List files‬`;
+    }
+    return `List files`;
+  }
+  function integrationsForgeListGroups() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض المجموعات`;
+      case "de":
+        return `Gruppen auflisten`;
+      case "es":
+        return `Listar grupos`;
+      case "fr":
+        return `Lister les groupes`;
+      case "ja":
+        return `グループを一覧表示`;
+      case "ko":
+        return `그룹 목록 보기`;
+      case "pt-BR":
+        return `Listar grupos`;
+      case "ru":
+        return `Показать группы`;
+      case "vi":
+        return `Liệt kê nhóm`;
+      case "zh-Hans":
+        return `列出群组`;
+      case "zh-Hant":
+        return `列出群組`;
+      case "en-XA":
+        return `[Ļîšţ ĝŕöûþš ~~~~]`;
+      case "ar-XB":
+        return `‮List groups‬`;
+    }
+    return `List groups`;
+  }
+  function integrationsForgeListIssueComments() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة تعليقات البلاغات`;
+      case "de":
+        return `Kommentare zu Issues lesen`;
+      case "es":
+        return `Leer comentarios de incidencias`;
+      case "fr":
+        return `Lire les commentaires d’un ticket`;
+      case "ja":
+        return `Issue のコメントを読む`;
+      case "ko":
+        return `이슈 댓글 읽기`;
+      case "pt-BR":
+        return `Ler comentários de issues`;
+      case "ru":
+        return `Прочитать комментарии к issue`;
+      case "vi":
+        return `Đọc bình luận của vấn đề`;
+      case "zh-Hans":
+        return `读取议题评论`;
+      case "zh-Hant":
+        return `讀取議題留言`;
+      case "en-XA":
+        return `[Ŕéáð îššûé çöɱɱéñţš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Read issue comments‬`;
+    }
+    return `Read issue comments`;
+  }
+  function integrationsForgeListIssues() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض البلاغات`;
+      case "de":
+        return `Issues auflisten`;
+      case "es":
+        return `Listar incidencias`;
+      case "fr":
+        return `Lister les tickets`;
+      case "ja":
+        return `Issue を一覧表示`;
+      case "ko":
+        return `이슈 목록 보기`;
+      case "pt-BR":
+        return `Listar issues`;
+      case "ru":
+        return `Показать список issues`;
+      case "vi":
+        return `Liệt kê vấn đề`;
+      case "zh-Hans":
+        return `列出议题`;
+      case "zh-Hant":
+        return `列出議題`;
+      case "en-XA":
+        return `[Ļîšţ îššûéš ~~~~]`;
+      case "ar-XB":
+        return `‮List issues‬`;
+    }
+    return `List issues`;
+  }
+  function integrationsForgeListLabels() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض التسميات`;
+      case "de":
+        return `Labels auflisten`;
+      case "es":
+        return `Listar etiquetas`;
+      case "fr":
+        return `Lister les étiquettes`;
+      case "ja":
+        return `ラベルを一覧表示`;
+      case "ko":
+        return `레이블 목록 보기`;
+      case "pt-BR":
+        return `Listar etiquetas`;
+      case "ru":
+        return `Показать список меток`;
+      case "vi":
+        return `Liệt kê nhãn`;
+      case "zh-Hans":
+        return `列出标记`;
+      case "zh-Hant":
+        return `列出標籤`;
+      case "en-XA":
+        return `[Ļîšţ ļáƀéļš ~~~~]`;
+      case "ar-XB":
+        return `‮List labels‬`;
+    }
+    return `List labels`;
+  }
+  function integrationsForgeListMembers() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض الأعضاء`;
+      case "de":
+        return `Mitglieder auflisten`;
+      case "es":
+        return `Listar miembros`;
+      case "fr":
+        return `Lister les membres`;
+      case "ja":
+        return `メンバーを一覧表示`;
+      case "ko":
+        return `구성원 목록 보기`;
+      case "pt-BR":
+        return `Listar membros`;
+      case "ru":
+        return `Показать участников`;
+      case "vi":
+        return `Liệt kê thành viên`;
+      case "zh-Hans":
+        return `列出成员`;
+      case "zh-Hant":
+        return `列出成員`;
+      case "en-XA":
+        return `[Ļîšţ ɱéɱƀéŕš ~~~~]`;
+      case "ar-XB":
+        return `‮List members‬`;
+    }
+    return `List members`;
+  }
+  function integrationsForgeListMergeRequestApprovals() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة الموافقات على طلبات الدمج`;
+      case "de":
+        return `Genehmigungen von Merge Requests lesen`;
+      case "es":
+        return `Leer aprobaciones de solicitudes de fusión`;
+      case "fr":
+        return `Lire les approbations d’une demande de fusion`;
+      case "ja":
+        return `マージリクエストの承認を読む`;
+      case "ko":
+        return `병합 요청 승인 읽기`;
+      case "pt-BR":
+        return `Ler aprovações de solicitações de mesclagem`;
+      case "ru":
+        return `Прочитать одобрения запроса на слияние`;
+      case "vi":
+        return `Đọc phê duyệt của merge request`;
+      case "zh-Hans":
+        return `读取合并请求的批准`;
+      case "zh-Hant":
+        return `讀取合併請求的核准`;
+      case "en-XA":
+        return `[Ŕéáð ɱéŕĝé ŕéǫûéšţ áþþŕöṽáļš ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Read merge request approvals‬`;
+    }
+    return `Read merge request approvals`;
+  }
+  function integrationsForgeListMergeRequestChanges() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة تغييرات طلب دمج`;
+      case "de":
+        return `Änderungen eines Merge Requests lesen`;
+      case "es":
+        return `Leer los cambios de una solicitud de fusión`;
+      case "fr":
+        return `Lire les modifications d’une demande de fusion`;
+      case "ja":
+        return `マージリクエストの変更を読む`;
+      case "ko":
+        return `병합 요청의 변경 읽기`;
+      case "pt-BR":
+        return `Ler as alterações de uma solicitação de mesclagem`;
+      case "ru":
+        return `Прочитать изменения запроса на слияние`;
+      case "vi":
+        return `Đọc thay đổi của merge request`;
+      case "zh-Hans":
+        return `读取合并请求的更改`;
+      case "zh-Hant":
+        return `讀取合併請求的變更`;
+      case "en-XA":
+        return `[Ŕéáð á ɱéŕĝé ŕéǫûéšţ’š çĥáñĝéš ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Read a merge request’s changes‬`;
+    }
+    return `Read a merge request’s changes`;
+  }
+  function integrationsForgeListMergeRequestDiscussions() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة نقاشات طلبات الدمج`;
+      case "de":
+        return `Diskussionen zu Merge Requests lesen`;
+      case "es":
+        return `Leer debates de solicitudes de fusión`;
+      case "fr":
+        return `Lire les discussions d’une demande de fusion`;
+      case "ja":
+        return `マージリクエストのディスカッションを読む`;
+      case "ko":
+        return `병합 요청 토론 읽기`;
+      case "pt-BR":
+        return `Ler discussões de solicitações de mesclagem`;
+      case "ru":
+        return `Прочитать обсуждения запроса на слияние`;
+      case "vi":
+        return `Đọc thảo luận của merge request`;
+      case "zh-Hans":
+        return `读取合并请求的讨论`;
+      case "zh-Hant":
+        return `讀取合併請求的討論`;
+      case "en-XA":
+        return `[Ŕéáð ɱéŕĝé ŕéǫûéšţ ðîšçûššîöñš ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Read merge request discussions‬`;
+    }
+    return `Read merge request discussions`;
+  }
+  function integrationsForgeListMergeRequestPipelines() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض المسارات المتتابعة لطلب دمج`;
+      case "de":
+        return `Pipelines eines Merge Requests auflisten`;
+      case "es":
+        return `Listar los pipelines de una solicitud de fusión`;
+      case "fr":
+        return `Lister les pipelines d’une demande de fusion`;
+      case "ja":
+        return `マージリクエストのパイプラインを一覧表示`;
+      case "ko":
+        return `병합 요청의 파이프라인 목록 보기`;
+      case "pt-BR":
+        return `Listar os pipelines de uma solicitação de mesclagem`;
+      case "ru":
+        return `Показать пайплайны запроса на слияние`;
+      case "vi":
+        return `Liệt kê pipeline của merge request`;
+      case "zh-Hans":
+        return `列出合并请求的流水线`;
+      case "zh-Hant":
+        return `列出合併請求的管線`;
+      case "en-XA":
+        return `[Ļîšţ á ɱéŕĝé ŕéǫûéšţ’š þîþéļîñéš ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮List a merge request’s pipelines‬`;
+    }
+    return `List a merge request’s pipelines`;
+  }
+  function integrationsForgeListMergeRequests() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض طلبات الدمج`;
+      case "de":
+        return `Merge Requests auflisten`;
+      case "es":
+        return `Listar solicitudes de fusión`;
+      case "fr":
+        return `Lister les demandes de fusion`;
+      case "ja":
+        return `マージリクエストを一覧表示`;
+      case "ko":
+        return `병합 요청 목록 보기`;
+      case "pt-BR":
+        return `Listar solicitações de mesclagem`;
+      case "ru":
+        return `Показать список запросов на слияние`;
+      case "vi":
+        return `Liệt kê merge request`;
+      case "zh-Hans":
+        return `列出合并请求`;
+      case "zh-Hant":
+        return `列出合併請求`;
+      case "en-XA":
+        return `[Ļîšţ ɱéŕĝé ŕéǫûéšţš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮List merge requests‬`;
+    }
+    return `List merge requests`;
+  }
+  function integrationsForgeListMilestones() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض المراحل`;
+      case "de":
+        return `Meilensteine auflisten`;
+      case "es":
+        return `Listar hitos`;
+      case "fr":
+        return `Lister les jalons`;
+      case "ja":
+        return `マイルストーンを一覧表示`;
+      case "ko":
+        return `마일스톤 목록 보기`;
+      case "pt-BR":
+        return `Listar marcos`;
+      case "ru":
+        return `Показать список вех`;
+      case "vi":
+        return `Liệt kê cột mốc`;
+      case "zh-Hans":
+        return `列出里程碑`;
+      case "zh-Hant":
+        return `列出里程碑`;
+      case "en-XA":
+        return `[Ļîšţ ɱîļéšţöñéš ~~~~~]`;
+      case "ar-XB":
+        return `‮List milestones‬`;
+    }
+    return `List milestones`;
+  }
+  function integrationsForgeListNotifications() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض الإشعارات`;
+      case "de":
+        return `Benachrichtigungen auflisten`;
+      case "es":
+        return `Listar notificaciones`;
+      case "fr":
+        return `Lister les notifications`;
+      case "ja":
+        return `通知を一覧表示`;
+      case "ko":
+        return `알림 목록 보기`;
+      case "pt-BR":
+        return `Listar notificações`;
+      case "ru":
+        return `Показать уведомления`;
+      case "vi":
+        return `Liệt kê thông báo`;
+      case "zh-Hans":
+        return `列出通知`;
+      case "zh-Hant":
+        return `列出通知`;
+      case "en-XA":
+        return `[Ļîšţ ñöţîƒîçáţîöñš ~~~~~~]`;
+      case "ar-XB":
+        return `‮List notifications‬`;
+    }
+    return `List notifications`;
+  }
+  function integrationsForgeListOrganizations() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض المؤسسات`;
+      case "de":
+        return `Organisationen auflisten`;
+      case "es":
+        return `Listar organizaciones`;
+      case "fr":
+        return `Lister les organisations`;
+      case "ja":
+        return `組織を一覧表示`;
+      case "ko":
+        return `조직 목록 보기`;
+      case "pt-BR":
+        return `Listar organizações`;
+      case "ru":
+        return `Показать организации`;
+      case "vi":
+        return `Liệt kê tổ chức`;
+      case "zh-Hans":
+        return `列出组织`;
+      case "zh-Hant":
+        return `列出組織`;
+      case "en-XA":
+        return `[Ļîšţ öŕĝáñîžáţîöñš ~~~~~~]`;
+      case "ar-XB":
+        return `‮List organizations‬`;
+    }
+    return `List organizations`;
+  }
+  function integrationsForgeListPipelineJobs() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض مهام مسار متتابع`;
+      case "de":
+        return `Jobs einer Pipeline auflisten`;
+      case "es":
+        return `Listar los trabajos de un pipeline`;
+      case "fr":
+        return `Lister les jobs d’un pipeline`;
+      case "ja":
+        return `パイプラインのジョブを一覧表示`;
+      case "ko":
+        return `파이프라인의 작업 목록 보기`;
+      case "pt-BR":
+        return `Listar os jobs de um pipeline`;
+      case "ru":
+        return `Показать задания пайплайна`;
+      case "vi":
+        return `Liệt kê job của pipeline`;
+      case "zh-Hans":
+        return `列出流水线的作业`;
+      case "zh-Hant":
+        return `列出管線的作業`;
+      case "en-XA":
+        return `[Ļîšţ á þîþéļîñé’š ĵöƀš ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮List a pipeline’s jobs‬`;
+    }
+    return `List a pipeline’s jobs`;
+  }
+  function integrationsForgeListPipelineSchedules() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض جداول المسارات المتتابعة`;
+      case "de":
+        return `Zeitpläne für Pipelines auflisten`;
+      case "es":
+        return `Listar programaciones de pipelines`;
+      case "fr":
+        return `Lister les planifications de pipelines`;
+      case "ja":
+        return `パイプラインのスケジュールを一覧表示`;
+      case "ko":
+        return `파이프라인 일정 목록 보기`;
+      case "pt-BR":
+        return `Listar agendamentos de pipelines`;
+      case "ru":
+        return `Показать расписания пайплайнов`;
+      case "vi":
+        return `Liệt kê lịch chạy pipeline`;
+      case "zh-Hans":
+        return `列出流水线计划`;
+      case "zh-Hant":
+        return `列出管線排程`;
+      case "en-XA":
+        return `[Ļîšţ þîþéļîñé šçĥéðûļéš ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮List pipeline schedules‬`;
+    }
+    return `List pipeline schedules`;
+  }
+  function integrationsForgeListPipelineSteps() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض خطوات مسار متتابع`;
+      case "de":
+        return `Schritte einer Pipeline auflisten`;
+      case "es":
+        return `Listar los pasos de un pipeline`;
+      case "fr":
+        return `Lister les étapes d’un pipeline`;
+      case "ja":
+        return `パイプラインのステップを一覧表示`;
+      case "ko":
+        return `파이프라인의 단계 목록 보기`;
+      case "pt-BR":
+        return `Listar as etapas de um pipeline`;
+      case "ru":
+        return `Показать шаги пайплайна`;
+      case "vi":
+        return `Liệt kê bước của pipeline`;
+      case "zh-Hans":
+        return `列出流水线的步骤`;
+      case "zh-Hant":
+        return `列出管線的步驟`;
+      case "en-XA":
+        return `[Ļîšţ á þîþéļîñé’š šţéþš ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮List a pipeline’s steps‬`;
+    }
+    return `List a pipeline’s steps`;
+  }
+  function integrationsForgeListPipelines() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض المسارات المتتابعة`;
+      case "de":
+        return `Pipelines auflisten`;
+      case "es":
+        return `Listar pipelines`;
+      case "fr":
+        return `Lister les pipelines`;
+      case "ja":
+        return `パイプラインを一覧表示`;
+      case "ko":
+        return `파이프라인 목록 보기`;
+      case "pt-BR":
+        return `Listar pipelines`;
+      case "ru":
+        return `Показать список пайплайнов`;
+      case "vi":
+        return `Liệt kê pipeline`;
+      case "zh-Hans":
+        return `列出流水线`;
+      case "zh-Hant":
+        return `列出管線`;
+      case "en-XA":
+        return `[Ļîšţ þîþéļîñéš ~~~~~]`;
+      case "ar-XB":
+        return `‮List pipelines‬`;
+    }
+    return `List pipelines`;
+  }
+  function integrationsForgeListProjects() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض المشاريع`;
+      case "de":
+        return `Projekte auflisten`;
+      case "es":
+        return `Listar proyectos`;
+      case "fr":
+        return `Lister les projets`;
+      case "ja":
+        return `プロジェクトを一覧表示`;
+      case "ko":
+        return `프로젝트 목록 보기`;
+      case "pt-BR":
+        return `Listar projetos`;
+      case "ru":
+        return `Показать список проектов`;
+      case "vi":
+        return `Liệt kê dự án`;
+      case "zh-Hans":
+        return `列出项目`;
+      case "zh-Hant":
+        return `列出專案`;
+      case "en-XA":
+        return `[Ļîšţ þŕöĵéçţš ~~~~~]`;
+      case "ar-XB":
+        return `‮List projects‬`;
+    }
+    return `List projects`;
+  }
+  function integrationsForgeListProtectedBranches() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض الفروع المحمية`;
+      case "de":
+        return `Geschützte Branches auflisten`;
+      case "es":
+        return `Listar ramas protegidas`;
+      case "fr":
+        return `Lister les branches protégées`;
+      case "ja":
+        return `保護されたブランチを一覧表示`;
+      case "ko":
+        return `보호된 분기 목록 보기`;
+      case "pt-BR":
+        return `Listar branches protegidos`;
+      case "ru":
+        return `Показать защищённые ветки`;
+      case "vi":
+        return `Liệt kê nhánh được bảo vệ`;
+      case "zh-Hans":
+        return `列出受保护的分支`;
+      case "zh-Hant":
+        return `列出受保護的分支`;
+      case "en-XA":
+        return `[Ļîšţ þŕöţéçţéð ƀŕáñçĥéš ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮List protected branches‬`;
+    }
+    return `List protected branches`;
+  }
+  function integrationsForgeListPullRequestComments() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة تعليقات طلبات السحب`;
+      case "de":
+        return `Kommentare zu Pull Requests lesen`;
+      case "es":
+        return `Leer comentarios de solicitudes de incorporación de cambios`;
+      case "fr":
+        return `Lire les commentaires d’une demande de tirage`;
+      case "ja":
+        return `プルリクエストのコメントを読む`;
+      case "ko":
+        return `끌어오기 요청 댓글 읽기`;
+      case "pt-BR":
+        return `Ler comentários de solicitações de pull`;
+      case "ru":
+        return `Прочитать комментарии к пул-реквесту`;
+      case "vi":
+        return `Đọc bình luận của pull request`;
+      case "zh-Hans":
+        return `读取拉取请求评论`;
+      case "zh-Hant":
+        return `讀取 pull request 留言`;
+      case "en-XA":
+        return `[Ŕéáð þûļļ ŕéǫûéšţ çöɱɱéñţš ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Read pull request comments‬`;
+    }
+    return `Read pull request comments`;
+  }
+  function integrationsForgeListPullRequestFiles() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة الملفات المتغيرة في طلب سحب`;
+      case "de":
+        return `Geänderte Dateien eines Pull Requests lesen`;
+      case "es":
+        return `Leer los archivos cambiados de una solicitud`;
+      case "fr":
+        return `Lire les fichiers modifiés d’une demande de tirage`;
+      case "ja":
+        return `プルリクエストの変更ファイルを読む`;
+      case "ko":
+        return `끌어오기 요청의 변경된 파일 읽기`;
+      case "pt-BR":
+        return `Ler os arquivos alterados de uma solicitação de pull`;
+      case "ru":
+        return `Прочитать изменённые файлы пул-реквеста`;
+      case "vi":
+        return `Đọc các tệp đã thay đổi của pull request`;
+      case "zh-Hans":
+        return `读取拉取请求更改的文件`;
+      case "zh-Hant":
+        return `讀取 pull request 變更的檔案`;
+      case "en-XA":
+        return `[Ŕéáð á þûļļ ŕéǫûéšţ’š çĥáñĝéð ƒîļéš ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Read a pull request’s changed files‬`;
+    }
+    return `Read a pull request’s changed files`;
+  }
+  function integrationsForgeListPullRequests() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض طلبات السحب`;
+      case "de":
+        return `Pull Requests auflisten`;
+      case "es":
+        return `Listar solicitudes de incorporación de cambios`;
+      case "fr":
+        return `Lister les demandes de tirage`;
+      case "ja":
+        return `プルリクエストを一覧表示`;
+      case "ko":
+        return `끌어오기 요청 목록 보기`;
+      case "pt-BR":
+        return `Listar solicitações de pull`;
+      case "ru":
+        return `Показать список пул-реквестов`;
+      case "vi":
+        return `Liệt kê pull request`;
+      case "zh-Hans":
+        return `列出拉取请求`;
+      case "zh-Hant":
+        return `列出 pull request`;
+      case "en-XA":
+        return `[Ļîšţ þûļļ ŕéǫûéšţš ~~~~~~]`;
+      case "ar-XB":
+        return `‮List pull requests‬`;
+    }
+    return `List pull requests`;
+  }
+  function integrationsForgeListReleases() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض الإصدارات`;
+      case "de":
+        return `Releases auflisten`;
+      case "es":
+        return `Listar versiones publicadas`;
+      case "fr":
+        return `Lister les versions publiées`;
+      case "ja":
+        return `リリースを一覧表示`;
+      case "ko":
+        return `릴리스 목록 보기`;
+      case "pt-BR":
+        return `Listar versões publicadas`;
+      case "ru":
+        return `Показать список релизов`;
+      case "vi":
+        return `Liệt kê bản phát hành`;
+      case "zh-Hans":
+        return `列出发行版`;
+      case "zh-Hant":
+        return `列出發行版本`;
+      case "en-XA":
+        return `[Ļîšţ ŕéļéášéš ~~~~~]`;
+      case "ar-XB":
+        return `‮List releases‬`;
+    }
+    return `List releases`;
+  }
+  function integrationsForgeListRepositories() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض المستودعات`;
+      case "de":
+        return `Repositorys auflisten`;
+      case "es":
+        return `Listar repositorios`;
+      case "fr":
+        return `Lister les dépôts`;
+      case "ja":
+        return `リポジトリを一覧表示`;
+      case "ko":
+        return `저장소 목록 보기`;
+      case "pt-BR":
+        return `Listar repositórios`;
+      case "ru":
+        return `Показать список репозиториев`;
+      case "vi":
+        return `Liệt kê kho lưu trữ`;
+      case "zh-Hans":
+        return `列出仓库`;
+      case "zh-Hant":
+        return `列出存放庫`;
+      case "en-XA":
+        return `[Ļîšţ ŕéþöšîţöŕîéš ~~~~~~]`;
+      case "ar-XB":
+        return `‮List repositories‬`;
+    }
+    return `List repositories`;
+  }
+  function integrationsForgeListReviewComments() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة تعليقات المراجعة`;
+      case "de":
+        return `Review-Kommentare lesen`;
+      case "es":
+        return `Leer comentarios de revisión`;
+      case "fr":
+        return `Lire les commentaires de revue`;
+      case "ja":
+        return `レビューコメントを読む`;
+      case "ko":
+        return `검토 댓글 읽기`;
+      case "pt-BR":
+        return `Ler comentários de revisão`;
+      case "ru":
+        return `Прочитать комментарии ревью`;
+      case "vi":
+        return `Đọc bình luận rà soát`;
+      case "zh-Hans":
+        return `读取审查评论`;
+      case "zh-Hant":
+        return `讀取審查留言`;
+      case "en-XA":
+        return `[Ŕéáð ŕéṽîéŵ çöɱɱéñţš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Read review comments‬`;
+    }
+    return `Read review comments`;
+  }
+  function integrationsForgeListReviews() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة المراجعات`;
+      case "de":
+        return `Reviews lesen`;
+      case "es":
+        return `Leer revisiones`;
+      case "fr":
+        return `Lire les revues`;
+      case "ja":
+        return `レビューを読む`;
+      case "ko":
+        return `검토 읽기`;
+      case "pt-BR":
+        return `Ler revisões`;
+      case "ru":
+        return `Прочитать ревью`;
+      case "vi":
+        return `Đọc các lần rà soát`;
+      case "zh-Hans":
+        return `读取审查`;
+      case "zh-Hant":
+        return `讀取審查`;
+      case "en-XA":
+        return `[Ŕéáð ŕéṽîéŵš ~~~~]`;
+      case "ar-XB":
+        return `‮Read reviews‬`;
+    }
+    return `Read reviews`;
+  }
+  function integrationsForgeListRulesets() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض قواعد الفروع`;
+      case "de":
+        return `Branch-Regeln auflisten`;
+      case "es":
+        return `Listar reglas de ramas`;
+      case "fr":
+        return `Lister les règles de branche`;
+      case "ja":
+        return `ブランチのルールを一覧表示`;
+      case "ko":
+        return `분기 규칙 목록 보기`;
+      case "pt-BR":
+        return `Listar regras de branches`;
+      case "ru":
+        return `Показать правила веток`;
+      case "vi":
+        return `Liệt kê quy tắc nhánh`;
+      case "zh-Hans":
+        return `列出分支规则`;
+      case "zh-Hant":
+        return `列出分支規則`;
+      case "en-XA":
+        return `[Ļîšţ ƀŕáñçĥ ŕûļéš ~~~~~~]`;
+      case "ar-XB":
+        return `‮List branch rules‬`;
+    }
+    return `List branch rules`;
+  }
+  function integrationsForgeListRunArtifacts() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض نواتج عملية تشغيل`;
+      case "de":
+        return `Artefakte eines Laufs auflisten`;
+      case "es":
+        return `Listar los artefactos de una ejecución`;
+      case "fr":
+        return `Lister les artefacts d’une exécution`;
+      case "ja":
+        return `実行のアーティファクトを一覧表示`;
+      case "ko":
+        return `실행의 아티팩트 목록 보기`;
+      case "pt-BR":
+        return `Listar os artefatos de uma execução`;
+      case "ru":
+        return `Показать артефакты запуска`;
+      case "vi":
+        return `Liệt kê artifact của lần chạy`;
+      case "zh-Hans":
+        return `列出运行的产物`;
+      case "zh-Hant":
+        return `列出執行的成品`;
+      case "en-XA":
+        return `[Ļîšţ á ŕûñ’š áŕţîƒáçţš ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮List a run’s artifacts‬`;
+    }
+    return `List a run’s artifacts`;
+  }
+  function integrationsForgeListRunJobs() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض مهام عملية تشغيل`;
+      case "de":
+        return `Jobs eines Laufs auflisten`;
+      case "es":
+        return `Listar los trabajos de una ejecución`;
+      case "fr":
+        return `Lister les jobs d’une exécution`;
+      case "ja":
+        return `実行のジョブを一覧表示`;
+      case "ko":
+        return `실행의 작업 목록 보기`;
+      case "pt-BR":
+        return `Listar os jobs de uma execução`;
+      case "ru":
+        return `Показать задания запуска`;
+      case "vi":
+        return `Liệt kê job của lần chạy`;
+      case "zh-Hans":
+        return `列出运行的作业`;
+      case "zh-Hant":
+        return `列出執行的作業`;
+      case "en-XA":
+        return `[Ļîšţ á ŕûñ’š ĵöƀš ~~~~~~]`;
+      case "ar-XB":
+        return `‮List a run’s jobs‬`;
+    }
+    return `List a run’s jobs`;
+  }
+  function integrationsForgeListSecurityAlerts() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض تنبيهات الأمان`;
+      case "de":
+        return `Sicherheitswarnungen auflisten`;
+      case "es":
+        return `Listar alertas de seguridad`;
+      case "fr":
+        return `Lister les alertes de sécurité`;
+      case "ja":
+        return `セキュリティアラートを一覧表示`;
+      case "ko":
+        return `보안 경고 목록 보기`;
+      case "pt-BR":
+        return `Listar alertas de segurança`;
+      case "ru":
+        return `Показать предупреждения безопасности`;
+      case "vi":
+        return `Liệt kê cảnh báo bảo mật`;
+      case "zh-Hans":
+        return `列出安全警报`;
+      case "zh-Hant":
+        return `列出安全性警示`;
+      case "en-XA":
+        return `[Ļîšţ šéçûŕîţý áļéŕţš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮List security alerts‬`;
+    }
+    return `List security alerts`;
+  }
+  function integrationsForgeListTags() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض وسوم Git`;
+      case "de":
+        return `Tags auflisten`;
+      case "es":
+        return `Listar etiquetas de Git`;
+      case "fr":
+        return `Lister les tags`;
+      case "ja":
+        return `タグを一覧表示`;
+      case "ko":
+        return `태그 목록 보기`;
+      case "pt-BR":
+        return `Listar tags`;
+      case "ru":
+        return `Показать список тегов`;
+      case "vi":
+        return `Liệt kê tag`;
+      case "zh-Hans":
+        return `列出标签`;
+      case "zh-Hant":
+        return `列出 Git 標籤`;
+      case "en-XA":
+        return `[Ļîšţ ţáĝš ~~~]`;
+      case "ar-XB":
+        return `‮List tags‬`;
+    }
+    return `List tags`;
+  }
+  function integrationsForgeListTeams() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض الفرق`;
+      case "de":
+        return `Teams auflisten`;
+      case "es":
+        return `Listar equipos`;
+      case "fr":
+        return `Lister les équipes`;
+      case "ja":
+        return `チームを一覧表示`;
+      case "ko":
+        return `팀 목록 보기`;
+      case "pt-BR":
+        return `Listar equipes`;
+      case "ru":
+        return `Показать команды`;
+      case "vi":
+        return `Liệt kê nhóm làm việc`;
+      case "zh-Hans":
+        return `列出团队`;
+      case "zh-Hant":
+        return `列出團隊`;
+      case "en-XA":
+        return `[Ļîšţ ţéáɱš ~~~~]`;
+      case "ar-XB":
+        return `‮List teams‬`;
+    }
+    return `List teams`;
+  }
+  function integrationsForgeListTodos() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض المهام المطلوبة`;
+      case "de":
+        return `To-dos auflisten`;
+      case "es":
+        return `Listar pendientes`;
+      case "fr":
+        return `Lister les tâches à faire`;
+      case "ja":
+        return `To-Do を一覧表示`;
+      case "ko":
+        return `할 일 목록 보기`;
+      case "pt-BR":
+        return `Listar pendências`;
+      case "ru":
+        return `Показать список дел`;
+      case "vi":
+        return `Liệt kê việc cần làm`;
+      case "zh-Hans":
+        return `列出待办事项`;
+      case "zh-Hant":
+        return `列出待辦事項`;
+      case "en-XA":
+        return `[Ļîšţ ţö-ðö îţéɱš ~~~~~~]`;
+      case "ar-XB":
+        return `‮List to-do items‬`;
+    }
+    return `List to-do items`;
+  }
+  function integrationsForgeListVariableNames() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض أسماء المتغيرات`;
+      case "de":
+        return `Variablennamen auflisten`;
+      case "es":
+        return `Listar nombres de variables`;
+      case "fr":
+        return `Lister les noms des variables`;
+      case "ja":
+        return `変数名を一覧表示`;
+      case "ko":
+        return `변수 이름 목록 보기`;
+      case "pt-BR":
+        return `Listar nomes de variáveis`;
+      case "ru":
+        return `Показать имена переменных`;
+      case "vi":
+        return `Liệt kê tên biến`;
+      case "zh-Hans":
+        return `列出变量名称`;
+      case "zh-Hant":
+        return `列出變數名稱`;
+      case "en-XA":
+        return `[Ļîšţ ṽáŕîáƀļé ñáɱéš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮List variable names‬`;
+    }
+    return `List variable names`;
+  }
+  function integrationsForgeListWebhooks() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض خطافات الويب`;
+      case "de":
+        return `Webhooks auflisten`;
+      case "es":
+        return `Listar webhooks`;
+      case "fr":
+        return `Lister les webhooks`;
+      case "ja":
+        return `Webhook を一覧表示`;
+      case "ko":
+        return `웹훅 목록 보기`;
+      case "pt-BR":
+        return `Listar webhooks`;
+      case "ru":
+        return `Показать вебхуки`;
+      case "vi":
+        return `Liệt kê webhook`;
+      case "zh-Hans":
+        return `列出 Webhook`;
+      case "zh-Hant":
+        return `列出 Webhook`;
+      case "en-XA":
+        return `[Ļîšţ ŵéƀĥööķš ~~~~~]`;
+      case "ar-XB":
+        return `‮List webhooks‬`;
+    }
+    return `List webhooks`;
+  }
+  function integrationsForgeListWorkflowRuns() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض عمليات تشغيل مسارات العمل`;
+      case "de":
+        return `Workflow-Läufe auflisten`;
+      case "es":
+        return `Listar ejecuciones de flujos de trabajo`;
+      case "fr":
+        return `Lister les exécutions de workflows`;
+      case "ja":
+        return `ワークフローの実行を一覧表示`;
+      case "ko":
+        return `워크플로 실행 목록 보기`;
+      case "pt-BR":
+        return `Listar execuções de fluxos de trabalho`;
+      case "ru":
+        return `Показать запуски рабочих процессов`;
+      case "vi":
+        return `Liệt kê lần chạy workflow`;
+      case "zh-Hans":
+        return `列出工作流运行`;
+      case "zh-Hant":
+        return `列出工作流程執行`;
+      case "en-XA":
+        return `[Ļîšţ ŵöŕķƒļöŵ ŕûñš ~~~~~~]`;
+      case "ar-XB":
+        return `‮List workflow runs‬`;
+    }
+    return `List workflow runs`;
+  }
+  function integrationsForgeListWorkflows() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض مسارات العمل`;
+      case "de":
+        return `Workflows auflisten`;
+      case "es":
+        return `Listar flujos de trabajo`;
+      case "fr":
+        return `Lister les workflows`;
+      case "ja":
+        return `ワークフローを一覧表示`;
+      case "ko":
+        return `워크플로 목록 보기`;
+      case "pt-BR":
+        return `Listar fluxos de trabalho`;
+      case "ru":
+        return `Показать список рабочих процессов`;
+      case "vi":
+        return `Liệt kê workflow`;
+      case "zh-Hans":
+        return `列出工作流`;
+      case "zh-Hant":
+        return `列出工作流程`;
+      case "en-XA":
+        return `[Ļîšţ ŵöŕķƒļöŵš ~~~~~]`;
+      case "ar-XB":
+        return `‮List workflows‬`;
+    }
+    return `List workflows`;
+  }
+  function integrationsForgeListWorkspaces() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض مساحات العمل`;
+      case "de":
+        return `Arbeitsbereiche auflisten`;
+      case "es":
+        return `Listar espacios de trabajo`;
+      case "fr":
+        return `Lister les espaces de travail`;
+      case "ja":
+        return `ワークスペースを一覧表示`;
+      case "ko":
+        return `작업 공간 목록 보기`;
+      case "pt-BR":
+        return `Listar espaços de trabalho`;
+      case "ru":
+        return `Показать рабочие пространства`;
+      case "vi":
+        return `Liệt kê không gian làm việc`;
+      case "zh-Hans":
+        return `列出工作区`;
+      case "zh-Hant":
+        return `列出工作區`;
+      case "en-XA":
+        return `[Ļîšţ ŵöŕķšþáçéš ~~~~~]`;
+      case "ar-XB":
+        return `‮List workspaces‬`;
+    }
+    return `List workspaces`;
+  }
+  function integrationsForgeMarkNotificationsRead() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تمييز الإشعارات كمقروءة`;
+      case "de":
+        return `Benachrichtigungen als gelesen markieren`;
+      case "es":
+        return `Marcar notificaciones como leídas`;
+      case "fr":
+        return `Marquer les notifications comme lues`;
+      case "ja":
+        return `通知を既読にする`;
+      case "ko":
+        return `알림을 읽음으로 표시`;
+      case "pt-BR":
+        return `Marcar notificações como lidas`;
+      case "ru":
+        return `Отметить уведомления прочитанными`;
+      case "vi":
+        return `Đánh dấu thông báo đã đọc`;
+      case "zh-Hans":
+        return `将通知标为已读`;
+      case "zh-Hant":
+        return `將通知標為已讀`;
+      case "en-XA":
+        return `[Ṁáŕķ ñöţîƒîçáţîöñš áš ŕéáð ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Mark notifications as read‬`;
+    }
+    return `Mark notifications as read`;
+  }
+  function integrationsForgeMarkTodoDone() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تمييز مهمة مطلوبة كمنجزة`;
+      case "de":
+        return `Ein To-do als erledigt markieren`;
+      case "es":
+        return `Marcar un pendiente como hecho`;
+      case "fr":
+        return `Marquer une tâche à faire comme terminée`;
+      case "ja":
+        return `To-Do を完了にする`;
+      case "ko":
+        return `할 일을 완료로 표시`;
+      case "pt-BR":
+        return `Marcar uma pendência como concluída`;
+      case "ru":
+        return `Отметить дело выполненным`;
+      case "vi":
+        return `Đánh dấu việc cần làm đã xong`;
+      case "zh-Hans":
+        return `将待办事项标为完成`;
+      case "zh-Hant":
+        return `將待辦事項標為完成`;
+      case "en-XA":
+        return `[Ṁáŕķ á ţö-ðö îţéɱ áš ðöñé ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Mark a to-do item as done‬`;
+    }
+    return `Mark a to-do item as done`;
+  }
+  function integrationsForgeOtherChange() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أي تغيير آخر`;
+      case "de":
+        return `Alles andere ändern`;
+      case "es":
+        return `Cualquier otro cambio`;
+      case "fr":
+        return `Toute autre modification`;
+      case "ja":
+        return `その他の変更`;
+      case "ko":
+        return `그 밖의 모든 변경`;
+      case "pt-BR":
+        return `Qualquer outra alteração`;
+      case "ru":
+        return `Любое другое изменение`;
+      case "vi":
+        return `Mọi thay đổi khác`;
+      case "zh-Hans":
+        return `任何其他更改`;
+      case "zh-Hant":
+        return `任何其他變更`;
+      case "en-XA":
+        return `[Åñý öţĥéŕ çĥáñĝé ~~~~~~]`;
+      case "ar-XB":
+        return `‮Any other change‬`;
+    }
+    return `Any other change`;
+  }
+  function integrationsForgeOtherDelete() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أي حذف آخر`;
+      case "de":
+        return `Alles andere entfernen`;
+      case "es":
+        return `Cualquier otra eliminación`;
+      case "fr":
+        return `Toute autre suppression`;
+      case "ja":
+        return `その他の削除`;
+      case "ko":
+        return `그 밖의 모든 삭제`;
+      case "pt-BR":
+        return `Qualquer outra exclusão`;
+      case "ru":
+        return `Любое другое удаление`;
+      case "vi":
+        return `Mọi thao tác xóa khác`;
+      case "zh-Hans":
+        return `任何其他删除`;
+      case "zh-Hant":
+        return `任何其他刪除`;
+      case "en-XA":
+        return `[Åñý öţĥéŕ ŕéɱöṽáļ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Any other removal‬`;
+    }
+    return `Any other removal`;
+  }
+  function integrationsForgeOtherRead() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أي قراءة أخرى`;
+      case "de":
+        return `Alles andere lesen`;
+      case "es":
+        return `Cualquier otra lectura`;
+      case "fr":
+        return `Toute autre lecture`;
+      case "ja":
+        return `その他の読み取り`;
+      case "ko":
+        return `그 밖의 모든 읽기`;
+      case "pt-BR":
+        return `Qualquer outra leitura`;
+      case "ru":
+        return `Любое другое чтение`;
+      case "vi":
+        return `Mọi thao tác đọc khác`;
+      case "zh-Hans":
+        return `任何其他读取`;
+      case "zh-Hant":
+        return `任何其他讀取`;
+      case "en-XA":
+        return `[Åñý öţĥéŕ ŕéáð ~~~~~]`;
+      case "ar-XB":
+        return `‮Any other read‬`;
+    }
+    return `Any other read`;
+  }
+  function integrationsForgePublishRelease() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نشر إصدار`;
+      case "de":
+        return `Ein Release veröffentlichen`;
+      case "es":
+        return `Publicar una versión`;
+      case "fr":
+        return `Publier une version`;
+      case "ja":
+        return `リリースを公開`;
+      case "ko":
+        return `릴리스 게시`;
+      case "pt-BR":
+        return `Publicar uma versão`;
+      case "ru":
+        return `Опубликовать релиз`;
+      case "vi":
+        return `Công bố bản phát hành`;
+      case "zh-Hans":
+        return `发布发行版`;
+      case "zh-Hant":
+        return `發布發行版本`;
+      case "en-XA":
+        return `[Þûƀļîšĥ á ŕéļéášé ~~~~~~]`;
+      case "ar-XB":
+        return `‮Publish a release‬`;
+    }
+    return `Publish a release`;
+  }
+  function integrationsForgeReadFile() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة ملف`;
+      case "de":
+        return `Eine Datei lesen`;
+      case "es":
+        return `Leer un archivo`;
+      case "fr":
+        return `Lire un fichier`;
+      case "ja":
+        return `ファイルを読む`;
+      case "ko":
+        return `파일 읽기`;
+      case "pt-BR":
+        return `Ler um arquivo`;
+      case "ru":
+        return `Прочитать файл`;
+      case "vi":
+        return `Đọc một tệp`;
+      case "zh-Hans":
+        return `读取文件`;
+      case "zh-Hant":
+        return `讀取檔案`;
+      case "en-XA":
+        return `[Ŕéáð á ƒîļé ~~~~]`;
+      case "ar-XB":
+        return `‮Read a file‬`;
+    }
+    return `Read a file`;
+  }
+  function integrationsForgeRemoveIssueLabel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إزالة تسمية من بلاغ`;
+      case "de":
+        return `Ein Label von einem Issue entfernen`;
+      case "es":
+        return `Quitar una etiqueta de una incidencia`;
+      case "fr":
+        return `Retirer une étiquette d’un ticket`;
+      case "ja":
+        return `Issue からラベルを外す`;
+      case "ko":
+        return `이슈에서 레이블 제거`;
+      case "pt-BR":
+        return `Remover uma etiqueta de uma issue`;
+      case "ru":
+        return `Убрать метку с issue`;
+      case "vi":
+        return `Gỡ nhãn khỏi vấn đề`;
+      case "zh-Hans":
+        return `从议题移除标记`;
+      case "zh-Hant":
+        return `從議題移除標籤`;
+      case "en-XA":
+        return `[Ŕéɱöṽé á ļáƀéļ ƒŕöɱ áñ îššûé ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Remove a label from an issue‬`;
+    }
+    return `Remove a label from an issue`;
+  }
+  function integrationsForgeReopenIssue() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إعادة فتح بلاغ`;
+      case "de":
+        return `Ein Issue wieder öffnen`;
+      case "es":
+        return `Reabrir una incidencia`;
+      case "fr":
+        return `Rouvrir un ticket`;
+      case "ja":
+        return `Issue を再オープン`;
+      case "ko":
+        return `이슈 다시 열기`;
+      case "pt-BR":
+        return `Reabrir uma issue`;
+      case "ru":
+        return `Открыть issue заново`;
+      case "vi":
+        return `Mở lại vấn đề`;
+      case "zh-Hans":
+        return `重新打开议题`;
+      case "zh-Hant":
+        return `重新開啟議題`;
+      case "en-XA":
+        return `[Ŕéöþéñ áñ îššûé ~~~~~]`;
+      case "ar-XB":
+        return `‮Reopen an issue‬`;
+    }
+    return `Reopen an issue`;
+  }
+  function integrationsForgeReplyToComment() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الرد على تعليق`;
+      case "de":
+        return `Auf einen Kommentar antworten`;
+      case "es":
+        return `Responder a un comentario`;
+      case "fr":
+        return `Répondre à un commentaire`;
+      case "ja":
+        return `コメントに返信`;
+      case "ko":
+        return `댓글에 답글 달기`;
+      case "pt-BR":
+        return `Responder a um comentário`;
+      case "ru":
+        return `Ответить на комментарий`;
+      case "vi":
+        return `Trả lời bình luận`;
+      case "zh-Hans":
+        return `回复评论`;
+      case "zh-Hant":
+        return `回覆留言`;
+      case "en-XA":
+        return `[Ŕéþļý ţö á çöɱɱéñţ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Reply to a comment‬`;
+    }
+    return `Reply to a comment`;
+  }
+  function integrationsForgeReplyToDiscussion() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الرد في نقاش`;
+      case "de":
+        return `Auf eine Diskussion antworten`;
+      case "es":
+        return `Responder en un debate`;
+      case "fr":
+        return `Répondre à une discussion`;
+      case "ja":
+        return `ディスカッションに返信`;
+      case "ko":
+        return `토론에 답글 달기`;
+      case "pt-BR":
+        return `Responder a uma discussão`;
+      case "ru":
+        return `Ответить в обсуждении`;
+      case "vi":
+        return `Trả lời thảo luận`;
+      case "zh-Hans":
+        return `回复讨论`;
+      case "zh-Hant":
+        return `回覆討論`;
+      case "en-XA":
+        return `[Ŕéþļý ţö á ðîšçûššîöñ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Reply to a discussion‬`;
+    }
+    return `Reply to a discussion`;
+  }
+  function integrationsForgeReplyToReviewComment() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الرد على تعليق مراجعة`;
+      case "de":
+        return `Auf einen Review-Kommentar antworten`;
+      case "es":
+        return `Responder a un comentario de revisión`;
+      case "fr":
+        return `Répondre à un commentaire de revue`;
+      case "ja":
+        return `レビューコメントに返信`;
+      case "ko":
+        return `검토 댓글에 답글 달기`;
+      case "pt-BR":
+        return `Responder a um comentário de revisão`;
+      case "ru":
+        return `Ответить на комментарий ревью`;
+      case "vi":
+        return `Trả lời bình luận rà soát`;
+      case "zh-Hans":
+        return `回复审查评论`;
+      case "zh-Hant":
+        return `回覆審查留言`;
+      case "en-XA":
+        return `[Ŕéþļý ţö á ŕéṽîéŵ çöɱɱéñţ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Reply to a review comment‬`;
+    }
+    return `Reply to a review comment`;
+  }
+  function integrationsForgeRequestChanges() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `طلب تغييرات`;
+      case "de":
+        return `Änderungen anfordern`;
+      case "es":
+        return `Pedir cambios`;
+      case "fr":
+        return `Demander des modifications`;
+      case "ja":
+        return `変更を依頼`;
+      case "ko":
+        return `변경 요청`;
+      case "pt-BR":
+        return `Pedir alterações`;
+      case "ru":
+        return `Запросить изменения`;
+      case "vi":
+        return `Yêu cầu thay đổi`;
+      case "zh-Hans":
+        return `请求更改`;
+      case "zh-Hant":
+        return `要求變更`;
+      case "en-XA":
+        return `[Ŕéǫûéšţ çĥáñĝéš ~~~~~]`;
+      case "ar-XB":
+        return `‮Request changes‬`;
+    }
+    return `Request changes`;
+  }
+  function integrationsForgeRequestReviewers() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `طلب مراجعة`;
+      case "de":
+        return `Um ein Review bitten`;
+      case "es":
+        return `Pedir una revisión`;
+      case "fr":
+        return `Demander une revue`;
+      case "ja":
+        return `レビューを依頼`;
+      case "ko":
+        return `검토 요청`;
+      case "pt-BR":
+        return `Pedir uma revisão`;
+      case "ru":
+        return `Запросить ревью`;
+      case "vi":
+        return `Yêu cầu rà soát`;
+      case "zh-Hans":
+        return `请求审查`;
+      case "zh-Hant":
+        return `請求審查`;
+      case "en-XA":
+        return `[Åšķ ƒöŕ á ŕéṽîéŵ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Ask for a review‬`;
+    }
+    return `Ask for a review`;
+  }
+  function integrationsForgeRerunWorkflow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إعادة تشغيل مسار عمل`;
+      case "de":
+        return `Einen Workflow erneut ausführen`;
+      case "es":
+        return `Volver a ejecutar un flujo de trabajo`;
+      case "fr":
+        return `Relancer un workflow`;
+      case "ja":
+        return `ワークフローを再実行`;
+      case "ko":
+        return `워크플로 다시 실행`;
+      case "pt-BR":
+        return `Executar um fluxo de trabalho de novo`;
+      case "ru":
+        return `Запустить рабочий процесс снова`;
+      case "vi":
+        return `Chạy lại workflow`;
+      case "zh-Hans":
+        return `重新运行工作流`;
+      case "zh-Hant":
+        return `重新執行工作流程`;
+      case "en-XA":
+        return `[Ŕûñ á ŵöŕķƒļöŵ áĝáîñ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Run a workflow again‬`;
+    }
+    return `Run a workflow again`;
+  }
+  function integrationsForgeResolveDiscussion() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تمييز نقاش كمحلول`;
+      case "de":
+        return `Eine Diskussion als geklärt markieren`;
+      case "es":
+        return `Marcar un debate como resuelto`;
+      case "fr":
+        return `Résoudre une discussion`;
+      case "ja":
+        return `ディスカッションを解決済みにする`;
+      case "ko":
+        return `토론 해결됨으로 표시`;
+      case "pt-BR":
+        return `Resolver uma discussão`;
+      case "ru":
+        return `Отметить обсуждение решённым`;
+      case "vi":
+        return `Đánh dấu thảo luận đã giải quyết`;
+      case "zh-Hans":
+        return `将讨论标为已解决`;
+      case "zh-Hant":
+        return `將討論標為已解決`;
+      case "en-XA":
+        return `[Ŕéšöļṽé á ðîšçûššîöñ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Resolve a discussion‬`;
+    }
+    return `Resolve a discussion`;
+  }
+  function integrationsForgeRetryJob() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إعادة تشغيل مهمة`;
+      case "de":
+        return `Einen Job erneut ausführen`;
+      case "es":
+        return `Volver a ejecutar un trabajo`;
+      case "fr":
+        return `Relancer un job`;
+      case "ja":
+        return `ジョブを再実行`;
+      case "ko":
+        return `작업 다시 실행`;
+      case "pt-BR":
+        return `Executar um job de novo`;
+      case "ru":
+        return `Запустить задание снова`;
+      case "vi":
+        return `Chạy lại job`;
+      case "zh-Hans":
+        return `重新运行作业`;
+      case "zh-Hant":
+        return `重新執行作業`;
+      case "en-XA":
+        return `[Ŕûñ á ĵöƀ áĝáîñ ~~~~~]`;
+      case "ar-XB":
+        return `‮Run a job again‬`;
+    }
+    return `Run a job again`;
+  }
+  function integrationsForgeRetryPipeline() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إعادة تشغيل مسار متتابع`;
+      case "de":
+        return `Eine Pipeline erneut ausführen`;
+      case "es":
+        return `Volver a ejecutar un pipeline`;
+      case "fr":
+        return `Relancer un pipeline`;
+      case "ja":
+        return `パイプラインを再実行`;
+      case "ko":
+        return `파이프라인 다시 실행`;
+      case "pt-BR":
+        return `Executar um pipeline de novo`;
+      case "ru":
+        return `Запустить пайплайн снова`;
+      case "vi":
+        return `Chạy lại pipeline`;
+      case "zh-Hans":
+        return `重新运行流水线`;
+      case "zh-Hant":
+        return `重新執行管線`;
+      case "en-XA":
+        return `[Ŕûñ á þîþéļîñé áĝáîñ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Run a pipeline again‬`;
+    }
+    return `Run a pipeline again`;
+  }
+  function integrationsForgeSearchIssues() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `البحث في البلاغات`;
+      case "de":
+        return `Issues durchsuchen`;
+      case "es":
+        return `Buscar incidencias`;
+      case "fr":
+        return `Rechercher des tickets`;
+      case "ja":
+        return `Issue を検索`;
+      case "ko":
+        return `이슈 검색`;
+      case "pt-BR":
+        return `Buscar issues`;
+      case "ru":
+        return `Искать issues`;
+      case "vi":
+        return `Tìm vấn đề`;
+      case "zh-Hans":
+        return `搜索议题`;
+      case "zh-Hant":
+        return `搜尋議題`;
+      case "en-XA":
+        return `[Šéáŕçĥ îššûéš ~~~~~]`;
+      case "ar-XB":
+        return `‮Search issues‬`;
+    }
+    return `Search issues`;
+  }
+  function integrationsForgeSearchProjects() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `البحث في المشاريع`;
+      case "de":
+        return `Projekte durchsuchen`;
+      case "es":
+        return `Buscar proyectos`;
+      case "fr":
+        return `Rechercher des projets`;
+      case "ja":
+        return `プロジェクトを検索`;
+      case "ko":
+        return `프로젝트 검색`;
+      case "pt-BR":
+        return `Buscar projetos`;
+      case "ru":
+        return `Искать проекты`;
+      case "vi":
+        return `Tìm dự án`;
+      case "zh-Hans":
+        return `搜索项目`;
+      case "zh-Hant":
+        return `搜尋專案`;
+      case "en-XA":
+        return `[Šéáŕçĥ þŕöĵéçţš ~~~~~]`;
+      case "ar-XB":
+        return `‮Search projects‬`;
+    }
+    return `Search projects`;
+  }
+  function integrationsForgeSearchRepositories() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `البحث في المستودعات`;
+      case "de":
+        return `Repositorys durchsuchen`;
+      case "es":
+        return `Buscar repositorios`;
+      case "fr":
+        return `Rechercher des dépôts`;
+      case "ja":
+        return `リポジトリを検索`;
+      case "ko":
+        return `저장소 검색`;
+      case "pt-BR":
+        return `Buscar repositórios`;
+      case "ru":
+        return `Искать репозитории`;
+      case "vi":
+        return `Tìm kho lưu trữ`;
+      case "zh-Hans":
+        return `搜索仓库`;
+      case "zh-Hant":
+        return `搜尋存放庫`;
+      case "en-XA":
+        return `[Šéáŕçĥ ŕéþöšîţöŕîéš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Search repositories‬`;
+    }
+    return `Search repositories`;
+  }
+  function integrationsForgeSetActionsVariable() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعيين متغير Actions`;
+      case "de":
+        return `Eine Actions-Variable festlegen`;
+      case "es":
+        return `Definir una variable de Actions`;
+      case "fr":
+        return `Définir une variable Actions`;
+      case "ja":
+        return `Actions の変数を設定`;
+      case "ko":
+        return `Actions 변수 설정`;
+      case "pt-BR":
+        return `Definir uma variável do Actions`;
+      case "ru":
+        return `Задать переменную Actions`;
+      case "vi":
+        return `Đặt biến Actions`;
+      case "zh-Hans":
+        return `设置 Actions 变量`;
+      case "zh-Hant":
+        return `設定 Actions 變數`;
+      case "en-XA":
+        return `[Šéţ áñ Åçţîöñš ṽáŕîáƀļé ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Set an Actions variable‬`;
+    }
+    return `Set an Actions variable`;
+  }
+  function integrationsForgeSetVariable() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعيين متغير`;
+      case "de":
+        return `Eine Variable festlegen`;
+      case "es":
+        return `Definir una variable`;
+      case "fr":
+        return `Définir une variable`;
+      case "ja":
+        return `変数を設定`;
+      case "ko":
+        return `변수 설정`;
+      case "pt-BR":
+        return `Definir uma variável`;
+      case "ru":
+        return `Задать переменную`;
+      case "vi":
+        return `Đặt biến`;
+      case "zh-Hans":
+        return `设置变量`;
+      case "zh-Hant":
+        return `設定變數`;
+      case "en-XA":
+        return `[Šéţ á ṽáŕîáƀļé ~~~~~]`;
+      case "ar-XB":
+        return `‮Set a variable‬`;
+    }
+    return `Set a variable`;
+  }
   function integrationsForgeSignedIn(input2) {
     const name = input2.name;
     switch (currentLanguage()) {
@@ -80817,6 +85033,285 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Signed in to ‬${name}‮.‬`;
     }
     return `Signed in to ${name}.`;
+  }
+  function integrationsForgeStartManualJob() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بدء مهمة يدوية`;
+      case "de":
+        return `Einen manuellen Job starten`;
+      case "es":
+        return `Iniciar un trabajo manual`;
+      case "fr":
+        return `Démarrer un job manuel`;
+      case "ja":
+        return `手動ジョブを開始`;
+      case "ko":
+        return `수동 작업 시작`;
+      case "pt-BR":
+        return `Iniciar um job manual`;
+      case "ru":
+        return `Запустить ручное задание`;
+      case "vi":
+        return `Bắt đầu job thủ công`;
+      case "zh-Hans":
+        return `启动手动作业`;
+      case "zh-Hant":
+        return `啟動手動作業`;
+      case "en-XA":
+        return `[Šţáŕţ á ɱáñûáļ ĵöƀ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Start a manual job‬`;
+    }
+    return `Start a manual job`;
+  }
+  function integrationsForgeStartPipeline() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بدء مسار متتابع`;
+      case "de":
+        return `Eine Pipeline starten`;
+      case "es":
+        return `Iniciar un pipeline`;
+      case "fr":
+        return `Démarrer un pipeline`;
+      case "ja":
+        return `パイプラインを開始`;
+      case "ko":
+        return `파이프라인 시작`;
+      case "pt-BR":
+        return `Iniciar um pipeline`;
+      case "ru":
+        return `Запустить пайплайн`;
+      case "vi":
+        return `Bắt đầu pipeline`;
+      case "zh-Hans":
+        return `启动流水线`;
+      case "zh-Hant":
+        return `啟動管線`;
+      case "en-XA":
+        return `[Šţáŕţ á þîþéļîñé ~~~~~~]`;
+      case "ar-XB":
+        return `‮Start a pipeline‬`;
+    }
+    return `Start a pipeline`;
+  }
+  function integrationsForgeStartWorkflow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بدء مسار عمل`;
+      case "de":
+        return `Einen Workflow starten`;
+      case "es":
+        return `Iniciar un flujo de trabajo`;
+      case "fr":
+        return `Démarrer un workflow`;
+      case "ja":
+        return `ワークフローを開始`;
+      case "ko":
+        return `워크플로 시작`;
+      case "pt-BR":
+        return `Iniciar um fluxo de trabalho`;
+      case "ru":
+        return `Запустить рабочий процесс`;
+      case "vi":
+        return `Bắt đầu workflow`;
+      case "zh-Hans":
+        return `启动工作流`;
+      case "zh-Hant":
+        return `啟動工作流程`;
+      case "en-XA":
+        return `[Šţáŕţ á ŵöŕķƒļöŵ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Start a workflow‬`;
+    }
+    return `Start a workflow`;
+  }
+  function integrationsForgeStopPipeline() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إيقاف مسار متتابع`;
+      case "de":
+        return `Eine Pipeline stoppen`;
+      case "es":
+        return `Detener un pipeline`;
+      case "fr":
+        return `Arrêter un pipeline`;
+      case "ja":
+        return `パイプラインを停止`;
+      case "ko":
+        return `파이프라인 중지`;
+      case "pt-BR":
+        return `Parar um pipeline`;
+      case "ru":
+        return `Остановить пайплайн`;
+      case "vi":
+        return `Dừng pipeline`;
+      case "zh-Hans":
+        return `停止流水线`;
+      case "zh-Hant":
+        return `停止管線`;
+      case "en-XA":
+        return `[Šţöþ á þîþéļîñé ~~~~~]`;
+      case "ar-XB":
+        return `‮Stop a pipeline‬`;
+    }
+    return `Stop a pipeline`;
+  }
+  function integrationsForgeSubmitReview() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إرسال مراجعة`;
+      case "de":
+        return `Ein Review abgeben`;
+      case "es":
+        return `Enviar una revisión`;
+      case "fr":
+        return `Envoyer une revue`;
+      case "ja":
+        return `レビューを送信`;
+      case "ko":
+        return `검토 제출`;
+      case "pt-BR":
+        return `Enviar uma revisão`;
+      case "ru":
+        return `Отправить ревью`;
+      case "vi":
+        return `Gửi rà soát`;
+      case "zh-Hans":
+        return `提交审查`;
+      case "zh-Hant":
+        return `提交審查`;
+      case "en-XA":
+        return `[Šûƀɱîţ á ŕéṽîéŵ ~~~~~]`;
+      case "ar-XB":
+        return `‮Submit a review‬`;
+    }
+    return `Submit a review`;
+  }
+  function integrationsForgeUpdateBranch() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نقل فرع أو إعادة تسميته`;
+      case "de":
+        return `Einen Branch verschieben oder umbenennen`;
+      case "es":
+        return `Mover o renombrar una rama`;
+      case "fr":
+        return `Déplacer ou renommer une branche`;
+      case "ja":
+        return `ブランチを移動または名前変更`;
+      case "ko":
+        return `분기 이동 또는 이름 변경`;
+      case "pt-BR":
+        return `Mover ou renomear um branch`;
+      case "ru":
+        return `Переместить или переименовать ветку`;
+      case "vi":
+        return `Di chuyển hoặc đổi tên nhánh`;
+      case "zh-Hans":
+        return `移动或重命名分支`;
+      case "zh-Hant":
+        return `移動或重新命名分支`;
+      case "en-XA":
+        return `[Ṁöṽé öŕ ŕéñáɱé á ƀŕáñçĥ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Move or rename a branch‬`;
+    }
+    return `Move or rename a branch`;
+  }
+  function integrationsForgeUpdateProjectSettings() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغيير إعدادات المشروع`;
+      case "de":
+        return `Projekteinstellungen ändern`;
+      case "es":
+        return `Cambiar los ajustes del proyecto`;
+      case "fr":
+        return `Modifier les réglages du projet`;
+      case "ja":
+        return `プロジェクトの設定を変更`;
+      case "ko":
+        return `프로젝트 설정 변경`;
+      case "pt-BR":
+        return `Alterar os ajustes do projeto`;
+      case "ru":
+        return `Изменить настройки проекта`;
+      case "vi":
+        return `Thay đổi cài đặt dự án`;
+      case "zh-Hans":
+        return `更改项目设置`;
+      case "zh-Hant":
+        return `變更專案設定`;
+      case "en-XA":
+        return `[Çĥáñĝé þŕöĵéçţ šéţţîñĝš ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Change project settings‬`;
+    }
+    return `Change project settings`;
+  }
+  function integrationsForgeUpdateRepositorySettings() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغيير إعدادات المستودع`;
+      case "de":
+        return `Repository-Einstellungen ändern`;
+      case "es":
+        return `Cambiar los ajustes del repositorio`;
+      case "fr":
+        return `Modifier les réglages du dépôt`;
+      case "ja":
+        return `リポジトリの設定を変更`;
+      case "ko":
+        return `저장소 설정 변경`;
+      case "pt-BR":
+        return `Alterar os ajustes do repositório`;
+      case "ru":
+        return `Изменить настройки репозитория`;
+      case "vi":
+        return `Thay đổi cài đặt kho lưu trữ`;
+      case "zh-Hans":
+        return `更改仓库设置`;
+      case "zh-Hant":
+        return `變更存放庫設定`;
+      case "en-XA":
+        return `[Çĥáñĝé ŕéþöšîţöŕý šéţţîñĝš ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Change repository settings‬`;
+    }
+    return `Change repository settings`;
+  }
+  function integrationsForgeUploadDownload() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `رفع ملف إلى التنزيلات`;
+      case "de":
+        return `Einen Download hochladen`;
+      case "es":
+        return `Subir una descarga`;
+      case "fr":
+        return `Déposer un téléchargement`;
+      case "ja":
+        return `ダウンロードをアップロード`;
+      case "ko":
+        return `다운로드 파일 올리기`;
+      case "pt-BR":
+        return `Enviar um download`;
+      case "ru":
+        return `Добавить файл в загрузки`;
+      case "vi":
+        return `Tải tệp lên mục tải xuống`;
+      case "zh-Hans":
+        return `上传下载文件`;
+      case "zh-Hant":
+        return `上傳下載項目`;
+      case "en-XA":
+        return `[Ûþļöáð á ðöŵñļöáð ~~~~~~]`;
+      case "ar-XB":
+        return `‮Upload a download‬`;
+    }
+    return `Upload a download`;
   }
   function integrationsGoogleActionAddTab() {
     switch (currentLanguage()) {
@@ -90165,69 +94660,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Work or school (Microsoft 365)`;
   }
-  function integrationsPlaceChanges(input2) {
+  function integrationsPlaceInProject(input2) {
     const project = input2.project;
     switch (currentLanguage()) {
       case "ar":
-        return `أي إضافة أو تغيير في ${project}`;
+        return `هذا الإجراء في ${project}`;
       case "de":
-        return `Jedes Hinzufügen oder Ändern in ${project}`;
+        return `Diese Aktion in ${project}`;
       case "es":
-        return `Cualquier adición o cambio en ${project}`;
+        return `Esta acción en ${project}`;
       case "fr":
-        return `Tout ajout ou toute modification dans ${project}`;
+        return `Cette action dans ${project}`;
       case "ja":
-        return `${project} 内の追加や変更すべて`;
+        return `${project} でのこの操作`;
       case "ko":
-        return `${project}의 모든 추가 또는 변경`;
+        return `${project}에서의 이 동작`;
       case "pt-BR":
-        return `Qualquer adição ou alteração em ${project}`;
+        return `Esta ação em ${project}`;
       case "ru":
-        return `Любое добавление или изменение в проекте ${project}`;
+        return `Это действие в проекте ${project}`;
       case "vi":
-        return `Mọi thao tác thêm hoặc thay đổi trong ${project}`;
+        return `Thao tác này trong ${project}`;
       case "zh-Hans":
-        return `${project} 中的任何添加或更改`;
+        return `${project} 中的此操作`;
       case "zh-Hant":
-        return `${project} 中的任何新增或變更`;
+        return `${project} 中的此動作`;
       case "en-XA":
-        return `[Åñý áðð öŕ çĥáñĝé îñ ${project} ~~~~~~~]`;
+        return `[Ţĥîš áçţîöñ îñ ${project} ~~~~~]`;
       case "ar-XB":
-        return `‮Any add or change in ‬${project}`;
+        return `‮This action in ‬${project}`;
     }
-    return `Any add or change in ${project}`;
-  }
-  function integrationsPlaceRemovals(input2) {
-    const project = input2.project;
-    switch (currentLanguage()) {
-      case "ar":
-        return `أي حذف في ${project}`;
-      case "de":
-        return `Jedes Entfernen in ${project}`;
-      case "es":
-        return `Cualquier eliminación en ${project}`;
-      case "fr":
-        return `Toute suppression dans ${project}`;
-      case "ja":
-        return `${project} 内の削除すべて`;
-      case "ko":
-        return `${project}의 모든 삭제`;
-      case "pt-BR":
-        return `Qualquer remoção em ${project}`;
-      case "ru":
-        return `Любое удаление в проекте ${project}`;
-      case "vi":
-        return `Mọi thao tác xóa trong ${project}`;
-      case "zh-Hans":
-        return `${project} 中的任何删除`;
-      case "zh-Hant":
-        return `${project} 中的任何刪除`;
-      case "en-XA":
-        return `[Åñý ŕéɱöṽáļ îñ ${project} ~~~~~]`;
-      case "ar-XB":
-        return `‮Any removal in ‬${project}`;
-    }
-    return `Any removal in ${project}`;
+    return `This action in ${project}`;
   }
   function integrationsRentmanActionReport() {
     switch (currentLanguage()) {
@@ -237004,16 +241467,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsAskRemove,
     integrationsAskRemoveProject,
     integrationsAskRequest,
-    integrationsAskStillChanges,
     integrationsAskStillElse,
-    integrationsAskStillRemovals,
     integrationsAskStillScreened,
     integrationsAskTask,
-    integrationsAskTaskChanges,
     integrationsAskTaskExact,
     integrationsAskTaskFor,
+    integrationsAskTaskInProject,
     integrationsAskTaskProject,
-    integrationsAskTaskRemovals,
     integrationsAskTaskWhole,
     integrationsAskWhole,
     integrationsAsksAlwaysHereLine,
@@ -237174,7 +241634,155 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsEboekhoudenToken,
     integrationsEboekhoudenTokenHint,
     integrationsEboekhoudenTokenPlaceholder,
+    integrationsForgeAddIssueLabels,
+    integrationsForgeApproveMergeRequest,
+    integrationsForgeApprovePullRequest,
+    integrationsForgeAssignIssue,
+    integrationsForgeCancelPipeline,
+    integrationsForgeCancelWorkflowRun,
+    integrationsForgeChangeBranchRestrictions,
+    integrationsForgeChangeCollaborators,
+    integrationsForgeChangeMembers,
+    integrationsForgeChangeProtectedBranches,
+    integrationsForgeChangeRulesets,
+    integrationsForgeCloseIssue,
+    integrationsForgeCommentOnIssue,
+    integrationsForgeCommentOnMergeRequest,
+    integrationsForgeCommentOnPullRequest,
+    integrationsForgeCommitFile,
+    integrationsForgeCommitFiles,
+    integrationsForgeCompareCommits,
+    integrationsForgeCreateBranch,
+    integrationsForgeCreateDraftRelease,
+    integrationsForgeCreateIssue,
+    integrationsForgeCreateLabel,
+    integrationsForgeCreateMergeRequest,
+    integrationsForgeCreateMilestone,
+    integrationsForgeCreateProject,
+    integrationsForgeCreatePullRequest,
+    integrationsForgeCreateRelease,
+    integrationsForgeCreateRepository,
+    integrationsForgeDeclinePullRequest,
+    integrationsForgeDeleteBranch,
+    integrationsForgeDeleteComment,
+    integrationsForgeDeleteDownload,
+    integrationsForgeDeleteFile,
+    integrationsForgeDeletePipeline,
+    integrationsForgeDeleteProject,
+    integrationsForgeDeleteRelease,
+    integrationsForgeDeleteRepository,
+    integrationsForgeDeleteWorkflowRun,
+    integrationsForgeDisableWorkflow,
+    integrationsForgeEditComment,
+    integrationsForgeEditIssue,
+    integrationsForgeEditMergeRequest,
+    integrationsForgeEditPullRequest,
+    integrationsForgeEditRelease,
+    integrationsForgeEnableWorkflow,
+    integrationsForgeGetBranch,
+    integrationsForgeGetCommit,
+    integrationsForgeGetIssue,
+    integrationsForgeGetMe,
+    integrationsForgeGetMergeRequest,
+    integrationsForgeGetPipeline,
+    integrationsForgeGetProject,
+    integrationsForgeGetPullRequest,
+    integrationsForgeGetRelease,
+    integrationsForgeGetRepository,
+    integrationsForgeGetWorkflowRun,
+    integrationsForgeGroupAccount,
+    integrationsForgeGroupActions,
+    integrationsForgeGroupCode,
+    integrationsForgeGroupCodeChanges,
+    integrationsForgeGroupCodeChangesProject,
+    integrationsForgeGroupDownloads,
+    integrationsForgeGroupIssues,
+    integrationsForgeGroupMergeRequests,
+    integrationsForgeGroupOther,
+    integrationsForgeGroupPipelines,
+    integrationsForgeGroupPullRequests,
+    integrationsForgeGroupReleases,
+    integrationsForgeListActionsSecretNames,
+    integrationsForgeListActionsVariables,
+    integrationsForgeListBranchRestrictions,
+    integrationsForgeListBranches,
+    integrationsForgeListBuildStatuses,
+    integrationsForgeListChecks,
+    integrationsForgeListCollaborators,
+    integrationsForgeListCommits,
+    integrationsForgeListDownloads,
+    integrationsForgeListFiles,
+    integrationsForgeListGroups,
+    integrationsForgeListIssueComments,
+    integrationsForgeListIssues,
+    integrationsForgeListLabels,
+    integrationsForgeListMembers,
+    integrationsForgeListMergeRequestApprovals,
+    integrationsForgeListMergeRequestChanges,
+    integrationsForgeListMergeRequestDiscussions,
+    integrationsForgeListMergeRequestPipelines,
+    integrationsForgeListMergeRequests,
+    integrationsForgeListMilestones,
+    integrationsForgeListNotifications,
+    integrationsForgeListOrganizations,
+    integrationsForgeListPipelineJobs,
+    integrationsForgeListPipelineSchedules,
+    integrationsForgeListPipelineSteps,
+    integrationsForgeListPipelines,
+    integrationsForgeListProjects,
+    integrationsForgeListProtectedBranches,
+    integrationsForgeListPullRequestComments,
+    integrationsForgeListPullRequestFiles,
+    integrationsForgeListPullRequests,
+    integrationsForgeListReleases,
+    integrationsForgeListRepositories,
+    integrationsForgeListReviewComments,
+    integrationsForgeListReviews,
+    integrationsForgeListRulesets,
+    integrationsForgeListRunArtifacts,
+    integrationsForgeListRunJobs,
+    integrationsForgeListSecurityAlerts,
+    integrationsForgeListTags,
+    integrationsForgeListTeams,
+    integrationsForgeListTodos,
+    integrationsForgeListVariableNames,
+    integrationsForgeListWebhooks,
+    integrationsForgeListWorkflowRuns,
+    integrationsForgeListWorkflows,
+    integrationsForgeListWorkspaces,
+    integrationsForgeMarkNotificationsRead,
+    integrationsForgeMarkTodoDone,
+    integrationsForgeOtherChange,
+    integrationsForgeOtherDelete,
+    integrationsForgeOtherRead,
+    integrationsForgePublishRelease,
+    integrationsForgeReadFile,
+    integrationsForgeRemoveIssueLabel,
+    integrationsForgeReopenIssue,
+    integrationsForgeReplyToComment,
+    integrationsForgeReplyToDiscussion,
+    integrationsForgeReplyToReviewComment,
+    integrationsForgeRequestChanges,
+    integrationsForgeRequestReviewers,
+    integrationsForgeRerunWorkflow,
+    integrationsForgeResolveDiscussion,
+    integrationsForgeRetryJob,
+    integrationsForgeRetryPipeline,
+    integrationsForgeSearchIssues,
+    integrationsForgeSearchProjects,
+    integrationsForgeSearchRepositories,
+    integrationsForgeSetActionsVariable,
+    integrationsForgeSetVariable,
     integrationsForgeSignedIn,
+    integrationsForgeStartManualJob,
+    integrationsForgeStartPipeline,
+    integrationsForgeStartWorkflow,
+    integrationsForgeStopPipeline,
+    integrationsForgeSubmitReview,
+    integrationsForgeUpdateBranch,
+    integrationsForgeUpdateProjectSettings,
+    integrationsForgeUpdateRepositorySettings,
+    integrationsForgeUploadDownload,
     integrationsGoogleActionAddTab,
     integrationsGoogleActionAppendRows,
     integrationsGoogleActionAppendToDocument,
@@ -237465,8 +242073,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsOutlookSetupTenantInvalid,
     integrationsOutlookSetupTitle,
     integrationsOutlookSetupWork,
-    integrationsPlaceChanges,
-    integrationsPlaceRemovals,
+    integrationsPlaceInProject,
     integrationsRentmanActionReport,
     integrationsSignInAgain,
     integrationsSignInCancel,
@@ -243814,16 +248421,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsAskRemove": ["path"],
     "integrationsAskRemoveProject": [],
     "integrationsAskRequest": [],
-    "integrationsAskStillChanges": [],
     "integrationsAskStillElse": [],
-    "integrationsAskStillRemovals": [],
     "integrationsAskStillScreened": [],
     "integrationsAskTask": [],
-    "integrationsAskTaskChanges": [],
     "integrationsAskTaskExact": [],
     "integrationsAskTaskFor": ["covers"],
+    "integrationsAskTaskInProject": [],
     "integrationsAskTaskProject": [],
-    "integrationsAskTaskRemovals": [],
     "integrationsAskTaskWhole": [],
     "integrationsAskWhole": [],
     "integrationsAsksAlwaysHereLine": [],
@@ -243984,7 +248588,155 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsEboekhoudenToken": [],
     "integrationsEboekhoudenTokenHint": [],
     "integrationsEboekhoudenTokenPlaceholder": [],
+    "integrationsForgeAddIssueLabels": [],
+    "integrationsForgeApproveMergeRequest": [],
+    "integrationsForgeApprovePullRequest": [],
+    "integrationsForgeAssignIssue": [],
+    "integrationsForgeCancelPipeline": [],
+    "integrationsForgeCancelWorkflowRun": [],
+    "integrationsForgeChangeBranchRestrictions": [],
+    "integrationsForgeChangeCollaborators": [],
+    "integrationsForgeChangeMembers": [],
+    "integrationsForgeChangeProtectedBranches": [],
+    "integrationsForgeChangeRulesets": [],
+    "integrationsForgeCloseIssue": [],
+    "integrationsForgeCommentOnIssue": [],
+    "integrationsForgeCommentOnMergeRequest": [],
+    "integrationsForgeCommentOnPullRequest": [],
+    "integrationsForgeCommitFile": [],
+    "integrationsForgeCommitFiles": [],
+    "integrationsForgeCompareCommits": [],
+    "integrationsForgeCreateBranch": [],
+    "integrationsForgeCreateDraftRelease": [],
+    "integrationsForgeCreateIssue": [],
+    "integrationsForgeCreateLabel": [],
+    "integrationsForgeCreateMergeRequest": [],
+    "integrationsForgeCreateMilestone": [],
+    "integrationsForgeCreateProject": [],
+    "integrationsForgeCreatePullRequest": [],
+    "integrationsForgeCreateRelease": [],
+    "integrationsForgeCreateRepository": [],
+    "integrationsForgeDeclinePullRequest": [],
+    "integrationsForgeDeleteBranch": [],
+    "integrationsForgeDeleteComment": [],
+    "integrationsForgeDeleteDownload": [],
+    "integrationsForgeDeleteFile": [],
+    "integrationsForgeDeletePipeline": [],
+    "integrationsForgeDeleteProject": [],
+    "integrationsForgeDeleteRelease": [],
+    "integrationsForgeDeleteRepository": [],
+    "integrationsForgeDeleteWorkflowRun": [],
+    "integrationsForgeDisableWorkflow": [],
+    "integrationsForgeEditComment": [],
+    "integrationsForgeEditIssue": [],
+    "integrationsForgeEditMergeRequest": [],
+    "integrationsForgeEditPullRequest": [],
+    "integrationsForgeEditRelease": [],
+    "integrationsForgeEnableWorkflow": [],
+    "integrationsForgeGetBranch": [],
+    "integrationsForgeGetCommit": [],
+    "integrationsForgeGetIssue": [],
+    "integrationsForgeGetMe": [],
+    "integrationsForgeGetMergeRequest": [],
+    "integrationsForgeGetPipeline": [],
+    "integrationsForgeGetProject": [],
+    "integrationsForgeGetPullRequest": [],
+    "integrationsForgeGetRelease": [],
+    "integrationsForgeGetRepository": [],
+    "integrationsForgeGetWorkflowRun": [],
+    "integrationsForgeGroupAccount": [],
+    "integrationsForgeGroupActions": [],
+    "integrationsForgeGroupCode": [],
+    "integrationsForgeGroupCodeChanges": [],
+    "integrationsForgeGroupCodeChangesProject": [],
+    "integrationsForgeGroupDownloads": [],
+    "integrationsForgeGroupIssues": [],
+    "integrationsForgeGroupMergeRequests": [],
+    "integrationsForgeGroupOther": [],
+    "integrationsForgeGroupPipelines": [],
+    "integrationsForgeGroupPullRequests": [],
+    "integrationsForgeGroupReleases": [],
+    "integrationsForgeListActionsSecretNames": [],
+    "integrationsForgeListActionsVariables": [],
+    "integrationsForgeListBranchRestrictions": [],
+    "integrationsForgeListBranches": [],
+    "integrationsForgeListBuildStatuses": [],
+    "integrationsForgeListChecks": [],
+    "integrationsForgeListCollaborators": [],
+    "integrationsForgeListCommits": [],
+    "integrationsForgeListDownloads": [],
+    "integrationsForgeListFiles": [],
+    "integrationsForgeListGroups": [],
+    "integrationsForgeListIssueComments": [],
+    "integrationsForgeListIssues": [],
+    "integrationsForgeListLabels": [],
+    "integrationsForgeListMembers": [],
+    "integrationsForgeListMergeRequestApprovals": [],
+    "integrationsForgeListMergeRequestChanges": [],
+    "integrationsForgeListMergeRequestDiscussions": [],
+    "integrationsForgeListMergeRequestPipelines": [],
+    "integrationsForgeListMergeRequests": [],
+    "integrationsForgeListMilestones": [],
+    "integrationsForgeListNotifications": [],
+    "integrationsForgeListOrganizations": [],
+    "integrationsForgeListPipelineJobs": [],
+    "integrationsForgeListPipelineSchedules": [],
+    "integrationsForgeListPipelineSteps": [],
+    "integrationsForgeListPipelines": [],
+    "integrationsForgeListProjects": [],
+    "integrationsForgeListProtectedBranches": [],
+    "integrationsForgeListPullRequestComments": [],
+    "integrationsForgeListPullRequestFiles": [],
+    "integrationsForgeListPullRequests": [],
+    "integrationsForgeListReleases": [],
+    "integrationsForgeListRepositories": [],
+    "integrationsForgeListReviewComments": [],
+    "integrationsForgeListReviews": [],
+    "integrationsForgeListRulesets": [],
+    "integrationsForgeListRunArtifacts": [],
+    "integrationsForgeListRunJobs": [],
+    "integrationsForgeListSecurityAlerts": [],
+    "integrationsForgeListTags": [],
+    "integrationsForgeListTeams": [],
+    "integrationsForgeListTodos": [],
+    "integrationsForgeListVariableNames": [],
+    "integrationsForgeListWebhooks": [],
+    "integrationsForgeListWorkflowRuns": [],
+    "integrationsForgeListWorkflows": [],
+    "integrationsForgeListWorkspaces": [],
+    "integrationsForgeMarkNotificationsRead": [],
+    "integrationsForgeMarkTodoDone": [],
+    "integrationsForgeOtherChange": [],
+    "integrationsForgeOtherDelete": [],
+    "integrationsForgeOtherRead": [],
+    "integrationsForgePublishRelease": [],
+    "integrationsForgeReadFile": [],
+    "integrationsForgeRemoveIssueLabel": [],
+    "integrationsForgeReopenIssue": [],
+    "integrationsForgeReplyToComment": [],
+    "integrationsForgeReplyToDiscussion": [],
+    "integrationsForgeReplyToReviewComment": [],
+    "integrationsForgeRequestChanges": [],
+    "integrationsForgeRequestReviewers": [],
+    "integrationsForgeRerunWorkflow": [],
+    "integrationsForgeResolveDiscussion": [],
+    "integrationsForgeRetryJob": [],
+    "integrationsForgeRetryPipeline": [],
+    "integrationsForgeSearchIssues": [],
+    "integrationsForgeSearchProjects": [],
+    "integrationsForgeSearchRepositories": [],
+    "integrationsForgeSetActionsVariable": [],
+    "integrationsForgeSetVariable": [],
     "integrationsForgeSignedIn": ["name"],
+    "integrationsForgeStartManualJob": [],
+    "integrationsForgeStartPipeline": [],
+    "integrationsForgeStartWorkflow": [],
+    "integrationsForgeStopPipeline": [],
+    "integrationsForgeSubmitReview": [],
+    "integrationsForgeUpdateBranch": [],
+    "integrationsForgeUpdateProjectSettings": [],
+    "integrationsForgeUpdateRepositorySettings": [],
+    "integrationsForgeUploadDownload": [],
     "integrationsGoogleActionAddTab": [],
     "integrationsGoogleActionAppendRows": [],
     "integrationsGoogleActionAppendToDocument": [],
@@ -244275,8 +249027,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsOutlookSetupTenantInvalid": [],
     "integrationsOutlookSetupTitle": [],
     "integrationsOutlookSetupWork": [],
-    "integrationsPlaceChanges": ["project"],
-    "integrationsPlaceRemovals": ["project"],
+    "integrationsPlaceInProject": ["project"],
     "integrationsRentmanActionReport": [],
     "integrationsSignInAgain": [],
     "integrationsSignInCancel": [],
@@ -250731,7 +255482,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         /** Its name when asked. */
         place: string().min(1).max(200),
         action: string().min(1).max(200),
-        /** The action's few words, such as "Read from GitHub". */
+        /** The action's few words, such as "Create an issue". */
         label: string().min(1).max(200),
         /** Its approval card is up, or the captain chose Not now. */
         state: _enum(["asking", "declined"])

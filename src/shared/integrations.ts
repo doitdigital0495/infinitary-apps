@@ -121,7 +121,7 @@ export type IntegrationActionGroup = z.infer<typeof integrationActionGroupSchema
 export const integrationActionViewSchema = z
   .object({
     name: integrationActionNameSchema,
-    /** The action in a few plain words ("Read from GitHub"). */
+    /** The action in a few plain words ("Create an issue"). */
     label: z.string().min(1).max(64),
     effect: integrationEffectSchema,
     enabled: z.boolean(),
@@ -1283,11 +1283,8 @@ export const INTEGRATION_ASK_WORDS = {
   get onceLine() {
     return m.integrationsAskOnceLine();
   },
-  get taskChanges() {
-    return m.integrationsAskTaskChanges();
-  },
-  get taskRemovals() {
-    return m.integrationsAskTaskRemovals();
+  get taskInProject() {
+    return m.integrationsAskTaskInProject();
   },
   get taskProject() {
     return m.integrationsAskTaskProject();
@@ -1313,12 +1310,6 @@ export const INTEGRATION_ASK_WORDS = {
   /** Its reach on the first mate's or a panel's card, which has no task line to point at. */
   alwaysPlaceLine: (place: string) => m.integrationsAskAlwaysPlaceLine({ place }),
   /** What a task yes leaves asking. */
-  get stillRemovals() {
-    return m.integrationsAskStillRemovals();
-  },
-  get stillChanges() {
-    return m.integrationsAskStillChanges();
-  },
   get stillElse() {
     return m.integrationsAskStillElse();
   },
@@ -1329,19 +1320,17 @@ export const INTEGRATION_ASK_WORDS = {
 };
 
 /**
- * A yes's place in the reader's language: a forge's adds and changes in one
- * project by the project's name, any other by the scope's English words, as
- * the task's line names them.
+ * A yes's place in the reader's language: a forge's action in one project by
+ * the project's name, any other by the scope's English words, as the task's
+ * line names them.
  */
 export function placeWords(scope: {
   words: string;
   forge?: { size: string; project?: string };
 }): string {
   const forge = scope.forge;
-  if (forge?.project && forge.size === "changes")
-    return m.integrationsPlaceChanges({ project: forge.project });
-  if (forge?.project && forge.size === "removals")
-    return m.integrationsPlaceRemovals({ project: forge.project });
+  if (forge?.project && (forge.size === "changes" || forge.size === "removals"))
+    return m.integrationsPlaceInProject({ project: forge.project });
   return INTEGRATION_ASK_WORDS.taskFor(scope.words);
 }
 
@@ -1480,7 +1469,7 @@ export function integrationApprovalsButtonLines(
 
 /**
  * The host's title and journeys name the same approval card. A label that
- * already ends with its place ("Change something on GitHub") names it once.
+ * already ends with its place names it once.
  */
 export function integrationApprovalTitle(label: string, place: string): string {
   return label.toLowerCase().endsWith(` on ${place.toLowerCase()}`)

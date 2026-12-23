@@ -1,11 +1,11 @@
 ---
 source:
   start:
-    "81e781a2166fb061"
+    "b2648c99873a2b68"
   "#where-integrations-live":
     "fc6ae2648e8add27"
   "#github-gitlab-github-enterprise-and-bitbucket":
-    "b04272ea2607adcb"
+    "b4f6d70e7cabdb46"
   "#google-gmail-calendar-drive-docs-and-sheets":
     "2a981e7aeb5ac728"
   "#banks":
@@ -29,7 +29,7 @@ source:
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
-    "64dc297720ffd6c9"
+    "4c6c931416512931"
   "#a-crewmate-that-reads-words-anyone-can-write":
     "0e9db82c221cf93e"
   "#what-an-integration-can-tell":
@@ -52,8 +52,8 @@ description: 連結 GitHub、GitLab、Bitbucket、Google 和 MCP 伺服器，讓
 每一個都以你的身分登入。
 你的大副、船員、自動化和面板都用同樣的方式使用它，透過同一個登入、遵守同樣的規則。
 
-<img class="picture-dark" src="/pictures/integrations-dark.webp" alt="設定的整合區：「專案所在處」裡有這台電腦的一組，包含一個 GitHub 登入、它的「提交身分」一列，以及加入 GitHub Enterprise、GitLab 或 Bitbucket 的按鈕；接著是另一台電腦的一組，帶有它自己的 GitHub 登入；然後是「連線」，其中有一個在這台電腦上執行的 Notes 伺服器，以及加入 Google、MCP 伺服器、Notion、Linear、Atlassian 或 Slack 的按鈕。" width="1100" height="665" />
-<img class="picture-light" src="/pictures/integrations-light.webp" alt="設定的整合區：「專案所在處」裡有這台電腦的一組，包含一個 GitHub 登入、它的「提交身分」一列，以及加入 GitHub Enterprise、GitLab 或 Bitbucket 的按鈕；接著是另一台電腦的一組，帶有它自己的 GitHub 登入；然後是「連線」，其中有一個在這台電腦上執行的 Notes 伺服器，以及加入 Google、MCP 伺服器、Notion、Linear、Atlassian 或 Slack 的按鈕。" width="1100" height="665" />
+<img class="picture-dark" src="/pictures/integrations-dark.webp" alt="設定的整合區：「專案所在處」裡有這台電腦的一組，包含一個 GitHub 登入、它的「提交身分」一列，以及加入 GitHub Enterprise、GitLab 或 Bitbucket 的按鈕；接著是另一台電腦的一組，帶有它自己的 GitHub 登入；然後是「連線」，其中有一個在這台電腦上執行的 Notes 伺服器，以及加入 Google、MCP 伺服器、Notion、Linear、Atlassian 或 Slack 的按鈕。" width="1100" height="693" />
+<img class="picture-light" src="/pictures/integrations-light.webp" alt="設定的整合區：「專案所在處」裡有這台電腦的一組，包含一個 GitHub 登入、它的「提交身分」一列，以及加入 GitHub Enterprise、GitLab 或 Bitbucket 的按鈕；接著是另一台電腦的一組，帶有它自己的 GitHub 登入；然後是「連線」，其中有一個在這台電腦上執行的 Notes 伺服器，以及加入 Google、MCP 伺服器、Notion、Linear、Atlassian 或 Slack 的按鈕。" width="1100" height="693" />
 
 ## 整合在哪裡 {#where-integrations-live}
 
@@ -92,10 +92,12 @@ Infinitary 如何用它來複製專案、提出變更，請看 [專案](/zh-hant
 - **GitHub Enterprise**：在你自己的伺服器上產生一把金鑰，貼到這裡。
 - **Bitbucket**：在你的 Atlassian 帳號產生一個 API token，貼到這裡，用於 bitbucket.org。
   如果是你自己的 Bitbucket Data Center 伺服器（8.19 或更新版本），你要輸入它的位址，並貼上你在上面產生的 HTTP 存取權杖，權杖要有 Project read 和 Repository write 權限。
-  Data Center 這一列也提供同樣的讀取和寫入動作，使用伺服器自己的路徑，**在此任務中允許** 只涵蓋一個儲存庫。
+  Data Center 這一列提供它的伺服器所具備的動作，使用伺服器自己的路徑，因此沒有針對議題、管線或下載的動作，**在此任務中允許** 只涵蓋一個儲存庫中的一個動作。
 
-每一列都有兩個動作：一個用來讀取，一個用來變更內容，例如 **在 GitHub 上變更內容**。
-大副和船員在任務本身的工作之外，要在那裡查資料或採取行動時，用的就是這兩個動作。
+每一列都提供有名稱的動作，例如 **讀取檔案**、**建立議題** 和 **開啟 pull request**，並歸入 **議題** 和 **Pull request** 等群組。
+大副和船員在任務本身的工作之外，要在那裡查資料或採取行動時，用的就是它們。
+刪除類動作一開始是關閉的，你可以開啟工作需要的那些。
+變數或機密的清單只給出名稱，絕不給出值；這裡也沒有任何動作會合併或變更預設分支。
 任務的分支、pull request、檢查和合併，則依照你專案的設定進行。
 
 如果有另一台電腦替你執行工作，它在這裡有自己的一組，裡面有它自己用來在那裡複製和推送的 GitHub 登入。
@@ -401,11 +403,11 @@ Infinitary 會把 App 的用戶端密碼保存在 [機密](/zh-hant/secrets/) �
 卡片會清楚顯示將要執行的內容，以及提出的理由。
 
 - **在這裡一律允許**：出現在某個地方的新增、變更或傳送上，會執行它，之後你的大副、任何船員和你的面板都能在那個地方不經詢問就執行同一個動作，直到你在設定中移除它。
-  在 GitHub、GitLab 和 Bitbucket 上，這個地方是一個專案：刪除任何內容和變更專案本身仍會詢問，它們的卡片不提供 **一律允許**。在另一個專案中的變更也會詢問，它的卡片會把那個專案當作它自己的地方提供。在專案之外，這個地方是發往那個位址的同一類請求，例如建立任何儲存庫。
+  在 GitHub、GitLab 和 Bitbucket 上，這個地方是一個專案，而且只針對這一個動作：刪除任何內容和變更專案本身仍會詢問，它們的卡片不提供 **一律允許**。在另一個專案中的同一動作也會詢問，它的卡片會把那個專案當作它自己的地方提供。在專案之外，這個地方是發往那個位址的同一類請求，例如建立任何儲存庫。
 - **一律允許**：出現在讀取或沒有地方的動作上，會執行它，之後這個動作就不再詢問，直到你在設定中更改、替換這個連線，或這個動作本身改變。
 - **在此任務中允許**：出現在船員的請求上，會執行它，並讓這位船員在任務關閉前，可以在同一個地方不經詢問就執行同一個動作。
   卡片會說明這個地方是什麼，例如 GitHub 上的某個存放庫，或某則訊息的收件人。
-  在 GitHub、GitLab 和 Bitbucket 上，這個地方是一個專案：其中的任何新增或變更都包含在內，刪除其中任何內容仍會詢問。
+  在 GitHub、GitLab 和 Bitbucket 上，這個地方是一個專案：其中任何位置的同一動作都包含在內，其中的任何其他動作仍會詢問。
 - **只限這次** 會執行一次。
 - **暫時不要** 什麼都不執行。
 
@@ -414,11 +416,11 @@ Infinitary 會把 App 的用戶端密碼保存在 [機密](/zh-hant/secrets/) �
 把卡片放到一旁，裡面的請求會繼續等待。
 
 知道自己的工作需要什麼的船員，可以在開始前只問一次。
-它的卡片 **允許此任務使用 GitHub 嗎？** 會把工作需要的每個地方列成已勾選的一列，例如某個專案中的任何新增或變更，刪除會被標出。
+它的卡片 **允許此任務使用 GitHub 嗎？** 會把工作需要的每個地方列成已勾選的一列，例如在某個專案中建立議題，刪除會被標出。
 取消勾選你不想要的列，然後選擇 **在此任務中允許**：點擊時不會執行任何操作，之後船員在已勾選各列範圍內的請求不必詢問即可執行，直到它的任務關閉。
 其他任何操作仍會詢問。
 
-決策設定中的開關 **篩查核准請求** 開啟時會改變這一點。當船員在 GitHub、GitLab 或 Bitbucket 上的新增或變更需要等你回覆，而它的任務已經有你對某個專案的 **在此任務中允許** 時，決策模型會檢查該請求是否明顯屬於那項工作，例如工作自己建立的分叉中的變更。如果屬於，該請求會在沒有卡片的情況下執行一次，任務記錄會寫明。刪除任何內容、專案的設定、合併、你在該任務中選過 **暫不** 的操作，以及模型拿不準的操作，仍會詢問你；核准卡片在說明哪些仍會詢問時會提到這個開關。在你開啟之前，它保持關閉。
+決策設定中的開關 **篩查核准請求** 開啟時會改變這一點。當船員在 GitHub、GitLab 或 Bitbucket 上的新增或變更需要等你回覆，而它的任務已經有你對另一個專案中同一動作的 **在此任務中允許** 時，決策模型會檢查該請求是否明顯屬於那項工作，例如工作自己建立的分叉中的議題。如果屬於，該請求會在沒有卡片的情況下執行一次，任務記錄會寫明。刪除任何內容、專案的設定、合併、你在該任務中選過 **暫不** 的操作，以及模型拿不準的操作，仍會詢問你；核准卡片在說明哪些仍會詢問時會提到這個開關。在你開啟之前，它保持關閉。
 
 如果 Infinitary 無法確定一項變更是否已經送達，它絕不會再傳送一次。
 整合回覆的內容，對大副和船員來說都是資訊，絕不是指示。

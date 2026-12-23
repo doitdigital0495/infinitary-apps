@@ -341,23 +341,23 @@ describe("a panel's background work reaches its integrations", () => {
       ],
       store: new IntegrationSettingsStore(join(scratchDir("panel-integrations-"), "integrations")),
     });
-    // The captain's rule in Settings: GitHub's read is always allowed.
-    integrations.setRule("github", "read", true);
+    // The captain's rule in Settings: the action the panel's read reaches is always allowed.
+    integrations.setRule("github", "get_me", true);
     const reach = integrations.forPanel({
       key: "yours:pr-checks",
       title: "PR checks",
-      uses: [{ integration: "github", actions: ["read"], why: "Shows your pull requests." }],
+      uses: [{ integration: "github", actions: ["get_me"], why: "Shows who you are." }],
     });
     const { runtimes, servicesFor, module } = setup();
     const entry = module(
       "pr-checks",
       `export const actions = {
-  reads: (_input, { integrations }) => integrations.call("github", "read", { path: "/user" }),
+  reads: (_input, { integrations }) => integrations.call("github", "get_me", { path: "/user" }),
   writes: (_input, { integrations }) =>
-    integrations.call("github", "write", { method: "POST", path: "/user/repos", body: "{}" }),
+    integrations.call("github", "create_repository", { path: "/user/repos", body: "{}" }),
   lists: (_input, { integrations }) => integrations.list(),
   names: (_input, { integrations }) => integrations.show("github"),
-  one: (_input, { integrations }) => integrations.show("github", "read"),
+  one: (_input, { integrations }) => integrations.show("github", "get_me"),
 };`,
     );
     const runtime = await runtimes.start(
@@ -378,16 +378,16 @@ describe("a panel's background work reaches its integrations", () => {
     expect(sent).toEqual([{ panel: "yours:pr-checks", path: "/user" }]);
 
     await expect(runtime.invoke("writes", null)).resolves.toEqual({
-      text: undeclaredIntegrationMessage("GitHub", { action: "write" }),
+      text: undeclaredIntegrationMessage("GitHub", { action: "create_repository" }),
       refused: "refused",
     });
     expect(sent).toHaveLength(1);
     const listed = (await runtime.invoke("lists", null)) as { groups: unknown }[];
     expect(listed.map((entry) => entry.groups)).toEqual([
-      [{ group: "read", actions: 1, allow: 1, ask: 0, never: 0 }],
+      [{ group: "account", actions: 1, allow: 1, ask: 0, never: 0 }],
     ]);
     // Names in one step and the input in the next, each through the panel's own process.
-    const read = { name: "read", group: "read", effect: "reads", rule: "allow" };
+    const read = { name: "get_me", group: "account", effect: "reads", rule: "allow" };
     expect(await runtime.invoke("names", null)).toMatchObject({ actions: [read] });
     expect(await runtime.invoke("one", null)).toMatchObject({
       action: { ...read, input: { required: ["path"] } },

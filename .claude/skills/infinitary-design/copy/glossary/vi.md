@@ -29,6 +29,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | approval mode (`allowedApprovalModes`) | chế độ phê duyệt | One of the Crew actions modes an organization's policy allows. |
 | Approve and build / Save and defer (a plan card's buttons) | Duyệt và xây dựng / Lưu và để sau | |
 | Approves secret uses (switch) | Duyệt việc dùng bí mật | The computer's Settings → Devices should show the same words. |
+| artifact (of a workflow run) | artifact | |
 | Ask before merging | Hỏi trước khi gộp | |
 | Ask first | Hỏi trước | a Crew actions mode |
 | Asks first | Hỏi trước | |
@@ -57,6 +58,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | claim (a recorded relationship) | nhận định | "Đã ghi nhận nhận định". |
 | clipboard | bộ nhớ tạm | Where Copy value puts a secret's value. |
 | clone | sao chép kho (clone) | "đã clone", never "sao chép tệp". |
+| collaborator (on a repository) | cộng tác viên | |
 | collector (an organization's OpenTelemetry collector) | bộ thu thập | "bộ thu thập OpenTelemetry"; the product keeps its name, OpenTelemetry Collector. |
 | command search | tìm kiếm lệnh | |
 | commit | commit | Standard in Vietnamese Git and GitHub usage. |
@@ -145,9 +147,11 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | median (Usage, Cost per task) | trung vị | The middle task of a week's finished tasks; never "trung bình" (average). |
 | merge | gộp | "Gộp pull request", "Gộp nhánh", "Không thể gộp". |
 | merge queue (the host's own) | hàng chờ gộp | |
+| merge request (GitLab) | merge request | |
 | Merges on its own | Tự động gộp | |
 | message box | ô tin nhắn | |
 | middle half (Usage, Cost per task) | nửa giữa | The band between the quarter and three-quarter marks of a week's tasks. |
+| milestone (of issues) | cột mốc | |
 | model | mô hình | |
 | mount (a FUSE file system's, on Linux) | điểm gắn kết | |
 | Not now | Để sau | |
@@ -164,6 +168,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | personal context (Knowledge) | ngữ cảnh cá nhân | |
 | phone | điện thoại | |
 | picture | ảnh | |
+| pipeline (GitLab, Bitbucket) | pipeline | |
 | plan | gói | The word on a subscription bill. |
 | plugin, extension (never said) | bảng | |
 | Point at | Chỉ vào | The button; "chỉ vào đó" in a sentence. |
@@ -196,6 +201,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | rebase, conflict (never said) | cập nhật, không khớp với | "không khớp với công việc mới hơn trong dự án". |
 | Recommended (an option's tag on a card question) | Đề xuất | |
 | relay (Infinitary's push relay) | trạm chuyển tiếp của Infinitary | Passes sealed notifications and notes it cannot read; a sealed note is "ghi chú niêm phong". |
+| release (where the project lives) | bản phát hành | |
 | released (closed through an outside process) | đã phát hành | "Đã phát hành bên ngoài tác vụ này". |
 | remote access | quyền truy cập từ xa | What `disableRemoteAccess` turns off: every connection from or to another device. |
 | Remote Login (macOS's own name) | Đăng nhập từ xa | macOS's own Vietnamese name in Sharing. |
@@ -262,11 +268,14 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | Use on (an account's setting) | Dùng cho | Which projects an account may serve; “Tất cả dự án” or “Dự án đã chọn”. |
 | Use this client for an AI-powered agent (Google Cloud's checkbox) | “Use this client for an AI-powered agent” | Google's console shows its own translation, which the app cannot check, so the label stays English in quotes. |
 | user (another user account on this computer) | người dùng | "as {user}" is "dưới tên người dùng {user}". |
+| variable (GitHub Actions, GitLab CI/CD) | biến | |
 | waiting on others (sub-line under Working) | đang chờ người khác | |
 | web search (Settings > Intelligence list) | tìm kiếm trên web | Exa Free keeps its own name. |
+| webhook | webhook | |
 | where the project lives | nơi lưu trữ dự án | |
 | widget (Home Screen) | tiện ích | iOS's own word; Home Screen is "Màn hình chính". |
 | window wash | lớp phủ cửa sổ | The theme color laid over the blurred background. |
+| workflow (GitHub Actions) | workflow | |
 | working copy | bản sao làm việc | |
 | workspace (the personal one) | không gian làm việc | |
 | worktree (never said) | bản sao làm việc | |

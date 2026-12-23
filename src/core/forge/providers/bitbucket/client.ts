@@ -14,6 +14,7 @@ import {
 import { ForgeAllowanceSpent, ForgeError, type ForgeFailure, ForgeWriteError } from "../../forge";
 import { RELEASE_UPLOAD_TIMEOUT_MS } from "../../releaseFile";
 import { bitbucketDownloadName } from "./api";
+import { formOf } from "./form";
 
 /**
  * Bitbucket Cloud's REST API (`docs/forge.md`, "Bitbucket sign-in and
@@ -174,7 +175,9 @@ export class BitbucketClient {
    * names the next page in the answer's `next`, which reaches the gateway as
    * a `Link` header's `rel="next"` so every forge pages one way.
    */
-  async call(method: string, path: string, body?: string): Promise<ForgeApiResponse> {
+  async call(method: string, path: string, body?: string, form?: true): Promise<ForgeApiResponse> {
+    // Built first, so a body that is no form is refused before the sign-in is read.
+    const sent = body !== undefined && form ? formOf(body) : body;
     const token = await this.options.token();
     if (!token) throw new ForgeError("sign-in", notSignedInText(this.place, this.host));
     let response: Response;
@@ -190,9 +193,10 @@ export class BitbucketClient {
             // i18n-exempt: an HTTP header, not words
             Authorization: `Bearer ${token}`,
             Accept: "application/json",
-            ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+            // A form names its own boundary, which only fetch knows.
+            ...(typeof sent === "string" ? { "Content-Type": "application/json" } : {}),
           },
-          ...(body === undefined ? {} : { body }),
+          ...(sent === undefined ? {} : { body: sent }),
           redirect: "manual",
         },
       );

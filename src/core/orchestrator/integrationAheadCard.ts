@@ -99,23 +99,20 @@ function removes(ask: IntegrationAsk): boolean {
 }
 
 /**
- * What one row's yes covers, in the words its card's task yes uses, its
- * project or path in mono. A row whose scope is not a forge place names its
- * action and the scope's own words.
+ * What one row's yes covers: its action, then its place in the words its
+ * card's task yes uses, a project or path in mono.
  */
 function aheadLine(ask: IntegrationAsk): string {
   const text = escapeCardText;
   const scope = ask.scope;
   const forge = scope?.forge;
-  const mono = (value: string) => `<span class="inf-mono">${text(value)}</span>`;
-  if (forge?.project && forge.size === "changes")
-    return withMono((project) => m.integrationsPlaceChanges({ project }), forge.project);
-  if (forge?.project && forge.size === "removals")
-    return withMono((project) => m.integrationsPlaceRemovals({ project }), forge.project);
-  if (forge?.project && forge.size === "project")
-    return `${text(forge.removes ? INTEGRATION_ASK_WORDS.removeProject : INTEGRATION_ASK_WORDS.changeProject)} ${mono(forge.project)}`;
-  if (forge) return withMono(AHEAD_CARD_WORDS.exact, forge.path);
   const label = text(ask.label ?? ask.action);
+  const mono = (value: string) => `<span class="inf-mono">${text(value)}</span>`;
+  if (forge?.project && (forge.size === "changes" || forge.size === "removals"))
+    return `${label}: ${withMono((project) => m.integrationsPlaceInProject({ project }), forge.project)}`;
+  if (forge?.project && forge.size === "project")
+    return `${label}: ${text(forge.removes ? INTEGRATION_ASK_WORDS.removeProject : INTEGRATION_ASK_WORDS.changeProject)} ${mono(forge.project)}`;
+  if (forge) return `${label}: ${withMono(AHEAD_CARD_WORDS.exact, forge.path)}`;
   if (!scope || (scope.key === WHOLE_ACTION.key && scope.words === WHOLE_ACTION.words))
     return `${label}: ${text(INTEGRATION_ASK_WORDS.taskWhole)}`;
   return `${label}: ${text(INTEGRATION_ASK_WORDS.taskFor(scope.words))}`;

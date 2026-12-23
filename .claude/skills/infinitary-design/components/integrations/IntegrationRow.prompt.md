@@ -17,7 +17,7 @@ A group's head is a `--line-1` hairline, the computer's name as a micro label (`
 Your first mate and your crew on every computer reach GitHub through this sign-in."
 (naming each connected code host), or for another computer "Its own sign-ins.
 A task that runs on Mac mini uses only these."
-The first mate's computer's group holds its code-host rows (GitHub, GitHub Enterprise, GitLab, Bitbucket), each this row titled "GitHub · octo" over "clones and pushes · 2 actions"; another computer's rows are `components/devices/SignInOnAMac`'s, "GitHub on another device".
+The first mate's computer's group holds its code-host rows (GitHub, GitHub Enterprise, GitLab, Bitbucket), each this row titled "GitHub · octo" over "clones and pushes · 75 actions"; another computer's rows are `components/devices/SignInOnAMac`'s, "GitHub on another device".
 Under each signed-in code-host row, and under its open actions, sits its Commits as row, on the same grid with no dot, no hairline and no hover: "Commits as" in `--text-sm --fg-2`, the value in mono `--text-xs --fg-3` ("Git's settings on Mac mini", "Ada Example <ada@example.com>", or "Cannot read the saved name" in `--danger`), and a small ghost "Change".
 Change opens the form under it as an aside: a "Name" field, a mono "Email" field, the `--text-xs --fg-3` hint "New commits by tasks on Mac mini through this sign-in carry this name and email.
 Commits already made keep theirs.", then a small primary "Save", a secondary "Use Git's settings" once a name is saved, and a ghost "Cancel"; the focus goes to Name on open, and Save, Cancel or Escape returns it to Change.
@@ -27,7 +27,7 @@ A row draws on the box's grid and rhythm: a `StatusDot` by the sign-in's health 
 A connection the app renamed to avoid a GitHub name clash carries one quiet explanation directly below its row, in `--text-sm --fg-3`, aligned with the row's name, even while collapsed.
 It says "Renamed from “GitHub” to keep it distinct from your GitHub connection." and stays across restarts until the person chooses a name themselves.
 A refused sign-in carries one small primary "Sign in again", as a forge row does.
-A GitHub sign-in the person took from GitHub CLI reads "GitHub · octo" over "clones and pushes · through GitHub CLI · 2 actions"; when GitHub CLI no longer holds a sign-in its `--danger` line reads "Sign in to GitHub CLI again, then Check now." and the small primary is "Check now", since the app never runs GitHub CLI's own sign-in.
+A GitHub sign-in the person took from GitHub CLI reads "GitHub · octo" over "clones and pushes · through GitHub CLI · 75 actions"; when GitHub CLI no longer holds a sign-in its `--danger` line reads "Sign in to GitHub CLI again, then Check now." and the small primary is "Check now", since the app never runs GitHub CLI's own sign-in.
 Its `RowMenu` holds the setting "Paused" as a switch (detail "Nobody reaches it until you resume it"; `RowMenu.prompt.md`, "Settings"), then behind a separator "Check now", and, behind another, "Sign out and remove" (danger).
 With nothing connected at all, Connections holds one quiet line, "Nothing connected yet.", never a warning.
 Open, the row is followed by its actions, indented to the name: each a row of its label in `--text-sm --fg-1`, an outline `Badge` with what it does ("reads", "changes", "sends"), its rule in mono `--fg-3` ("Allowed", "Asks you", "Off"), and a `Switch` whose name is "<label> on".
@@ -105,7 +105,7 @@ A card's sign-in landing scrolls the row in its computer's group into view, or t
 Settings -> Projects holds no sign-in and no pointer here: every sign-in where projects live is in this tab.
 
 GitLab and GitHub Enterprise each draw one row per signed-in host, named GitLab for gitlab.com and by address for a server.
-Their rows use the same health, action switches and menu as GitHub, with two actions, Read and Change.
+Their rows use the same health, action switches and menu as GitHub, with each host's own named actions in groups.
 The GitLab and GitHub Enterprise chips remain available to add another server; GitLab's public chip and server chip never duplicate the same label.
 The browser/application guide and both key forms described in `components/projects/ForgeRow` render here, under the row signing in again or under the chips for a new host.
 Projects keeps none of them.

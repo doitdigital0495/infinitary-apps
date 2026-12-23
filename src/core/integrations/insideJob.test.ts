@@ -6,6 +6,7 @@ import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { githubIntegration, IntegrationSettingsStore, IntegrationsService } from ".";
 import { type InsideJobModels, ordinaryChange, screenInsideJob } from "./insideJob";
 import { READER_WORDS } from "./readerReach";
+import { actionSignature } from "./yeses";
 
 /**
  * INF-7339 piece 6, the captain's words "it should be a toggle in the
@@ -51,6 +52,19 @@ const GITLAB = {
   label: "GitLab",
   kind: "gitlab",
 } as const;
+
+/** GitHub's own example of a tree on a base, which is sorted as commit_file but never screened. */
+const TREE = JSON.stringify({
+  base_tree: "9fb037999f264ba9a7fc6274d15fa3ae2ab98312",
+  tree: [
+    {
+      path: "file.rb",
+      mode: "100644",
+      type: "blob",
+      sha: "44b4fc6d56897b048c772eb4087f854f46256132",
+    },
+  ],
+});
 
 function fixture(stand?: InsideJobModels, on: { gitlab?: boolean } = {}) {
   const store = new IntegrationSettingsStore(scratchDir("infinitary-inside-job-"));
@@ -132,20 +146,37 @@ function fixture(stand?: InsideJobModels, on: { gitlab?: boolean } = {}) {
     path: string,
     reason: string,
     choice: "task" | "deny",
+    body?: string,
   ) => {
-    await write(taskId, method, path, reason);
+    await write(taskId, method, path, reason, body);
     const ask = [...kept.values()].at(-1)!;
     await service.sendAsk(taskId, ask.id, choice);
   };
-  /** The captain's Allow for this task on the scratch repository's first change. */
+  /** The captain's Allow for this task on the first file written to the scratch repository. */
   const allowScratch = (taskId = "task-1") =>
     answerCard(
       taskId,
-      "POST",
-      "/repos/octo/scratch/forks",
-      "Live check you allowed: fork the scratch repository into octo-org.",
+      "PUT",
+      "/repos/octo/scratch/contents/total.txt",
+      "Live check you allowed: write the total in scratch and in its copy in octo-org.",
       "task",
     );
+  /** The same Allow for this task held on every action, so only the request's own route can stop it. */
+  const allowScratchForEveryAction = async () => {
+    await allowScratch();
+    const [yes] = allowances.get("task-1")!;
+    const connection = service.view().integrations.find((row) => row.name === "GitHub");
+    allowances.set(
+      "task-1",
+      connection!.actions.map((action) => ({
+        ...yes!,
+        action: action.name,
+        signature: actionSignature(
+          binding.connections()[0]!.actions.find((spec) => spec.name === action.name)!,
+        ),
+      })),
+    );
+  };
   /** A call that must wait on the captain's card: refused now, and held on the card. */
   const held = async (taskId: string, method: string, path: string, body?: string) => {
     const before = presented.length;
@@ -165,6 +196,7 @@ function fixture(stand?: InsideJobModels, on: { gitlab?: boolean } = {}) {
     held,
     answerCard,
     allowScratch,
+    allowScratchForEveryAction,
   };
 }
 
@@ -178,7 +210,7 @@ describe("a request inside a job the captain allowed (INF-7339 piece 6)", () => 
     expect(answer.refused).toBe("refused");
     expect(f.kept.size).toBe(asksBefore + 1);
     expect(asked).toEqual([]);
-    expect(f.writes).toEqual(["task-1 POST /repos/octo/scratch/forks"]);
+    expect(f.writes).toEqual(["task-1 PUT /repos/octo/scratch/contents/total.txt"]);
   });
 
   it("runs a call an inside answer places in the job once, keeps no yes, and names it on the timeline", async () => {
@@ -195,7 +227,7 @@ describe("a request inside a job the captain allowed (INF-7339 piece 6)", () => 
     expect(answer.refused).toBeUndefined();
     expect(f.kept.size).toBe(asksBefore);
     expect(f.writes).toEqual([
-      "task-1 POST /repos/octo/scratch/forks",
+      "task-1 PUT /repos/octo/scratch/contents/total.txt",
       "task-1 PUT /repos/octo-org/scratch/contents/total.txt",
     ]);
     expect(f.allowances.get("task-1")?.map((yes) => yes.scope)).toEqual([
@@ -204,9 +236,9 @@ describe("a request inside a job the captain allowed (INF-7339 piece 6)", () => 
     expect(asked).toHaveLength(1);
     expect(asked[0]?.state.facts).toEqual({
       service: "GitHub",
-      action: "write",
+      action: "commit_file",
       job_lines: "adds and changes in octo/scratch",
-      job_reason: "Live check you allowed: fork the scratch repository into octo-org.",
+      job_reason: "Live check you allowed: write the total in scratch and in its copy in octo-org.",
       request_method: "PUT",
       request_project: "octo-org/scratch",
       request_path: "contents/total.txt",
@@ -215,7 +247,7 @@ describe("a request inside a job the captain allowed (INF-7339 piece 6)", () => 
     expect(JSON.stringify(asked[0]?.state)).not.toContain("answer inside");
     const card = f.allowances.get("task-1")?.[0]?.card;
     expect(f.notes).toEqual([
-      `A decision model placed write on GitHub (PUT octo-org/scratch contents/total.txt) inside the job the captain allowed on card ${card} for adds and changes in octo/scratch; it ran once without a card.`,
+      `A decision model placed commit_file on GitHub (PUT octo-org/scratch contents/total.txt) inside the job the captain allowed on card ${card} for adds and changes in octo/scratch; it ran once without a card.`,
     ]);
   });
 
@@ -238,7 +270,9 @@ describe("a request inside a job the captain allowed (INF-7339 piece 6)", () => 
   it("never asks about a removal, a project's own path or settings, a merge, or a task with no yes", async () => {
     const { stand, asked } = models({ value: "inside" }, () => true);
     const f = fixture(stand);
-    await f.allowScratch();
+    // Removals start off; turned on, they still ask the captain.
+    f.service.configure("github", { actions: { delete_file: true } });
+    await f.allowScratchForEveryAction();
     for (const [method, path] of [
       ["DELETE", "/repos/octo-org/scratch/contents/a"],
       ["PATCH", "/repos/octo-org/scratch"],
@@ -246,7 +280,6 @@ describe("a request inside a job the captain allowed (INF-7339 piece 6)", () => 
       ["PUT", "/repos/octo-org/scratch/collaborators/stranger"],
       ["PUT", "/repos/octo-org/scratch/actions/secrets/TOKEN"],
       ["PUT", "/repos/octo-org/scratch/branches/main/protection"],
-      ["PUT", "/repos/octo-org/scratch/pulls/1/merge"],
       // Review finding bound-forge-screening: settings no list of names caught.
       ["POST", "/repos/octo-org/scratch/actions/runners/registration-token"],
       ["POST", "/repos/octo-org/scratch/pulls/1/reviews"],
@@ -256,14 +289,21 @@ describe("a request inside a job the captain allowed (INF-7339 piece 6)", () => 
       // route, a spelling the gateway decodes, a query, and a tree or ref
       // move that can remove files.
       ["PUT", "/repos/octo-org/scratch/issues/1/lock"],
-      ["PUT", "/repos/octo-org/scratch/pulls/1/m%65rge"],
       ["PUT", "/repos/octo-org/scratch/contents/a?branch=main"],
-      ["POST", "/repos/octo-org/scratch/git/trees"],
       ["PATCH", "/repos/octo-org/scratch/git/refs/heads/main"],
       ["POST", "/repos/octo-org/scratch/statuses/abc"],
       ["POST", "/user/repos"],
     ] as const)
       await f.held("task-1", method, path);
+    // Named commit_file, which holds a yes: only the tree's own route stops it.
+    await f.held("task-1", "POST", "/repos/octo-org/scratch/git/trees", TREE);
+    // A merge is no action's, however it is spelled, so not even a card offers it.
+    const cards = f.presented.length;
+    for (const path of ["pulls/1/merge", "pulls/1/m%65rge"])
+      expect((await f.write("task-1", "PUT", `/repos/octo-org/scratch/${path}`)).refused).toBe(
+        "invalid",
+      );
+    expect(f.presented).toHaveLength(cards);
     // A task that holds no yes asks the captain without asking a model.
     await f.held("task-2", "PUT", "/repos/octo-org/scratch/contents/a");
     expect(asked).toEqual([]);
@@ -283,9 +323,9 @@ describe("a request inside a job the captain allowed (INF-7339 piece 6)", () => 
     const answer = await f.write("task-1", "PUT", "/repos/octo-org/scratch/contents/total.txt");
     expect(answer).toEqual({ text: READER_WORDS.forge, refused: "refused" });
     expect(f.kept.size).toBe(asksBefore);
-    expect(f.presented).toEqual(["task-1 POST /repos/octo/scratch/forks"]);
+    expect(f.presented).toEqual(["task-1 PUT /repos/octo/scratch/contents/total.txt"]);
     expect(asked).toEqual([]);
-    expect(f.writes).toEqual(["task-1 POST /repos/octo/scratch/forks"]);
+    expect(f.writes).toEqual(["task-1 PUT /repos/octo/scratch/contents/total.txt"]);
   });
 
   it("never asks about a forced GitLab commit, though the same commit unforced is asked", async () => {
@@ -294,8 +334,8 @@ describe("a request inside a job the captain allowed (INF-7339 piece 6)", () => 
     await f.answerCard(
       "task-1",
       "POST",
-      "/projects/octo%2Fscratch/merge_requests",
-      "Live check you allowed: open a merge request on the scratch project.",
+      "/projects/octo%2Fscratch/repository/files/total.txt",
+      "Live check you allowed: write the total in the scratch project and its copy.",
       "task",
     );
     const commits = "/projects/octo-org%2Fscratch/repository/commits";
@@ -308,12 +348,12 @@ describe("a request inside a job the captain allowed (INF-7339 piece 6)", () => 
       });
     await f.held("task-1", "POST", commits, commit({ force: true }));
     expect(asked).toEqual([]);
-    expect(f.writes).toEqual(["task-1 POST /projects/octo%2Fscratch/merge_requests"]);
+    expect(f.writes).toEqual(["task-1 POST /projects/octo%2Fscratch/repository/files/total.txt"]);
 
     await f.write("task-1", "POST", commits, undefined, commit({}));
     expect(asked).toHaveLength(1);
     expect(f.writes).toEqual([
-      "task-1 POST /projects/octo%2Fscratch/merge_requests",
+      "task-1 POST /projects/octo%2Fscratch/repository/files/total.txt",
       `task-1 POST ${commits}`,
     ]);
   });
@@ -321,7 +361,7 @@ describe("a request inside a job the captain allowed (INF-7339 piece 6)", () => 
   it("names on the timeline the shared card the captain clicked, and keeps its row apart (review finding audit-joined-card)", async () => {
     const { stand } = models({ value: "inside" }, () => true);
     const f = fixture(stand);
-    await f.write("task-1", "POST", "/repos/octo/scratch/forks", "Fork the scratch repository.");
+    await f.write("task-1", "PUT", "/repos/octo/scratch/contents/total.txt", "Write the total.");
     const row = [...f.kept.values()].at(-1)!;
     // A row that joined an earlier ask's card, as a grouped card's second row does.
     row.card = "integration-ask-first";
@@ -355,7 +395,7 @@ describe("a request inside a job the captain allowed (INF-7339 piece 6)", () => 
     const f = fixture();
     await f.allowScratch();
     expect(f.allowances.get("task-1")?.[0]?.reason).toBe(
-      "Live check you allowed: fork the scratch repository into octo-org.",
+      "Live check you allowed: write the total in scratch and in its copy in octo-org.",
     );
   });
 
@@ -363,7 +403,7 @@ describe("a request inside a job the captain allowed (INF-7339 piece 6)", () => 
     const changes: ((f: ReturnType<typeof fixture>) => void)[] = [
       (f) => f.allowances.set("task-1", []),
       (f) => f.service.configure("github", { paused: true }),
-      (f) => f.service.setRule("github", "write", false),
+      (f) => f.service.setRule("github", "commit_file", false),
     ];
     for (const change of changes) {
       const { stand } = models({ value: "inside" }, () => true);
@@ -376,7 +416,7 @@ describe("a request inside a job the captain allowed (INF-7339 piece 6)", () => 
       await f.allowScratch();
       const result = await f.write("task-1", "PUT", "/repos/octo-org/scratch/contents/a");
       expect(result.refused).toBe("refused");
-      expect(f.writes).toEqual(["task-1 POST /repos/octo/scratch/forks"]);
+      expect(f.writes).toEqual(["task-1 PUT /repos/octo/scratch/contents/total.txt"]);
       expect(f.notes).toEqual([]);
     }
   });
@@ -385,10 +425,17 @@ describe("a request inside a job the captain allowed (INF-7339 piece 6)", () => 
     const { stand, asked } = models({ value: "inside" }, () => true);
     const f = fixture(stand);
     await f.allowScratch();
-    await f.answerCard("task-1", "POST", "/repos/octo/other/hooks", "Add a hook.", "deny");
+    await f.answerCard(
+      "task-1",
+      "POST",
+      "/repos/octo/other/git/trees",
+      "Write the total there too.",
+      "deny",
+      TREE,
+    );
     await f.held("task-1", "PUT", "/repos/octo-org/scratch/contents/a");
     expect(asked).toEqual([]);
-    expect(f.writes).toEqual(["task-1 POST /repos/octo/scratch/forks"]);
+    expect(f.writes).toEqual(["task-1 PUT /repos/octo/scratch/contents/total.txt"]);
   });
 
   it("reads each yes with its own reason, one at a time (preserve-job-boundary)", async () => {
@@ -397,9 +444,9 @@ describe("a request inside a job the captain allowed (INF-7339 piece 6)", () => 
     await f.allowScratch();
     await f.answerCard(
       "task-1",
-      "POST",
-      "/repos/octo/notes/issues",
-      "File the meeting notes as an issue.",
+      "PUT",
+      "/repos/octo/notes/contents/minutes.md",
+      "Write the meeting notes.",
       "task",
     );
     asked.length = 0;
@@ -408,9 +455,9 @@ describe("a request inside a job the captain allowed (INF-7339 piece 6)", () => 
     expect(asked.map(({ state }) => [state.facts.job_lines, state.facts.job_reason])).toEqual([
       [
         "adds and changes in octo/scratch",
-        "Live check you allowed: fork the scratch repository into octo-org.",
+        "Live check you allowed: write the total in scratch and in its copy in octo-org.",
       ],
-      ["adds and changes in octo/notes", "File the meeting notes as an issue."],
+      ["adds and changes in octo/notes", "Write the meeting notes."],
     ]);
   });
 

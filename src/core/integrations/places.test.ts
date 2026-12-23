@@ -93,6 +93,8 @@ function fixture() {
         allowances: held,
       })),
   });
+  // Removals start off; these tests are about the yes a turned-on one takes.
+  service.configure("github", { actions: { delete_file: true, other_delete: true } });
   const reason = "Publish the meter readings the task asks for.";
   const write = (taskId: string, method: string, path: string) =>
     service
@@ -105,6 +107,12 @@ function fixture() {
     title: "Meter board",
     uses: [{ integration: "GitHub", actions: ["read", "write"], why: "Files the readings." }],
   });
+  /** The actions Settings shows as Always allowed. */
+  const allowed = () =>
+    service
+      .view()
+      .integrations[0]?.actions.filter((action) => action.rule === "allow")
+      .map((action) => action.name);
   const latest = () => {
     const ask = [...kept.values()].at(-1);
     if (!ask) throw new Error("no ask was kept");
@@ -121,6 +129,7 @@ function fixture() {
     write,
     firstmate,
     panel,
+    allowed,
     latest,
   };
 }
@@ -128,7 +137,7 @@ function fixture() {
 const PLACE = "changes /repos/octo/meterlab";
 
 describe("Always allow here (INF-7339 piece 2)", () => {
-  it("runs later adds and changes in the same project from any task, the first mate and a panel", async () => {
+  it("runs the action again in the same project from any task, the first mate and a panel", async () => {
     const f = fixture();
     expect((await f.write("task-1", "PUT", "/repos/octo/meterlab/contents/a.csv")).refused).toBe(
       "refused",
@@ -138,32 +147,32 @@ describe("Always allow here (INF-7339 piece 2)", () => {
     const sent = await f.service.sendAsk("task-1", ask.id, "always");
     expect(sent.outcome).toEqual({ kind: "ran" });
     const asksBefore = f.kept.size;
-    expect(await f.write("task-2", "POST", "/repos/octo/meterlab/pulls")).not.toHaveProperty(
-      "refused",
-    );
-    expect(await f.firstmate("PATCH", "/repos/octo/meterlab/issues/1")).not.toHaveProperty(
+    expect(
+      await f.write("task-2", "PUT", "/repos/octo/meterlab/contents/b.csv"),
+    ).not.toHaveProperty("refused");
+    expect(await f.firstmate("PUT", "/repos/octo/meterlab/contents/c.csv")).not.toHaveProperty(
       "refused",
     );
     expect(
       await f.panel.call("GitHub", "write", {
-        method: "POST",
-        path: "/repos/octo/meterlab/issues",
+        method: "PUT",
+        path: "/repos/octo/meterlab/contents/d.csv",
         body: "{}",
       }),
     ).not.toHaveProperty("refused");
     expect(f.kept.size).toBe(asksBefore);
     expect(f.writes).toEqual([
       "task-1 PUT /repos/octo/meterlab/contents/a.csv",
-      "task-2 POST /repos/octo/meterlab/pulls",
-      "seat PATCH /repos/octo/meterlab/issues/1",
-      "workspace:meter-board POST /repos/octo/meterlab/issues",
+      "task-2 PUT /repos/octo/meterlab/contents/b.csv",
+      "seat PUT /repos/octo/meterlab/contents/c.csv",
+      "workspace:meter-board PUT /repos/octo/meterlab/contents/d.csv",
     ]);
     // The whole action stays a Settings choice: its rule still asks.
-    expect(f.service.view().integrations[0]?.actions.map((a) => a.rule)).toEqual(["ask", "ask"]);
+    expect(f.allowed()).toEqual([]);
     expect(f.service.places().places).toEqual([
       {
         integration: "github",
-        action: "write",
+        action: "commit_file",
         scope: PLACE,
         words: "adds and changes in octo/meterlab",
         forge: {
@@ -177,18 +186,23 @@ describe("Always allow here (INF-7339 piece 2)", () => {
     ]);
   });
 
-  it("asks for another project, a removal, the project itself and a path outside a project", async () => {
+  it("asks for another action, another project, a removal, the project itself and a path outside a project", async () => {
     const f = fixture();
     await f.write("task-1", "PUT", "/repos/octo/meterlab/contents/a.csv");
     await f.service.sendAsk("task-1", f.latest().id, "always");
     for (const [method, path] of [
+      ["POST", "/repos/octo/meterlab/pulls"],
       ["PUT", "/repos/octo/meter/contents/a.csv"],
       ["DELETE", "/repos/octo/meterlab/contents/a.csv"],
       ["PATCH", "/repos/octo/meterlab"],
-      ["POST", "/repos/octo/meterlab/../../meter/pulls"],
       ["POST", "/user/repos"],
     ] as const)
       expect((await f.write("task-2", method, path)).refused).toBe("refused");
+    // A path that climbs out of the project is no action's, so not even a card shows it.
+    const asks = f.kept.size;
+    const climbing = await f.write("task-2", "PUT", "/repos/octo/meterlab/../meter/contents/a.csv");
+    expect(climbing.refused).toBe("invalid");
+    expect(f.kept.size).toBe(asks);
     expect(f.writes).toEqual(["task-1 PUT /repos/octo/meterlab/contents/a.csv"]);
   });
 
@@ -210,7 +224,7 @@ describe("Always allow here (INF-7339 piece 2)", () => {
     }
     expect(f.writes).toEqual([]);
     expect(f.service.places().places).toEqual([]);
-    expect(f.service.view().integrations[0]?.actions.map((a) => a.rule)).toEqual(["ask", "ask"]);
+    expect(f.allowed()).toEqual([]);
   });
 
   // The captain's answer to INF-7455's F1, "Let Always allow here cover that
@@ -258,14 +272,14 @@ describe("Always allow here (INF-7339 piece 2)", () => {
     const ask = f.latest();
     expect(ask).not.toHaveProperty("always");
     await f.service.sendAsk("task-1", ask.id, "always");
-    expect(f.service.view().integrations[0]?.actions.map((a) => a.rule)).toEqual(["allow", "ask"]);
+    expect(f.allowed()).toEqual(["list_files"]);
     expect(await read("/repos/octo/meter/contents")).not.toHaveProperty("refused");
     expect(f.service.places().places).toEqual([]);
   });
 
   it("ends on Remove, Off, a rule change, a new account and a changed action description", async () => {
     const f = fixture();
-    const later = () => f.write("task-2", "POST", "/repos/octo/meterlab/issues");
+    const later = () => f.write("task-2", "PUT", "/repos/octo/meterlab/contents/b.csv");
     const ends = async (change: () => void) => {
       await f.write("task-1", "PUT", "/repos/octo/meterlab/contents/a.csv");
       await f.service.sendAsk("task-1", f.latest().id, "always");
@@ -275,15 +289,15 @@ describe("Always allow here (INF-7339 piece 2)", () => {
       expect(f.service.places().places).toEqual([]);
     };
     await ends(() => {
-      expect(f.service.forgetPlace("github", "write", PLACE).places).toEqual([]);
+      expect(f.service.forgetPlace("github", "commit_file", PLACE).places).toEqual([]);
     });
     await ends(() => {
-      f.service.configure("github", { actions: { write: false } });
-      f.service.configure("github", { actions: { write: true } });
+      f.service.configure("github", { actions: { commit_file: false } });
+      f.service.configure("github", { actions: { commit_file: true } });
     });
     await ends(() => {
-      f.service.setRule("github", "write", true);
-      f.service.setRule("github", "write", false);
+      f.service.setRule("github", "commit_file", true);
+      f.service.setRule("github", "commit_file", false);
     });
     await ends(() => {
       f.signIns.set("github.com", { state: "ok", login: "another-login" });
@@ -295,7 +309,7 @@ describe("Always allow here (INF-7339 piece 2)", () => {
         Record<string, { signature: string }[]>
       >;
       for (const actions of Object.values(saved))
-        for (const grant of actions.write ?? [])
+        for (const grant of actions.commit_file ?? [])
           grant.signature = '["an older description","changes"]';
       writeFileSync(file, JSON.stringify(saved));
     });
@@ -306,14 +320,16 @@ describe("Always allow here (INF-7339 piece 2)", () => {
   it("stays while the connection is only signed out, and ends once it is removed", async () => {
     const f = fixture();
     const reason = "Read the readings.";
-    const later = () => f.write("task-2", "POST", "/repos/octo/meterlab/issues");
+    const later = () => f.write("task-2", "PUT", "/repos/octo/meterlab/contents/b.csv");
     const read = () =>
       f.service
         .forTask("task-2")
         .call("GitHub", "read", { path: "/repos/octo/meterlab/contents" }, undefined, reason);
     await f.write("task-1", "PUT", "/repos/octo/meterlab/contents/a.csv");
     await f.service.sendAsk("task-1", f.latest().id, "always");
-    await f.service.forTask("task-1").call("GitHub", "read", { path: "/x" }, undefined, reason);
+    await f.service
+      .forTask("task-1")
+      .call("GitHub", "read", { path: "/repos/octo/meterlab/contents" }, undefined, reason);
     await f.service.sendAsk("task-1", f.latest().id, "always");
 
     f.signIns.delete("github.com");
@@ -343,7 +359,9 @@ describe("Always allow here (INF-7339 piece 2)", () => {
       const f = fixture();
       await f.write("task-1", "PUT", "/repos/octo/meterlab/contents/a.csv");
       await f.service.sendAsk("task-1", f.latest().id, "always");
-      await f.service.forTask("task-1").call("GitHub", "read", { path: "/x" }, undefined, reason);
+      await f.service
+        .forTask("task-1")
+        .call("GitHub", "read", { path: "/repos/octo/meterlab/contents" }, undefined, reason);
       await f.service.sendAsk("task-1", f.latest().id, "always");
       let holds = true;
       for (const step of sequence) {
@@ -362,7 +380,7 @@ describe("Always allow here (INF-7339 piece 2)", () => {
         f.service.view();
       }
       f.signIns.set("github.com", { state: "ok", login: "octo" });
-      const place = await f.write("task-2", "POST", "/repos/octo/meterlab/issues");
+      const place = await f.write("task-2", "PUT", "/repos/octo/meterlab/contents/b.csv");
       const read = await f.service
         .forTask("task-2")
         .call("GitHub", "read", { path: "/repos/octo/meterlab/contents" }, undefined, reason);
@@ -383,7 +401,7 @@ describe("Always allow here (INF-7339 piece 2)", () => {
         yeses: [
           {
             integration: "github",
-            action: "write",
+            action: "delete_file",
             words: "removals in octo/meterlab",
             forge: {
               size: "removals",
@@ -395,8 +413,8 @@ describe("Always allow here (INF-7339 piece 2)", () => {
         ],
       },
     ]);
-    f.service.setRule("github", "write", true);
-    f.service.setRule("github", "write", false);
+    f.service.setRule("github", "delete_file", true);
+    f.service.setRule("github", "delete_file", false);
     expect(f.service.places().tasks).toEqual([]);
   });
 });
@@ -414,17 +432,17 @@ describe("a saved place too long to read back", () => {
       Record<string, { words: string; scope: string }[]>
     >;
     for (const actions of Object.values(saved)) {
-      const [kept] = actions.write ?? [];
+      const [kept] = actions.commit_file ?? [];
       if (!kept) throw new Error("no place was kept");
-      actions.write = [
+      actions.commit_file = [
         kept,
         { ...kept, scope: "changes /repos/octo/meterbox", words: "a".repeat(70_000) },
       ];
     }
     writeFileSync(file, JSON.stringify(saved));
-    expect(await f.write("task-2", "POST", "/repos/octo/meterlab/issues")).not.toHaveProperty(
-      "refused",
-    );
+    expect(
+      await f.write("task-2", "PUT", "/repos/octo/meterlab/contents/b.csv"),
+    ).not.toHaveProperty("refused");
     expect(f.service.places().places.map((place) => place.scope)).toEqual([PLACE]);
 
     // GitHub caps a path, so the keeper meets a too-long place only from an

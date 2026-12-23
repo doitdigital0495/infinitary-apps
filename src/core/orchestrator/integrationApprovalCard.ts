@@ -148,26 +148,29 @@ function scopedAskBody(ask: IntegrationAsk, scope: IntegrationScope): string {
   const text = escapeCardText;
   const words = INTEGRATION_ASK_WORDS;
   const forge = scope.forge;
+  const action = text(ask.label ?? ask.action);
   const request = !forge
-    ? text(ask.label ?? ask.action)
-    : forge.size === "project"
-      ? text(forge.removes ? words.removeProject : words.changeProject)
-      : withMono(forge.removes ? words.remove : words.addOrChange, forge.path);
+    ? action
+    : [
+        action,
+        '<br><span class="inf-muted">',
+        forge.size === "project"
+          ? text(forge.removes ? words.removeProject : words.changeProject)
+          : withMono(forge.removes ? words.remove : words.addOrChange, forge.path),
+        "</span>",
+      ].join("");
   const reach = !forge
     ? // New files in My Drive share the whole action's empty key, not its words.
       scope.key === WHOLE_ACTION.key && scope.words === WHOLE_ACTION.words
       ? text(words.taskWhole)
       : text(words.taskFor(scope.words))
     : text(
-        forge.size === "changes"
-          ? words.taskChanges
-          : forge.size === "removals"
-            ? words.taskRemovals
-            : forge.size === "project"
-              ? words.taskProject
-              : words.taskExact,
+        forge.size === "changes" || forge.size === "removals"
+          ? words.taskInProject
+          : forge.size === "project"
+            ? words.taskProject
+            : words.taskExact,
       );
-  const still = stillAsks([scope]);
   return [
     '<dl class="inf-grants" data-inf-ask-facts>',
     forge?.project
@@ -189,27 +192,8 @@ function scopedAskBody(ask: IntegrationAsk, scope: IntegrationScope): string {
         ? `<dt>${text(words.alwaysHere)}</dt><dd>${text(words.alwaysHereLine)}</dd>`
         : `<dt>${text(integrationApprovalLabel("always"))}</dt><dd>${text(words.alwaysLine)}</dd>`,
     "</dl>",
-    `<p class="inf-grants-note" data-inf-ask-still>${text(still)}</p>`,
+    `<p class="inf-grants-note" data-inf-ask-still>${text(screenedWords(words.stillElse, [scope]))}</p>`,
   ].join("");
-}
-
-/**
- * What the task's yes on these scopes leaves asking: removals when every one
- * is an add or change in a project, adds and changes when every one is a
- * removal there, and anything else otherwise. A forge's card also says a
- * decision model may run an add or change elsewhere that belongs to the job
- * while Screen approval requests is on (`screenedWords`).
- */
-function stillAsks(scopes: readonly (IntegrationScope | undefined)[]): string {
-  const words = INTEGRATION_ASK_WORDS;
-  const sizes = new Set(scopes.map((scope) => scope?.forge?.size));
-  const still =
-    sizes.size === 1 && sizes.has("changes")
-      ? words.stillRemovals
-      : sizes.size === 1 && sizes.has("removals")
-        ? words.stillChanges
-        : words.stillElse;
-  return screenedWords(still, scopes);
 }
 
 /**
@@ -338,7 +322,10 @@ function integrationApprovalsCard(
       ...(scoped
         ? [
             `<p class="inf-grants-note" data-inf-ask-still>${text(
-              stillAsks(listed.map((ask) => ask.scope)),
+              screenedWords(
+                INTEGRATION_ASK_WORDS.stillElse,
+                listed.map((ask) => ask.scope),
+              ),
             )}</p>`,
           ]
         : []),

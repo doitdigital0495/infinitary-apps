@@ -31,6 +31,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | approval mode (`allowedApprovalModes`) | وضع الموافقة | Plural "أوضاع الموافقة"; one of the Crew actions modes an organization's policy allows. |
 | Approve and build / Save and defer (a plan card's buttons) | «الموافقة والبناء» / «الحفظ والتأجيل» | |
 | Approves secret uses (switch) | «يوافق على استخدام الأسرار» | The computer's Settings → Devices should show the same words. |
+| artifact (of a workflow run) | ناتج | |
 | Ask before merging (a project's switch) | «السؤال قبل الدمج» | |
 | Ask first | السؤال أولًا | a Crew actions mode |
 | Asks first | يسأل أولًا | |
@@ -58,6 +59,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | claim (recorded claim) | ادعاء | "ادعاء مسجّل". |
 | clipboard | الحافظة | Where Copy value puts a secret's value. |
 | clone | استنساخ | "استُنسخ" for "cloned", never "نُسخ" (copied). |
+| collaborator (on a repository) | متعاون | |
 | collection | مجموعة | |
 | collector (an organization's OpenTelemetry collector) | مُجمِّع | "مُجمِّع OpenTelemetry"; the product's own name "OpenTelemetry Collector" stays as written. |
 | command search | البحث في الأوامر | |
@@ -149,9 +151,11 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | merge | دمج | "تعذّر الدمج" for "Cannot merge", "دُمج" for "Merged". |
 | merge card | بطاقة الدمج | |
 | merge queue (the host's own) | قائمة انتظار الدمج | |
+| merge request (GitLab) | طلب دمج | |
 | Merges on its own | يدمج تلقائيًا | |
 | message box | مربع الرسالة | |
 | middle half (Usage, Cost per task) | النصف الأوسط | The band between the quarter and three-quarter marks of a week's tasks. |
+| milestone (of issues) | مرحلة | |
 | model | نموذج | Plural "نماذج"; "نموذج أقوى" for a stronger model. |
 | Models board | جدول النماذج | Not "لوحة", which names a panel. |
 | mount (a FUSE file system's, on Linux) | نقطة ربط | Plural "نقاط الربط"; FUSE's limit is "حدّه من نقاط الربط". |
@@ -167,6 +171,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | personal context | السياق الشخصي | |
 | phone | هاتف | |
 | pin / unpin (a task) | تثبيت / إلغاء التثبيت | |
+| pipeline (GitLab, Bitbucket) | مسار متتابع | |
 | plan (a task's plan) | خطة | |
 | plan (what the person subscribes to) | باقة | Kept apart from a task's "خطة" so one word never names two things. |
 | plugin, extension (never said) | لوحة | |
@@ -251,11 +256,14 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | Use on (an account's setting) | الاستخدام في | Which projects an account may serve; «كل المشاريع» or «مشاريع مختارة». |
 | Use this client for an AI-powered agent (Google Cloud's checkbox) | «Use this client for an AI-powered agent» | Google's console shows its own translation, which the app cannot check, so the label stays English in quotes. |
 | user (another user account on this computer) | مستخدم | "as {user}" is "باسم {user}", as in "التشغيل باسم مستخدم آخر". |
+| variable (GitHub Actions, GitLab CI/CD) | متغير | |
 | version | نسخة | Said in place of SHA or head. |
 | waiting on others (sub-line under Working) | بانتظار الآخرين | |
 | Waiting on you (board lane) | بانتظارك | |
 | web search (Settings > Intelligence list) | البحث على الويب | Exa Free keeps its own name. |
+| webhook | خطاف ويب | |
 | where the project lives | حيث يُستضاف المشروع | "مستضيف المشروع" for "the project's host". |
+| workflow (GitHub Actions) | مسار عمل | |
 | working copy | نسخة العمل | |
 | workspace (the personal workspace) | مساحة العمل | The usual Arabic interface word; it builds in place ("بناء في المكان"). |
 | worktree (never said) | نسخة العمل | |

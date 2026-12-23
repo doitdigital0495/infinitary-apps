@@ -47,13 +47,16 @@ async function brief(page: Page, marker: string) {
 }
 
 const sent = (call: { method: string; path: string }) => `${call.method} ${call.path}`;
+/** The issues GitHub took, each as its path and body. */
+const opened = () => github?.openedIssues() ?? [];
+const asOpened = ({ path, body }: { path: string; body?: string }) => ({ path, body });
 
 // INF-7339 piece 2, the captain's pick "The same place only; the whole action
-// stays a Settings choice": Always allow here on one task's change in a GitHub
-// project lets another task change that project without a card, while another
+// stays a Settings choice": Always allow here on one task's action in a GitHub
+// project lets another task do the same there without a card, while another
 // project and a removal still ask; Settings lists the place with its Remove,
 // and each open task's yes by task.
-test("Always allow here on GitHub lets any task change that project, and Remove in Settings makes it ask again", async () => {
+test("Always allow here on GitHub lets any task do the same there, and Remove in Settings makes it ask again", async () => {
   test.setTimeout(300_000);
   const userDataDir = scratchDir("infinitary-place-always-");
   seedGitHubSignIn(userDataDir);
@@ -70,6 +73,10 @@ test("Always allow here on GitHub lets any task change that project, and Remove 
   const changeTitle = INTEGRATION_ASK_WORDS.changeTitle("GitHub");
   const removalTitle = INTEGRATION_ASK_WORDS.removalTitle("GitHub");
 
+  // A removal starts off, and only the captain turns it on.
+  await page.evaluate(() =>
+    window.infinitary.integrations.configure("github", { actions: { delete_comment: true } }),
+  );
   await brief(page, GITHUB_ALWAYS_MARKER);
   const card = await approval(page, changeTitle);
   await expect(cardBody(page, changeTitle).locator("[data-inf-ask-reach]")).toContainText(
@@ -83,15 +90,14 @@ test("Always allow here on GitHub lets any task change that project, and Remove 
     card.getByRole("button", { name: INTEGRATION_ASK_WORDS.alwaysHere, exact: true }),
     "Enter",
   );
-  await expect
-    .poll(() => github?.requests() ?? [], { timeout: 60_000 })
-    .toContain(sent(GITHUB_ALWAYS_CALLS[0]));
+  await expect.poll(opened, { timeout: 60_000 }).toEqual([asOpened(GITHUB_ALWAYS_CALLS[0])]);
 
-  // Another task: its change in the same project runs with no card; one in
+  // Another task: its issue in the same project runs with no card; one in
   // another project asks, and the captain turns it down.
   await brief(page, GITHUB_LATER_MARKER);
   const other = await approval(page, changeTitle);
-  expect(github.requests()).toContain(sent(GITHUB_LATER_CALLS[0]));
+  const inLab = [GITHUB_ALWAYS_CALLS[0], GITHUB_LATER_CALLS[0]].map(asOpened);
+  expect(opened()).toEqual(inLab);
   await expect(cardBody(page, changeTitle).locator("[data-inf-ask-facts]")).toContainText(
     "octo/meterbox",
   );
@@ -110,30 +116,34 @@ test("Always allow here on GitHub lets any task change that project, and Remove 
   await expect
     .poll(() => github?.requests() ?? [], { timeout: 60_000 })
     .toContain(sent(GITHUB_LATER_CALLS[2]));
-  expect(github.requests()).not.toContain(sent(GITHUB_LATER_CALLS[1]));
+  expect(opened()).toEqual(inLab);
 
   // Settings lists the place under its action, and the task's yes by task.
   await runFromSearch(app, page, "settings.integrations");
   const settings = settingsSection(page, "integrations");
   await pressKey(settings.locator('[data-integration-toggle="github"]'), "Enter");
   const list = settings.locator('[data-integration-actions="github"]');
+  await pressKey(
+    list.locator('[data-integration-group="issues"]').getByRole("button", { expanded: false }),
+    "Enter",
+  );
   const place = list.locator('[data-integration-place="changes /repos/octo/meterlab"]');
   await expect(place).toContainText(m.settingsIntegrationsPlace());
-  await expect(place).toContainText(m.integrationsPlaceChanges({ project: "octo/meterlab" }));
+  await expect(place).toContainText(m.integrationsPlaceInProject({ project: "octo/meterlab" }));
   const yeses = settings.locator('[data-integration-task-yeses="github"]');
   // The yes sits under the task that chose it, and the first task holds none.
   await expect(yeses.locator("[data-integration-task-yes]")).toHaveCount(1);
   const laterTask = yeses
     .locator("[data-integration-task-yes]")
     .filter({ hasText: GITHUB_LATER_MARKER });
-  await expect(laterTask.locator('[data-integration-task-yes-action="write"]')).toHaveText(
+  await expect(laterTask.locator('[data-integration-task-yes-action="delete_comment"]')).toHaveText(
     m.settingsIntegrationsTaskYes({
-      action: "Change something on GitHub",
-      place: m.integrationsPlaceRemovals({ project: "octo/meterlab" }),
+      action: m.integrationsForgeDeleteComment(),
+      place: m.integrationsPlaceInProject({ project: "octo/meterlab" }),
     }),
   );
   if (evidenceDir) {
-    await regionShot(list, join(evidenceDir, "settings-github-after.png"));
+    await regionShot(place, join(evidenceDir, "settings-github-after.png"));
     await regionShot(yeses, join(evidenceDir, "settings-task-yeses-after.png"));
   }
   await pressKey(
@@ -142,9 +152,9 @@ test("Always allow here on GitHub lets any task change that project, and Remove 
   );
   await expect(place).toHaveCount(0);
 
-  // With the place removed, the same change from a new task asks again.
+  // With the place removed, the same action from a new task asks again.
   await page.keyboard.press("Escape");
   await brief(page, GITHUB_ALWAYS_MARKER);
   await approval(page, changeTitle);
-  expect(github.requests().filter((one) => one === sent(GITHUB_ALWAYS_CALLS[0]))).toHaveLength(1);
+  expect(opened()).toEqual(inLab);
 });

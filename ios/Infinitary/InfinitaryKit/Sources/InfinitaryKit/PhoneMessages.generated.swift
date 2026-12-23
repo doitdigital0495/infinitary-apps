@@ -2184,16 +2184,13 @@ public enum PhoneMessages {
     public static func `integrationsAskRemove`(`path`: String) -> String { PhoneWords.format("integrationsAskRemove", [`path`]) }
     public static func `integrationsAskRemoveProject`() -> String { PhoneWords.format("integrationsAskRemoveProject", []) }
     public static func `integrationsAskRequest`() -> String { PhoneWords.format("integrationsAskRequest", []) }
-    public static func `integrationsAskStillChanges`() -> String { PhoneWords.format("integrationsAskStillChanges", []) }
     public static func `integrationsAskStillElse`() -> String { PhoneWords.format("integrationsAskStillElse", []) }
-    public static func `integrationsAskStillRemovals`() -> String { PhoneWords.format("integrationsAskStillRemovals", []) }
     public static func `integrationsAskStillScreened`() -> String { PhoneWords.format("integrationsAskStillScreened", []) }
     public static func `integrationsAskTask`() -> String { PhoneWords.format("integrationsAskTask", []) }
-    public static func `integrationsAskTaskChanges`() -> String { PhoneWords.format("integrationsAskTaskChanges", []) }
     public static func `integrationsAskTaskExact`() -> String { PhoneWords.format("integrationsAskTaskExact", []) }
     public static func `integrationsAskTaskFor`(`covers`: String) -> String { PhoneWords.format("integrationsAskTaskFor", [`covers`]) }
+    public static func `integrationsAskTaskInProject`() -> String { PhoneWords.format("integrationsAskTaskInProject", []) }
     public static func `integrationsAskTaskProject`() -> String { PhoneWords.format("integrationsAskTaskProject", []) }
-    public static func `integrationsAskTaskRemovals`() -> String { PhoneWords.format("integrationsAskTaskRemovals", []) }
     public static func `integrationsAskTaskWhole`() -> String { PhoneWords.format("integrationsAskTaskWhole", []) }
     public static func `integrationsAskWhole`() -> String { PhoneWords.format("integrationsAskWhole", []) }
     public static func `integrationsAsksAlwaysHereLine`() -> String { PhoneWords.format("integrationsAsksAlwaysHereLine", []) }
@@ -2354,7 +2351,155 @@ public enum PhoneMessages {
     public static func `integrationsEboekhoudenToken`() -> String { PhoneWords.format("integrationsEboekhoudenToken", []) }
     public static func `integrationsEboekhoudenTokenHint`() -> String { PhoneWords.format("integrationsEboekhoudenTokenHint", []) }
     public static func `integrationsEboekhoudenTokenPlaceholder`() -> String { PhoneWords.format("integrationsEboekhoudenTokenPlaceholder", []) }
+    public static func `integrationsForgeAddIssueLabels`() -> String { PhoneWords.format("integrationsForgeAddIssueLabels", []) }
+    public static func `integrationsForgeApproveMergeRequest`() -> String { PhoneWords.format("integrationsForgeApproveMergeRequest", []) }
+    public static func `integrationsForgeApprovePullRequest`() -> String { PhoneWords.format("integrationsForgeApprovePullRequest", []) }
+    public static func `integrationsForgeAssignIssue`() -> String { PhoneWords.format("integrationsForgeAssignIssue", []) }
+    public static func `integrationsForgeCancelPipeline`() -> String { PhoneWords.format("integrationsForgeCancelPipeline", []) }
+    public static func `integrationsForgeCancelWorkflowRun`() -> String { PhoneWords.format("integrationsForgeCancelWorkflowRun", []) }
+    public static func `integrationsForgeChangeBranchRestrictions`() -> String { PhoneWords.format("integrationsForgeChangeBranchRestrictions", []) }
+    public static func `integrationsForgeChangeCollaborators`() -> String { PhoneWords.format("integrationsForgeChangeCollaborators", []) }
+    public static func `integrationsForgeChangeMembers`() -> String { PhoneWords.format("integrationsForgeChangeMembers", []) }
+    public static func `integrationsForgeChangeProtectedBranches`() -> String { PhoneWords.format("integrationsForgeChangeProtectedBranches", []) }
+    public static func `integrationsForgeChangeRulesets`() -> String { PhoneWords.format("integrationsForgeChangeRulesets", []) }
+    public static func `integrationsForgeCloseIssue`() -> String { PhoneWords.format("integrationsForgeCloseIssue", []) }
+    public static func `integrationsForgeCommentOnIssue`() -> String { PhoneWords.format("integrationsForgeCommentOnIssue", []) }
+    public static func `integrationsForgeCommentOnMergeRequest`() -> String { PhoneWords.format("integrationsForgeCommentOnMergeRequest", []) }
+    public static func `integrationsForgeCommentOnPullRequest`() -> String { PhoneWords.format("integrationsForgeCommentOnPullRequest", []) }
+    public static func `integrationsForgeCommitFile`() -> String { PhoneWords.format("integrationsForgeCommitFile", []) }
+    public static func `integrationsForgeCommitFiles`() -> String { PhoneWords.format("integrationsForgeCommitFiles", []) }
+    public static func `integrationsForgeCompareCommits`() -> String { PhoneWords.format("integrationsForgeCompareCommits", []) }
+    public static func `integrationsForgeCreateBranch`() -> String { PhoneWords.format("integrationsForgeCreateBranch", []) }
+    public static func `integrationsForgeCreateDraftRelease`() -> String { PhoneWords.format("integrationsForgeCreateDraftRelease", []) }
+    public static func `integrationsForgeCreateIssue`() -> String { PhoneWords.format("integrationsForgeCreateIssue", []) }
+    public static func `integrationsForgeCreateLabel`() -> String { PhoneWords.format("integrationsForgeCreateLabel", []) }
+    public static func `integrationsForgeCreateMergeRequest`() -> String { PhoneWords.format("integrationsForgeCreateMergeRequest", []) }
+    public static func `integrationsForgeCreateMilestone`() -> String { PhoneWords.format("integrationsForgeCreateMilestone", []) }
+    public static func `integrationsForgeCreateProject`() -> String { PhoneWords.format("integrationsForgeCreateProject", []) }
+    public static func `integrationsForgeCreatePullRequest`() -> String { PhoneWords.format("integrationsForgeCreatePullRequest", []) }
+    public static func `integrationsForgeCreateRelease`() -> String { PhoneWords.format("integrationsForgeCreateRelease", []) }
+    public static func `integrationsForgeCreateRepository`() -> String { PhoneWords.format("integrationsForgeCreateRepository", []) }
+    public static func `integrationsForgeDeclinePullRequest`() -> String { PhoneWords.format("integrationsForgeDeclinePullRequest", []) }
+    public static func `integrationsForgeDeleteBranch`() -> String { PhoneWords.format("integrationsForgeDeleteBranch", []) }
+    public static func `integrationsForgeDeleteComment`() -> String { PhoneWords.format("integrationsForgeDeleteComment", []) }
+    public static func `integrationsForgeDeleteDownload`() -> String { PhoneWords.format("integrationsForgeDeleteDownload", []) }
+    public static func `integrationsForgeDeleteFile`() -> String { PhoneWords.format("integrationsForgeDeleteFile", []) }
+    public static func `integrationsForgeDeletePipeline`() -> String { PhoneWords.format("integrationsForgeDeletePipeline", []) }
+    public static func `integrationsForgeDeleteProject`() -> String { PhoneWords.format("integrationsForgeDeleteProject", []) }
+    public static func `integrationsForgeDeleteRelease`() -> String { PhoneWords.format("integrationsForgeDeleteRelease", []) }
+    public static func `integrationsForgeDeleteRepository`() -> String { PhoneWords.format("integrationsForgeDeleteRepository", []) }
+    public static func `integrationsForgeDeleteWorkflowRun`() -> String { PhoneWords.format("integrationsForgeDeleteWorkflowRun", []) }
+    public static func `integrationsForgeDisableWorkflow`() -> String { PhoneWords.format("integrationsForgeDisableWorkflow", []) }
+    public static func `integrationsForgeEditComment`() -> String { PhoneWords.format("integrationsForgeEditComment", []) }
+    public static func `integrationsForgeEditIssue`() -> String { PhoneWords.format("integrationsForgeEditIssue", []) }
+    public static func `integrationsForgeEditMergeRequest`() -> String { PhoneWords.format("integrationsForgeEditMergeRequest", []) }
+    public static func `integrationsForgeEditPullRequest`() -> String { PhoneWords.format("integrationsForgeEditPullRequest", []) }
+    public static func `integrationsForgeEditRelease`() -> String { PhoneWords.format("integrationsForgeEditRelease", []) }
+    public static func `integrationsForgeEnableWorkflow`() -> String { PhoneWords.format("integrationsForgeEnableWorkflow", []) }
+    public static func `integrationsForgeGetBranch`() -> String { PhoneWords.format("integrationsForgeGetBranch", []) }
+    public static func `integrationsForgeGetCommit`() -> String { PhoneWords.format("integrationsForgeGetCommit", []) }
+    public static func `integrationsForgeGetIssue`() -> String { PhoneWords.format("integrationsForgeGetIssue", []) }
+    public static func `integrationsForgeGetMe`() -> String { PhoneWords.format("integrationsForgeGetMe", []) }
+    public static func `integrationsForgeGetMergeRequest`() -> String { PhoneWords.format("integrationsForgeGetMergeRequest", []) }
+    public static func `integrationsForgeGetPipeline`() -> String { PhoneWords.format("integrationsForgeGetPipeline", []) }
+    public static func `integrationsForgeGetProject`() -> String { PhoneWords.format("integrationsForgeGetProject", []) }
+    public static func `integrationsForgeGetPullRequest`() -> String { PhoneWords.format("integrationsForgeGetPullRequest", []) }
+    public static func `integrationsForgeGetRelease`() -> String { PhoneWords.format("integrationsForgeGetRelease", []) }
+    public static func `integrationsForgeGetRepository`() -> String { PhoneWords.format("integrationsForgeGetRepository", []) }
+    public static func `integrationsForgeGetWorkflowRun`() -> String { PhoneWords.format("integrationsForgeGetWorkflowRun", []) }
+    public static func `integrationsForgeGroupAccount`() -> String { PhoneWords.format("integrationsForgeGroupAccount", []) }
+    public static func `integrationsForgeGroupActions`() -> String { PhoneWords.format("integrationsForgeGroupActions", []) }
+    public static func `integrationsForgeGroupCode`() -> String { PhoneWords.format("integrationsForgeGroupCode", []) }
+    public static func `integrationsForgeGroupCodeChanges`() -> String { PhoneWords.format("integrationsForgeGroupCodeChanges", []) }
+    public static func `integrationsForgeGroupCodeChangesProject`() -> String { PhoneWords.format("integrationsForgeGroupCodeChangesProject", []) }
+    public static func `integrationsForgeGroupDownloads`() -> String { PhoneWords.format("integrationsForgeGroupDownloads", []) }
+    public static func `integrationsForgeGroupIssues`() -> String { PhoneWords.format("integrationsForgeGroupIssues", []) }
+    public static func `integrationsForgeGroupMergeRequests`() -> String { PhoneWords.format("integrationsForgeGroupMergeRequests", []) }
+    public static func `integrationsForgeGroupOther`() -> String { PhoneWords.format("integrationsForgeGroupOther", []) }
+    public static func `integrationsForgeGroupPipelines`() -> String { PhoneWords.format("integrationsForgeGroupPipelines", []) }
+    public static func `integrationsForgeGroupPullRequests`() -> String { PhoneWords.format("integrationsForgeGroupPullRequests", []) }
+    public static func `integrationsForgeGroupReleases`() -> String { PhoneWords.format("integrationsForgeGroupReleases", []) }
+    public static func `integrationsForgeListActionsSecretNames`() -> String { PhoneWords.format("integrationsForgeListActionsSecretNames", []) }
+    public static func `integrationsForgeListActionsVariables`() -> String { PhoneWords.format("integrationsForgeListActionsVariables", []) }
+    public static func `integrationsForgeListBranchRestrictions`() -> String { PhoneWords.format("integrationsForgeListBranchRestrictions", []) }
+    public static func `integrationsForgeListBranches`() -> String { PhoneWords.format("integrationsForgeListBranches", []) }
+    public static func `integrationsForgeListBuildStatuses`() -> String { PhoneWords.format("integrationsForgeListBuildStatuses", []) }
+    public static func `integrationsForgeListChecks`() -> String { PhoneWords.format("integrationsForgeListChecks", []) }
+    public static func `integrationsForgeListCollaborators`() -> String { PhoneWords.format("integrationsForgeListCollaborators", []) }
+    public static func `integrationsForgeListCommits`() -> String { PhoneWords.format("integrationsForgeListCommits", []) }
+    public static func `integrationsForgeListDownloads`() -> String { PhoneWords.format("integrationsForgeListDownloads", []) }
+    public static func `integrationsForgeListFiles`() -> String { PhoneWords.format("integrationsForgeListFiles", []) }
+    public static func `integrationsForgeListGroups`() -> String { PhoneWords.format("integrationsForgeListGroups", []) }
+    public static func `integrationsForgeListIssueComments`() -> String { PhoneWords.format("integrationsForgeListIssueComments", []) }
+    public static func `integrationsForgeListIssues`() -> String { PhoneWords.format("integrationsForgeListIssues", []) }
+    public static func `integrationsForgeListLabels`() -> String { PhoneWords.format("integrationsForgeListLabels", []) }
+    public static func `integrationsForgeListMembers`() -> String { PhoneWords.format("integrationsForgeListMembers", []) }
+    public static func `integrationsForgeListMergeRequestApprovals`() -> String { PhoneWords.format("integrationsForgeListMergeRequestApprovals", []) }
+    public static func `integrationsForgeListMergeRequestChanges`() -> String { PhoneWords.format("integrationsForgeListMergeRequestChanges", []) }
+    public static func `integrationsForgeListMergeRequestDiscussions`() -> String { PhoneWords.format("integrationsForgeListMergeRequestDiscussions", []) }
+    public static func `integrationsForgeListMergeRequestPipelines`() -> String { PhoneWords.format("integrationsForgeListMergeRequestPipelines", []) }
+    public static func `integrationsForgeListMergeRequests`() -> String { PhoneWords.format("integrationsForgeListMergeRequests", []) }
+    public static func `integrationsForgeListMilestones`() -> String { PhoneWords.format("integrationsForgeListMilestones", []) }
+    public static func `integrationsForgeListNotifications`() -> String { PhoneWords.format("integrationsForgeListNotifications", []) }
+    public static func `integrationsForgeListOrganizations`() -> String { PhoneWords.format("integrationsForgeListOrganizations", []) }
+    public static func `integrationsForgeListPipelineJobs`() -> String { PhoneWords.format("integrationsForgeListPipelineJobs", []) }
+    public static func `integrationsForgeListPipelineSchedules`() -> String { PhoneWords.format("integrationsForgeListPipelineSchedules", []) }
+    public static func `integrationsForgeListPipelineSteps`() -> String { PhoneWords.format("integrationsForgeListPipelineSteps", []) }
+    public static func `integrationsForgeListPipelines`() -> String { PhoneWords.format("integrationsForgeListPipelines", []) }
+    public static func `integrationsForgeListProjects`() -> String { PhoneWords.format("integrationsForgeListProjects", []) }
+    public static func `integrationsForgeListProtectedBranches`() -> String { PhoneWords.format("integrationsForgeListProtectedBranches", []) }
+    public static func `integrationsForgeListPullRequestComments`() -> String { PhoneWords.format("integrationsForgeListPullRequestComments", []) }
+    public static func `integrationsForgeListPullRequestFiles`() -> String { PhoneWords.format("integrationsForgeListPullRequestFiles", []) }
+    public static func `integrationsForgeListPullRequests`() -> String { PhoneWords.format("integrationsForgeListPullRequests", []) }
+    public static func `integrationsForgeListReleases`() -> String { PhoneWords.format("integrationsForgeListReleases", []) }
+    public static func `integrationsForgeListRepositories`() -> String { PhoneWords.format("integrationsForgeListRepositories", []) }
+    public static func `integrationsForgeListReviewComments`() -> String { PhoneWords.format("integrationsForgeListReviewComments", []) }
+    public static func `integrationsForgeListReviews`() -> String { PhoneWords.format("integrationsForgeListReviews", []) }
+    public static func `integrationsForgeListRulesets`() -> String { PhoneWords.format("integrationsForgeListRulesets", []) }
+    public static func `integrationsForgeListRunArtifacts`() -> String { PhoneWords.format("integrationsForgeListRunArtifacts", []) }
+    public static func `integrationsForgeListRunJobs`() -> String { PhoneWords.format("integrationsForgeListRunJobs", []) }
+    public static func `integrationsForgeListSecurityAlerts`() -> String { PhoneWords.format("integrationsForgeListSecurityAlerts", []) }
+    public static func `integrationsForgeListTags`() -> String { PhoneWords.format("integrationsForgeListTags", []) }
+    public static func `integrationsForgeListTeams`() -> String { PhoneWords.format("integrationsForgeListTeams", []) }
+    public static func `integrationsForgeListTodos`() -> String { PhoneWords.format("integrationsForgeListTodos", []) }
+    public static func `integrationsForgeListVariableNames`() -> String { PhoneWords.format("integrationsForgeListVariableNames", []) }
+    public static func `integrationsForgeListWebhooks`() -> String { PhoneWords.format("integrationsForgeListWebhooks", []) }
+    public static func `integrationsForgeListWorkflowRuns`() -> String { PhoneWords.format("integrationsForgeListWorkflowRuns", []) }
+    public static func `integrationsForgeListWorkflows`() -> String { PhoneWords.format("integrationsForgeListWorkflows", []) }
+    public static func `integrationsForgeListWorkspaces`() -> String { PhoneWords.format("integrationsForgeListWorkspaces", []) }
+    public static func `integrationsForgeMarkNotificationsRead`() -> String { PhoneWords.format("integrationsForgeMarkNotificationsRead", []) }
+    public static func `integrationsForgeMarkTodoDone`() -> String { PhoneWords.format("integrationsForgeMarkTodoDone", []) }
+    public static func `integrationsForgeOtherChange`() -> String { PhoneWords.format("integrationsForgeOtherChange", []) }
+    public static func `integrationsForgeOtherDelete`() -> String { PhoneWords.format("integrationsForgeOtherDelete", []) }
+    public static func `integrationsForgeOtherRead`() -> String { PhoneWords.format("integrationsForgeOtherRead", []) }
+    public static func `integrationsForgePublishRelease`() -> String { PhoneWords.format("integrationsForgePublishRelease", []) }
+    public static func `integrationsForgeReadFile`() -> String { PhoneWords.format("integrationsForgeReadFile", []) }
+    public static func `integrationsForgeRemoveIssueLabel`() -> String { PhoneWords.format("integrationsForgeRemoveIssueLabel", []) }
+    public static func `integrationsForgeReopenIssue`() -> String { PhoneWords.format("integrationsForgeReopenIssue", []) }
+    public static func `integrationsForgeReplyToComment`() -> String { PhoneWords.format("integrationsForgeReplyToComment", []) }
+    public static func `integrationsForgeReplyToDiscussion`() -> String { PhoneWords.format("integrationsForgeReplyToDiscussion", []) }
+    public static func `integrationsForgeReplyToReviewComment`() -> String { PhoneWords.format("integrationsForgeReplyToReviewComment", []) }
+    public static func `integrationsForgeRequestChanges`() -> String { PhoneWords.format("integrationsForgeRequestChanges", []) }
+    public static func `integrationsForgeRequestReviewers`() -> String { PhoneWords.format("integrationsForgeRequestReviewers", []) }
+    public static func `integrationsForgeRerunWorkflow`() -> String { PhoneWords.format("integrationsForgeRerunWorkflow", []) }
+    public static func `integrationsForgeResolveDiscussion`() -> String { PhoneWords.format("integrationsForgeResolveDiscussion", []) }
+    public static func `integrationsForgeRetryJob`() -> String { PhoneWords.format("integrationsForgeRetryJob", []) }
+    public static func `integrationsForgeRetryPipeline`() -> String { PhoneWords.format("integrationsForgeRetryPipeline", []) }
+    public static func `integrationsForgeSearchIssues`() -> String { PhoneWords.format("integrationsForgeSearchIssues", []) }
+    public static func `integrationsForgeSearchProjects`() -> String { PhoneWords.format("integrationsForgeSearchProjects", []) }
+    public static func `integrationsForgeSearchRepositories`() -> String { PhoneWords.format("integrationsForgeSearchRepositories", []) }
+    public static func `integrationsForgeSetActionsVariable`() -> String { PhoneWords.format("integrationsForgeSetActionsVariable", []) }
+    public static func `integrationsForgeSetVariable`() -> String { PhoneWords.format("integrationsForgeSetVariable", []) }
     public static func `integrationsForgeSignedIn`(`name`: String) -> String { PhoneWords.format("integrationsForgeSignedIn", [`name`]) }
+    public static func `integrationsForgeStartManualJob`() -> String { PhoneWords.format("integrationsForgeStartManualJob", []) }
+    public static func `integrationsForgeStartPipeline`() -> String { PhoneWords.format("integrationsForgeStartPipeline", []) }
+    public static func `integrationsForgeStartWorkflow`() -> String { PhoneWords.format("integrationsForgeStartWorkflow", []) }
+    public static func `integrationsForgeStopPipeline`() -> String { PhoneWords.format("integrationsForgeStopPipeline", []) }
+    public static func `integrationsForgeSubmitReview`() -> String { PhoneWords.format("integrationsForgeSubmitReview", []) }
+    public static func `integrationsForgeUpdateBranch`() -> String { PhoneWords.format("integrationsForgeUpdateBranch", []) }
+    public static func `integrationsForgeUpdateProjectSettings`() -> String { PhoneWords.format("integrationsForgeUpdateProjectSettings", []) }
+    public static func `integrationsForgeUpdateRepositorySettings`() -> String { PhoneWords.format("integrationsForgeUpdateRepositorySettings", []) }
+    public static func `integrationsForgeUploadDownload`() -> String { PhoneWords.format("integrationsForgeUploadDownload", []) }
     public static func `integrationsGoogleActionAddTab`() -> String { PhoneWords.format("integrationsGoogleActionAddTab", []) }
     public static func `integrationsGoogleActionAppendRows`() -> String { PhoneWords.format("integrationsGoogleActionAppendRows", []) }
     public static func `integrationsGoogleActionAppendToDocument`() -> String { PhoneWords.format("integrationsGoogleActionAppendToDocument", []) }
@@ -2645,8 +2790,7 @@ public enum PhoneMessages {
     public static func `integrationsOutlookSetupTenantInvalid`() -> String { PhoneWords.format("integrationsOutlookSetupTenantInvalid", []) }
     public static func `integrationsOutlookSetupTitle`() -> String { PhoneWords.format("integrationsOutlookSetupTitle", []) }
     public static func `integrationsOutlookSetupWork`() -> String { PhoneWords.format("integrationsOutlookSetupWork", []) }
-    public static func `integrationsPlaceChanges`(`project`: String) -> String { PhoneWords.format("integrationsPlaceChanges", [`project`]) }
-    public static func `integrationsPlaceRemovals`(`project`: String) -> String { PhoneWords.format("integrationsPlaceRemovals", [`project`]) }
+    public static func `integrationsPlaceInProject`(`project`: String) -> String { PhoneWords.format("integrationsPlaceInProject", [`project`]) }
     public static func `integrationsRentmanActionReport`() -> String { PhoneWords.format("integrationsRentmanActionReport", []) }
     public static func `integrationsSignInAgain`() -> String { PhoneWords.format("integrationsSignInAgain", []) }
     public static func `integrationsSignInCancel`() -> String { PhoneWords.format("integrationsSignInCancel", []) }
@@ -10316,16 +10460,13 @@ extension PhoneWords {
         "integrationsAskRemove": ["path"],
         "integrationsAskRemoveProject": [],
         "integrationsAskRequest": [],
-        "integrationsAskStillChanges": [],
         "integrationsAskStillElse": [],
-        "integrationsAskStillRemovals": [],
         "integrationsAskStillScreened": [],
         "integrationsAskTask": [],
-        "integrationsAskTaskChanges": [],
         "integrationsAskTaskExact": [],
         "integrationsAskTaskFor": ["covers"],
+        "integrationsAskTaskInProject": [],
         "integrationsAskTaskProject": [],
-        "integrationsAskTaskRemovals": [],
         "integrationsAskTaskWhole": [],
         "integrationsAskWhole": [],
         "integrationsAsksAlwaysHereLine": [],
@@ -10486,7 +10627,155 @@ extension PhoneWords {
         "integrationsEboekhoudenToken": [],
         "integrationsEboekhoudenTokenHint": [],
         "integrationsEboekhoudenTokenPlaceholder": [],
+        "integrationsForgeAddIssueLabels": [],
+        "integrationsForgeApproveMergeRequest": [],
+        "integrationsForgeApprovePullRequest": [],
+        "integrationsForgeAssignIssue": [],
+        "integrationsForgeCancelPipeline": [],
+        "integrationsForgeCancelWorkflowRun": [],
+        "integrationsForgeChangeBranchRestrictions": [],
+        "integrationsForgeChangeCollaborators": [],
+        "integrationsForgeChangeMembers": [],
+        "integrationsForgeChangeProtectedBranches": [],
+        "integrationsForgeChangeRulesets": [],
+        "integrationsForgeCloseIssue": [],
+        "integrationsForgeCommentOnIssue": [],
+        "integrationsForgeCommentOnMergeRequest": [],
+        "integrationsForgeCommentOnPullRequest": [],
+        "integrationsForgeCommitFile": [],
+        "integrationsForgeCommitFiles": [],
+        "integrationsForgeCompareCommits": [],
+        "integrationsForgeCreateBranch": [],
+        "integrationsForgeCreateDraftRelease": [],
+        "integrationsForgeCreateIssue": [],
+        "integrationsForgeCreateLabel": [],
+        "integrationsForgeCreateMergeRequest": [],
+        "integrationsForgeCreateMilestone": [],
+        "integrationsForgeCreateProject": [],
+        "integrationsForgeCreatePullRequest": [],
+        "integrationsForgeCreateRelease": [],
+        "integrationsForgeCreateRepository": [],
+        "integrationsForgeDeclinePullRequest": [],
+        "integrationsForgeDeleteBranch": [],
+        "integrationsForgeDeleteComment": [],
+        "integrationsForgeDeleteDownload": [],
+        "integrationsForgeDeleteFile": [],
+        "integrationsForgeDeletePipeline": [],
+        "integrationsForgeDeleteProject": [],
+        "integrationsForgeDeleteRelease": [],
+        "integrationsForgeDeleteRepository": [],
+        "integrationsForgeDeleteWorkflowRun": [],
+        "integrationsForgeDisableWorkflow": [],
+        "integrationsForgeEditComment": [],
+        "integrationsForgeEditIssue": [],
+        "integrationsForgeEditMergeRequest": [],
+        "integrationsForgeEditPullRequest": [],
+        "integrationsForgeEditRelease": [],
+        "integrationsForgeEnableWorkflow": [],
+        "integrationsForgeGetBranch": [],
+        "integrationsForgeGetCommit": [],
+        "integrationsForgeGetIssue": [],
+        "integrationsForgeGetMe": [],
+        "integrationsForgeGetMergeRequest": [],
+        "integrationsForgeGetPipeline": [],
+        "integrationsForgeGetProject": [],
+        "integrationsForgeGetPullRequest": [],
+        "integrationsForgeGetRelease": [],
+        "integrationsForgeGetRepository": [],
+        "integrationsForgeGetWorkflowRun": [],
+        "integrationsForgeGroupAccount": [],
+        "integrationsForgeGroupActions": [],
+        "integrationsForgeGroupCode": [],
+        "integrationsForgeGroupCodeChanges": [],
+        "integrationsForgeGroupCodeChangesProject": [],
+        "integrationsForgeGroupDownloads": [],
+        "integrationsForgeGroupIssues": [],
+        "integrationsForgeGroupMergeRequests": [],
+        "integrationsForgeGroupOther": [],
+        "integrationsForgeGroupPipelines": [],
+        "integrationsForgeGroupPullRequests": [],
+        "integrationsForgeGroupReleases": [],
+        "integrationsForgeListActionsSecretNames": [],
+        "integrationsForgeListActionsVariables": [],
+        "integrationsForgeListBranchRestrictions": [],
+        "integrationsForgeListBranches": [],
+        "integrationsForgeListBuildStatuses": [],
+        "integrationsForgeListChecks": [],
+        "integrationsForgeListCollaborators": [],
+        "integrationsForgeListCommits": [],
+        "integrationsForgeListDownloads": [],
+        "integrationsForgeListFiles": [],
+        "integrationsForgeListGroups": [],
+        "integrationsForgeListIssueComments": [],
+        "integrationsForgeListIssues": [],
+        "integrationsForgeListLabels": [],
+        "integrationsForgeListMembers": [],
+        "integrationsForgeListMergeRequestApprovals": [],
+        "integrationsForgeListMergeRequestChanges": [],
+        "integrationsForgeListMergeRequestDiscussions": [],
+        "integrationsForgeListMergeRequestPipelines": [],
+        "integrationsForgeListMergeRequests": [],
+        "integrationsForgeListMilestones": [],
+        "integrationsForgeListNotifications": [],
+        "integrationsForgeListOrganizations": [],
+        "integrationsForgeListPipelineJobs": [],
+        "integrationsForgeListPipelineSchedules": [],
+        "integrationsForgeListPipelineSteps": [],
+        "integrationsForgeListPipelines": [],
+        "integrationsForgeListProjects": [],
+        "integrationsForgeListProtectedBranches": [],
+        "integrationsForgeListPullRequestComments": [],
+        "integrationsForgeListPullRequestFiles": [],
+        "integrationsForgeListPullRequests": [],
+        "integrationsForgeListReleases": [],
+        "integrationsForgeListRepositories": [],
+        "integrationsForgeListReviewComments": [],
+        "integrationsForgeListReviews": [],
+        "integrationsForgeListRulesets": [],
+        "integrationsForgeListRunArtifacts": [],
+        "integrationsForgeListRunJobs": [],
+        "integrationsForgeListSecurityAlerts": [],
+        "integrationsForgeListTags": [],
+        "integrationsForgeListTeams": [],
+        "integrationsForgeListTodos": [],
+        "integrationsForgeListVariableNames": [],
+        "integrationsForgeListWebhooks": [],
+        "integrationsForgeListWorkflowRuns": [],
+        "integrationsForgeListWorkflows": [],
+        "integrationsForgeListWorkspaces": [],
+        "integrationsForgeMarkNotificationsRead": [],
+        "integrationsForgeMarkTodoDone": [],
+        "integrationsForgeOtherChange": [],
+        "integrationsForgeOtherDelete": [],
+        "integrationsForgeOtherRead": [],
+        "integrationsForgePublishRelease": [],
+        "integrationsForgeReadFile": [],
+        "integrationsForgeRemoveIssueLabel": [],
+        "integrationsForgeReopenIssue": [],
+        "integrationsForgeReplyToComment": [],
+        "integrationsForgeReplyToDiscussion": [],
+        "integrationsForgeReplyToReviewComment": [],
+        "integrationsForgeRequestChanges": [],
+        "integrationsForgeRequestReviewers": [],
+        "integrationsForgeRerunWorkflow": [],
+        "integrationsForgeResolveDiscussion": [],
+        "integrationsForgeRetryJob": [],
+        "integrationsForgeRetryPipeline": [],
+        "integrationsForgeSearchIssues": [],
+        "integrationsForgeSearchProjects": [],
+        "integrationsForgeSearchRepositories": [],
+        "integrationsForgeSetActionsVariable": [],
+        "integrationsForgeSetVariable": [],
         "integrationsForgeSignedIn": ["name"],
+        "integrationsForgeStartManualJob": [],
+        "integrationsForgeStartPipeline": [],
+        "integrationsForgeStartWorkflow": [],
+        "integrationsForgeStopPipeline": [],
+        "integrationsForgeSubmitReview": [],
+        "integrationsForgeUpdateBranch": [],
+        "integrationsForgeUpdateProjectSettings": [],
+        "integrationsForgeUpdateRepositorySettings": [],
+        "integrationsForgeUploadDownload": [],
         "integrationsGoogleActionAddTab": [],
         "integrationsGoogleActionAppendRows": [],
         "integrationsGoogleActionAppendToDocument": [],
@@ -10777,8 +11066,7 @@ extension PhoneWords {
         "integrationsOutlookSetupTenantInvalid": [],
         "integrationsOutlookSetupTitle": [],
         "integrationsOutlookSetupWork": [],
-        "integrationsPlaceChanges": ["project"],
-        "integrationsPlaceRemovals": ["project"],
+        "integrationsPlaceInProject": ["project"],
         "integrationsRentmanActionReport": [],
         "integrationsSignInAgain": [],
         "integrationsSignInCancel": [],

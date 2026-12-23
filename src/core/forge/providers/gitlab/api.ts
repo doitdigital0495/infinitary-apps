@@ -1,4 +1,4 @@
-import { type ApiRoute, apiShapeOf, nextPageOf } from "../../api";
+import { type ApiMay, type ApiRoute, apiShapeOf, nextPageOf } from "../../api";
 import { ForgeError } from "../../forge";
 
 /**
@@ -6,9 +6,8 @@ import { ForgeError } from "../../forge";
  * policy's rules in GitLab's paths. A read reaches whatever the key may
  * read (FI3-1571 piece 3: no read list). A write under the task's own
  * project, named by its URL-encoded path, goes at once; any other waits on
- * the captain's click (piece 4). No write deletes a project itself: the
- * app's GitHub sign-in cannot delete a repository, so neither does its
- * GitLab key.
+ * the captain's click (piece 4). No write deletes a project itself, unless it
+ * is the integration's own action for that (`ApiMay`).
  */
 
 const SCOPE =
@@ -31,6 +30,7 @@ export function parseGitLabApiRequest(
   raw: string,
   project: string | null,
   bodyBytes = 0,
+  may: ApiMay = {},
 ): ApiRoute {
   const {
     method: verb,
@@ -43,7 +43,7 @@ export function parseGitLabApiRequest(
   }
   const inProject = segments[0]?.toLowerCase() === "projects" && segments[1] !== undefined;
   const [, id = "", ...restSegments] = segments;
-  if (write && verb === "DELETE" && inProject && restSegments.length === 0) {
+  if (write && verb === "DELETE" && inProject && restSegments.length === 0 && !may.deletesProject) {
     refuse("Deleting the project itself is not available.");
   }
   const isProject =

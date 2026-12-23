@@ -156,9 +156,10 @@ export class DataCenterForge implements Forge {
       place: this.place,
       defaultPerPage: DATA_CENTER_DEFAULT_PAGE_LENGTH,
       pageParam: DATA_CENTER_PAGE_PARAM,
-      route: (method, raw, bodyBytes) => parseDataCenterApiRequest(method, raw, project, bodyBytes),
+      route: (method, raw, bodyBytes, may) =>
+        parseDataCenterApiRequest(method, raw, project, bodyBytes, may),
       nextPath: (link) => nextDataCenterPagePath(link, options.serverUrl, project),
-      call: (method, path, body) => this.client.call(method, path, body),
+      call: (method, path, body, form) => this.client.call(method, path, body, form),
     };
   }
 

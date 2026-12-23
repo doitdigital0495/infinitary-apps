@@ -27,7 +27,7 @@ export type PanelAskLine = {
   /** Its name when asked. */
   place: string;
   action: string;
-  /** The action's few words ("Read from GitHub"). */
+  /** The action's few words ("Create an issue"). */
   label: string;
   /** The card is up, or the captain chose Not now. */
   state: "asking" | "declined";

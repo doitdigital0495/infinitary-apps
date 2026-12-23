@@ -297,7 +297,7 @@ describe("the gateway on a Bitbucket Cloud repository, through crewmate tools", 
     expect(seen).toHaveLength(1);
   });
 
-  // Integrations reach every surface the same way: the Bitbucket row gets GitLab's two actions.
+  // Integrations reach every surface the same way: the Bitbucket row has named actions as GitLab's does.
   it("reaches Bitbucket through its integration row, and keeps a change for one click", async () => {
     const { service, tasks, seen } = await fixture();
     const integrations = new IntegrationsService({
@@ -347,7 +347,7 @@ describe("the gateway on a Bitbucket Cloud repository, through crewmate tools", 
     });
     const row = integrations.view().integrations[0];
     expect(row).toMatchObject({ kind: "bitbucket", name: "Bitbucket" });
-    expect(row?.actions.map((action) => action.name)).toEqual(["read", "write"]);
+    expect(row?.actions).toHaveLength(55);
     allowIntegrationReads(integrations);
     const crew = integrations.forTask("task-1");
     const why = "To perform the task’s requested action.";

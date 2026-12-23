@@ -1,4 +1,4 @@
-import { type ApiProject, type ApiRoute, apiShapeOf, nextPageOf } from "../../api";
+import { type ApiMay, type ApiProject, type ApiRoute, apiShapeOf, nextPageOf } from "../../api";
 import { ForgeError } from "../../forge";
 
 /**
@@ -7,8 +7,8 @@ import { ForgeError } from "../../forge";
  * key may read (no read list). A write under the task's own repository,
  * `/repositories/{workspace}/{repo_slug}/...` by its slugs, goes at once;
  * any other waits on the captain's click. No write deletes the repository
- * itself, as the app's GitHub sign-in cannot delete one. Bitbucket names a
- * page's size `pagelen`, and its next page sits in the answer's `next`.
+ * itself, unless it is the integration's own action for that (`ApiMay`).
+ * Bitbucket names a page's size `pagelen`, and its next page sits in the answer's `next`.
  */
 
 const SCOPE =
@@ -31,6 +31,7 @@ export function parseBitbucketApiRequest(
   raw: string,
   project: ApiProject | null,
   bodyBytes = 0,
+  may: ApiMay = {},
 ): ApiRoute {
   const {
     method: verb,
@@ -49,7 +50,8 @@ export function parseBitbucketApiRequest(
   const inRepository =
     segments[0] === "repositories" && Boolean(segments[1]) && Boolean(segments[2]);
   const [, workspace = "", slug = "", ...restSegments] = segments;
-  if (write && verb === "DELETE" && inRepository && restSegments.every((part) => part === "")) {
+  const itself = inRepository && restSegments.every((part) => part === "");
+  if (write && verb === "DELETE" && itself && !may.deletesProject) {
     // i18n-exempt: served to the crewmate in the gateway's answer
     refuse("Deleting the repository itself is not available.");
   }

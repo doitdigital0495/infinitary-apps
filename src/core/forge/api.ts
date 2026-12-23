@@ -90,6 +90,17 @@ export type GithubWriteInput = {
   replaces?: string;
 };
 
+/**
+ * A write through an integration's sign-in (docs/integrations.md, "GitHub"),
+ * whose own named action and rule already say what `github_write` may not do.
+ */
+export type IntegrationWriteInput = GithubWriteInput & {
+  /** The call deletes the project itself, asked as the action that does only that. */
+  deletesProject?: true;
+  /** The JSON body's fields go as a form, the only way Bitbucket takes a commit. */
+  form?: true;
+};
+
 /** A release file the gateway streams. The caller owns the stream until `upload` reads it. */
 export type ReleaseUpload = {
   stream: Readable;
@@ -122,13 +133,15 @@ export interface ForgeApi {
   /** The query key that names a page's size: `per_page`, or Bitbucket's `pagelen`. */
   readonly pageParam?: string;
   /** Parse and check a request; throws `ForgeError("refused")` naming the rule it broke. */
-  route(method: string, raw: string, bodyBytes?: number): ApiRoute;
+  route(method: string, raw: string, bodyBytes?: number, may?: ApiMay): ApiRoute;
   /** The next page's relative path from a `Link` header, only where `route` would take it. */
   nextPath(link: string | null): string | null;
   call(
     method: ApiReadMethod | ApiWriteMethod,
     path: string,
     body?: string,
+    /** Send the JSON body's fields as a form; a host that takes none ignores it. */
+    form?: true,
   ): Promise<ForgeApiResponse>;
   /**
    * Place a release-file upload: a relative assets path, or the release's
@@ -139,6 +152,9 @@ export interface ForgeApi {
   /** Stream a release file to the route `releaseUpload` returned. */
   upload?(route: ApiRoute, file: ReleaseUpload): Promise<ForgeApiResponse>;
 }
+
+/** What a route may do past every write's own rules. */
+export type ApiMay = { deletesProject?: true };
 
 export type ApiRoute = {
   method: ApiReadMethod | ApiWriteMethod;

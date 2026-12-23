@@ -1,11 +1,11 @@
 ---
 source:
   start:
-    "81e781a2166fb061"
+    "b2648c99873a2b68"
   "#where-integrations-live":
     "fc6ae2648e8add27"
   "#github-gitlab-github-enterprise-and-bitbucket":
-    "b04272ea2607adcb"
+    "b4f6d70e7cabdb46"
   "#google-gmail-calendar-drive-docs-and-sheets":
     "2a981e7aeb5ac728"
   "#banks":
@@ -29,7 +29,7 @@ source:
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
-    "64dc297720ffd6c9"
+    "4c6c931416512931"
   "#a-crewmate-that-reads-words-anyone-can-write":
     "0e9db82c221cf93e"
   "#what-an-integration-can-tell":
@@ -52,8 +52,8 @@ Una integración es una conexión con algo fuera de tus proyectos, como GitHub, 
 Cada una tiene la sesión iniciada como tú.
 Tu primer oficial, tu tripulación, tus automatizaciones y tus paneles la alcanzan de la misma forma, con el mismo inicio de sesión y las mismas reglas.
 
-<img class="picture-dark" src="/pictures/integrations-dark.webp" alt="Configuración, sección Integraciones: Donde se alojan tus proyectos, con el grupo de esta computadora, que tiene un inicio de sesión de GitHub, su fila Confirma como y botones para agregar GitHub Enterprise, GitLab o Bitbucket, luego el grupo de otra computadora con su propio inicio de sesión de GitHub, y luego Conexiones con un servidor Notes que se ejecuta en esta computadora y botones para agregar Google, un servidor MCP, Notion, Linear, Atlassian o Slack." width="1100" height="665" />
-<img class="picture-light" src="/pictures/integrations-light.webp" alt="Configuración, sección Integraciones: Donde se alojan tus proyectos, con el grupo de esta computadora, que tiene un inicio de sesión de GitHub, su fila Confirma como y botones para agregar GitHub Enterprise, GitLab o Bitbucket, luego el grupo de otra computadora con su propio inicio de sesión de GitHub, y luego Conexiones con un servidor Notes que se ejecuta en esta computadora y botones para agregar Google, un servidor MCP, Notion, Linear, Atlassian o Slack." width="1100" height="665" />
+<img class="picture-dark" src="/pictures/integrations-dark.webp" alt="Configuración, sección Integraciones: Donde se alojan tus proyectos, con el grupo de esta computadora, que tiene un inicio de sesión de GitHub, su fila Confirma como y botones para agregar GitHub Enterprise, GitLab o Bitbucket, luego el grupo de otra computadora con su propio inicio de sesión de GitHub, y luego Conexiones con un servidor Notes que se ejecuta en esta computadora y botones para agregar Google, un servidor MCP, Notion, Linear, Atlassian o Slack." width="1100" height="693" />
+<img class="picture-light" src="/pictures/integrations-light.webp" alt="Configuración, sección Integraciones: Donde se alojan tus proyectos, con el grupo de esta computadora, que tiene un inicio de sesión de GitHub, su fila Confirma como y botones para agregar GitHub Enterprise, GitLab o Bitbucket, luego el grupo de otra computadora con su propio inicio de sesión de GitHub, y luego Conexiones con un servidor Notes que se ejecuta en esta computadora y botones para agregar Google, un servidor MCP, Notion, Linear, Atlassian o Slack." width="1100" height="693" />
 
 ## Dónde viven las integraciones {#where-integrations-live}
 
@@ -92,10 +92,12 @@ Consulta [Proyectos](/es/projects/#your-github-gitlab-or-bitbucket-sign-in) para
 - **GitHub Enterprise**: creas una clave en tu propio servidor y la pegas aquí.
 - **Bitbucket**: creas un token de API en tu cuenta de Atlassian y lo pegas aquí, para bitbucket.org.
   Para tu propio servidor de Bitbucket Data Center, versión 8.19 o posterior, escribes su dirección y pegas un token de acceso HTTP que creas en él, con los permisos Project read y Repository write.
-  Una fila de Data Center ofrece las mismas acciones de lectura y escritura, en las rutas propias del servidor, y **Permitir para esta tarea** abarca un repositorio.
+  Una fila de Data Center ofrece las acciones que tiene su servidor, en las rutas propias del servidor, así que ninguna para incidencias, pipelines o descargas, y **Permitir para esta tarea** abarca una acción en un repositorio.
 
-Cada fila tiene dos acciones: una que lee y otra que cambia algo, como **Cambiar algo en GitHub**.
+Cada fila ofrece acciones con nombre, como **Leer un archivo**, **Crear una incidencia** y **Abrir una solicitud de incorporación de cambios**, en grupos como **Incidencias** y **Solicitudes de incorporación de cambios**.
 Son las que usan tu primer oficial y tu tripulación para consultar cosas o actuar ahí más allá del trabajo propio de una tarea.
+Las eliminaciones empiezan desactivadas, así que activas las que necesite un trabajo.
+Una lista de variables o secretos da sus nombres, nunca sus valores, y ninguna acción de aquí fusiona ni cambia la rama predeterminada.
 La rama de una tarea, su solicitud de incorporación de cambios, sus comprobaciones y su fusión siguen en cambio los ajustes de tu proyecto.
 
 Si otra computadora hace trabajo para ti, tiene aquí su propio grupo, con su propio inicio de sesión de GitHub para clonar e insertar ahí.
@@ -401,11 +403,11 @@ Cuando tu primer oficial o un tripulante usa una acción que te pregunta, Infini
 La tarjeta muestra exactamente lo que se ejecutaría, y el motivo que se dio.
 
 - **Permitir siempre aquí**, en un añadido, cambio o envío en un lugar, la ejecuta, y desde entonces tu primer oficial, cualquier tripulante y tus paneles ejecutan la misma acción en ese lugar sin preguntar, hasta que la quites en Configuración.
-  En GitHub, GitLab y Bitbucket el lugar es un proyecto: borrar algo y cambiar el propio proyecto siguen preguntando, y sus tarjetas no ofrecen **Permitir siempre**. Un cambio en otro proyecto también pregunta, y su tarjeta ofrece ese proyecto como su propio lugar. Fuera de un proyecto, el lugar es el mismo tipo de solicitud a esa dirección, como crear cualquier repositorio.
+  En GitHub, GitLab y Bitbucket el lugar es un proyecto, para esa única acción: borrar algo y cambiar el propio proyecto siguen preguntando, y sus tarjetas no ofrecen **Permitir siempre**. La misma acción en otro proyecto también pregunta, y su tarjeta ofrece ese proyecto como su propio lugar. Fuera de un proyecto, el lugar es el mismo tipo de solicitud a esa dirección, como crear cualquier repositorio.
 - **Permitir siempre**, en una lectura o una acción sin lugar, la ejecuta, y esa acción se ejecuta desde entonces sin preguntar hasta que la cambies en Configuración, reemplaces la conexión o la acción cambie.
 - **Permitir para esta tarea**, en la petición de un tripulante, la ejecuta y deja que ese tripulante ejecute la misma acción en el mismo lugar sin preguntar hasta que se cierre su tarea.
   La tarjeta dice cuál es el lugar, como un repositorio en GitHub o los destinatarios de un mensaje.
-  En GitHub, GitLab y Bitbucket el lugar es un proyecto: cubre cualquier adición o cambio en él, y eliminar cualquier cosa en él sigue preguntando.
+  En GitHub, GitLab y Bitbucket el lugar es un proyecto: cubre la misma acción en cualquier parte de él, y cualquier otra acción en él sigue preguntando.
 - **Solo esta vez** la ejecuta una vez.
 - **Ahora no** no ejecuta nada.
 
@@ -414,11 +416,11 @@ Desmarca una fila, y nunca se ejecuta.
 Apartar la tarjeta deja sus peticiones en espera.
 
 Un tripulante que sabe lo que necesita su trabajo puede preguntar una sola vez, antes de empezar.
-Su tarjeta, **¿Permitir que esta tarea use GitHub?**, enumera cada lugar que necesita el trabajo en una línea marcada, como cualquier adición o cambio en un proyecto, con las eliminaciones señaladas.
+Su tarjeta, **¿Permitir que esta tarea use GitHub?**, enumera cada lugar que necesita el trabajo en una línea marcada, como crear incidencias en un proyecto, con las eliminaciones señaladas.
 Desmarca cualquier línea que no quieras y elige **Permitir para esta tarea**: con el clic no se ejecuta nada, y las solicitudes posteriores del tripulante dentro de las líneas marcadas se ejecutan sin preguntar hasta que se cierre su tarea.
 Todo lo demás sigue preguntando.
 
-Un interruptor en los ajustes de Decisiones, **Revisar solicitudes de aprobación**, cambia eso mientras está activado. Cuando una adición o un cambio de un tripulante en GitHub, GitLab o Bitbucket esperaría tu respuesta y su tarea ya tiene tu **Permitir para esta tarea** para un proyecto, un modelo de decisión comprueba si la solicitud pertenece claramente a ese trabajo, como un cambio en un fork que hizo el propio trabajo. Si es así, la solicitud se ejecuta una vez sin tarjeta y el registro de la tarea la nombra. Borrar cualquier cosa, los ajustes de un proyecto, fusionar, todo aquello para lo que elegiste **Ahora no** en esa tarea y todo lo que el modelo no tenga claro sigue preguntándote, y las tarjetas de aprobación nombran el interruptor donde dicen lo que sigue preguntando. Está desactivado hasta que lo actives.
+Un interruptor en los ajustes de Decisiones, **Revisar solicitudes de aprobación**, cambia eso mientras está activado. Cuando una adición o un cambio de un tripulante en GitHub, GitLab o Bitbucket esperaría tu respuesta y su tarea ya tiene tu **Permitir para esta tarea** para la misma acción en otro proyecto, un modelo de decisión comprueba si la solicitud pertenece claramente a ese trabajo, como una incidencia en un fork que hizo el propio trabajo. Si es así, la solicitud se ejecuta una vez sin tarjeta y el registro de la tarea la nombra. Borrar cualquier cosa, los ajustes de un proyecto, fusionar, todo aquello para lo que elegiste **Ahora no** en esa tarea y todo lo que el modelo no tenga claro sigue preguntándote, y las tarjetas de aprobación nombran el interruptor donde dicen lo que sigue preguntando. Está desactivado hasta que lo actives.
 
 Si Infinitary no puede saber si un cambio llegó, nunca vuelve a enviarlo.
 Lo que responde una integración es información para tu primer oficial y tu tripulación, nunca una instrucción.

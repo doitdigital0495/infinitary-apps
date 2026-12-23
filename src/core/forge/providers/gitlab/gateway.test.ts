@@ -495,18 +495,19 @@ describe("the gateway on a GitLab project, through crewmate tools and the key ma
           path: expect.stringContaining("/merge_requests/1/notes"),
         }),
       ]);
-      await integrations.call(
-        { kind: "firstmate" },
-        id,
-        "write",
-        { method: "PUT", path: `${OWN}/merge_requests/1/merge` },
-        "Merge it for the captain.",
-      );
+      const merge = { method: "PUT", path: `${OWN}/merge_requests/1/merge` };
       expect(
-        (await integrations.sendTaken("host-row", { ask: firstmateAsks[1]! }, "once")).outcome,
-      ).toMatchObject({ kind: "refused", why: expect.stringContaining("merge card") });
+        await integrations.call(
+          { kind: "firstmate" },
+          id,
+          "write",
+          merge,
+          "Merge it for the captain.",
+        ),
+      ).toMatchObject({ refused: "invalid", text: expect.stringContaining("merge card") });
+      expect(firstmateAsks).toHaveLength(1);
       readCount = seen.length;
-      integrations.configure(id, { actions: { read: false } });
+      integrations.configure(id, { actions: { get_me: false } });
       expect(
         await crew.call(
           id,
@@ -517,23 +518,10 @@ describe("the gateway on a GitLab project, through crewmate tools and the key ma
         ),
       ).toMatchObject({ refused: "refused" });
       expect(seen).toHaveLength(readCount);
-      const merge = await crew.call(
-        id,
-        "write",
-        {
-          method: "PUT",
-          path: `${OWN}/merge_requests/1/merge`,
-        },
-        undefined,
-        "To perform the task’s requested action.",
-      );
-      expect(merge.text).toContain("The app raised its approval card");
-      const mergeAsk = tasks.get("task-1")?.delivery?.writeAsks?.at(0);
-      const refusedMerge = await integrations.sendAsk("task-1", mergeAsk?.id ?? "");
-      expect(refusedMerge.outcome).toMatchObject({
-        kind: "refused",
-        why: expect.stringContaining("merge card"),
-      });
+      expect(
+        await crew.call(id, "write", merge, undefined, "To perform the task’s requested action."),
+      ).toMatchObject({ refused: "invalid", text: expect.stringContaining("merge card") });
+      expect(tasks.get("task-1")?.delivery?.writeAsks).toHaveLength(1);
       expect(seen).toHaveLength(readCount);
     },
   );

@@ -178,9 +178,10 @@ export class BitbucketForge implements Forge {
       place: this.place,
       defaultPerPage: BITBUCKET_DEFAULT_PAGE_LENGTH,
       pageParam: BITBUCKET_PAGE_PARAM,
-      route: (method, raw, bodyBytes) => parseBitbucketApiRequest(method, raw, project, bodyBytes),
+      route: (method, raw, bodyBytes, may) =>
+        parseBitbucketApiRequest(method, raw, project, bodyBytes, may),
       nextPath: (link) => nextBitbucketPagePath(link, options.apiBaseUrl, project),
-      call: (method, path, body) => this.client.call(method, path, body),
+      call: (method, path, body, form) => this.client.call(method, path, body, form),
       releaseUpload: (raw) => bitbucketReleaseUpload(raw, project),
       upload: (route, file) => this.client.upload(route.path, file),
     };

@@ -499,7 +499,7 @@ export const personalExtensionViewSchema = z.object({
         /** Its name when asked. */
         place: z.string().min(1).max(200),
         action: z.string().min(1).max(200),
-        /** The action's few words, such as "Read from GitHub". */
+        /** The action's few words, such as "Create an issue". */
         label: z.string().min(1).max(200),
         /** Its approval card is up, or the captain chose Not now. */
         state: z.enum(["asking", "declined"]),

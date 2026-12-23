@@ -193,12 +193,12 @@ describe("the approval card's Allow for this task (INF-2993, INF-7339)", () => {
     integration: "github",
     connection: "c-github",
     place: "GitHub",
-    action: "write",
-    label: "Change something on GitHub",
-    description: "POST, PATCH, PUT or DELETE one path through the captain's GitHub sign-in.",
+    action: "commit_file",
+    label: "Commit a file",
+    description: "Commit one file, or build a commit from its parts.",
     effect: "changes",
     reason: "Write the total the task asks for.",
-    signature: '["POST, PATCH, PUT or DELETE one path","changes"]',
+    signature: '["Commit one file, or build a commit from its parts.","changes"]',
     input: JSON.stringify({
       method: "PUT",
       path: "/repos/octo/queue-proof-4ca5/contents/total.txt",
@@ -226,14 +226,14 @@ describe("the approval card's Allow for this task (INF-2993, INF-7339)", () => {
       '<dt>Project</dt><dd><span class="inf-mono">octo/queue-proof-4ca5</span></dd>',
     );
     expect(body).toContain(
-      '<dt>Request</dt><dd>Add or change <span class="inf-mono">contents/total.txt</span>',
+      '<dt>Request</dt><dd>Commit a file<br><span class="inf-muted">Add or change <span class="inf-mono">contents/total.txt</span></span>',
     );
     expect(body).toContain("<dt>Crewmate’s reason</dt><dd>Write the total the task asks for.</dd>");
     expect(body).toContain(
-      '<dl class="inf-asks-buttons" data-inf-ask-reach><dt>Only this time</dt><dd>This one request</dd><dt>Allow for this task</dt><dd>Any add or change in this project</dd><dt>Always allow</dt><dd>Every use of this action, from any task, until removed in Settings</dd></dl>',
+      '<dl class="inf-asks-buttons" data-inf-ask-reach><dt>Only this time</dt><dd>This one request</dd><dt>Allow for this task</dt><dd>This action anywhere in this project</dd><dt>Always allow</dt><dd>Every use of this action, from any task, until removed in Settings</dd></dl>',
     );
     expect(body).toContain(
-      '<p class="inf-grants-note" data-inf-ask-still>Deleting anything in it still asks. ',
+      '<p class="inf-grants-note" data-inf-ask-still>Anything else still asks. ',
     );
     // The method and the exact call show only once the fold opens.
     expect(body).toMatch(
@@ -243,10 +243,12 @@ describe("the approval card's Allow for this task (INF-2993, INF-7339)", () => {
     expect(open(body)).not.toContain("/repos/");
   });
 
-  it("titles a removal apart and says that adds and changes still ask", () => {
+  it("titles a removal apart and says that anything else still asks", () => {
     const card = integrationApprovalCard(
       {
         ...ask,
+        action: "delete_file",
+        label: "Delete a file",
         input: JSON.stringify({
           method: "DELETE",
           path: "/repos/octo/queue-proof-4ca5/contents/total.txt",
@@ -261,14 +263,18 @@ describe("the approval card's Allow for this task (INF-2993, INF-7339)", () => {
     );
     expect(card.title).toBe("Allow a removal on GitHub?");
     expect(card.body).toContain('Remove <span class="inf-mono">contents/total.txt</span>');
-    expect(card.body).toContain("<dt>Allow for this task</dt><dd>Any removal in this project</dd>");
-    expect(card.body).toContain("Adding or changing anything in it still asks.");
+    expect(card.body).toContain(
+      "<dt>Allow for this task</dt><dd>This action anywhere in this project</dd>",
+    );
+    expect(card.body).toContain("Anything else still asks.");
   });
 
   it("names a change to the project itself without a path, and leaves anything else asking", () => {
     const card = integrationApprovalCard(
       {
         ...ask,
+        action: "update_repository_settings",
+        label: "Change repository settings",
         input: JSON.stringify({ method: "PATCH", path: "/repos/octo/queue-proof-4ca5" }),
         scope: {
           key: "project PATCH /repos/octo/queue-proof-4ca5",
@@ -278,7 +284,9 @@ describe("the approval card's Allow for this task (INF-2993, INF-7339)", () => {
       },
       task,
     );
-    expect(card.body).toContain("<dt>Request</dt><dd>Change the project’s own settings");
+    expect(card.body).toContain(
+      '<dt>Request</dt><dd>Change repository settings<br><span class="inf-muted">Change the project’s own settings</span>',
+    );
     expect(card.body).toContain(
       "<dt>Allow for this task</dt><dd>The same kind of request to the project itself</dd>",
     );
@@ -352,12 +360,12 @@ describe("the approval card's Always allow here (INF-7339 piece 2)", () => {
     integration: "github",
     connection: "c-github",
     place: "GitHub",
-    action: "write",
-    label: "Change something on GitHub",
-    description: "POST, PATCH, PUT or DELETE one path through the captain's GitHub sign-in.",
+    action: "commit_file",
+    label: "Commit a file",
+    description: "Commit one file, or build a commit from its parts.",
     effect: "changes",
     reason: "Publish the meter readings the task asks for.",
-    signature: '["POST, PATCH, PUT or DELETE one path","changes"]',
+    signature: '["Commit one file, or build a commit from its parts.","changes"]',
     input: JSON.stringify({ method: "PUT", path: "/repos/octo/meterlab/contents/readings.csv" }),
     scope,
     always: "place",
@@ -365,6 +373,8 @@ describe("the approval card's Always allow here (INF-7339 piece 2)", () => {
   };
   const removal: IntegrationAsk = {
     ...ask,
+    action: "delete_file",
+    label: "Delete a file",
     input: JSON.stringify({ method: "DELETE", path: "/repos/octo/meterlab/contents/readings.csv" }),
     scope: {
       key: "removals /repos/octo/meterlab",
@@ -388,7 +398,7 @@ describe("the approval card's Always allow here (INF-7339 piece 2)", () => {
       "task: Allow for this task",
     ]);
     expect(reach(card)).toBe(
-      "<dt>Only this time</dt><dd>This one request</dd><dt>Allow for this task</dt><dd>Any add or change in this project</dd><dt>Always allow here</dt><dd>The same, from any task, until removed in Settings</dd>",
+      "<dt>Only this time</dt><dd>This one request</dd><dt>Allow for this task</dt><dd>This action anywhere in this project</dd><dt>Always allow here</dt><dd>The same, from any task, until removed in Settings</dd>",
     );
   });
 
@@ -420,7 +430,7 @@ describe("the approval card's Always allow here (INF-7339 piece 2)", () => {
         "always: Always allow here",
       ]);
       expect(reach(card)).toBe(
-        "<dt>Always allow here</dt><dd>Any add or change in octo/meterlab, from any task, until removed in Settings</dd>",
+        "<dt>Always allow here</dt><dd>This action in octo/meterlab, from any task, until removed in Settings</dd>",
       );
     }
   });
@@ -434,8 +444,8 @@ describe("the approval card's Always allow here (INF-7339 piece 2)", () => {
     // The service sends a read's ask without `always`: its Always allow keeps the whole action.
     const read: IntegrationAsk = {
       ...older,
-      action: "read",
-      label: "Read from GitHub",
+      action: "list_files",
+      label: "List files",
       effect: "reads",
       input: JSON.stringify({ method: "GET", path: "/repos/octo/meterlab/contents" }),
       scope: { key: "GET /repos/octo/meterlab", words: "GET requests to octo/meterlab" },
@@ -453,6 +463,8 @@ describe("the approval card's Always allow here (INF-7339 piece 2)", () => {
     const second: IntegrationAsk = {
       ...ask,
       id: "pulls",
+      action: "create_pull_request",
+      label: "Create a pull request",
       input: JSON.stringify({ method: "POST", path: "/repos/octo/meterlab/pulls" }),
       scope: { ...scope, forge: { ...scope.forge, path: "pulls" } },
       at: 2,
@@ -482,12 +494,12 @@ describe("a crewmate's asks folded into one waiting card (INF-2993 piece 2)", ()
     integration: "github",
     connection: "c-github",
     place: "GitHub",
-    action: "write",
-    label: "Change something on GitHub",
-    description: "POST, PATCH, PUT or DELETE one path through the captain's GitHub sign-in.",
+    action: "create_pull_request",
+    label: "Create a pull request",
+    description: "Open a pull request, or a draft.",
     effect: "changes",
     reason: `Open throwaway pull request ${n} for the approved live run of the queue.`,
-    signature: '["POST, PATCH, PUT or DELETE one path","changes"]',
+    signature: '["Open a pull request, or a draft.","changes"]',
     input: JSON.stringify({ method: "POST", path: "/repos/octo/queue-proof-4ca5/pulls" }),
     scope: {
       key: "changes /repos/octo/queue-proof-4ca5",
@@ -506,9 +518,11 @@ describe("a crewmate's asks folded into one waiting card (INF-2993 piece 2)", ()
       /<p class="inf-grants-note" data-inf-ask-still>([^.<]*\.)/.exec(
         integrationApprovalCard(listed, task).body ?? "",
       )?.[1];
-    expect(still([ask(1), ask(2)])).toBe("Deleting anything in it still asks.");
+    expect(still([ask(1), ask(2)])).toBe("Anything else still asks.");
     const removal: IntegrationAsk = {
       ...ask(3),
+      action: "delete_branch",
+      label: "Delete a branch",
       input: JSON.stringify({
         method: "DELETE",
         path: "/repos/octo/queue-proof-4ca5/git/refs/heads/x",
@@ -538,10 +552,10 @@ describe("a crewmate's asks folded into one waiting card (INF-2993 piece 2)", ()
     const screened =
       "With Screen approval requests on, a decision model may also run an add or change in another project when it plainly belongs to a job you allowed this task.";
     expect(still(integrationApprovalCard(ask(1), task))).toBe(
-      `Deleting anything in it still asks. ${screened}`,
+      `Anything else still asks. ${screened}`,
     );
     expect(still(integrationApprovalCard([ask(1), ask(2)], task))).toBe(
-      `Deleting anything in it still asks. ${screened}`,
+      `Anything else still asks. ${screened}`,
     );
     expect(
       still(integrationAheadCard([{ ...ask(1), ahead: { signature: "s", request: 1 } }], task)),
@@ -571,7 +585,7 @@ describe("a crewmate's asks folded into one waiting card (INF-2993 piece 2)", ()
         return {
           ok: true,
           ask: taken.ask,
-          call: "write",
+          call: "create_pull_request",
           place: "GitHub",
           outcome: { kind: "ran" },
         };
@@ -647,7 +661,13 @@ describe("a crewmate's asks folded into one waiting card (INF-2993 piece 2)", ()
       sendTakenIntegrationAsk: async (_taskId, taken) => {
         if ("ask" in taken) sent.push(taken.ask.id);
         return "ask" in taken
-          ? { ok: true, ask: taken.ask, call: "write", place: "GitHub", outcome: { kind: "ran" } }
+          ? {
+              ok: true,
+              ask: taken.ask,
+              call: "create_pull_request",
+              place: "GitHub",
+              outcome: { kind: "ran" },
+            }
           : { ok: false, call: "", place: "", outcome: { kind: "refused", why: taken.refused } };
       },
     });
@@ -857,7 +877,7 @@ describe("a crewmate's asks folded into one waiting card (INF-2993 piece 2)", ()
 
     // Read before any await: what the click's own write committed.
     expect(saved.resolutionOf("integration-ask-pr-1")?.action).toBe("deny");
-    expect(declines().sort()).toEqual(["c-github comment", "c-github write"]);
+    expect(declines().sort()).toEqual(["c-github comment", "c-github create_pull_request"]);
     expect(outcomes()).toEqual([
       ["pr-3", { kind: "refused", why: "The captain chose Not now. Nothing ran.", declined: true }],
       ["pr-2", { kind: "refused", why: "The captain chose Not now. Nothing ran.", declined: true }],
@@ -876,8 +896,8 @@ describe("a crewmate's asks folded into one waiting card (INF-2993 piece 2)", ()
         ...heard.matchAll(/click on ask (pr-\d) \((\w+)\) sent nothing: (.+?)(?= To ask again)/g),
       ].map((match) => match.slice(1).join(" ")),
     ).toEqual([
-      "pr-1 write The captain chose Not now. Nothing ran.",
-      "pr-2 write The captain chose Not now. Nothing ran.",
+      "pr-1 create_pull_request The captain chose Not now. Nothing ran.",
+      "pr-2 create_pull_request The captain chose Not now. Nothing ran.",
       "pr-3 comment The captain chose Not now. Nothing ran.",
     ]);
 
@@ -893,7 +913,7 @@ describe("a crewmate's asks folded into one waiting card (INF-2993 piece 2)", ()
     );
     restarted.setFirstmateHooks({ notifyOp: vi.fn(), retryConverse: vi.fn() });
     await tick();
-    expect(declines(reopened).sort()).toEqual(["c-github comment", "c-github write"]);
+    expect(declines(reopened).sort()).toEqual(["c-github comment", "c-github create_pull_request"]);
     await restarted.disposeAll();
   });
 

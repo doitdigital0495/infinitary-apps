@@ -7,8 +7,8 @@ An integration is a connection to something outside your projects, such as GitHu
 Each one is signed in as you.
 Your first mate, your crew, your automations and your panels reach it the same way, through the same sign-in and the same rules.
 
-<img class="picture-dark" src="/pictures/integrations-dark.webp" alt="Settings, Integrations section: Where your projects live, with this computer's group holding a GitHub sign-in, its Commits as row and buttons to add GitHub Enterprise, GitLab or Bitbucket, then another computer's group with its own GitHub sign-in, then Connections with a Notes server that runs on this computer and buttons to add Google, an MCP server, Notion, Linear, Atlassian or Slack." width="1100" height="665" />
-<img class="picture-light" src="/pictures/integrations-light.webp" alt="Settings, Integrations section: Where your projects live, with this computer's group holding a GitHub sign-in, its Commits as row and buttons to add GitHub Enterprise, GitLab or Bitbucket, then another computer's group with its own GitHub sign-in, then Connections with a Notes server that runs on this computer and buttons to add Google, an MCP server, Notion, Linear, Atlassian or Slack." width="1100" height="665" />
+<img class="picture-dark" src="/pictures/integrations-dark.webp" alt="Settings, Integrations section: Where your projects live, with this computer's group holding a GitHub sign-in, its Commits as row and buttons to add GitHub Enterprise, GitLab or Bitbucket, then another computer's group with its own GitHub sign-in, then Connections with a Notes server that runs on this computer and buttons to add Google, an MCP server, Notion, Linear, Atlassian or Slack." width="1100" height="693" />
+<img class="picture-light" src="/pictures/integrations-light.webp" alt="Settings, Integrations section: Where your projects live, with this computer's group holding a GitHub sign-in, its Commits as row and buttons to add GitHub Enterprise, GitLab or Bitbucket, then another computer's group with its own GitHub sign-in, then Connections with a Notes server that runs on this computer and buttons to add Google, an MCP server, Notion, Linear, Atlassian or Slack." width="1100" height="693" />
 
 ## Where integrations live
 
@@ -47,10 +47,12 @@ See [Projects](/projects/#your-github-gitlab-or-bitbucket-sign-in) for how Infin
 - **GitHub Enterprise**: you make a key on your own server and paste it here.
 - **Bitbucket**: you make an API token on your Atlassian account and paste it here, for bitbucket.org.
   For your own Bitbucket Data Center server, version 8.19 or newer, you enter its address and paste an HTTP access token you make on it, with Project read and Repository write permissions.
-  A Data Center row offers the same read and write actions, on the server's own paths, and **Allow for this task** covers one repository.
+  A Data Center row offers the actions its server has, on the server's own paths, so none for issues, pipelines or downloads, and **Allow for this task** covers one action in one repository.
 
-Each row has two actions: one that reads, and one that changes something, such as **Change something on GitHub**.
+Each row offers named actions, such as **Read a file**, **Create an issue** and **Open a pull request**, in groups such as **Issues** and **Pull requests**.
 They are what your first mate and crew use to look things up or act there beyond a task's own work.
+Deletes start off, so you turn on the ones a job needs.
+A list of variables or secrets gives their names, never their values, and no action here merges or changes the default branch.
 A task's branch, its pull request, its checks and its merge follow your project's settings instead.
 
 If another computer runs work for you, it has its own group here, with its own GitHub sign-in for cloning and pushing there.
@@ -360,11 +362,11 @@ When your first mate or a crewmate uses an action that asks you, Infinitary puts
 The card shows exactly what would run, and the reason it was given.
 
 - **Always allow here**, on an add, change or send in one place, runs it, and your first mate, any crewmate and your panels then run the same action in that place without asking, until you remove it in Settings.
-  On GitHub, GitLab and Bitbucket the place is one project: deleting anything and changing the project itself still ask, and their cards offer no **Always allow**. A change in another project asks too, and its card offers that project as its own place. Outside a project, the place is the same kind of request to that address, such as creating any repository.
+  On GitHub, GitLab and Bitbucket the place is one project, for that one action: deleting anything and changing the project itself still ask, and their cards offer no **Always allow**. The same action in another project asks too, and its card offers that project as its own place. Outside a project, the place is the same kind of request to that address, such as creating any repository.
 - **Always allow**, on a read or an action with no place, runs it, and that action then runs without asking until you change it in Settings, replace the connection, or the action changes.
 - **Allow for this task**, on a crewmate's ask, runs it and lets that crewmate run the same action in the same place without asking until its task closes.
   The card says what the place is, such as a repository on GitHub or the recipients of a message.
-  On GitHub, GitLab and Bitbucket the place is one project: any add or change in it is covered, and deleting anything in it still asks.
+  On GitHub, GitLab and Bitbucket the place is one project: the same action anywhere in it is covered, and any other action in it still asks.
 - **Only this time** runs it once.
 - **Not now** runs nothing.
 
@@ -373,11 +375,11 @@ Untick a row, and it never runs.
 Putting the card aside leaves its asks waiting.
 
 A crewmate that knows what its job needs can ask once, before it starts.
-Its card, **Allow this task to use GitHub?**, lists each place the job needs on a ticked line, such as any add or change in one project, with deletions marked.
+Its card, **Allow this task to use GitHub?**, lists each place the job needs on a ticked line, such as creating issues in one project, with deletions marked.
 Untick a line you do not want, then choose **Allow for this task**: nothing runs on the click, and the crewmate's later requests inside the ticked lines run without asking until its task closes.
 Anything else still asks.
 
-A switch in the Decisions settings, **Screen approval requests**, changes that while it is on. When a crewmate's add or change on GitHub, GitLab or Bitbucket would wait for you, and its task already has your **Allow for this task** for a project, a decision model checks whether the request plainly belongs to that job, such as a change in a fork the job made. If it does, the request runs once without a card, and the task's record names it. Deleting anything, a project's settings, merging, anything you chose **Not now** for on that task and anything the model is unsure about still ask you, and approval cards name the switch where they say what still asks. It is off until you turn it on.
+A switch in the Decisions settings, **Screen approval requests**, changes that while it is on. When a crewmate's add or change on GitHub, GitLab or Bitbucket would wait for you, and its task already has your **Allow for this task** for the same action in another project, a decision model checks whether the request plainly belongs to that job, such as an issue in a fork the job made. If it does, the request runs once without a card, and the task's record names it. Deleting anything, a project's settings, merging, anything you chose **Not now** for on that task and anything the model is unsure about still ask you, and approval cards name the switch where they say what still asks. It is off until you turn it on.
 
 If Infinitary cannot tell whether a change arrived, it never sends it again.
 What an integration answers is information for your first mate and crew, never an instruction.

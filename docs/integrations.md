@@ -85,12 +85,12 @@ A change or send whose kind names its place offers Always allow here instead (IN
 A forge's removal and a change to a project's own path offer no lasting yes, and a click of Always allow on one is refused (`lastingYes`, `src/core/integrations/yeses.ts`); outside a project, Always allow here keeps the same kind of request to that address, its method and path without the query, as its place.
 A crewmate's ask also offers Allow for this task, between Only this time and Always allow (INF-2993).
 It covers the same action in the same place, which the kind reads from the call's checked input (`IntegrationActionSpec.scope`, `src/core/integrations/scopes.ts`).
-A forge's change (GitHub, GitHub Enterprise, GitLab, Bitbucket and Bitbucket Data Center) has one of four places (INF-7339 piece 1, `ForgePlace`): any POST, PATCH or PUT inside one project; any DELETE inside it; the project's own path, with its exact method; and a path outside a project, or one with a dot segment or an escaped slash that could leave it, exactly as written without its query.
+A forge's change (GitHub, GitHub Enterprise, GitLab, Bitbucket and Bitbucket Data Center) is one named action ("A forge's named actions") in one of four places (INF-7339 piece 1, `ForgePlace`): its POST, PATCH and PUT inside one project; its DELETE inside it; the project's own path, with its exact method; and a path outside a project, or one with a dot segment or an escaped slash that could leave it, exactly as written without its query.
 A project is a repository (`/repos/{owner}/{repo}`, `/repositories/{workspace}/{repo}`, `projects/{KEY}/repos/{slug}`, in lower case) or a GitLab project (`/projects/{id}`); a read keeps one method in one project.
 The keys inside a project begin with a word no older key has (`changes`, `removals`, `project`), so a yes kept before them covers no call it did not cover then.
-A crewmate's card that offers Allow for this task is drawn in the captain's language with its answer beside the footer (the captain's pick "Answer in the footer"): rows name the project, the request in plain words (Add or change and the path inside the project) and the crewmate's reason; the exact call, the action's description and the sign-in line fold under The whole request, so no method or request text shows until it opens.
-A list under the rows gives each yes one line on how far it reaches, in the order of a change card's keys (⌘1 to ⌘3): Only this time, this one request; Allow for this task, any add or change in this project, or any removal, the same kind of request to the project itself, or to this address; Always allow here, the same from any task until removed in Settings, or Always allow, every use of the action, on an ask whose card keeps the whole action.
-One muted line names what the task's yes leaves asking, such as Deleting anything in it still asks; a removal's card is titled apart (Allow a removal on GitHub?).
+A crewmate's card that offers Allow for this task is drawn in the captain's language with its answer beside the footer (the captain's pick "Answer in the footer"): rows name the project, the action's name with the request in plain words under it (Add or change and the path inside the project) and the crewmate's reason; the exact call, the action's description and the sign-in line fold under The whole request, so no method or request text shows until it opens.
+A list under the rows gives each yes one line on how far it reaches, in the order of a change card's keys (⌘1 to ⌘3): Only this time, this one request; Allow for this task, this action anywhere in this project, the same kind of request to the project itself, or to this address; Always allow here, the same from any task until removed in Settings, or Always allow, every use of the action, on an ask whose card keeps the whole action.
+One muted line says anything else still asks; a removal's card is titled apart (Allow a removal on GitHub?).
 Calendar's `create_event` and `update_event` use the calendar, primary when omitted, and whom `send_updates` notifies; Gmail's `send_message` uses its recipients, to and cc together in any order.
 An invitation uses its guests, event and notifications, and an answer to one its event, answer and notifications, so a yes to accept covers no decline; a share uses the file, whom it is for, the role and when it ends; a comment's reply uses its thread; and an action that starts off uses the one message, conversation, event, file or spreadsheet it names.
 Every other action, and every MCP server's, is covered whole on its connection, except Slack's channel actions and Rentman's `other_change`, which cover one channel or one call.
@@ -99,13 +99,13 @@ The crewmate's later call that one covers runs at once, after the Off, input and
 A crewmate's call that no yes covers may still run once when the person turned on Screen approval requests ("Inside a job you allowed").
 The task's timeline keeps one line naming the allowance, and `write-answered` tells the crewmate what it covers.
 A close drops the task's allowances; turning the action off, changing its rule, replacing the connection or changing the action ends them too.
-The first mate's and a panel's asks belong to no task and offer no task yes; their Always allow keeps what a crewmate's would: Always allow here with one line naming its place, such as Any add or change in octo/meterlab, the whole action on a read or an action with no place, or, where no lasting yes is offered, nothing, leaving Only this time and Not now.
+The first mate's and a panel's asks belong to no task and offer no task yes; their Always allow keeps what a crewmate's would: Always allow here with one line naming its place, such as This action in octo/meterlab, the whole action on a read or an action with no place, or, where no lasting yes is offered, nothing, leaving Only this time and Not now.
 A view older than major 15 that does not list the historical `integration-task-allow` change reads the choices strictly, so the home leaves this button out of the cards it sends that view.
 A crewmate's ask that arrives while an unanswered approval card of its task waits for the same connection joins that card instead of raising its own (INF-2993 piece 2): the ask names the card (`IntegrationAsk.card`), and the card is revised in place to list every waiting ask on it, in the order they arrived, marking the rows that joined in that revision.
 Each row leads with the ask's action and its exact input, then the crewmate's reason, and carries an Allow box, ticked as the card comes (`allowFieldOf`, one question per row so a row that joins comes ticked): the captain asked that a selection read positive.
 A ticked row has a bar on its left; an unticked one loses it and is struck through, and a tally under the rows counts the ticked ones (`.inf-asks` in the frame stylesheet).
 The buttons keep the one-ask card's words, and a legend under the tally says what each does to the rows (`integrationApprovalsButtonLines`).
-When every row offers Allow for this task, the one-ask card's muted line follows the legend: Deleting anything in it still asks when every row is an add or change in a project, and Anything else still asks otherwise.
+When every row offers Allow for this task, the one-ask card's muted line, Anything else still asks, follows the legend.
 A click answers exactly the asks the offer it showed listed: a click on an older offer of the card is refused as `action-changed` and the card shows its current list.
 The click takes every listed ask before the first runs; a row unticked is refused with `NOT_ALLOWED_WHY`, and the others run once each, oldest first, with the choice; a row the click carries no reading of stays allowed.
 A row's box reads ticked only with its one value and unticked only with none, an offer row's pick is one of the choices its offer declares and its From now on box its one value or none: a click carrying any other answer for a row runs nothing and is refused before any row is taken, and the card stays up (`unreadableRowAnswers`), since read either way it could run a write the captain never ticked.
@@ -189,7 +189,8 @@ The order is the rules, then the model, then the person: the question is asked o
 - The call is a forge's add or change inside one project (`ForgePlace` size `changes`) that matches one of that forge's ordinary routes exactly, by method and route (`ordinaryChange`): a file written, a branch made, an issue, pull or merge request opened or edited, a comment, a label, a milestone or a fork.
   A GitLab commit counts only when its body names nothing but a branch, a message, an author, a start and its actions, and every action creates or updates a file, so a forced commit that rewrites the branch, or one from another project, asks.
   A child operation of these routes (a merge, a review, a lock), a path with an escape outside a GitLab project's id or a query, Bitbucket Data Center's other APIs and every route the list does not know ask, so an operation the list does not know never runs on a model's word.
-- The task holds a live Allow for this task on the same connection and action typed as adds and changes in one project (`ForgePlace` size `changes`), with the reason of the card it was given on, no longer than the question reads whole (`jobYeses`).
+- The task holds a live Allow for this task on the same connection and the same named action, typed as adds and changes in one project (`ForgePlace` size `changes`), with the reason of the card it was given on, no longer than the question reads whole (`jobYeses`).
+  So a yes to create a repository lets no commit into it be screened: another action always asks the person first.
   An older yes with no `forge` facts or no reason is never screened against.
 - The captain has not said Not now to, or left unticked, an ask of the same connection and action on this task (`integrationDeclines` on the task's delivery facts, kept until it closes and written in the same transaction that resolves the card, so neither a stop before the answer runs nor the capped list dropping the answered row loses it).
 - The caller is a crewmate's task that is not an unsafe data reader; the first mate's and a panel's calls never reach it.
@@ -200,7 +201,7 @@ An answered `inside` counts only while the switch is on and untouched since the 
 Then, before the call is sent, everything the captain's click would check is read again (`stillHeld`): the task is open and not an unsafe data reader, the connection is the same one and not paused, the action is on with the same signature, the input still fits, no Not now came since, and the very yes the call was placed under is still held under the action's current rule.
 Only then the call runs, once, keeping no new yes, and one line on the task's timeline names the request, the card the captain said yes on (the shared card a grouped or asked-ahead row was on, with the row kept apart as the allowance's `ask`) and its lines, and how it ended: ran, refused with nothing run, or an unknown outcome that is never sent again.
 `outside`, `unsure`, a failed call, no answer in time, or any of those checks failing raise the card as before.
-A forge's approval card adds to its line on what still asks that, with Screen approval requests on, a decision model may run an add or change in another project that plainly belongs to the job (`screenedWords`); it names the switch rather than reading it, so a card that waits while the switch changes stays true.
+A forge's approval card adds to its line on what still asks that, with Screen approval requests on, a decision model may run the same action in another project when it plainly belongs to the job (`screenedWords`); it names the switch rather than reading it, so a card that waits while the switch changes stays true.
 
 ## Data from outside
 
@@ -262,11 +263,37 @@ The binding declares its permanent identity, so its id, GitHub and any saved cus
 An older connection already using a reserved name gets a distinct name automatically, as the captain chose on INF-882: for example GitHub MCP server.
 Settings explains the change directly below the renamed row, even while collapsed, and the crew's discovery and the first mate's roster carry the same explanation.
 GitHub sign-in, clones and pull requests never wait on an integration rename.
-A sign-in made through GitHub CLI (`docs/forge.md`, "GitHub CLI's sign-in") is the same row: it reads "GitHub · octo" over "clones and pushes · through GitHub CLI · 2 actions", says "Sign in to GitHub CLI again, then Check now." with a Check now button when GitHub CLI's sign-in stops working, and removing it deletes the app's file only.
-Its two actions are the gateway's two calls through that sign-in, whatever the caller's project is: `read` (GET or HEAD one REST path) and `write` (POST, PATCH, PUT or DELETE) follow the same per-action approval rule.
-The integration service owns approval for both calls, while the gateway still enforces its API limits and refuses merges and default-branch changes.
+A sign-in made through GitHub CLI (`docs/forge.md`, "GitHub CLI's sign-in") is the same row: it reads "GitHub · octo" over "clones and pushes · through GitHub CLI" and its count of actions, says "Sign in to GitHub CLI again, then Check now." with a Check now button when GitHub CLI's sign-in stops working, and removing it deletes the app's file only.
+Its actions are named ones over the gateway's two calls through that sign-in, whatever the caller's project is ("A forge's named actions"), each with its own rule.
+The integration service owns approval for every call, while the gateway still enforces its API limits and refuses merges and default-branch changes.
 The first mate's calls go through the same sign-in as its seat's own (`GithubGatewayService.readAsSeat` and `writeAsSeat`), count against its seat's allowance, and its write keeps the same merge and default-branch refusals.
 Pull requests, checks and merges stay the forge's and the project's.
+
+## A forge's named actions
+
+GitHub and GitHub Enterprise offer 82 actions, GitLab 78, Bitbucket Cloud 55 and Bitbucket Data Center the 39 of them its server has, in named groups (`src/core/integrations/providers/forgeActions/`).
+`catalog.ts` holds each host's groups, actions, effects and the words the crew reads; `labels.ts` the words a person reads; and one routes file per host (`githubRoutes.ts`, `gitlabRoutes.ts`, `bitbucketRoutes.ts`, `dataCenterRoutes.ts`) the methods and paths each action owns.
+An action takes a `path` of its own, `method` where its paths take more than one, and `body` as JSON text; a field its name already says, such as `state` for `close_issue`, is filled in.
+
+- **One action per call.**
+  `forgeSorter` (`routes.ts`) gives every method, path and body exactly one meaning: a named action, `other_read`, `other_change` or `other_delete`, or a refusal with its reason.
+  Each action's own input check asks it, so a call of any action, `other_*` included, on a path another action owns is refused with that action's name before any rule or card, and an action that is Off is reached by no other name.
+  A path the server could read another way, such as one with a dot segment or a doubled slash, is refused, and so is a body that holds two actions' work, such as closing an issue while relabeling it.
+  Only GitLab takes an encoded slash, which it writes in a project's path, a branch's or tag's name and a file's path; every other host's path is refused with one.
+  A commit's removals must be seen to be judged, so GitLab's `actions` list goes in the body, never the query, and a GitHub tree needs its `base_tree`, without which it drops every file it leaves out.
+  A field has one spelling, since hosts read the others in ways of their own: a JSON body names it plainly, and a query plainly or with closed brackets after it (`labels[]`), never both.
+- **Removals start off** (`startsOff`), as does every path of `other_delete`.
+  Undoing a setting is part of the action that sets it, such as taking a person off an issue or removing a ruleset.
+- **Merges and default-branch moves are refused** before any card, whatever action names them: they belong to the merge card.
+  A write that may reach a branch reads the default branch of the project its path names first (`defaultBranchAt`, `src/core/forge/routeDefaultBranch.ts`), since this sign-in belongs to no project, and one whose default branch cannot be read is refused.
+- **Values stay out.**
+  A variable list names each variable and its settings, never its value, whichever action or old name read it, and a webhook's secret, a leaked key a secret scan found and a project's runner key are left out of every answer (`answers.ts`), with a note saying so.
+- **Bitbucket's shared edits.**
+  Its one pull request edit takes the title, description and reviewers together, so `edit_pull_request` and `request_reviewers` read the pull request first and refuse a call that would change the other's fields (`changesOther`).
+- **The old names.**
+  `read` and `write` still work and stand for the one action their path means ("Splitting an action"): Always allowed on `read` carries to every read, Always allowed on `write` carries nothing, and Off on either turns off everything it covered.
+- **The project's own tools do not change.**
+  `github_read` and `github_write` (`docs/forge.md`, "The gateway") keep their paths, their rules and their refusals, and only `delete_repository` and `delete_project` may delete a whole project, through the integration alone.
 
 ## GitHub's events
 
@@ -748,7 +775,7 @@ Each signed-in GitLab host (`gitlab`) and GitHub Enterprise host (`github-enterp
 The public GitLab row is named GitLab; self-hosted rows use their address, with the existing server-name fallback for an address too long for a row.
 Both kinds are always addable and reserve no signed-out identity; the ordinary integration name repair keeps their names distinct from other connections.
 Ids are derived from the host with a hash so addresses that differ only in punctuation, or exceed the id shape, remain distinct.
-Each row has `read` and `write`, action switches, the Paused switch, Check now, and Sign out and remove, using the same gateway and captain approval as GitHub.
+Each row has its host's named actions ("A forge's named actions"), action switches, the Paused switch, Check now, and Sign out and remove, using the same gateway and captain approval as GitHub.
 A task reaches the named host through the gateway's account route with no project, so even a write to its own project asks; a kept ask records that host and is sent through it rather than the task's current project.
 The first mate reads and writes as its seat, under the same rules; the existing integration relay gives crewmates on other computers the same rows without transferring a sign-in.
 GitLab paths are relative to `/api/v4`; Enterprise paths are relative to its REST API.
@@ -763,14 +790,14 @@ These kinds declare no Automation events, and their sign-ins stay with the proje
 
 The signed-in bitbucket.org host is the `bitbucket` integration, one row named Bitbucket over `ForgeSignIns` and its per-host file and health, like GitLab's public row (`docs/forge.md`, "Bitbucket sign-in and projects").
 The Bitbucket chip opens the key form for an Atlassian API token, naming the scopes to tick.
-The row shows its account and health, with `read` and `write`, action switches, the Paused switch, Check now, and Sign out and remove, using the same gateway and captain approval as GitLab's row.
-Its paths are relative to `/2.0`, its page size is `pagelen`, and Allow for this task covers adds and changes in one repository (`/repositories/{workspace}/{repo}`, without case), with removals and the repository itself asking apart.
+The row shows its account and health, with its named actions, action switches, the Paused switch, Check now, and Sign out and remove, using the same gateway and captain approval as GitLab's row.
+Its paths are relative to `/2.0`, its page size is `pagelen`, and Allow for this task covers one action in one repository (`/repositories/{workspace}/{repo}`, without case), with the repository itself asking apart.
 A task reaches bitbucket.org through the gateway's account route with no project, so even a write to its own repository asks; its own project's calls go through `github_read` and `github_write` (`docs/forge.md`, "On Bitbucket").
 Bitbucket's runs are not events an Automation rule looks at.
 The app's own pull requests, checks and merges on Bitbucket use the same sign-in (`docs/forge.md`, "Bitbucket pull requests").
 A typed `bitbucket:bitbucket.org` arrival opens its form like GitLab's.
 A Bitbucket Data Center server is a `bitbucket` row named by its host, signed in with an HTTP access token through the same form's address field (`docs/forge.md`, "Bitbucket Data Center").
-Its `read` and `write` take the server's own REST paths, starting with `/rest/`, its page size is `limit`, and Allow for this task covers adds and changes in one repository, with removals and the repository itself asking apart (`projects/{KEY}/repos/{slug}`, or a person's own `~slug`, keyed by their user slug, without case), whichever of the server's APIs a path names (`docs/forge.md`, "On Bitbucket Data Center").
+Its actions take the server's own REST paths, starting with `/rest/`, its page size is `limit`, it has no actions for issues, pipelines, downloads or variables, which its server does not have, and Allow for this task covers one action in one repository, with the repository itself asking apart (`projects/{KEY}/repos/{slug}`, or a person's own `~slug`, keyed by their user slug, without case), whichever of the server's APIs a path names (`docs/forge.md`, "On Bitbucket Data Center").
 
 ## e-Boekhouden
 
@@ -889,7 +916,7 @@ The tab sits between Automation and Devices (`IntegrationsTab.tsx`; design skill
 Its boxes come in this order: Where your projects live, Connections, the Infinitary command, Private sites and Data, and each connection draws in exactly one of them (`integrationSplit.ts`).
 
 Where your projects live holds one group per computer (`ComputerGroup.tsx`): the first mate's computer first, then each computer that runs work in the Devices order, each headed by a hairline, the computer's name as a micro label and one line.
-The first mate's computer's group holds its code-host sign-ins - GitHub, GitHub Enterprise, GitLab and Bitbucket - each the full row below, "GitHub · octo" over "clones and pushes · 12 actions", and its line says the first mate and the crew on every computer reach those hosts through it.
+The first mate's computer's group holds its code-host sign-ins - GitHub, GitHub Enterprise, GitLab and Bitbucket - each the full row below, "GitHub · octo" over "clones and pushes · 75 actions", and its line says the first mate and the crew on every computer reach those hosts through it.
 Each other computer's group holds that computer's own sign-ins ("A computer's own sign-in" in `docs/forge.md`): "GitHub · octo" over "clones and pushes", with no actions, or "GitHub" over "not signed in to GitHub" with its Sign in and its code under the row; its line says a task that runs there uses only these, and a computer that has not reported yet shows its wait line and no chips.
 Under each signed-in code-host row, on its grid with no dot and no hairline, Commits as shows the name and email new task commits through that sign-in carry on that computer, or Git's settings there, and its Change opens the form under it (`CommitsAs.tsx`; `docs/forge.md`, "Commit identity on a connection").
 Each group's foot holds the chips for the hosts it can still add, "+ GitHub" while GitHub is not connected and "+ GitHub Enterprise", "+ GitLab" and "+ Bitbucket", with the code or key form opening under the foot; for GitHub a chip starts the device flow and shows the code in the tab.
@@ -946,7 +973,7 @@ The rows of one request share `ahead.request`, the `at` of its first kept row: e
 An unsafe data reader cannot ask ahead: its calls wait one at a time ("A reader's integrations").
 
 The card is titled Allow this task to use GitHub?
-(`integrationAheadCard`, `src/core/orchestrator/integrationAheadCard.ts`): the crewmate's reason once when every row shares it, then The job needs, one ticked line per row saying in the task yes's words what its yes covers, such as Any add or change in octo/meterlab, a removal marked in the warning color, with each row's example request folded.
+(`integrationAheadCard`, `src/core/orchestrator/integrationAheadCard.ts`): the crewmate's reason once when every row shares it, then The job needs, one ticked line per row saying in the task yes's words what its yes covers, such as Create an issue: This action in octo/meterlab, a removal marked in the warning color, with each row's example request folded.
 Its muted line says Your yes covers the ticked lines until this task closes.
 Anything else still asks.
 Its buttons are Not now and Allow for this task, the default; a view older than major 15 drops Allow for this task, as it does on every card ("The rules"), so it offers only Not now.
@@ -1013,6 +1040,8 @@ Transport tests explicitly choose Always allowed for their read fixtures; they d
 `src/core/integrations/providers/google/googleAsks.test.ts` holds Google asks (INF-10361): a read and a change run with the agent's reason and no card while a send keeps one, a call with no reason is refused, the person's Asks you survives a new store and Always allowed drops it, an unreadable record asks, and an unsafe data reader's read keeps its card at Google asks yet runs once the captain saves it at Always allow, while its change keeps the card.
 `src/core/integrations/providers/google/googleActions.test.ts` holds Google's whole list of actions with each one's group, effect and starting rule, the choices an older version kept, Gmail's and Calendar's newer actions, and the four reads that answer what a separate Google Calendar server did; `googleFileActions.test.ts` beside it holds Drive's, Docs' and Sheets' (INA-438).
 `src/core/integrations/splitActions.test.ts` holds splitting an action and a group's choice over the stand-in's notes, broad and then split: what carries over from Always allowed and Off, an old call running as the one action its input means under that action's rule, a card on the broad action refused, a new action that shares the old name, and a group's choice that sets every action named, leaves a delete off and changes none when one is refused.
+`src/core/integrations/providers/forgeActions/forgeActions.test.ts` holds a table per host of method, path and body to the one action that owns it, the counts per host, every action's own paths refused to every other action and to `other_*`, refused merges and doubtful paths, and the old names; `carriedChoices.test.ts` beside it holds what a saved read, change or Off carries over to, and `answers.test.ts` the values left out of an answer and Data Center's shared pull request edit.
+`src/core/forge/integrationSignIn.test.ts` runs the named actions of all four hosts over a real HTTP stand-in through the service and the gateway: a commit reaches a side branch and never the default one, an Off removal is reached by no other action, a project is deleted only by its own action and never by `github_write`, and a variable list answers names only.
 `src/core/connection/integrationActionGroupsCompatibility.test.ts` holds what a view that knows no groups is sent.
 `tests/e2e/integration-groups.spec.ts` chooses for a group by keys alone, with the search, Tab and Escape, sees the delete stay off and the choice hold after a restart; it then carries choices from the broad actions over and has a crewmate read the three lists and call the old names, where an allowed read runs, an Off comment is refused and a rename waits on its card.
 `src/core/integrations/places.test.ts` holds Always allow here: a change's place runs another task's, the first mate's and a panel's later change there, another project, a removal, the project itself and a path outside one still ask, a request outside a project keeps only its exact method and path, a removal's ask refuses Always allow, a read's Always allow sets the whole action, Remove, Off, a rule change, a new account and a changed description each end the place, and Settings' list names each open task's yes.

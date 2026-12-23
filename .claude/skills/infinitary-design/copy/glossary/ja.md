@@ -28,6 +28,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | Always use | 常に使う | The setting that sends all crew work to one model; quoted as 「常に使う」 in sentences. |
 | Appearance | 外観 | macOS Japanese. |
 | Approves secret uses (switch) | シークレットの使用を承認 | The computer's Settings → Devices should show the same words. |
+| artifact (of a workflow run) | アーティファクト | |
 | Ask first | 先に確認 | a Crew actions mode |
 | Asks first | 先に確認 | Merge setting. |
 | audit log / audit event | 監査ログ / 監査イベント | What Infinitary sends an organization's collector about what the crew did. |
@@ -53,6 +54,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | check (of a finding) | 検証 | 「検証済み」「再検証が必要」; チェック stays for a pull request's checks. |
 | clipboard | クリップボード | Where Copy value puts a secret's value. |
 | clone | クローン | 「クローン済み」, never コピー. |
+| collaborator (on a repository) | 共同作業者 | |
 | collector (an organization's OpenTelemetry collector) | コレクター | Long-vowel mark; "OpenTelemetry Collector" stays as written when it names the product. |
 | command (run in Terminal) | コマンド | Run in 「ターミナル」, macOS's own Japanese name for Terminal. |
 | command search | コマンド検索 | Plain compound. |
@@ -149,9 +151,11 @@ A number placeholder sits directly against its counter with no space (「{count}
 | median (Usage, Cost per task) | 中央値 | The middle task of a week's finished tasks; never "average". |
 | merge | マージ | GitHub Japanese docs; 「マージ済み」 for the merged state. |
 | merge queue (the host's own) | マージキュー | |
+| merge request (GitLab) | マージリクエスト | |
 | Merges on its own | 自動でマージ | Merge setting. |
 | message box | メッセージ欄 | 欄 is the standard word for a field. |
 | middle half (Usage, Cost per task) | 中間の半分 | The band between the quarter and three-quarter marks of a week's tasks. |
+| milestone (of issues) | マイルストーン | |
 | model | モデル | Standard. |
 | mount (a FUSE file system's, on Linux) | マウント | |
 | Not now | 今はしない | Consent button. |
@@ -165,6 +169,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | pause / paused | 一時停止 / 一時停止中 | Standard; 停止 stays for stop. |
 | phone | スマートフォン | 電話 would read as a call. |
 | pin (a task) | 固定 | 「タスクの先頭に固定」, as for a pinned model. |
+| pipeline (GitLab, Bitbucket) | パイプライン | |
 | plan | プラン | Standard billing word. |
 | plugin / extension (avoided) | パネル | Vocabulary rule. |
 | Point at | 指し示す | The button, in dictionary form. |
@@ -193,6 +198,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | redacted (decision records) | 個人情報を伏せた | Plain phrase; 墨消し and リダクト read as jargon. |
 | Reduce motion (macOS) | 視差効果を減らす | macOS's own Japanese setting name, used only in the path to it. |
 | relay (Infinitary's push relay) | Infinitary の中継サーバー | It passes sealed notifications and notes it cannot read; a sealed note is 「封をしたメッセージ」. |
+| release (where the project lives) | リリース | |
 | remote access (a managed computer's switch) | リモートアクセス | What disableRemoteAccess turns off. |
 | Remote Login (macOS) | リモートログイン | macOS's own Japanese name in Sharing, quoted as 「リモートログイン」 in sentences. |
 | Remove (a device) | 削除 | At the computer where the first mate lives. |
@@ -246,12 +252,15 @@ A number placeholder sits directly against its counter with no space (「{count}
 | Use on (an account's setting) | 使用先 | Which projects an account may serve; すべてのプロジェクト or 選んだプロジェクト. |
 | Use this client for an AI-powered agent (Google Cloud's checkbox) | 「Use this client for an AI-powered agent」 | Google's console shows its own translation, which the app cannot check, so the label stays English in quotes. |
 | user (another user account on this computer) | ユーザー | "as {user}" is 「{user} として」, as in 「別のユーザーとして実行」. |
+| variable (GitHub Actions, GitLab CI/CD) | 変数 | |
 | version (for a SHA) | バージョン | Never ハッシュ or SHA in a sentence. |
 | waiting on others (sub-line under Working) | 他の人待ち | |
 | web search (Settings > Intelligence list) | ウェブ検索 | Exa Free keeps its own name. |
+| webhook | Webhook | |
 | Where changes go | 変更の届け先 | Row title in Settings → Projects; pairs with 届け方 for Delivery. |
 | where the project lives | プロジェクトの保管先 | Plain phrase for the remote; never リモート or オリジン. |
 | window | ウインドウ | Apple's Japanese spelling. |
+| workflow (GitHub Actions) | ワークフロー | |
 | working copy | 作業コピー | The isolated copy the app makes. |
 | workspace (the personal workspace) | ワークスペース | Plain loanword, standard in Japanese software. |
 | Wrapped (the Usage view) | Wrapped | The feature's name, never translated. |

@@ -36,8 +36,15 @@ import {
   smallerPage,
 } from "../forge";
 import { fieldsRefusal } from "../forge/answerFields";
-import { type ApiDialect, apiDialectAt, rawApiKind } from "../forge/api";
+import {
+  type ApiDialect,
+  type ApiMay,
+  apiDialectAt,
+  type IntegrationWriteInput,
+  rawApiKind,
+} from "../forge/api";
 import { guardApiWrite } from "../forge/apiWriteGuard";
+import { defaultBranchAt } from "../forge/routeDefaultBranch";
 import { IntegrationOutcomeUnknown } from "../integrations";
 import type { StandingDirections } from "../knowledge/directions";
 import { ANSWER_WHOLE_MAX_CHARACTERS } from "../session/answerFiles";
@@ -163,6 +170,20 @@ const LOOK_CALLS = "look:automation";
  * same shape checks and caps bound them.
  */
 const PANEL_CALLS = "panel:";
+
+/** What only an integration's write carries past `github_write`'s own rules. */
+function integrationParts(input: IntegrationWriteInput | undefined): { form?: true; may?: ApiMay } {
+  return {
+    ...(input?.form ? { form: true } : {}),
+    ...(input?.deletesProject ? { may: { deletesProject: true } } : {}),
+  };
+}
+
+/** An integration's write counts as done only when the host took it. */
+function integrationAnswered(response: ForgeApiResponse, api: ForgeApi): void {
+  if (response.status >= 500) throw new IntegrationOutcomeUnknown(render(response, api));
+  if (response.status >= 300) throw new ForgeError("refused", render(response, api));
+}
 
 /** The host's address a forge with none of its own stands for. */
 const GITHUB_HOST = "github.com";
@@ -378,7 +399,7 @@ export class GithubGatewayService {
    * default-branch moves keep the merge card, and an outcome lost after the
    * request left is unknown, never sent again.
    */
-  writeAsSeat(input: GithubWriteInput, host?: string): Promise<string> {
+  writeAsSeat(input: IntegrationWriteInput, host?: string): Promise<string> {
     return this.writeAs(SEAT_CALLS, input, host);
   }
 
@@ -391,11 +412,12 @@ export class GithubGatewayService {
   }
 
   /** A panel's change, once its action's rule, a kept place or a click let it run, under the seat's own guards. */
-  writeAsPanel(panel: string, input: GithubWriteInput, host?: string): Promise<string> {
+  writeAsPanel(panel: string, input: IntegrationWriteInput, host?: string): Promise<string> {
     return this.writeAs(`${PANEL_CALLS}${panel}`, input, host);
   }
 
-  private writeAs(calls: string, input: GithubWriteInput, host?: string): Promise<string> {
+  private writeAs(calls: string, input: IntegrationWriteInput, host?: string): Promise<string> {
+    const { form, may } = integrationParts(input);
     return this.answerWith(
       () => this.accountTarget(host),
       async ({ api, forge }) => {
@@ -419,6 +441,7 @@ export class GithubGatewayService {
           input.method,
           input.path,
           body === undefined ? 0 : Buffer.byteLength(body),
+          may,
         );
         if (!route.write)
           throw new ForgeError("refused", "A change sends POST, PATCH, PUT or DELETE only.");
@@ -428,7 +451,7 @@ export class GithubGatewayService {
             kind,
             route,
             parsed,
-            () => forge.defaultBranch(),
+            () => defaultBranchAt(api, kind, route.path),
             routeWorkingBranches(this.options.repos, route.path, this.options.tasks),
           );
         const response = await this.send(
@@ -440,9 +463,9 @@ export class GithubGatewayService {
           undefined,
           forge.host ?? GITHUB_HOST,
           true,
+          form,
         );
-        if (response.status >= 500) throw new IntegrationOutcomeUnknown(render(response, api));
-        if (response.status >= 300) throw new ForgeError("refused", render(response, api));
+        integrationAnswered(response, api);
         return render(response, api);
       },
       true,
@@ -530,10 +553,11 @@ export class GithubGatewayService {
 
   write(
     taskId: string,
-    input: GithubWriteInput,
+    input: IntegrationWriteInput,
     through?: "account" | { host: string },
     integrationAllowed = false,
   ): Promise<string> {
+    const { form, may } = integrationParts(integrationAllowed ? input : undefined);
     const reader = this.isReader(taskId);
     return this.answerWith(
       () => (reader ? this.readerTarget(taskId, through) : this.targetOf(taskId, through)),
@@ -555,7 +579,7 @@ export class GithubGatewayService {
               "refused",
               "A validation effect binds a JSON request, not a release file. No file was sent.",
             );
-          return this.writeFile(taskId, target, input);
+          return this.writeFile(taskId, target, input, integrationAllowed);
         }
         const body = input.body;
         let parsed: unknown;
@@ -570,6 +594,7 @@ export class GithubGatewayService {
           input.method,
           input.path,
           body === undefined ? 0 : Buffer.byteLength(body),
+          may,
         );
         if (!route.write)
           throw new ForgeError(
@@ -584,7 +609,10 @@ export class GithubGatewayService {
             kind,
             route,
             parsed,
-            () => forge.defaultBranch(),
+            () =>
+              integrationAllowed && target.integration
+                ? defaultBranchAt(api, kind, route.path)
+                : forge.defaultBranch(),
             routeWorkingBranches(this.options.repos, route.path, this.options.tasks),
           );
         }
@@ -609,11 +637,9 @@ export class GithubGatewayService {
           input.validationEffect,
           forge.host ?? GITHUB_HOST,
           integrationAllowed,
+          form,
         );
-        if (integrationAllowed && response.status >= 500)
-          throw new IntegrationOutcomeUnknown(render(response, api));
-        if (integrationAllowed && response.status >= 300)
-          throw new ForgeError("refused", render(response, api));
+        if (integrationAllowed) integrationAnswered(response, api);
         const answered = render(response, api);
         return `${answered}${await this.afterWrite(taskId, target, route, response, dispatched)}`;
       },
@@ -630,6 +656,7 @@ export class GithubGatewayService {
     taskId: string,
     target: Target,
     input: GithubWriteInput,
+    integrationAllowed = false,
   ): Promise<string> {
     const { api, forge } = target;
     if (input.body !== undefined) {
@@ -653,10 +680,14 @@ export class GithubGatewayService {
         routeWorkingBranches(this.options.repos, route.path, this.options.tasks),
       );
     }
-    const keep = this.askReason(taskId, route, target);
+    const allowed = integrationAllowed && target.integration === true;
+    const keep = allowed ? undefined : this.askReason(taskId, route, target);
     if (keep)
       return this.keepOrPass(taskId, target, route, keep, input.allowance, { file: located.rel });
-    const response = await this.sendFile(taskId, api, route, located);
+    const response = await this.outcomeOf(allowed, () =>
+      this.sendFile(taskId, api, route, located),
+    );
+    if (allowed) integrationAnswered(response, api);
     return `${render(response, api)}${await this.afterWrite(taskId, target, route, response)}`;
   }
 
@@ -1255,11 +1286,20 @@ export class GithubGatewayService {
     validationEffect?: string,
     host = GITHUB_HOST,
     integrationCall = false,
+    form?: true,
   ): Promise<ForgeApiResponse> {
     this.spend(taskId, api);
     await this.beforeValidationWrite(taskId, validationEffect, host, method, path, body);
+    return this.outcomeOf(integrationCall, () => api.call(method, path, body, form));
+  }
+
+  /** One send; an integration's that may have reached the host without an answer is unknown. */
+  private async outcomeOf(
+    integrationCall: boolean,
+    send: () => Promise<ForgeApiResponse>,
+  ): Promise<ForgeApiResponse> {
     try {
-      return await api.call(method, path, body);
+      return await send();
     } catch (caught) {
       if (
         !integrationCall ||

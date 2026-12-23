@@ -1,4 +1,4 @@
-import { type ApiProject, type ApiRoute, apiShapeOf, nextPageOf } from "../../api";
+import { type ApiMay, type ApiProject, type ApiRoute, apiShapeOf, nextPageOf } from "../../api";
 import { ForgeError } from "../../forge";
 import { dataCenterProjectKey } from "./dataCenterProjects";
 
@@ -13,7 +13,7 @@ import { dataCenterProjectKey } from "./dataCenterProjects";
  * `/rest/{api}/{version}/projects/{KEY}/repos/{slug}/...`, goes at once;
  * any other waits on the captain's click. A person's own project is
  * `/projects/~{user slug}` or `/users/{user slug}`. No write deletes the repository
- * itself. The server names a page's size `limit` and its place `start`,
+ * itself, unless it is the integration's own action for that (`ApiMay`). The server names a page's size `limit` and its place `start`,
  * and the next page's place sits in the answer's `nextPageStart`.
  */
 
@@ -44,6 +44,7 @@ export function parseDataCenterApiRequest(
   raw: string,
   project: ApiProject | null,
   bodyBytes = 0,
+  may: ApiMay = {},
 ): ApiRoute {
   const {
     method: verb,
@@ -63,7 +64,8 @@ export function parseDataCenterApiRequest(
     segments;
   const inRepository =
     (root === "projects" || root === "users") && Boolean(owner) && repos === "repos" && !!slug;
-  if (write && verb === "DELETE" && inRepository && under.every((part) => part === "")) {
+  const itself = inRepository && under.every((part) => part === "");
+  if (write && verb === "DELETE" && itself && !may.deletesProject) {
     // i18n-exempt: served to the crewmate in the gateway's answer
     refuse("Deleting the repository itself is not available.");
   }
