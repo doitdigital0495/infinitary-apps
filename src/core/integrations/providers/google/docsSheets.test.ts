@@ -20,8 +20,8 @@ import { GOOGLE_SCOPES } from "./client";
  * servers. The crew makes a doc or a spreadsheet, adds to a doc and
  * replaces text in it, reads a spreadsheet, sets its cells and adds rows.
  * Every change waits for the captain at Asks you, Allow for the rest of
- * this task covers one doc or one spreadsheet, and no action deletes,
- * moves or shares. The captain's answer 2a on INF-6447, "Keep Gmail and
+ * this task covers one doc or one spreadsheet, and none of that piece's
+ * actions deletes, moves or shares. The captain's answer 2a on INF-6447, "Keep Gmail and
  * Calendar; Drive waits for a new sign-in", holds for Docs and Sheets too.
  *
  * Google is the stand-in (`tests/helpers/googleStandIn.ts`, its Docs and
@@ -320,7 +320,7 @@ describe("Sheets on the Google row", () => {
     expect(fileOf(world, id)?.mimeType).toBe(SPREADSHEET);
     expect(made).toMatchObject({ id, name: "Lens rental" });
     expect(String(made.incomplete)).toMatch(
-      /^The spreadsheet was made, but its tabs and rows were not all added: .*update_cells and append_rows can fill the tabs it has; a missing tab is added in Google Sheets\.$/,
+      /^The spreadsheet was made, but its tabs and rows were not all added: .*update_cells and append_rows can fill the tabs it has; add_tab adds a missing tab\.$/,
     );
   });
 

@@ -108,19 +108,21 @@ In those last two, you stay signed in, and nothing needs to be set up again.
 
 On your iPhone or iPad, the Google row sets up the same way: you choose the client file, or paste what it holds.
 
-With Google connected, your first mate and crew can search and read your mail, save an attachment into a task's folder, label or archive a message, draft a message and send one.
+With Google connected, your first mate and crew can search your mail, read a message or a whole conversation, save an attachment into a task's folder, label, star, archive or mark messages, write and change drafts, and send a message.
 From February 1, 2027, Google lets no AI agent fetch a file attached to a message, so from then on you save one from Gmail yourself.
-In Calendar they can list your calendars and events, read an event, find times when everyone is free, and create or update an event.
-No action deletes a calendar event.
-In Drive they can search your files, read a file as text, and save a file into a task's folder, a Google Doc, Sheet or Slides deck exported as PDF or as an Office file.
-In Docs they can create a doc from text with headings, lists, bold and links, add text at a doc's end, and replace words in it.
-In Sheets they can read a sheet's tabs or cells, create a sheet with its tabs and first rows, set cells, and add rows after the last filled one.
-No action deletes, moves or shares a file.
+In Calendar they can list and search your events, read an event, find times when everyone is free, create or update an event, invite someone to one, and answer an invitation.
+In Drive they can find your files, read a file as text, and save a file into a task's folder, a Google Doc, Sheet or Slides deck exported as PDF or as an Office file.
+They can also see who can open a file, its comments and its versions, make, copy, rename and move files and folders, upload a new version, share a file, reply to a comment, and ask for access.
+In Docs they can read a doc with its headings, lists and tables, create one from text with headings, lists, bold and links, add text at its end, and replace words in it.
+In Sheets they can read a sheet's tabs or cells, create a sheet with its tabs and first rows, set cells and formulas, add rows after the last filled one, add, rename and copy tabs, and insert rows or columns.
+Moving mail or a file to the trash, deleting an event and clearing cells start at **Off**, and you turn on each one yourself.
+Once on, it runs at **Google asks**, so your own mail, file, event or cells go with no question; set it to **Asks you** to be asked each time.
 
 Google asks you itself before your first mate or crew reads or changes what others own or see, such as mail from an outside sender, a shared doc, or an event with guests.
 So Google's reads and changes start at **Google asks**: Infinitary does not ask, and Google's question is the only one.
 Labels, drafts and changes to your own events, docs and sheets then go with no question.
-Sending a message still starts at **Asks you**, so Infinitary asks before each send.
+Sending a message, inviting someone, answering an invitation, sharing a file, replying to a comment and asking for access start at **Asks you**, so Infinitary asks before each one.
+Creating or updating an event with guests is a change, so there only Google asks.
 Set any action to **Asks you** to have Infinitary ask before it too; **Allow for this task** then covers one doc or one sheet.
 
 When Google asks, Infinitary shows the question on a card that names Gmail, Calendar, Drive, Docs or Sheets as asking, with the reason your first mate or crewmate gave, and each of Google's choices as its own button, in Google's words.

@@ -21,6 +21,12 @@
  *   worked out, and a leading `'` keeps the rest as text, unshown. Google's
  *   list names no input option; a call to Google's own servers showed
  *   update_values and append_values turning `0012` into 12 and `=1+1` into 2.
+ * - read_doc answers the Docs API's document under `content`: its title and
+ *   its body's structural elements, one paragraph for each line of the
+ *   file's `text` unless the file gives its own `structure`.
+ * - get_spreadsheet answers only the parts its `fields` name, and
+ *   copy_sheet_to_another_spreadsheet the new tab's properties, its name
+ *   `Copy of` and the tab's, as the Sheets API documents both.
  * A Doc's text is its file's `text`; a Sheet's cells are its file's `tabs`.
  * Each tool answers a key granted none of Drive's, Docs' or Sheets'
  * permissions Google's insufficient-scopes refusal.
@@ -102,7 +108,8 @@ function rangeOf(file: StandInDriveFile, a1: string): Range | undefined {
     tab,
     top: Number(fromRow) - 1,
     left: columnOf(fromColumn),
-    ...(toColumn && toRow ? { bottom: Number(toRow) - 1, right: columnOf(toColumn) } : {}),
+    bottom: Number(toRow ?? fromRow) - 1,
+    right: columnOf(toColumn ?? fromColumn),
   };
 }
 
@@ -165,6 +172,14 @@ export function docsMcpServer(world: DocsSheetsWorld): McpServer {
       inputSchema: z.strictObject({
         documentId: z.string(),
         commentsIncluded: z.boolean().optional(),
+        suggestionsViewMode: z
+          .enum([
+            "DEFAULT_FOR_CURRENT_ACCESS",
+            "SUGGESTIONS_INLINE",
+            "PREVIEW_SUGGESTIONS_ACCEPTED",
+            "PREVIEW_WITHOUT_SUGGESTIONS",
+          ])
+          .optional(),
       }),
       annotations: { readOnlyHint: true },
     },
@@ -173,7 +188,22 @@ export function docsMcpServer(world: DocsSheetsWorld): McpServer {
       if (scope) return scope;
       const doc = docOf(documentId);
       return doc
-        ? text({ content: { title: doc.title, body: doc.text ?? "" } })
+        ? text({
+            content: {
+              documentId,
+              title: doc.title,
+              body: {
+                content:
+                  doc.structure ??
+                  (doc.text ?? "").split("\n").map((line) => ({
+                    paragraph: {
+                      elements: [{ textRun: { content: `${line}\n` } }],
+                      paragraphStyle: { namedStyleType: "NORMAL_TEXT" },
+                    },
+                  })),
+              },
+            },
+          })
         : refused(`Requested entity was not found.`);
     },
   );
@@ -256,24 +286,33 @@ export function sheetsMcpServer(world: DocsSheetsWorld): McpServer {
       }),
       annotations: { readOnlyHint: true },
     },
-    async ({ spreadsheetId }) => {
+    async ({ spreadsheetId, fields }) => {
       const file = guard(spreadsheetId);
       if (isRefusal(file)) return file;
-      return text({
-        content: {
-          spreadsheetId,
-          properties: { title: file.title },
-          sheets: (file.tabs ?? []).map((tab) => ({
-            properties: {
-              sheetId: tab.sheetId,
-              title: tab.title,
-              gridProperties: {
-                rowCount: Math.max(1000, tab.rows.length),
-                columnCount: Math.max(26, ...tab.rows.map((row) => row.length)),
-              },
+      const whole = {
+        spreadsheetId,
+        properties: { title: file.title, locale: "en_US", timeZone: "America/Los_Angeles" },
+        sheets: (file.tabs ?? []).map((tab, index) => ({
+          properties: {
+            sheetId: tab.sheetId,
+            title: tab.title,
+            index,
+            sheetType: "GRID",
+            ...(tab.hidden ? { hidden: true } : {}),
+            gridProperties: {
+              rowCount: Math.max(1000, tab.rows.length),
+              columnCount: Math.max(26, ...tab.rows.map((row) => row.length)),
+              ...(tab.frozenRows ? { frozenRowCount: tab.frozenRows } : {}),
             },
-          })),
-        },
+          },
+        })),
+        ...(file.namedRanges ? { namedRanges: file.namedRanges } : {}),
+      };
+      const asked = fields && new Set(fields.map((field) => field.split(".")[0]));
+      return text({
+        content: Object.fromEntries(
+          Object.entries(whole).filter(([name]) => !asked || asked.has(name)),
+        ),
       });
     },
   );
@@ -410,6 +449,93 @@ export function sheetsMcpServer(world: DocsSheetsWorld): McpServer {
           status: "OK",
         },
       });
+    },
+  );
+  const tabOf = (file: StandInDriveFile, sheetId: number) =>
+    file.tabs?.find((tab) => tab.sheetId === sheetId);
+  server.registerTool(
+    "insert_dimension",
+    {
+      outputSchema: ANSWER,
+      inputSchema: z.strictObject({
+        spreadsheetId: z.string(),
+        sheetId: z.number().int(),
+        dimension: z.enum(["ROWS", "COLUMNS"]),
+        startIndex: z.number().int().min(0),
+        endIndex: z.number().int().min(1),
+        inheritFromBefore: z.boolean().optional(),
+      }),
+      annotations: { readOnlyHint: false },
+    },
+    async ({ spreadsheetId, sheetId, dimension, startIndex, endIndex }) => {
+      const file = guard(spreadsheetId);
+      if (isRefusal(file)) return file;
+      const tab = tabOf(file, sheetId);
+      if (!tab) return refused(`No grid with id: ${sheetId}`);
+      const count = endIndex - startIndex;
+      if (dimension === "ROWS")
+        tab.rows.splice(startIndex, 0, ...Array.from({ length: count }, () => []));
+      else
+        for (const row of tab.rows)
+          if (row.length > startIndex)
+            row.splice(startIndex, 0, ...Array.from({ length: count }, () => null));
+      return text({ content: { spreadsheetId, replies: [{}], status: "OK" } });
+    },
+  );
+  server.registerTool(
+    "copy_sheet_to_another_spreadsheet",
+    {
+      outputSchema: ANSWER,
+      inputSchema: z.strictObject({
+        spreadsheetId: z.string(),
+        sheetId: z.number().int(),
+        destinationSpreadsheetId: z.string(),
+      }),
+      annotations: { readOnlyHint: false },
+    },
+    async ({ spreadsheetId, sheetId, destinationSpreadsheetId }) => {
+      const from = guard(spreadsheetId);
+      if (isRefusal(from)) return from;
+      const to = guard(destinationSpreadsheetId);
+      if (isRefusal(to)) return to;
+      const tab = tabOf(from, sheetId);
+      if (!tab) return refused(`No grid with id: ${sheetId}`);
+      const tabs = to.tabs ?? [];
+      const copy = {
+        ...tab,
+        sheetId: 1000 + tabs.length,
+        title: `Copy of ${tab.title}`,
+        rows: tab.rows.map((row) => [...row]),
+      };
+      to.tabs = [...tabs, copy];
+      return text({
+        content: { sheetId: copy.sheetId, title: copy.title, index: tabs.length },
+      });
+    },
+  );
+  server.registerTool(
+    "batch_clear_values",
+    {
+      outputSchema: ANSWER,
+      inputSchema: z.strictObject({ spreadsheetId: z.string(), ranges: z.array(z.string()) }),
+      annotations: { readOnlyHint: false },
+    },
+    async ({ spreadsheetId, ranges }) => {
+      const file = guard(spreadsheetId);
+      if (isRefusal(file)) return file;
+      const found = ranges.map((range) => rangeOf(file, range));
+      const unread = found.indexOf(undefined);
+      if (unread >= 0) return refused(`Unable to parse range: ${ranges[unread]}`);
+      const clearedRanges = found.flatMap((at) => {
+        if (!at) return [];
+        const bottom = at.bottom ?? Math.max(at.top, at.tab.rows.length - 1);
+        const right = at.right ?? Math.max(at.left, ...at.tab.rows.map((row) => row.length - 1));
+        for (const row of at.tab.rows.slice(at.top, bottom + 1))
+          for (let column = at.left; column <= Math.min(right, row.length - 1); column += 1)
+            row[column] = null;
+        return [a1Of(at.tab, at.top, at.left, bottom, right)];
+      });
+      return text({ content: { spreadsheetId, clearedRanges, status: "OK" } });
     },
   );
   return server;

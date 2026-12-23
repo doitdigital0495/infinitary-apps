@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import * as m from "@shared/i18n/messages.generated";
 import { z } from "zod";
 import type {
   IntegrationActionSpec,
@@ -7,8 +8,9 @@ import type {
   IntegrationEventSpec,
   IntegrationLook,
 } from "../../binding";
-import { recipientsScope } from "../../scopes";
-import type { GoogleTool } from "./mcp";
+import { gmailItemScope, recipientsScope } from "../../scopes";
+import { GOOGLE_GROUPS } from "./groups";
+import { GoogleAsksToConfirm, type GoogleTool } from "./mcp";
 
 /**
  * Gmail on the Google row (docs/integrations.md, "Google"): its actions and
@@ -19,7 +21,8 @@ import type { GoogleTool } from "./mcp";
  *
  * Each action declares what it does to the world: a search and a read
  * change nothing; a label and a draft change the mailbox; a send reaches
- * other people. Every action follows its saved approval state (INF-950),
+ * other people. The two that move mail to the trash start off, and none
+ * deletes for good. Every action follows its saved approval state (INF-950),
  * which the integrations service holds for every
  * kind.
  */
@@ -102,10 +105,50 @@ type Outgoing = z.infer<typeof outgoingSchema>;
 
 const labelSchema = z.string().min(1).max(225);
 
+/** The colors Gmail's label tools take, by the words an action names them with. */
+const LABEL_COLORS = [
+  "black",
+  "dark_gray",
+  "gray",
+  "light_gray",
+  "white",
+  "red",
+  "orange",
+  "yellow",
+  "green",
+  "mint",
+  "teal",
+  "blue",
+  "purple",
+  "pink",
+  "dark_red",
+  "dark_orange",
+  "dark_green",
+  "dark_blue",
+  "dark_purple",
+  "dark_pink",
+  "brown",
+] as const;
+const COLOR_PRESET = "LABEL_COLOR_PRESET_";
+const labelColorSchema = z.enum(LABEL_COLORS);
+
+const backToInboxSchema = z.strictObject({
+  id: messageIdSchema,
+  inbox: z.boolean().optional(),
+});
+
+/** Gmail lists at most this many drafts a page. */
+const DRAFTS_A_PAGE = 50;
+/** The most text read_thread hands back, in characters: as much as Drive's read_file. */
+export const THREAD_READ_CHARS = 100_000;
+
 export const GMAIL_ACTIONS: readonly IntegrationActionSpec[] = [
   {
     name: "search_mail",
-    label: "Search mail",
+    get label() {
+      return m.integrationsGoogleActionSearchMail();
+    },
+    group: GOOGLE_GROUPS.gmailRead,
     effect: "reads",
     description:
       "Search the captain's Gmail with Gmail's own search words, such as from:ada is:unread newer_than:2d, newest conversation first. max is how many conversations to list (Gmail lists up to 50 at a time); page continues from an answer's next_page. Each conversation comes with its thread id and up to five of its messages, each with its id, sender, recipients, subject, date, labels and Gmail's snippet; omitted counts what Gmail held back and why. read_message reads one whole.",
@@ -117,7 +160,10 @@ export const GMAIL_ACTIONS: readonly IntegrationActionSpec[] = [
   },
   {
     name: "read_message",
-    label: "Read a message",
+    get label() {
+      return m.integrationsGoogleActionReadMessage();
+    },
+    group: GOOGLE_GROUPS.gmailRead,
     effect: "reads",
     description:
       "Read one message by its id: its sender, recipients, subject, date, labels, its text, and each attachment's name, type and part, which save_attachment takes. With thread, a conversation's id instead, such as a message_received event's summary names, it reads that conversation's newest message in the inbox the same way, and lists the conversation's other messages by id, sender and date, newest first.",
@@ -128,8 +174,63 @@ export const GMAIL_ACTIONS: readonly IntegrationActionSpec[] = [
       }),
   },
   {
+    name: "read_thread",
+    get label() {
+      return m.integrationsGoogleActionReadThread();
+    },
+    group: GOOGLE_GROUPS.gmailRead,
+    effect: "reads",
+    // i18n-exempt: served to the crew, which stays English
+    description:
+      "Read a whole conversation by its thread id, as search_mail lists it: every message with its sender, recipients, subject, date, labels, text and attachments, newest first. Past 100,000 characters of text the older messages come without their text and say cut, and read_message reads each by its id.",
+    input: z.strictObject({ thread: messageIdSchema }),
+  },
+  {
+    name: "list_labels",
+    get label() {
+      return m.integrationsGoogleActionListLabels();
+    },
+    group: GOOGLE_GROUPS.gmailRead,
+    effect: "reads",
+    // i18n-exempt: served to the crew, which stays English
+    description:
+      "List every label in the captain's Gmail, Gmail's own and the captain's, each with its id, its name and its color when it has one. The label actions take a label by either.",
+    input: z.strictObject({}),
+  },
+  {
+    name: "list_drafts",
+    get label() {
+      return m.integrationsGoogleActionListDrafts();
+    },
+    group: GOOGLE_GROUPS.gmailRead,
+    effect: "reads",
+    // i18n-exempt: served to the crew, which stays English
+    description:
+      "List the drafts in the captain's Gmail, each with its draft id, recipients, subject and date. query takes Gmail's own search words, such as to:ada@example.com; max is how many to list, up to 50; page continues from an answer's next_page. read_draft reads one whole.",
+    input: z.strictObject({
+      query: z.string().min(1).max(2048).optional(),
+      max: z.number().int().min(1).max(DRAFTS_A_PAGE),
+      page: z.string().min(1).max(1024).optional(),
+    }),
+  },
+  {
+    name: "read_draft",
+    get label() {
+      return m.integrationsGoogleActionReadDraft();
+    },
+    group: GOOGLE_GROUPS.gmailRead,
+    effect: "reads",
+    // i18n-exempt: served to the crew, which stays English
+    description:
+      "Read one draft by its draft id, as list_drafts or draft_message answers it: its recipients, subject, date and text. id in the answer is the draft's message, which read_message reads with its attached files.",
+    input: z.strictObject({ draft: messageIdSchema }),
+  },
+  {
     name: "save_attachment",
-    label: "Save an attachment",
+    get label() {
+      return m.integrationsGoogleActionSaveAttachment();
+    },
+    group: GOOGLE_GROUPS.gmailRead,
     effect: "reads",
     delivers: "file",
     description:
@@ -143,7 +244,10 @@ export const GMAIL_ACTIONS: readonly IntegrationActionSpec[] = [
   },
   {
     name: "label_message",
-    label: "Label or archive a message",
+    get label() {
+      return m.integrationsGoogleActionLabelMessage();
+    },
+    group: GOOGLE_GROUPS.gmailChange,
     effect: "changes",
     description:
       'Add or remove labels on one message by its id, naming each label as Gmail shows it (add: ["Receipts"], remove: ["UNREAD"]); removing INBOX archives it and adding INBOX brings it back. Its approval state controls whether the host asks.',
@@ -158,8 +262,103 @@ export const GMAIL_ACTIONS: readonly IntegrationActionSpec[] = [
       }),
   },
   {
+    name: "unlabel_message",
+    get label() {
+      return m.integrationsGoogleActionUnlabelMessage();
+    },
+    group: GOOGLE_GROUPS.gmailChange,
+    effect: "changes",
+    // i18n-exempt: served to the crew, which stays English
+    description:
+      "Take labels off one message by its id, naming each label as Gmail shows it. Nothing is deleted: the message keeps its other labels and stays in All Mail.",
+    input: z.strictObject({
+      id: messageIdSchema,
+      labels: z.array(labelSchema).min(1),
+    }),
+  },
+  {
+    name: "archive_message",
+    get label() {
+      return m.integrationsGoogleActionArchiveMessage();
+    },
+    group: GOOGLE_GROUPS.gmailChange,
+    effect: "changes",
+    // i18n-exempt: served to the crew, which stays English
+    description: "Archive one message by its id: it leaves the inbox and stays in All Mail.",
+    input: z.strictObject({ id: messageIdSchema }),
+  },
+  {
+    name: "mark_read",
+    get label() {
+      return m.integrationsGoogleActionMarkRead();
+    },
+    group: GOOGLE_GROUPS.gmailChange,
+    effect: "changes",
+    // i18n-exempt: served to the crew, which stays English
+    description: "Mark one message as read by its id.",
+    input: z.strictObject({ id: messageIdSchema }),
+  },
+  {
+    name: "mark_unread",
+    get label() {
+      return m.integrationsGoogleActionMarkUnread();
+    },
+    group: GOOGLE_GROUPS.gmailChange,
+    effect: "changes",
+    // i18n-exempt: served to the crew, which stays English
+    description: "Mark one message as unread by its id.",
+    input: z.strictObject({ id: messageIdSchema }),
+  },
+  {
+    name: "star_message",
+    get label() {
+      return m.integrationsGoogleActionStarMessage();
+    },
+    group: GOOGLE_GROUPS.gmailChange,
+    effect: "changes",
+    // i18n-exempt: served to the crew, which stays English
+    description: "Star one message by its id. unlabel_message with STARRED takes the star off.",
+    input: z.strictObject({ id: messageIdSchema }),
+  },
+  {
+    name: "create_label",
+    get label() {
+      return m.integrationsGoogleActionCreateLabel();
+    },
+    group: GOOGLE_GROUPS.gmailChange,
+    effect: "changes",
+    // i18n-exempt: served to the crew, which stays English
+    description:
+      "Make a label in the captain's Gmail. A slash in name nests it, as in Clients/Ortiz, and Gmail makes the parent when it is missing. color is optional. No message is labeled: label_message does that.",
+    input: z.strictObject({ name: labelSchema, color: labelColorSchema.optional() }),
+  },
+  {
+    name: "update_label",
+    get label() {
+      return m.integrationsGoogleActionUpdateLabel();
+    },
+    group: GOOGLE_GROUPS.gmailChange,
+    effect: "changes",
+    // i18n-exempt: served to the crew, which stays English
+    description:
+      "Rename or recolor one of the captain's own labels, named as Gmail shows it. The messages under it keep it. Gmail's own labels, such as INBOX, cannot be changed.",
+    input: z
+      .strictObject({
+        label: labelSchema,
+        name: labelSchema.optional(),
+        color: labelColorSchema.optional(),
+      })
+      .refine((value) => value.name !== undefined || value.color !== undefined, {
+        // i18n-exempt: words served to the crew, which stay English
+        message: "name a new name or a color",
+      }),
+  },
+  {
     name: "draft_message",
-    label: "Draft a message",
+    get label() {
+      return m.integrationsGoogleActionDraftMessage();
+    },
+    group: GOOGLE_GROUPS.gmailChange,
     effect: "changes",
     description:
       "Write a draft in the captain's Gmail; nothing is sent. to and cc are addresses (Ada Park <ada@example.com>), body is plain text, and reply_to, a message's id, makes it a reply in that message's thread; a reply names its subject too, Re: and the subject search_mail or read_message lists for that message. Its approval state controls whether the host asks.",
@@ -168,8 +367,70 @@ export const GMAIL_ACTIONS: readonly IntegrationActionSpec[] = [
     input: outgoingSchema,
   },
   {
+    name: "update_draft",
+    get label() {
+      return m.integrationsGoogleActionUpdateDraft();
+    },
+    group: GOOGLE_GROUPS.gmailChange,
+    effect: "changes",
+    // i18n-exempt: served to the crew, which stays English
+    description:
+      "Change a draft in the captain's Gmail by its draft id; nothing is sent. Give only what changes: to and cc each replace their whole list, subject its line, and body the whole text, as plain text. Google removes every file attached to the draft when it changes, so when read_message on the draft's message id lists any, ask the captain to change it in Gmail instead.",
+    input: z
+      .strictObject({
+        draft: messageIdSchema,
+        to: z.array(addressSchema).min(1).optional(),
+        cc: z.array(addressSchema).min(1).optional(),
+        subject: lineSchema.min(1).optional(),
+        body: z.string().min(1).optional(),
+      })
+      .refine(({ draft: _draft, ...changes }) => Object.keys(changes).length > 0, {
+        // i18n-exempt: words served to the crew, which stay English
+        message: "name at least one of to, cc, subject or body",
+      }),
+  },
+  {
+    name: "mark_spam",
+    get label() {
+      return m.integrationsGoogleActionMarkSpam();
+    },
+    group: GOOGLE_GROUPS.gmailChange,
+    effect: "changes",
+    // i18n-exempt: served to the crew, which stays English
+    description:
+      "Mark one message as spam by its id: it leaves the inbox, and Gmail deletes spam after 30 days. unmark_spam takes it back.",
+    input: z.strictObject({ id: messageIdSchema }),
+  },
+  {
+    name: "unmark_spam",
+    get label() {
+      return m.integrationsGoogleActionUnmarkSpam();
+    },
+    group: GOOGLE_GROUPS.gmailChange,
+    effect: "changes",
+    // i18n-exempt: served to the crew, which stays English
+    description:
+      "Mark one message as not spam by its id, and put it back in the inbox unless inbox is false.",
+    input: backToInboxSchema,
+  },
+  {
+    name: "restore_message",
+    get label() {
+      return m.integrationsGoogleActionRestoreMessage();
+    },
+    group: GOOGLE_GROUPS.gmailChange,
+    effect: "changes",
+    // i18n-exempt: served to the crew, which stays English
+    description:
+      "Take one message out of the trash by its id, and put it back in the inbox unless inbox is false.",
+    input: backToInboxSchema,
+  },
+  {
     name: "send_message",
-    label: "Send a message",
+    get label() {
+      return m.integrationsGoogleActionSendMessage();
+    },
+    group: GOOGLE_GROUPS.gmailChange,
     effect: "sends",
     scope: recipientsScope,
     description:
@@ -177,6 +438,34 @@ export const GMAIL_ACTIONS: readonly IntegrationActionSpec[] = [
     earlier:
       "Send a message from the captain's Gmail, with the same input as draft_message. Where Gmail's server offers no sending to the account, it writes the draft instead, sends nothing and says so. Its approval state controls whether the host asks before sending.",
     input: outgoingSchema,
+  },
+  {
+    name: "trash_message",
+    get label() {
+      return m.integrationsGoogleActionTrashMessage();
+    },
+    group: GOOGLE_GROUPS.gmailChange,
+    effect: "changes",
+    startsOff: true,
+    scope: gmailItemScope("message", "id"),
+    // i18n-exempt: served to the crew, which stays English
+    description:
+      "Move one message to the trash by its id. Gmail deletes it for good after 30 days; restore_message takes it back before that.",
+    input: z.strictObject({ id: messageIdSchema }),
+  },
+  {
+    name: "trash_thread",
+    get label() {
+      return m.integrationsGoogleActionTrashThread();
+    },
+    group: GOOGLE_GROUPS.gmailChange,
+    effect: "changes",
+    startsOff: true,
+    scope: gmailItemScope("conversation", "thread"),
+    // i18n-exempt: served to the crew, which stays English
+    description:
+      "Move a whole conversation to the trash by its thread id: every message in it. Gmail deletes them for good after 30 days; restore_message takes each back before that.",
+    input: z.strictObject({ thread: messageIdSchema }),
   },
 ];
 
@@ -201,13 +490,113 @@ type Message = {
   attachments?: { filename?: string; mimeType?: string; partId?: string; id?: string }[];
 };
 type Thread = { id?: string; messageCount?: number; messages?: Message[] };
-type Label = { id: string; name: string };
+type Label = { id: string; name: string; color?: string };
+/** A draft as Gmail's MCP server answers it: `id` is the draft's, `messageId` its message's. */
+type Draft = Omit<Message, "id"> & { id?: string; messageId?: string; viewUrl?: string };
 
 async function labels(gmail: GoogleTool): Promise<Label[]> {
   const answer = await gmail("list_labels", {});
-  return ((answer.labels as { labelId?: string; name?: string }[] | undefined) ?? []).flatMap(
-    (label) => (label.labelId && label.name ? [{ id: label.labelId, name: label.name }] : []),
+  return (
+    (answer.labels as { labelId?: string; name?: string; colorPreset?: string }[] | undefined) ?? []
+  ).flatMap((label) =>
+    label.labelId && label.name
+      ? [{ id: label.labelId, name: label.name, ...colorOf(label.colorPreset) }]
+      : [],
   );
+}
+
+function colorOf(preset: unknown): { color?: string } {
+  if (typeof preset !== "string" || !preset.startsWith(COLOR_PRESET)) return {};
+  const color = preset.slice(COLOR_PRESET.length).toLowerCase();
+  return color === "unspecified" ? {} : { color };
+}
+
+/** The label a name or an id stands for, as Gmail shows it whatever its letters' case. */
+function labelNamed(known: readonly Label[], name: string): Label {
+  const wanted = name.toLowerCase();
+  const label = known.find(
+    (entry) => entry.id.toLowerCase() === wanted || entry.name.toLowerCase() === wanted,
+  );
+  if (!label)
+    throw new Error(
+      `Gmail has no label ${name}. Its labels: ${known.map((entry) => entry.name).join(", ")}.`,
+    );
+  return label;
+}
+
+/**
+ * Add and remove labels by their ids. Gmail's `update_message_labels`
+ * refuses TRASH and SPAM, where its `unlabel_message` takes TRASH off, so
+ * every label change goes through it: an action that is off, such as
+ * trash_message, is never reached under another name.
+ */
+async function relabel(
+  gmail: GoogleTool,
+  messageId: string,
+  change: { add?: readonly string[]; remove?: readonly string[] },
+): Promise<{ id: string; labelIds: string[] | undefined }> {
+  const changed = await gmail(
+    "update_message_labels",
+    {
+      messageId,
+      ...(change.add?.length ? { addLabelIds: change.add } : {}),
+      ...(change.remove?.length ? { removeLabelIds: change.remove } : {}),
+    },
+    true,
+  );
+  return {
+    id: typeof changed.messageId === "string" ? changed.messageId : messageId,
+    labelIds: changed.labelIds as string[] | undefined,
+  };
+}
+
+/** The actions that only move Gmail's own labels, by the change each makes. */
+const OWN_LABEL_CHANGES: Record<string, { add?: string[]; remove?: string[] }> = {
+  archive_message: { remove: ["INBOX"] },
+  mark_read: { remove: ["UNREAD"] },
+  mark_unread: { add: ["UNREAD"] },
+  star_message: { add: ["STARRED"] },
+};
+
+/** One draft's facts for a list: never its text. */
+function draftFacts(draft: Draft) {
+  return {
+    draft: draft.id,
+    id: draft.messageId,
+    thread: draft.threadId,
+    to: namedList(draft, draft.toRecipients),
+    cc: namedList(draft, draft.ccRecipients),
+    subject: draft.subject,
+    date: draft.date,
+    link: draft.viewUrl,
+  };
+}
+
+/**
+ * Bring a message back from the trash or spam. Gmail's own tool leaves it
+ * out of the inbox, so a second call puts it there. The first already
+ * happened when the second fails, so the answer says which one did.
+ */
+async function broughtBack(
+  gmail: GoogleTool,
+  tool: "untrash_message" | "unmark_message_spam",
+  input: { id: string; inbox?: boolean },
+): Promise<IntegrationAnswer> {
+  await gmail(tool, { messageId: input.id }, true);
+  if (input.inbox === false) return answer({ id: input.id, done: true, inbox: false });
+  try {
+    await relabel(gmail, input.id, { add: ["INBOX"] });
+  } catch (error) {
+    if (error instanceof GoogleAsksToConfirm) throw error;
+    return answer({
+      id: input.id,
+      done: true,
+      inbox: false,
+      // i18n-exempt: words served to the crew, which stay English
+      incomplete: `Gmail took the message back but did not put it in the inbox: ${error instanceof Error ? error.message : String(error)} It is in All Mail; label_message with INBOX adds it.`,
+    });
+  }
+  return answer({ id: input.id, done: true, inbox: true });
 }
 
 function labelNames(ids: readonly string[] | undefined, known: readonly Label[]) {
@@ -421,19 +810,15 @@ export async function runGmailAction(
         threadId: thread,
         messageFormat: "FULL_CONTENT",
       });
-      const newestFirst = ((conversation.messages as Message[] | undefined) ?? [])
-        .map((message) => ({ message, at: receivedAt(message) ?? 0 }))
-        .sort((a, b) => b.at - a.at)
-        .map(({ message }) => message);
+      const messages = newestFirst(conversation);
       // The newest in the inbox is the mail the event named; a reply the captain sent is not.
-      const newest =
-        newestFirst.find((message) => message.labelIds?.includes("INBOX")) ?? newestFirst[0];
+      const newest = messages.find((message) => message.labelIds?.includes("INBOX")) ?? messages[0];
       if (!newest)
         return { text: `Gmail named no message in conversation ${thread}.`, refused: "invalid" };
       const known = await labels(gmail);
       return answer({
         ...whole(newest, known),
-        others: newestFirst
+        others: messages
           .filter((message) => message !== newest)
           .map((message) => ({
             id: message.id,
@@ -441,6 +826,51 @@ export async function runGmailAction(
             date: message.date,
           })),
       });
+    }
+    case "read_thread": {
+      const { thread } = input as { thread: string };
+      const conversation = await gmail("get_thread", {
+        threadId: thread,
+        messageFormat: "FULL_CONTENT",
+      });
+      const known = await labels(gmail);
+      let left = THREAD_READ_CHARS;
+      return answer({
+        thread,
+        messages: newestFirst(conversation).map((message) => {
+          const { text, ...facts } = whole(message, known);
+          left -= text.length;
+          return left >= 0 ? { ...facts, text } : { ...facts, cut: true };
+        }),
+      });
+    }
+    case "list_labels":
+      return answer({ labels: await labels(gmail) });
+    case "list_drafts": {
+      const { query, max, page } = input as { query?: string; max: number; page?: string };
+      // Gmail names a draft's subject only in the view that carries its text too, which stays here.
+      const body = await gmail("list_drafts", {
+        ...(query ? { query } : {}),
+        pageSize: max,
+        view: "DRAFT_VIEW_FULL",
+        ...(page ? { pageToken: page } : {}),
+      });
+      const omitted = omittedOf(body);
+      return answer({
+        drafts: ((body.drafts as Draft[] | undefined) ?? []).map(draftFacts),
+        ...(typeof body.nextPageToken === "string" && body.nextPageToken
+          ? { next_page: body.nextPageToken }
+          : {}),
+        ...(omitted ? { omitted } : {}),
+      });
+    }
+    case "read_draft": {
+      const { draft } = input as { draft: string };
+      const read = (await gmail("get_draft", {
+        draftId: draft,
+        messageFormat: "FULL_CONTENT",
+      })) as Draft;
+      return answer({ ...draftFacts(read), text: textOf(read) });
     }
     case "save_attachment": {
       const { id, part: partId } = input as { id: string; part: string };
@@ -478,36 +908,103 @@ export async function runGmailAction(
       const { id, add, remove } = input as { id: string; add?: string[]; remove?: string[] };
       const known = await labels(gmail);
       const idsOf = (names: readonly string[] = []) =>
-        names.map((name) => {
-          const wanted = name.toLowerCase();
-          const label = known.find(
-            (entry) => entry.id.toLowerCase() === wanted || entry.name.toLowerCase() === wanted,
-          );
-          if (!label)
-            throw new Error(
-              `Gmail has no label ${name}. Its labels: ${known.map((entry) => entry.name).join(", ")}.`,
-            );
-          return label.id;
-        });
-      const adding = idsOf(add);
-      const removing = idsOf(remove);
+        names.map((name) => labelNamed(known, name).id);
+      const changed = await relabel(gmail, id, { add: idsOf(add), remove: idsOf(remove) });
+      return answer({ id: changed.id, labels: labelNames(changed.labelIds, known) });
+    }
+    case "unlabel_message": {
+      const v = input as { id: string; labels: string[] };
+      const known = await labels(gmail);
+      const changed = await relabel(gmail, v.id, {
+        remove: v.labels.map((name) => labelNamed(known, name).id),
+      });
+      return answer({ id: changed.id, labels: labelNames(changed.labelIds, known) });
+    }
+    case "archive_message":
+    case "mark_read":
+    case "mark_unread":
+    case "star_message": {
+      const { id } = input as { id: string };
+      // Read before the change: a list that fails after it would report a change that happened as failed.
+      const known = await labels(gmail);
+      const changed = await relabel(gmail, id, OWN_LABEL_CHANGES[action] ?? {});
+      return answer({ id: changed.id, labels: labelNames(changed.labelIds, known) });
+    }
+    case "create_label": {
+      const { name, color } = input as { name: string; color?: string };
+      const made = await gmail("create_label", { displayName: name, ...presetOf(color) }, true);
+      return answer({
+        id: made.labelId,
+        name: typeof made.name === "string" ? made.name : name,
+        ...colorOf(made.colorPreset),
+      });
+    }
+    case "update_label": {
+      const v = input as { label: string; name?: string; color?: string };
+      const label = labelNamed(await labels(gmail), v.label);
       const changed = await gmail(
-        "update_message_labels",
+        "update_label",
         {
-          messageId: id,
-          ...(adding.length > 0 ? { addLabelIds: adding } : {}),
-          ...(removing.length > 0 ? { removeLabelIds: removing } : {}),
+          labelId: label.id,
+          ...(v.name !== undefined ? { displayName: v.name } : {}),
+          ...presetOf(v.color),
         },
         true,
       );
       return answer({
-        id: typeof changed.messageId === "string" ? changed.messageId : id,
-        labels: labelNames(changed.labelIds as string[] | undefined, known),
+        id: label.id,
+        name: typeof changed.name === "string" ? changed.name : (v.name ?? label.name),
+        ...colorOf(changed.colorPreset),
       });
+    }
+    case "mark_spam": {
+      const { id } = input as { id: string };
+      await gmail("mark_message_spam", { messageId: id }, true);
+      return answer({ id, spam: true });
+    }
+    case "unmark_spam":
+      return broughtBack(gmail, "unmark_message_spam", input as { id: string; inbox?: boolean });
+    case "restore_message":
+      return broughtBack(gmail, "untrash_message", input as { id: string; inbox?: boolean });
+    case "trash_message": {
+      const { id } = input as { id: string };
+      await gmail("trash_message", { messageId: id }, true);
+      return answer({ id, trashed: true });
+    }
+    case "trash_thread": {
+      const { thread } = input as { thread: string };
+      await gmail("trash_thread", { threadId: thread }, true);
+      return answer({ thread, trashed: true });
     }
     case "draft_message": {
       const draft = await gmail("create_draft", outgoing(input as Outgoing), true);
       return answer({ draft: draft.id, id: draft.messageId, thread: draft.threadId });
+    }
+    case "update_draft": {
+      const v = input as {
+        draft: string;
+        to?: string[];
+        cc?: string[];
+        subject?: string;
+        body?: string;
+      };
+      const changed = (await gmail(
+        "update_draft",
+        {
+          draftId: v.draft,
+          ...(v.to ? { to: v.to.map(plainAddress) } : {}),
+          ...(v.cc ? { cc: v.cc.map(plainAddress) } : {}),
+          ...(v.subject !== undefined ? { subject: v.subject } : {}),
+          ...(v.body !== undefined ? { body: v.body } : {}),
+        },
+        true,
+      )) as Draft;
+      return answer({
+        draft: changed.id ?? v.draft,
+        id: changed.messageId,
+        thread: changed.threadId,
+        link: changed.viewUrl,
+      });
     }
     case "send_message": {
       const fields = outgoing(input as Outgoing);
@@ -530,6 +1027,18 @@ export async function runGmailAction(
     default:
       return { text: `Gmail has no action ${action}.`, refused: "invalid" };
   }
+}
+
+/** A color as Gmail's label tools take it. */
+const presetOf = (color: string | undefined) =>
+  color === undefined ? {} : { colorPreset: `${COLOR_PRESET}${color.toUpperCase()}` };
+
+/** A conversation's messages, newest first. */
+function newestFirst(conversation: Record<string, unknown>): Message[] {
+  return ((conversation.messages as Message[] | undefined) ?? [])
+    .map((message) => ({ message, at: receivedAt(message) ?? 0 }))
+    .sort((a, b) => b.at - a.at)
+    .map(({ message }) => message);
 }
 
 /** When Gmail received a message, in milliseconds. */

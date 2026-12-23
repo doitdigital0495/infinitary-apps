@@ -7,7 +7,7 @@ source:
   "#github-gitlab-github-enterprise-and-bitbucket":
     "b04272ea2607adcb"
   "#google-gmail-calendar-drive-docs-and-sheets":
-    "c18e5e1e9d926033"
+    "2a981e7aeb5ac728"
   "#banks":
     "cf0703054743e7e2"
   "#clickup":
@@ -153,19 +153,21 @@ Trong hai trường hợp cuối, bạn vẫn đăng nhập, và không cần th
 
 Trên iPhone hoặc iPad, hàng Google được thiết lập theo cùng cách: bạn chọn tệp ứng dụng khách, hoặc dán nội dung của nó.
 
-Khi Google đã kết nối, thuyền phó và thủy thủ đoàn của bạn có thể tìm kiếm và đọc thư, lưu tệp đính kèm vào thư mục của một tác vụ, gắn nhãn hoặc lưu trữ một thư, soạn thư nháp và gửi thư.
+Khi Google đã kết nối, thuyền phó và thủy thủ đoàn của bạn có thể tìm trong thư, đọc một thư hoặc cả chuỗi thư, lưu tệp đính kèm vào thư mục của một tác vụ, gắn nhãn, gắn dấu sao, lưu trữ hoặc đánh dấu thư, viết và sửa thư nháp, và gửi thư.
 Từ ngày 1 tháng 2 năm 2027, Google không cho tác nhân AI nào lấy tệp đính kèm trong thư, nên từ đó trở đi bạn tự lưu tệp đính kèm từ Gmail.
-Trong Lịch, họ có thể liệt kê các lịch và sự kiện của bạn, đọc một sự kiện, tìm thời gian mọi người đều rảnh, và tạo hoặc cập nhật một sự kiện.
-Không thao tác nào xóa sự kiện lịch.
-Trong Drive, họ có thể tìm kiếm tệp của bạn, đọc một tệp dưới dạng văn bản, và lưu một tệp vào thư mục của một tác vụ, kể cả một tài liệu, trang tính hoặc bản trình bày Google được xuất thành PDF hoặc tệp Office.
-Trong Tài liệu, họ có thể tạo một tài liệu từ văn bản có tiêu đề, danh sách, chữ đậm và liên kết, thêm văn bản vào cuối tài liệu, và thay thế từ ngữ trong đó.
-Trong Trang tính, họ có thể đọc các thẻ mục hoặc ô của một trang tính, tạo một trang tính với các thẻ mục và các hàng đầu tiên, đặt giá trị ô, và thêm hàng sau hàng cuối cùng đã có dữ liệu.
-Không thao tác nào xóa, di chuyển hoặc chia sẻ tệp.
+Trong Lịch, họ có thể liệt kê và tìm sự kiện của bạn, đọc một sự kiện, tìm thời gian mọi người đều rảnh, tạo hoặc cập nhật một sự kiện, mời người khác tham dự, và trả lời lời mời.
+Trong Drive, họ có thể tìm tệp của bạn, đọc một tệp dưới dạng văn bản, và lưu một tệp vào thư mục của một tác vụ, kể cả một tài liệu, trang tính hoặc bản trình bày Google được xuất thành PDF hoặc tệp Office.
+Họ cũng có thể xem ai mở được tệp, các nhận xét và phiên bản của tệp, tạo, sao chép, đổi tên và di chuyển tệp và thư mục, tải lên phiên bản mới, chia sẻ tệp, trả lời nhận xét, và xin quyền truy cập.
+Trong Tài liệu, họ có thể đọc một tài liệu cùng tiêu đề, danh sách và bảng của nó, tạo một tài liệu từ văn bản có tiêu đề, danh sách, chữ đậm và liên kết, thêm văn bản vào cuối, và thay thế từ ngữ trong đó.
+Trong Trang tính, họ có thể đọc các thẻ mục hoặc ô của một trang tính, tạo một trang tính với các thẻ mục và các hàng đầu tiên, đặt giá trị ô và công thức, thêm hàng sau hàng cuối cùng đã có dữ liệu, thêm, đổi tên và sao chép thẻ mục, và chèn hàng hoặc cột.
+Chuyển thư hoặc tệp vào thùng rác, xóa sự kiện và xóa nội dung ô bắt đầu ở **Tắt**, và bạn tự bật từng thao tác.
+Khi đã bật, thao tác chạy ở **Google hỏi**, nên với thư, tệp, sự kiện hoặc ô của riêng bạn, nó được thực hiện mà không hỏi; đặt về **Hỏi bạn** để được hỏi mỗi lần.
 
 Google tự hỏi bạn trước khi thuyền phó hoặc thủy thủ đoàn của bạn đọc hoặc thay đổi những gì người khác sở hữu hoặc nhìn thấy, chẳng hạn thư từ người gửi bên ngoài, một tài liệu được chia sẻ, hoặc một sự kiện có khách mời.
 Vì vậy các thao tác đọc và thay đổi của Google bắt đầu ở **Google hỏi**: Infinitary không hỏi, và câu hỏi của Google là câu hỏi duy nhất.
 Khi đó, nhãn, thư nháp và thay đổi trên sự kiện, tài liệu và trang tính của riêng bạn được thực hiện mà không hỏi.
-Gửi thư vẫn bắt đầu ở **Hỏi bạn**, nên Infinitary hỏi trước mỗi lần gửi.
+Gửi thư, mời người khác, trả lời lời mời, chia sẻ tệp, trả lời nhận xét và xin quyền truy cập bắt đầu ở **Hỏi bạn**, nên Infinitary hỏi trước mỗi lần.
+Tạo hoặc cập nhật một sự kiện có khách mời là một thay đổi, nên ở đó chỉ Google hỏi.
 Đặt bất kỳ thao tác nào về **Hỏi bạn** để Infinitary cũng hỏi trước; khi đó **Cho phép trong tác vụ này** áp dụng cho một tài liệu hoặc một trang tính.
 
 Khi Google hỏi, Infinitary hiển thị câu hỏi trên một thẻ ghi Gmail, Lịch, Drive, Tài liệu hoặc Trang tính là bên đang hỏi, kèm lý do thuyền phó hoặc thủy thủ của bạn đưa ra, mỗi lựa chọn của Google là một nút riêng, bằng lời của Google.

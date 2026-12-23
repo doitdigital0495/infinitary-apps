@@ -26,14 +26,17 @@ import { createMcpHandler } from "@modelcontextprotocol/server";
 
 import { calendarStandIn } from "./calendarStandIn";
 import { docsMcpServer, sheetsMcpServer } from "./docsSheetsMcpStandIn";
-import { driveMcpServer, type StandInDriveFile } from "./driveMcpStandIn";
+import { type DriveWorld, driveMcpServer, type StandInDriveFile } from "./driveMcpStandIn";
 import {
   attachmentIdOf,
   calendarMcpServer,
   type GoogleMcpService,
   type GoogleMcpWorld,
   gmailMcpServer,
+  LABELS,
   type Outgoing,
+  type SavedDraft,
+  type StandInLabel,
   type StandInMail,
 } from "./googleMcpStandIn";
 
@@ -205,6 +208,8 @@ export async function startGoogleStandIn() {
   const drafts: Outgoing[] = [];
   const sent: Outgoing[] = [];
   const mail = new Map<string, StandInMail>();
+  const labels: StandInLabel[] = LABELS.map((label) => ({ ...label }));
+  const saved = new Map<string, SavedDraft>();
   let delivered = 0;
   const codes = new Map<
     string,
@@ -288,6 +293,7 @@ export async function startGoogleStandIn() {
   const calendar = calendarStandIn(() => knobs.now());
   /** The person's Drive, by file id. */
   const files = new Map<string, StandInDriveFile>();
+  const sharedDrives: DriveWorld["sharedDrives"] = [];
   const answers: GoogleMcpWorld["answers"] = [];
 
   const issue = (refresh: string) => {
@@ -300,6 +306,9 @@ export async function startGoogleStandIn() {
     mail,
     drafts,
     sent,
+    labels,
+    saved,
+    account: () => knobs.account,
     calendars: calendar.calendars,
     change: calendar.change,
     granted: () => granted,
@@ -322,6 +331,7 @@ export async function startGoogleStandIn() {
       (context) =>
         driveMcpServer({
           files,
+          sharedDrives,
           granted: () => context.authInfo?.scopes ?? [],
           owner: () => knobs.account,
           asks: { knobs, answers },
@@ -603,8 +613,13 @@ export async function startGoogleStandIn() {
     drafts,
     sent,
     mail,
+    /** The mailbox's labels, and each draft in it by the draft's own id. */
+    labels,
+    saved,
     /** The person's Drive: a test puts files in it by id. */
     files,
+    /** The shared drives the person can open. */
+    sharedDrives,
     /** Each answer the person gave Google's question, by tool. */
     answers,
     knobs,

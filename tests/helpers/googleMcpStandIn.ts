@@ -21,7 +21,11 @@
  * for ids alone, which Google answered live without asking, and
  * `DENY_ONCE`, a decline or a cancel answers `UserDeniedAction` as an
  * error. What `MINIMAL` holds is not documented: the stand-in gives every
- * field but the bodies.
+ * field but the bodies. As the lists say, `TRASH` and `SPAM` are out of
+ * update_message_labels' reach, a message taken out of either does not
+ * return to the inbox, an update to a draft keeps each field it leaves out
+ * or empty, and search_events reads the primary calendar alone; Google's
+ * semantic ranking is stood in for by any of the query's words.
  */
 
 import { randomBytes, randomUUID } from "node:crypto";
@@ -62,6 +66,9 @@ export type Outgoing = {
   threadId: string;
 };
 
+/** A draft in the mailbox: its message's id, the words it holds and the files a person attached. */
+export type SavedDraft = { messageId: string; draft: Outgoing; attachments?: string[] };
+
 export type CalendarEvent = {
   id: string;
   updated: string;
@@ -71,16 +78,22 @@ export type CalendarEvent = {
   location?: string;
   start?: { date?: string; dateTime?: string; timeZone?: string };
   end?: { date?: string; dateTime?: string; timeZone?: string };
-  attendees?: { email: string; responseStatus?: string }[];
+  attendees?: { email: string; responseStatus?: string; comment?: string }[];
   [key: string]: unknown;
 };
 
-export const LABELS = [
+/** One label in the stand-in's mailbox. */
+export type StandInLabel = { id: string; name: string; type: string; preset?: string };
+
+/** The labels a mailbox starts with: Gmail's own, and two of the person's. */
+export const LABELS: readonly StandInLabel[] = [
   { id: "INBOX", name: "INBOX", type: "system" },
   { id: "UNREAD", name: "UNREAD", type: "system" },
   { id: "STARRED", name: "STARRED", type: "system" },
   { id: "SENT", name: "SENT", type: "system" },
   { id: "DRAFT", name: "DRAFT", type: "system" },
+  { id: "TRASH", name: "TRASH", type: "system" },
+  { id: "SPAM", name: "SPAM", type: "system" },
   { id: "CATEGORY_PERSONAL", name: "CATEGORY_PERSONAL", type: "system" },
   { id: "Label_3", name: "Receipts", type: "user" },
   { id: "Label_7", name: "Travel", type: "user" },
@@ -272,7 +285,11 @@ function messageOf(mail: StandInMail, format: Format = "PLAIN_TEXT") {
  * beside it and binds tighter than that, and parentheses group terms, as
  * Gmail's search operators page describes.
  */
-function matches(mail: StandInMail, query: string | undefined): boolean {
+function matches(
+  mail: StandInMail,
+  query: string | undefined,
+  labels: readonly StandInLabel[],
+): boolean {
   const tokens = (query ?? "").toLowerCase().match(/[()]|[^\s()]+/g) ?? [];
   let at = 0;
   const all = (): boolean => {
@@ -290,7 +307,7 @@ function matches(mail: StandInMail, query: string | undefined): boolean {
   };
   const one = (): boolean => {
     const token = tokens[at++] ?? "";
-    if (token !== "(") return term(mail, token);
+    if (token !== "(") return term(mail, token, labels);
     const result = all();
     at += 1;
     return result;
@@ -298,10 +315,10 @@ function matches(mail: StandInMail, query: string | undefined): boolean {
   return all();
 }
 
-function term(mail: StandInMail, term: string): boolean {
+function term(mail: StandInMail, term: string, labels: readonly StandInLabel[]): boolean {
   const [, field, value = ""] = /^([a-z]+):(.*)$/.exec(term) ?? [];
   if (field === "in" || field === "label") {
-    const label = LABELS.find((entry) => entry.name.toLowerCase() === value);
+    const label = labels.find((entry) => entry.name.toLowerCase() === value);
     return mail.labelIds.includes(label?.id ?? value.toUpperCase());
   }
   if (field === "is" && value === "unread") return mail.labelIds.includes("UNREAD");
@@ -323,6 +340,12 @@ export type GoogleMcpWorld = {
   mail: Map<string, StandInMail>;
   drafts: Outgoing[];
   sent: Outgoing[];
+  /** The mailbox's labels, Gmail's own first. */
+  labels: StandInLabel[];
+  /** Each saved draft by its own id, which is not its message's. */
+  saved: Map<string, SavedDraft>;
+  /** The signed-in account, the guest an answer to an invitation is from. */
+  account: () => string;
   calendars: Map<string, Map<string, CalendarEvent>>;
   change: (calendar: string, value: Partial<CalendarEvent>) => CalendarEvent;
   /** The permissions the request's key was granted. */
@@ -420,6 +443,29 @@ export function askingFirst(server: McpServer, world: ApprovalWorld | undefined)
   return server;
 }
 
+/** One label in Gmail's MCP shape. */
+const labelOf = (label: StandInLabel) => ({
+  labelId: label.id,
+  name: label.name,
+  labelType: label.type === "system" ? "SYSTEM" : "USER",
+  ...(label.preset ? { colorPreset: label.preset } : {}),
+});
+
+/** One draft in Gmail's MCP shape, with its text when its view or format carries it. */
+function draftOf(id: string, { messageId, draft }: SavedDraft, words: boolean) {
+  return {
+    id,
+    messageId,
+    threadId: draft.threadId,
+    labelIds: ["DRAFT"],
+    toRecipients: draft.to,
+    ...(draft.cc ? { ccRecipients: draft.cc } : {}),
+    ...(words && draft.subject !== undefined ? { subject: draft.subject } : {}),
+    ...(words ? { plaintextBody: draft.body } : {}),
+    viewUrl: `https://mail.google.com/mail/u/0/#drafts/${messageId}`,
+  };
+}
+
 /** Gmail's MCP server, one per request, over the stand-in's mailbox. */
 export function gmailMcpServer(world: GoogleMcpWorld): McpServer {
   const server = new McpServer({ name: "gmailmcp", version: "ESF" });
@@ -432,11 +478,7 @@ export function gmailMcpServer(world: GoogleMcpWorld): McpServer {
     { outputSchema: ANSWER, inputSchema: z.strictObject({}), annotations: { readOnlyHint: true } },
     async () =>
       text({
-        labels: LABELS.map((label) => ({
-          labelId: label.id,
-          name: label.name,
-          labelType: label.type === "system" ? "SYSTEM" : "USER",
-        })),
+        labels: world.labels.map(labelOf),
       }),
   );
   server.registerTool(
@@ -470,7 +512,7 @@ export function gmailMcpServer(world: GoogleMcpWorld): McpServer {
       for (const mail of [...world.mail.values()].sort((a, b) => a.internalDate - b.internalDate))
         threads.set(mail.threadId, [...(threads.get(mail.threadId) ?? []), mail]);
       const found = [...threads.entries()]
-        .filter(([, messages]) => messages.some((mail) => matches(mail, query)))
+        .filter(([, messages]) => messages.some((mail) => matches(mail, query, world.labels)))
         .sort(
           ([, a], [, b]) =>
             Math.max(...b.map((mail) => mail.internalDate)) -
@@ -566,7 +608,8 @@ export function gmailMcpServer(world: GoogleMcpWorld): McpServer {
       const mail = find(messageId);
       if (!mail) return refused("Requested entity was not found.");
       for (const id of [...(addLabelIds ?? []), ...(removeLabelIds ?? [])])
-        if (!LABELS.some((label) => label.id === id)) return refused(`Invalid label: ${id}`);
+        if (id === "TRASH" || id === "SPAM" || !world.labels.some((label) => label.id === id))
+          return refused(`Invalid label: ${id}`);
       const stop = approval(
         world,
         "update_message_labels",
@@ -612,8 +655,10 @@ export function gmailMcpServer(world: GoogleMcpWorld): McpServer {
       world.drafts.push(draft);
       world.took();
       const messageId = randomBytes(8).toString("hex");
+      const draftId = `r-${randomBytes(9).readBigUInt64BE()}`;
+      world.saved.set(draftId, { messageId, draft });
       return text({
-        id: `r-${randomBytes(9).readBigUInt64BE()}`,
+        id: draftId,
         messageId,
         threadId: draft.threadId,
         labelIds: ["DRAFT"],
@@ -656,6 +701,158 @@ export function gmailMcpServer(world: GoogleMcpWorld): McpServer {
         });
       },
     );
+  // From here on each tool asks Google's question by its name alone (`askingFirst`).
+  askingFirst(server, world);
+  server.registerTool(
+    "list_drafts",
+    {
+      outputSchema: ANSWER,
+      inputSchema: z.strictObject({
+        query: z.string().optional(),
+        pageSize: z.number().int().min(1).max(THREADS_A_PAGE).optional(),
+        pageToken: z.string().optional(),
+        view: z
+          .enum(["DRAFT_VIEW_UNSPECIFIED", "DRAFT_VIEW_METADATA_ONLY", "DRAFT_VIEW_FULL"])
+          .optional(),
+      }),
+      annotations: { readOnlyHint: true },
+    },
+    async ({ query, pageSize, pageToken, view }) => {
+      const words = (query ?? "").toLowerCase().split(/\s+/).filter(Boolean);
+      const found = [...world.saved.entries()].filter(([, { draft }]) => {
+        const said = `${draft.to.join(" ")} ${draft.subject ?? ""} ${draft.body}`.toLowerCase();
+        return words.every((word) => said.includes(word));
+      });
+      const from = Number(pageToken ?? 0);
+      const size = pageSize ?? 20;
+      return text({
+        drafts: found
+          .slice(from, from + size)
+          .map(([id, saved]) => draftOf(id, saved, view === "DRAFT_VIEW_FULL")),
+        ...(from + size < found.length ? { nextPageToken: String(from + size) } : {}),
+      });
+    },
+  );
+  server.registerTool(
+    "get_draft",
+    {
+      outputSchema: ANSWER,
+      inputSchema: z.strictObject({ draftId: z.string(), messageFormat: format }),
+      annotations: { readOnlyHint: true },
+    },
+    async ({ draftId }) => {
+      const saved = world.saved.get(draftId);
+      return saved
+        ? text(draftOf(draftId, saved, true))
+        : refused("Requested entity was not found.");
+    },
+  );
+  server.registerTool(
+    "update_draft",
+    {
+      outputSchema: ANSWER,
+      inputSchema: z.strictObject({
+        draftId: z.string(),
+        to: outgoingInput.to,
+        cc: outgoingInput.cc,
+        bcc: outgoingInput.bcc,
+        subject: outgoingInput.subject,
+        body: outgoingInput.body,
+      }),
+    },
+    async ({ draftId, to, cc, subject, body }) => {
+      const saved = world.saved.get(draftId);
+      if (!saved) return refused("Requested entity was not found.");
+      const { draft } = saved;
+      if (to?.length) draft.to = to;
+      if (cc?.length) draft.cc = cc;
+      if (subject) draft.subject = subject;
+      if (body) draft.body = body;
+      // Files the call does not name again leave the draft.
+      delete saved.attachments;
+      world.took();
+      return text({
+        id: draftId,
+        messageId: saved.messageId,
+        threadId: draft.threadId,
+        viewUrl: `https://mail.google.com/mail/u/0/#drafts/${saved.messageId}`,
+      });
+    },
+  );
+  const labelInput = {
+    displayName: z.string(),
+    colorPreset: z
+      .string()
+      .regex(/^LABEL_COLOR_PRESET_[A-Z_]+$/)
+      .optional(),
+  };
+  const taken = (name: string, but?: StandInLabel) =>
+    world.labels.some((label) => label !== but && label.name.toLowerCase() === name.toLowerCase());
+  server.registerTool(
+    "create_label",
+    { outputSchema: ANSWER, inputSchema: z.strictObject(labelInput) },
+    async ({ displayName, colorPreset }) => {
+      if (taken(displayName)) return refused("Label name exists or conflicts");
+      const label: StandInLabel = {
+        id: `Label_${world.labels.length + 1}`,
+        name: displayName,
+        type: "user",
+        ...(colorPreset ? { preset: colorPreset } : {}),
+      };
+      world.labels.push(label);
+      world.took();
+      return text(labelOf(label));
+    },
+  );
+  server.registerTool(
+    "update_label",
+    {
+      outputSchema: ANSWER,
+      inputSchema: z.strictObject({
+        ...labelInput,
+        displayName: labelInput.displayName.optional(),
+        labelId: z.string(),
+      }),
+    },
+    async ({ labelId, displayName, colorPreset }) => {
+      const label = world.labels.find((entry) => entry.id === labelId);
+      if (!label) return refused("Requested entity was not found.");
+      if (label.type === "system") return refused("Invalid update request");
+      if (displayName && taken(displayName, label))
+        return refused("Label name exists or conflicts");
+      if (displayName) label.name = displayName;
+      if (colorPreset) label.preset = colorPreset;
+      world.took();
+      return text(labelOf(label));
+    },
+  );
+  /** A tool that takes one message, or each of a conversation's, between the inbox, spam and the trash. */
+  const moving = (
+    name: string,
+    by: "messageId" | "threadId",
+    labelled: (labels: string[]) => string[],
+  ) =>
+    server.registerTool(
+      name,
+      { outputSchema: ANSWER, inputSchema: z.strictObject({ [by]: z.string() }) },
+      async (input: Record<string, string>) => {
+        const found = [...world.mail.values()].filter(
+          (mail) => mail[by === "messageId" ? "id" : "threadId"] === input[by],
+        );
+        if (found.length === 0) return refused("Requested entity was not found.");
+        for (const mail of found) mail.labelIds = labelled(mail.labelIds);
+        world.took();
+        return text({});
+      },
+    );
+  const without = (labels: string[], ...gone: string[]) =>
+    labels.filter((label) => !gone.includes(label));
+  const trashed = (labels: string[]) => [...without(labels, "INBOX", "TRASH"), "TRASH"];
+  moving("mark_message_spam", "messageId", (all) => [...without(all, "INBOX", "SPAM"), "SPAM"]);
+  moving("unmark_message_spam", "messageId", (all) => without(all, "SPAM"));
+  moving("untrash_message", "messageId", (all) => without(all, "TRASH"));
+  moving("trash_message", "messageId", trashed);
+  moving("trash_thread", "threadId", trashed);
   return server;
 }
 
@@ -931,6 +1128,85 @@ export function calendarMcpServer(world: GoogleMcpWorld): McpServer {
       });
       world.took();
       return text(event);
+    },
+  );
+  // From here on each tool asks Google's question by its name alone (`askingFirst`).
+  askingFirst(server, world);
+  server.registerTool(
+    "search_events",
+    {
+      outputSchema: ANSWER,
+      inputSchema: z.strictObject({
+        query: z.string().trim().min(1),
+        pageSize: z.number().int().min(1).optional(),
+        pageToken: z.string().optional(),
+      }),
+      annotations: { readOnlyHint: true },
+    },
+    async ({ query, pageSize, pageToken }) => {
+      const words = query.toLowerCase().split(/\s+/);
+      const found = [...(events("primary")?.values() ?? [])].filter((event) => {
+        const said = `${event.summary ?? ""} ${event.description ?? ""}`.toLowerCase();
+        return event.status !== "cancelled" && words.some((word) => said.includes(word));
+      });
+      const from = Number(pageToken ?? 0);
+      const size = Math.min(pageSize ?? 20, 50);
+      return text({
+        events: found.slice(from, from + size),
+        ...(from + size < found.length ? { nextPageToken: String(from + size) } : {}),
+      });
+    },
+  );
+  const { calendarId, notificationLevel } = writable;
+  server.registerTool(
+    "respond_to_event",
+    {
+      outputSchema: ANSWER,
+      inputSchema: z.strictObject({
+        calendarId,
+        eventId: z.string(),
+        responseStatus: z.enum(["accepted", "declined", "tentative"]),
+        responseComment: z.string().optional(),
+        notificationLevel,
+      }),
+    },
+    async (input) => {
+      const event = events(input.calendarId)?.get(input.eventId);
+      if (!event) return refused("Requested entity was not found.");
+      const guests = event.attendees ?? [];
+      if (!guests.some((guest) => guest.email === world.account()))
+        return refused("The user is not an attendee of the event.");
+      const answered = world.change(input.calendarId ?? "primary", {
+        id: event.id,
+        attendees: guests.map((guest) =>
+          guest.email === world.account()
+            ? {
+                ...guest,
+                responseStatus: input.responseStatus,
+                ...(input.responseComment ? { comment: input.responseComment } : {}),
+              }
+            : guest,
+        ),
+      });
+      world.took();
+      return text(answered);
+    },
+  );
+  server.registerTool(
+    "delete_event",
+    {
+      outputSchema: ANSWER,
+      inputSchema: z.strictObject({ calendarId, eventId: z.string(), notificationLevel }),
+    },
+    async (input) => {
+      const event = events(input.calendarId)?.get(input.eventId);
+      if (!event || event.status === "cancelled") return refused("Requested entity was not found.");
+      const cancelled = world.change(input.calendarId ?? "primary", {
+        id: event.id,
+        status: "cancelled",
+      });
+      world.took();
+      return text(cancelled);
     },
   );
   return server;
