@@ -1,19 +1,29 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import type { KeptFilesKeep, KeptFilesLength } from "@shared/keptFiles";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { PlacedTasks } from "../helper/placedTasks";
 import { OutsideReads } from "../integrations/outsideReads";
 import { type AppPaths, appPathsFor } from "../paths";
 import { openInMemoryDatabase } from "../storage/db";
 import { WorkspaceService } from "../workspace/workspaceService";
 import { APP_KEPT_PARTS, CLOSED_TASK_FILES_KEPT_MS, ClosedTaskFiles } from "./closedTaskFiles";
 import { HANDOVER_IN_DIR_NAME } from "./handoverFiles";
+import { tempRemovalOf } from "./homeTaskFiles";
 import { KeptWorkingFiles } from "./keptWorkingFiles";
 import { seedTask } from "./seedTask";
 import { TaskService } from "./taskService";
-import { provisionTaskTemp, TaskTempFiles, TEMP_DIR_NAME } from "./taskTemp";
+import { provisionTaskTemp, TaskTempFiles, TEMP_DIR_NAME, TEMP_MARKER_NAME } from "./taskTemp";
 
 /**
  * Keep a closed task's working files (INF-8658's approved plan;
@@ -488,5 +498,66 @@ describe("a closed task's working files kept longer", () => {
       "mine.txt",
     ]);
     expect(reads.filesOf("moved")).toEqual([]);
+  });
+
+  // INA-490: "no file that came from outside reaches Kept working files on either computer, even when only
+  // one of the two temporary folders carries the app's marker". The close takes the marked folder, the
+  // week-long pass the other.
+  it.each([
+    ["only here", { here: true, there: false }],
+    ["only there", { here: false, there: true }],
+    ["only there, where a volume holds it past the week", { here: false, there: true, held: true }],
+  ])("keep no file from outside of a moved task marked %s", async (_where, marked) => {
+    const { paths, tasks, reads, kept, now, pass } = setup("30-days");
+    const { key } = seedTask(tasks, {
+      id: "moved",
+      title: "moved",
+      status: "cancelled",
+      deviceId: "mini",
+    });
+    const there = new PlacedTasks(scratchDir("infinitary-kept-files-there-"));
+    const folders = {
+      here: join(paths.crewmatesDir, "moved"),
+      there: there.ensure("moved").root,
+    };
+    there.writeState("moved", { ...there.state("moved"), closed: true });
+    provisionTaskTemp(folders.here);
+    for (const side of ["here", "there"] as const) {
+      const handover = join(folders[side], TEMP_DIR_NAME, HANDOVER_IN_DIR_NAME);
+      mkdirSync(handover, { recursive: true });
+      writeFileSync(join(handover, "sheet.csv"), "from outside");
+      writeFileSync(join(handover, "mine.txt"), "from the person");
+      if (!marked[side]) rmSync(join(folders[side], TEMP_MARKER_NAME));
+    }
+    reads.saved("moved", "sheet.csv", "Google Sheets", now());
+    let held = marked.held ?? false;
+    const common = { paths, tasks, deleteInBackground: () => {}, now, keep: kept };
+    const temps = new TaskTempFiles({
+      ...common,
+      keepsThere: () => true,
+      removePlaced: async (record, keep) =>
+        held
+          ? { status: "pending", bytes: 0, reason: "a volume is still mounted" }
+          : tempRemovalOf(await there.removeOwnedTemp(record.id, keep)),
+    });
+    const leftovers = new ClosedTaskFiles({
+      ...common,
+      placed: {
+        inReach: () => true,
+        keepsThere: () => true,
+        remove: async (record, keep) =>
+          held
+            ? { removedFiles: [], bytes: 0, keptFiles: [], keptBytes: 0 }
+            : there.removeLeftovers(record.id, keep),
+      },
+    });
+    await temps.sweep();
+    pass(CLOSED_TASK_FILES_KEPT_MS);
+    await leftovers.sweep();
+    held = false;
+    await temps.sweep();
+
+    for (const dir of [keptDir(paths, key), join(there.kept.dir, key)])
+      expect(readdirSync(join(dir, TEMP_DIR_NAME, HANDOVER_IN_DIR_NAME))).toEqual(["mine.txt"]);
   });
 });

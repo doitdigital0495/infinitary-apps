@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "kept-files-drop-outside-copies",
+      "kind": "fix",
+      "title": "Kept working files leave out files from outside",
+      "body": "When a task moved to another computer and you keep working files longer, a file it saved from outside, such as a mail attachment, no longer stays in Kept working files on either computer.",
+      "area": "tasks",
+      "noPicture": "Only which files stay in a folder on disk changes; no view looks different.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ]
+}

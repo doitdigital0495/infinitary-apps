@@ -366,6 +366,23 @@ describe("words from outside in saved conversations", () => {
     expect(w.reads.filesOf("task-1")).toEqual([]);
   });
 
+  // INA-490: a move copies the hand-over folder and leaves the originals here, which nothing names once
+  // the other computer's copy is gone.
+  it("remove a moved task's due attachment from the folder it left here too", async () => {
+    const w = await world();
+    seedTask(w.tasks, {
+      id: "task-3",
+      title: "File the invoice there",
+      status: "running",
+      deviceId: "875ece86-3e09-4c54-a108-15fafad9b31b",
+    });
+    const left = await w.crewSaves("task-3", randomBytes(1_024));
+    w.clock.now += 31 * DAY;
+    w.placed.answers.push("unchanged");
+    await w.saved.sweep();
+    expect(existsSync(left)).toBe(false);
+  });
+
   it("name a due attachment to the computer that runs its task, and keep it listed until that computer took the order", async () => {
     const w = await world();
     seedTask(w.tasks, {
