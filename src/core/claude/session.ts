@@ -9,6 +9,7 @@ import {
   type SessionFactory,
   type SessionSpec,
 } from "../session/session";
+import { Slots } from "../slots";
 import { sessionRecordStores } from "../storage/sessionRecordStore";
 import { assertClaudeWorkSettings } from "./claudeAccess";
 import { ClaudeCostReports } from "./claudeCostReports";
@@ -147,8 +148,18 @@ import { ClaudeTranscriptLookup, carryTranscript } from "./claudeTranscript";
  * exit or answer an interrupt, the way the quiet watchdog rides it; no
  * session owns a timer.
  */
+/**
+ * One-shot clients one computer runs at once; a question past them waits in
+ * line. Each holds up to about 130 MiB of its own, so eight stay near 1 GiB.
+ * A question's own clock runs while it waits here, so the two callers that
+ * ask in bulk, the event screen and the programs' questions, hold theirs back
+ * to four each (`EVENT_SCREENS_MAX`, `PROGRAM_ASKS_MAX`): together they fit.
+ */
+export const CLAUDE_ONE_SHOT_MAX = 8;
+
 export function createClaudeSessionFactory(deps: ClaudeSessionDeps): SessionFactory {
   deps = { ...deps, costReports: deps.costReports ?? new ClaudeCostReports() };
+  const oneShots = new Slots(CLAUDE_ONE_SHOT_MAX);
   const live = new Set<ClaudeRollingSession>();
   let unregisterTick: (() => void) | undefined;
   const track = (clock: SessionClock, session: ClaudeRollingSession) => {
@@ -214,6 +225,37 @@ export function createClaudeSessionFactory(deps: ClaudeSessionDeps): SessionFact
     return session;
   };
 
+  // The machine's own client (F14): a session whose client is gone or too
+  // old fails its open with the client's sentence, as any attach does.
+  const admitClient = async (accountId: string, env: NodeJS.ProcessEnv) => {
+    await refuseMissingClient(deps, env);
+    await assertClaudeWorkSettings(deps.resolveWorkSettings, configDirFor(deps, accountId));
+  };
+
+  const openOneShot = async (
+    spec: SessionSpec,
+    accountId: string,
+    env: NodeJS.ProcessEnv,
+  ): Promise<ModelSession> => {
+    // Before the client's version check, which starts a process of its own.
+    const leave = await oneShots.take();
+    try {
+      await admitClient(accountId, env);
+      // Held for the session's life: the client refreshes its own login
+      // inside the run, and the refresh token behind it is single use.
+      const handBack = await acquireSessionLease(configDirFor(deps, accountId));
+      const access = await deps.accessSettings?.().catch(() => undefined);
+      const release = () => {
+        handBack();
+        leave();
+      };
+      return new ClaudeOneShotSession(spec, accountId, env, deps, release, access);
+    } catch (caught) {
+      leave();
+      throw caught;
+    }
+  };
+
   return {
     backend: "claude",
     controlProfile: CLAUDE_CONTROL_PROFILE,
@@ -242,21 +284,11 @@ export function createClaudeSessionFactory(deps: ClaudeSessionDeps): SessionFact
         withTaskShell((deps.env ?? (() => hostEnv()))(), spec.shell),
         spec.shell,
       );
-      // The machine's own client (F14): a session whose client is gone or too
-      // old fails its open with the client's sentence, as any attach does.
-      await refuseMissingClient(deps, env);
-      await assertClaudeWorkSettings(
-        deps.resolveWorkSettings,
-        configDirFor(deps, binding.accountId),
-      );
       if (spec.shape.turns === "rolling" && clock) {
+        await admitClient(binding.accountId, env);
         return openRolling(spec, spec.shape.record, binding.accountId, clock, env);
       }
-      // Held for the session's life: the client refreshes its own login
-      // inside the run, and the refresh token behind it is single use.
-      const release = await acquireSessionLease(configDirFor(deps, binding.accountId));
-      const access = await deps.accessSettings?.().catch(() => undefined);
-      return new ClaudeOneShotSession(spec, binding.accountId, env, deps, release, access);
+      return openOneShot(spec, binding.accountId, env);
     },
   };
 }

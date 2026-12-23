@@ -109,11 +109,13 @@ export type SchedulerOptions = {
    * The event screen (docs/automation.md, "The event screen"): a rule that
    * says what it waits for has each look's new events asked about, and
    * answers them with those plainly not it marked `screened`. Absent, or
-   * for a rule that says nothing, every event reaches the first mate.
+   * for a rule that says nothing, every event reaches the first mate. The
+   * signal ends its questions once the rule or the app stops the look.
    */
   screen?: (
     rule: { waitsFor: string; event: string },
     items: readonly AutomationEventItem[],
+    signal: AbortSignal,
   ) => Promise<AutomationEventItem[]>;
   /**
    * Told the events of an event rule's delivery once a first mate turn

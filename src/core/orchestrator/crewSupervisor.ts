@@ -783,7 +783,8 @@ export class CrewSupervisor {
       spawner: options.programProcess,
       filePart: (program, part) => this.crewPrograms.fileProgramPart(program, part),
       closePart: (partId) => this.crewPrograms.closeProgramPart(partId),
-      ask: (program, prompt, schema) => this.crewPrograms.programAsk(program, prompt, schema),
+      ask: (program, prompt, schema, signal) =>
+        this.crewPrograms.programAsk(program, prompt, schema, signal),
       finish: (program, end) => this.crewPrograms.finishProgram(program, end),
       bounded: (program, calls) => this.crewPrograms.programBounded(program, calls),
     });

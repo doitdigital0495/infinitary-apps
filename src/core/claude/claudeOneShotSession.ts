@@ -29,6 +29,13 @@ import { claudeSessionOptions } from "./claudeSessionOptions";
 /** What a second prompt, a steer, or a prompt after dispose is told. */
 const ONE_QUESTION_TEXT = "A one-shot session answers one question.";
 
+/**
+ * How long an answered client may take to exit once its input ends, in
+ * milliseconds. One exits in well under a second; one that stalls would
+ * otherwise hold its place and the login's store for good.
+ */
+const EXIT_GRACE_MS = 5_000;
+
 export class ClaudeOneShotSession extends ClaudeQueryCore<SessionEvent> implements ModelSession {
   readonly sessionId = randomUUID();
   readonly controlProfile = CLAUDE_CONTROL_PROFILE;
@@ -43,6 +50,8 @@ export class ClaudeOneShotSession extends ClaudeQueryCore<SessionEvent> implemen
   /** A result arrived: the client exits on its own once its input ends. */
   private answered = false;
   private readonly request: RequestReading = {};
+  /** Stops an answered client that does not exit (`EXIT_GRACE_MS`). */
+  private exitTimer: ReturnType<typeof setTimeout> | undefined;
   private markClosed!: () => void;
   private readonly closedPromise = new Promise<void>((resolve) => {
     this.markClosed = resolve;
@@ -190,9 +199,16 @@ export class ClaudeOneShotSession extends ClaudeQueryCore<SessionEvent> implemen
       return;
     }
     this.input?.close();
-    // A client that has answered exits on its own once its input ends; one
-    // that has not is stopped. The lease comes back once it has exited.
-    if (!this.answered) this.query.close();
+    // A client that has answered exits on its own once its input ends, and
+    // is stopped when it does not; one that has not answered is stopped now.
+    // The lease comes back once it has exited.
+    if (!this.answered) {
+      this.query.close();
+      return;
+    }
+    const query = this.query;
+    this.exitTimer = setTimeout(() => query.close(), EXIT_GRACE_MS);
+    this.exitTimer.unref?.();
   }
 
   protected observe(message: unknown, result: ClaudeNormalizeResult): void {
@@ -260,6 +276,7 @@ export class ClaudeOneShotSession extends ClaudeQueryCore<SessionEvent> implemen
   }
 
   private release(): void {
+    clearTimeout(this.exitTimer);
     this.releaseLease();
     this.markClosed();
   }

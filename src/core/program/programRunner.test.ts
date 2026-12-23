@@ -596,4 +596,69 @@ describe("the program runner", () => {
     expect([h.lines("checked file 0"), h.lines(`checked file ${lines - 1}`)]).toEqual([0, 1]);
     expect(h.tasks.starts.programStarted(h.program.id)).toBe(true);
   });
+
+  // Intent: the captain's ask that the system no longer kills the app for
+  // lack of memory. A script's asks each started a model client, all at once.
+  describe("a script that asks many questions at once", () => {
+    const TEN = `return await Promise.all(Array.from({ length: 10 }, (_, n) => ask("Question " + n, null)));`;
+    /** Questions held until the test answers them. */
+    const held = (h: ReturnType<typeof harness>) => {
+      const open: { prompt: string; signal: AbortSignal; answer: (value: unknown) => void }[] = [];
+      let peak = 0;
+      h.host.ask = (_program, prompt, _schema, signal) => {
+        h.asked.push(prompt);
+        return new Promise((resolve) => {
+          const row = {
+            prompt,
+            signal,
+            answer: (value: unknown) => {
+              open.splice(open.indexOf(row), 1);
+              resolve(value);
+            },
+          };
+          open.push(row);
+          peak = Math.max(peak, open.length);
+        });
+      };
+      return { open, peak: () => peak };
+    };
+
+    it("asks four at once, answers each, and asks none again on a replay", async () => {
+      const h = harness(TEN, 1);
+      const questions = held(h);
+      const runner = h.start();
+      const answers: string[] = [];
+      while (answers.length < 9) {
+        await vi.waitFor(() => expect(questions.open.length).toBeGreaterThan(0), WAIT);
+        const row = questions.open[0];
+        answers.push(row?.prompt ?? "");
+        row?.answer(`Answer to ${row.prompt}`);
+      }
+      await vi.waitFor(() => expect(h.asked).toHaveLength(10), WAIT);
+      expect(questions.peak()).toBe(4);
+      // A quit with one question open: the replay takes the nine answers back.
+      runner.dispose();
+      const again = held(h);
+      h.start();
+      await vi.waitFor(() => expect(again.open).toHaveLength(1), WAIT);
+      again.open[0]?.answer("Answer to Question 9");
+      expect(await h.end).toEqual({
+        value: Array.from({ length: 10 }, (_, n) => `Answer to Question ${n}`),
+      });
+      expect(h.asked).toHaveLength(11);
+    });
+
+    it("cancels the questions that run and asks none that wait once it is stopped", async () => {
+      const h = harness(TEN, 1);
+      const questions = held(h);
+      const runner = h.start();
+      await vi.waitFor(() => expect(questions.open.length).toBeGreaterThanOrEqual(4), WAIT);
+      const running = [...questions.open];
+      runner.halt(h.program.id);
+      expect(running.map(({ signal }) => signal.aborted)).toEqual([true, true, true, true]);
+      for (const row of running) row.answer(null);
+      await new Promise((done) => setImmediate(done));
+      expect(h.asked).toHaveLength(4);
+    });
+  });
 });

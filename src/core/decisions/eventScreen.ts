@@ -6,6 +6,7 @@ import type {
   DecisionState,
 } from "@shared/decisions";
 import type { DecisionUseId } from "@shared/decisionUses";
+import { Slots } from "../slots";
 
 /**
  * The event screen (docs/automation.md, "The event screen"; INF-4000): one
@@ -56,30 +57,45 @@ export type EventScreenModels = {
 };
 
 /**
- * Screens one look's new events for a rule: each is asked about on its
- * own, all at once, and only an answered `unrelated` marks it `screened`.
- * The service bounds and never throws, so a failure leaves the event to
- * the first mate. A use that is off asks nothing and marks nothing.
+ * Events asked about at once, across every rule. A look can find hundreds,
+ * and on Claude each question runs a client of its own: four is half of
+ * `CLAUDE_ONE_SHOT_MAX`, the other half left to the programs' questions.
+ */
+const EVENT_SCREENS_MAX = 4;
+
+/**
+ * Screens a look's new events for a rule: each is asked about on its own,
+ * in order, and only an answered `unrelated` marks it `screened`. The
+ * service bounds and never throws, so a failure leaves the event to the
+ * first mate. A use that is off asks nothing and marks nothing, and so does
+ * an event whose turn comes after the look was cancelled.
  */
 export function eventScreen(models: EventScreenModels) {
+  const slots = new Slots(EVENT_SCREENS_MAX);
   return async (
     rule: { waitsFor: string; event: string },
     items: readonly AutomationEventItem[],
+    signal: AbortSignal,
   ): Promise<AutomationEventItem[]> => {
     if (items.length === 0 || !models.allowsUse("event-screen")) return [...items];
-    const signal = new AbortController().signal;
     return Promise.all(
       items.map(async (item) => {
-        const answers = await models.decide(
-          { purpose: "event-screen", use: "event-screen" },
-          eventScreenState(rule, item),
-          { screen: EVENT_SCREEN_QUESTION },
-          signal,
-        );
-        const answer = answers.screen;
-        return answer?.outcome === "answered" && answer.value === "unrelated"
-          ? { ...item, screened: true as const }
-          : item;
+        const leave = await slots.take();
+        try {
+          if (signal.aborted) return item;
+          const answers = await models.decide(
+            { purpose: "event-screen", use: "event-screen" },
+            eventScreenState(rule, item),
+            { screen: EVENT_SCREEN_QUESTION },
+            signal,
+          );
+          const answer = answers.screen;
+          return answer?.outcome === "answered" && answer.value === "unrelated"
+            ? { ...item, screened: true as const }
+            : item;
+        } finally {
+          leave();
+        }
       }),
     );
   };
