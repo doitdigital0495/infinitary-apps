@@ -14,8 +14,15 @@ import { signatureHolds } from "./yeses";
  * An old name stays in the off list and the Asks you list beside the new
  * ones, so an older build opened later still finds the action off, until the
  * person takes one of its new actions off that list.
+ *
+ * A name a narrower action keeps (`IntegrationSplit.keeps`) may stand in a
+ * list for either action, so a list saved since the split says so with one
+ * more entry beside it (`sinceSplit`), which an older build ignores.
  */
 type Splitting = Pick<IntegrationConnection, "actions" | "splits">;
+
+/** The entry that says a list's `name` is the narrower action alone. */
+const sinceSplit = (name: string) => `${name}_alone`;
 
 const specNamed = (connection: Splitting, name: string) =>
   connection.actions.find((spec) => spec.name === name);
@@ -24,13 +31,22 @@ export const splitNamed = (connection: Splitting, name: string): IntegrationSpli
   connection.splits?.find((split) => split.name === name);
 
 /**
- * Refuse a kind whose new action keeps the broad one's name: a saved choice
- * under that name could then mean either, so an Off could stop holding.
+ * Refuse a kind whose new action keeps the broad one's name without saying
+ * so: a saved choice under that name could then mean either, so an Off could
+ * stop holding.
  */
 export function checkSplits(connection: Splitting): void {
-  for (const split of connection.splits ?? [])
-    if (specNamed(connection, split.name))
-      throw new Error(`${split.name} was split, so no action may keep that name`);
+  for (const split of connection.splits ?? []) {
+    const kept = specNamed(connection, split.name) !== undefined;
+    if (kept !== (split.keeps === true))
+      throw new Error(
+        kept
+          ? `${split.name} was split, so no action may keep that name`
+          : `${split.name} says it keeps its name, but no action has it`,
+      );
+    if (split.keeps && specNamed(connection, sinceSplit(split.name)))
+      throw new Error(`${sinceSplit(split.name)} marks a saved list, so no action may have it`);
+  }
 }
 
 /** The names a saved list holds now: its own, and every action a listed old name covered. */
@@ -38,18 +54,23 @@ export function carriedNames(names: readonly string[], connection: Splitting): s
   const listed = new Set(names);
   const carried = new Set(names);
   for (const split of connection.splits ?? [])
-    if (listed.has(split.name)) for (const name of split.covers) carried.add(name);
+    if (listed.has(split.name) && !(split.keeps && listed.has(sinceSplit(split.name))))
+      for (const name of split.covers) carried.add(name);
   return [...carried].sort();
 }
 
 /**
  * A list `carriedNames` answered, after the person changed it: an old name
- * goes once one of its actions left the list.
+ * goes once one of its actions left the list, and one a narrower action keeps
+ * stands from now on for that action alone.
  */
 export function keptNames(names: readonly string[], connection: Splitting): string[] {
   const left = new Set(names);
   for (const split of connection.splits ?? [])
-    if (split.covers.some((name) => !left.has(name))) left.delete(split.name);
+    if (split.keeps) {
+      if (left.has(split.name)) left.add(sinceSplit(split.name));
+      else left.delete(sinceSplit(split.name));
+    } else if (split.covers.some((name) => !left.has(name))) left.delete(split.name);
   return [...left].sort();
 }
 
@@ -76,6 +97,19 @@ export function carriedReads(
 }
 
 /**
+ * The names an administrator may have denied this action under: its own and
+ * every broad action it was split from.
+ */
+export function namesOf(connection: Pick<Splitting, "splits">, name: string): string[] {
+  return [
+    name,
+    ...(connection.splits ?? [])
+      .filter((split) => split.covers.includes(name))
+      .map((split) => split.name),
+  ];
+}
+
+/**
  * The one action a call reaches: the action of that name, or the one an old
  * broad name's input means. Every rule is then the reached action's own, so
  * an old name never runs an action that is off.
@@ -87,8 +121,8 @@ export function reachedAction(
   input: unknown,
 ): { spec: IntegrationActionSpec; input: unknown } | IntegrationAnswer {
   const spec = specNamed(connection, name);
-  if (spec) return { spec, input };
   const split = splitNamed(connection, name);
+  if (spec && !split) return { spec, input };
   if (!split)
     return {
       // i18n-exempt: words served to the crew, which stay English
@@ -96,7 +130,10 @@ export function reachedAction(
       refused: "invalid",
     };
   const reached = split.resolve(input ?? {});
-  if (!("refused" in reached) && split.covers.includes(reached.action)) {
+  if (
+    !("refused" in reached) &&
+    (split.covers.includes(reached.action) || (split.keeps && reached.action === name))
+  ) {
     const target = specNamed(connection, reached.action);
     if (target) return { spec: target, input: reached.input };
   }

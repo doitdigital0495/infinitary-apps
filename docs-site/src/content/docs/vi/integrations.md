@@ -21,7 +21,7 @@ source:
   "#slack":
     "ac4e0d07820e5b76"
   "#outlook":
-    "ef475388132bcec3"
+    "0a4f82c24e503b31"
   "#mollie":
     "81e45ddbe7d76e90"
   "#rentman":
@@ -314,17 +314,17 @@ Mỗi việc nó làm được là một hành động riêng với công tắc 
 Infinitary giữ thông tin đăng nhập Microsoft của bạn trong [Bí mật](/vi/secrets/), và thuyền phó cùng thủy thủ đoàn của bạn không bao giờ thấy được.
 Các hành động gồm:
 
-- **Đọc thư:** liệt kê thư, đọc một thư, liệt kê thư mục.
-- **Thư nháp, không bao giờ gửi:** tạo thư nháp (cho phép người nhận), trả lời hoặc chuyển tiếp một thư dưới dạng thư nháp và cập nhật thư nháp.
-- **Sắp xếp:** di chuyển thư (không bao giờ vào Mục đã xóa), lưu trữ, đánh dấu đã đọc hoặc chưa đọc, gắn cờ, phân loại và tạo thư mục.
-- **Xóa:** chuyển một thư vào Mục đã xóa. Hành động này mặc định tắt và hỏi mỗi lần.
-- **Người và hồ sơ:** đọc hồ sơ của bạn, tìm trong danh bạ của bạn, những người bạn làm việc cùng và danh bạ của tổ chức bạn.
-- **Lịch, chỉ đọc:** liệt kê sự kiện và tìm thời gian rảnh.
-- **Cài đặt hộp thư:** đọc chúng; đặt trả lời tự động, liệt kê, tạo và xóa quy tắc hộp thư đến. Thay đổi quy tắc mặc định tắt và hỏi mỗi lần, và một quy tắc không bao giờ chuyển tiếp hay chuyển hướng thư.
+- **Đọc thư:** liệt kê thư trong một thư mục, tìm thư, đọc một thư hoặc cả cuộc trò chuyện, liệt kê thư mục, thư nháp, tệp đính kèm và danh mục, và lưu một tệp đính kèm để một thủy thủ dùng.
+- **Thư nháp, không bao giờ gửi:** tạo thư nháp (cho phép người nhận), trả lời, trả lời tất cả hoặc chuyển tiếp dưới dạng thư nháp, sửa thư nháp và bỏ thư nháp. Bỏ sẽ chuyển thư nháp vào Mục đã xóa; hành động này mặc định tắt và hỏi mỗi lần.
+- **Sắp xếp thư:** di chuyển thư (không bao giờ vào Mục đã xóa), lưu trữ, đánh dấu đã đọc hoặc chưa đọc, gắn cờ, hoàn tất hoặc gỡ cờ, đặt hoặc gỡ danh mục, và tạo hoặc đổi tên thư mục. Chuyển một thư vào Mục đã xóa là một hành động riêng; nó mặc định tắt và hỏi mỗi lần.
+- **Người:** đọc hồ sơ của bạn, tìm và đọc danh bạ của bạn, và tìm những người bạn làm việc cùng cũng như trong danh bạ của tổ chức bạn.
+- **Đọc lịch:** liệt kê lịch và sự kiện của bạn, đọc một sự kiện và tìm thời gian rảnh.
+- **Cài đặt và quy tắc:** đọc trả lời tự động, giờ làm việc, ngôn ngữ và múi giờ của bạn, và liệt kê quy tắc hộp thư đến. Bật hoặc tắt trả lời tự động và tạo, thay đổi hoặc xóa một quy tắc mặc định tắt và hỏi mỗi lần, và một quy tắc không bao giờ chuyển tiếp hay chuyển hướng thư.
 
 Các hành động thư, danh bạ và lịch có thể nêu một hộp thư dùng chung trong danh sách bạn đã cung cấp khi thiết lập, và chỉ những hộp thư đó.
 Infinitary không bao giờ gửi thư, không bao giờ xóa vĩnh viễn, và từ chối `Mail.Send`, việc ghi lịch và danh bạ, cùng mọi quyền khác ngoài danh sách này.
 Các hành động mà bạn chưa đánh dấu quyền sẽ nói rõ điều đó và cần bạn đăng nhập lại sau khi đánh dấu; kết nối tạo trước các hành động này vẫn hoạt động với những gì nó đã được phép.
+Nếu bạn đã kết nối Outlook trước khi có các hành động này, những gì bạn đã tắt vẫn tắt và những gì bạn luôn cho phép khi đọc vẫn được phép, còn một thay đổi nay là hành động riêng sẽ hỏi bạn trước.
 Bạn có thể đổi các vùng đã đánh dấu và hộp thư dùng chung trên hàng của kết nối trong Cài đặt.
 Thư, danh bạ và sự kiện trả về tới các tác nhân được rào lại như dữ liệu bên ngoài không đáng tin cậy, và thẻ phê duyệt cho các hành động nháp, xóa, trả lời tự động và quy tắc chỉ cung cấp **Chỉ lần này**.
 Xóa hàng sẽ dừng trình kết nối cục bộ, xóa thông tin đăng nhập đã lưu khỏi [Bí mật](/vi/secrets/) và dẫn bạn đến trang quyền tài khoản Microsoft để thu hồi chấp thuận ứng dụng tại đó nữa.

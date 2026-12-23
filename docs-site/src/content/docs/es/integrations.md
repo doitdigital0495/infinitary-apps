@@ -21,7 +21,7 @@ source:
   "#slack":
     "ac4e0d07820e5b76"
   "#outlook":
-    "ef475388132bcec3"
+    "0a4f82c24e503b31"
   "#mollie":
     "81e45ddbe7d76e90"
   "#rentman":
@@ -314,17 +314,17 @@ Cada cosa que puede hacer es una acción propia con su propio interruptor.
 Infinitary guarda tu inicio de sesión de Microsoft en [Secretos](/es/secrets/), y tu primer oficial y tu tripulación nunca lo ven.
 Las acciones son:
 
-- **Leer correo:** listar correo, leer un mensaje, listar carpetas.
-- **Borradores, nunca enviados:** crear un borrador (con destinatarios permitidos), responder o reenviar un mensaje como borrador y actualizar un borrador.
-- **Organizar:** mover correo (nunca a Elementos eliminados), archivar, marcar como leído o no leído, marcar con una bandera, categorizar y crear una carpeta.
-- **Eliminar:** mover un mensaje a Elementos eliminados. Empieza desactivada y pregunta cada vez.
-- **Personas y perfil:** leer tu perfil, buscar tus contactos, las personas con las que trabajas y el directorio de tu organización.
-- **Calendario, solo lectura:** listar eventos y encontrar horas libres.
-- **Configuración del buzón:** leerla; establecer la respuesta automática, listar, crear y eliminar reglas de la bandeja de entrada. Los cambios de reglas empiezan desactivados y preguntan cada vez, y una regla nunca reenvía ni redirige correo.
+- **Leer correo:** ver el correo de una carpeta, buscar correo, leer un mensaje o una conversación completa, ver carpetas, borradores, adjuntos y categorías, y guardar un adjunto para que lo use un tripulante.
+- **Borradores, nunca enviados:** crear un borrador (con destinatarios permitidos), responder, responder a todos o reenviar como borrador, editar un borrador y descartarlo. Descartar mueve el borrador a Elementos eliminados; empieza desactivada y pregunta cada vez.
+- **Ordenar correo:** mover correo (nunca a Elementos eliminados), archivarlo, marcarlo como leído o no leído, poner, completar o quitar una marca de seguimiento, poner o quitar categorías, y crear una carpeta o cambiarle el nombre. Mover un mensaje a Elementos eliminados es una acción aparte; empieza desactivada y pregunta cada vez.
+- **Personas:** leer tu perfil, buscar y leer tus contactos, y buscar a las personas con las que trabajas y en el directorio de tu organización.
+- **Leer calendario:** ver tus calendarios y eventos, leer un evento y encontrar horas libres.
+- **Configuración y reglas:** leer la respuesta automática, tu horario laboral, y tu idioma y zona horaria, y ver las reglas de la bandeja de entrada. Activar o desactivar la respuesta automática y crear, cambiar o eliminar una regla empiezan desactivadas y preguntan cada vez, y una regla nunca reenvía ni redirige correo.
 
 Las acciones de correo, contactos y calendario pueden nombrar un buzón compartido de la lista que diste en la configuración, y solo esos.
 Infinitary nunca envía correo, nunca elimina de forma permanente y rechaza `Mail.Send`, la escritura de calendario y contactos y cualquier otro permiso fuera de esta lista.
 Las acciones cuyo permiso no marcaste lo indican y requieren que vuelvas a iniciar sesión tras marcarlo; una conexión hecha antes de estas acciones sigue funcionando para lo que ya tenía permitido.
+Si conectaste Outlook antes de que tuviera estas acciones, lo que desactivaste sigue desactivado y lo que permitiste siempre para leer sigue permitido, mientras que un cambio que ahora es una acción aparte te pregunta primero.
 Puedes cambiar las áreas marcadas y los buzones compartidos en la fila de la conexión en Ajustes.
 El correo, los contactos y los eventos devueltos llegan a los agentes cercados como datos externos no confiables, y las tarjetas de aprobación de las acciones de borrador, eliminación, respuesta automática y reglas ofrecen solo **Solo esta vez**.
 Quitar la fila detiene el conector local, borra su inicio de sesión guardado de [Secretos](/es/secrets/) y te lleva a la página de permisos de tu cuenta de Microsoft para revocar también allí el consentimiento de la aplicación.

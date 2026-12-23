@@ -1,20 +1,24 @@
 import {
+  OUTLOOK_ACTION_SPECS,
   OUTLOOK_AREAS,
   OUTLOOK_MCP_TOOLS,
   type OutlookAccess,
+  type OutlookArea,
   outlookRunsFor,
   outlookScopesFor,
   parseOutlookRuns,
 } from "@shared/outlook";
 import { afterEach, describe, expect, it } from "vitest";
 import {
-  type OutlookStandIn,
-  startOutlookStandIn,
-} from "../../../../../tests/helpers/outlookStandIn";
+  outlookAccessFor as accessFor,
+  outlookGraphWorld,
+  SHARED_MAILBOX as SHARED,
+} from "../../../../../tests/helpers/outlookGraphWorld";
+import type { OutlookStandIn } from "../../../../../tests/helpers/outlookStandIn";
+import { outlookActions } from "./outlookActions";
 import {
   assertNotASendingRoute,
   assertRuleActionsSafe,
-  executeOutlookGraph,
   OutlookGraphError,
   OutlookInvalidInputError,
 } from "./outlookGraph";
@@ -26,96 +30,89 @@ import { signInToOutlook, validateOutlookScopes } from "./outlookSignIn";
  * purge, or forward. Each refusal below fails when its guard is removed.
  */
 
-const SHARED = "team@contoso.example";
 const standIns: OutlookStandIn[] = [];
 afterEach(async () => {
   while (standIns.length > 0) await standIns.pop()?.close();
 });
 
-function accessFor(
-  areas: readonly (typeof OUTLOOK_AREAS)[number][],
-  mailboxType: "work" | "personal" = "work",
-  mailboxes: string[] = [],
-): OutlookAccess {
-  return {
-    account: "alex@contoso.example",
-    mailboxType,
-    scopes: outlookScopesFor(areas, mailboxType).map((scope) => scope.toLowerCase()),
-    areas: [...areas],
-    mailboxes,
-  };
-}
-
-async function world(access: OutlookAccess = accessFor(OUTLOOK_AREAS, "work", [SHARED])) {
-  const standIn = await startOutlookStandIn();
-  standIns.push(standIn);
-  const issued = await signInToOutlook({
-    name: "Outlook",
-    config:
-      access.mailboxType === "work"
-        ? {
-            mailboxType: "work",
-            tenantId: standIn.workTenantId,
-            areas: [...OUTLOOK_AREAS],
-            mailboxes: [...access.mailboxes],
-          }
-        : {
-            mailboxType: "personal",
-            tenantId: "consumers",
-            areas: [...OUTLOOK_AREAS],
-            mailboxes: [],
-          },
-    clientId: standIn.clientId,
-    authBaseUrl: standIn.origin,
-    signal: AbortSignal.timeout(10_000),
-    now: Date.now,
-    open: async (url) => {
-      await standIn.completeAuthorize(url);
-    },
-  });
-  const run = async (op: string, input: unknown) =>
-    JSON.parse(
-      await executeOutlookGraph(op, input, issued.accessToken, {
-        graphBaseUrl: standIn.origin,
-        access,
-      }),
-    ) as Record<string, unknown>;
-  const requestsAfter = (mark: number) => standIn.graphRequests.slice(mark);
-  return { standIn, run, requestsAfter, token: issued.accessToken };
+async function world(access?: OutlookAccess) {
+  const made = await outlookGraphWorld(access);
+  standIns.push(made.standIn);
+  return made;
 }
 
 const INBOX_MESSAGE = "AAMkInboxMsg001=";
 const folderId = (key: string) => `AAMkFolder${key}=`;
 
 describe("Outlook atomic actions: what each one is", () => {
-  it("serves exactly the 25 planned actions and no send or purge action", () => {
-    expect(OUTLOOK_MCP_TOOLS.map((tool) => tool.name)).toEqual([
-      "list_mail",
-      "read_mail",
-      "list_folders",
-      "create_draft",
-      "reply_draft",
-      "forward_draft",
-      "update_draft",
-      "move_mail",
-      "archive_mail",
-      "mark_read",
-      "flag_mail",
-      "categorize_mail",
-      "create_folder",
-      "delete_mail",
-      "read_profile",
-      "search_contacts",
-      "search_people",
-      "search_directory",
-      "list_events",
-      "find_free_time",
-      "read_mailbox_settings",
-      "set_auto_reply",
-      "list_rules",
-      "create_rule",
-      "delete_rule",
-    ]);
+  // The approved list of INA-426: 45 actions in six groups, where drafts, moves and marks ask and
+  // deletes, discarding a draft, automatic replies and rule changes start off.
+  it("offers exactly the 45 planned actions, each in its group with its effect and whether it starts off", () => {
+    const offered: Record<string, string[]> = {};
+    for (const { name, group, effect, startsOff } of outlookActions(accessFor(OUTLOOK_AREAS))) {
+      const kind = startsOff ? "off" : effect === "reads" ? "reads" : "asks";
+      offered[group?.label ?? ""] = [...(offered[group?.label ?? ""] ?? []), `${name} ${kind}`];
+    }
+    expect(offered).toEqual({
+      "Read mail": [
+        "list_mail reads",
+        "search_mail reads",
+        "read_mail reads",
+        "read_thread reads",
+        "list_folders reads",
+        "list_drafts reads",
+        "list_attachments reads",
+        "save_attachment reads",
+        "list_categories reads",
+      ],
+      Drafts: [
+        "create_draft asks",
+        "reply_draft asks",
+        "reply_all_draft asks",
+        "forward_draft asks",
+        "update_draft asks",
+        "discard_draft off",
+      ],
+      "Tidy mail": [
+        "move_mail asks",
+        "archive_mail asks",
+        "mark_read asks",
+        "mark_unread asks",
+        "flag_mail asks",
+        "clear_flag asks",
+        "complete_flag asks",
+        "categorize_mail asks",
+        "clear_categories asks",
+        "create_folder asks",
+        "rename_folder asks",
+        "delete_mail off",
+      ],
+      People: [
+        "read_profile reads",
+        "search_contacts reads",
+        "read_contact reads",
+        "search_people reads",
+        "search_directory reads",
+      ],
+      "Read calendar": [
+        "list_calendars reads",
+        "list_events reads",
+        "read_event reads",
+        "find_free_time reads",
+      ],
+      "Settings and rules": [
+        "read_auto_reply reads",
+        "read_working_hours reads",
+        "read_language_and_time_zone reads",
+        "list_rules reads",
+        "set_auto_reply off",
+        "turn_off_auto_reply off",
+        "create_rule off",
+        "update_rule off",
+        "delete_rule off",
+      ],
+    });
+    expect(OUTLOOK_MCP_TOOLS).toHaveLength(45);
   });
 });
 
@@ -298,7 +295,7 @@ describe("Outlook mail answers its thread, its link and its reply address", () =
     const answers = [
       moved,
       await run("mark_read", { message_id: moved.id }),
-      await run("flag_mail", { message_id: moved.id, status: "flagged" }),
+      await run("flag_mail", { message_id: moved.id }),
       await run("categorize_mail", { message_id: moved.id, categories: ["Done"] }),
       await run("delete_mail", { message_id: moved.id }),
     ];
@@ -387,7 +384,7 @@ describe("Outlook areas and shared mailboxes", () => {
     await expect(run("list_events", { start: "2026-12-21", end: "2026-12-22" })).rejects.toThrow(
       /sign in again/i,
     );
-    await expect(run("read_mailbox_settings", {})).rejects.toThrow(/sign in again/i);
+    await expect(run("read_auto_reply", {})).rejects.toThrow(/sign in again/i);
     await expect(run("search_people", { query: "sam" })).rejects.toThrow(/sign in again/i);
     expect(standIn.graphRequests.length).toBe(mark);
   });
@@ -400,8 +397,8 @@ describe("Outlook areas and shared mailboxes", () => {
     await expect(run("list_events", range)).rejects.toThrow(/calendar area/);
     await expect(run("search_contacts", { query: "sam" })).rejects.toThrow(/people area/);
     await expect(run("search_people", { query: "sam" })).rejects.toThrow(/people area/);
-    await expect(run("read_mailbox_settings", {})).rejects.toThrow(/settings area/);
-    await expect(run("set_auto_reply", { status: "disabled" })).rejects.toThrow(/settings area/);
+    await expect(run("read_auto_reply", {})).rejects.toThrow(/settings area/);
+    await expect(run("turn_off_auto_reply", {})).rejects.toThrow(/settings area/);
     await expect(run("list_mail", { mailbox: SHARED })).rejects.toThrow(/shared mailboxes area/);
     expect(standIn.graphRequests.length).toBe(mark);
   });
@@ -412,7 +409,7 @@ describe("Outlook areas and shared mailboxes", () => {
     await expect(run("list_rules", { mailbox: SHARED })).rejects.toBeInstanceOf(
       OutlookInvalidInputError,
     );
-    await expect(run("read_mailbox_settings", { mailbox: SHARED })).rejects.toBeInstanceOf(
+    await expect(run("read_auto_reply", { mailbox: SHARED })).rejects.toBeInstanceOf(
       OutlookInvalidInputError,
     );
     expect(standIn.graphRequests.length).toBe(mark);
@@ -425,7 +422,7 @@ describe("Outlook areas and shared mailboxes", () => {
         .externalAudience;
     await run("set_auto_reply", { status: "alwaysEnabled", external_audience: "contactsOnly" });
     expect(audience()).toBe("contactsOnly");
-    await run("set_auto_reply", { status: "disabled" });
+    await run("turn_off_auto_reply", {});
     expect(audience()).toBe("contactsOnly");
   });
 
@@ -454,15 +451,80 @@ describe("Outlook areas and shared mailboxes", () => {
 });
 
 describe("Outlook sign-in asks only for what was ticked and refuses what it must not use", () => {
+  /** The areas a person can tick, in every combination. */
+  const everyChoice = OUTLOOK_AREAS.reduce<OutlookArea[][]>(
+    (choices, area) => [...choices, ...choices.map((ticked) => [...ticked, area])],
+    [[]],
+  );
+  const BASICS = ["openid", "profile", "email", "offline_access", "User.Read", "Mail.ReadWrite"];
+
+  // INA-426: the 45 actions need no new Microsoft permission, so these are the lists the 25 asked.
   it("asks for the ticked areas' permissions and no others", () => {
-    const none = outlookScopesFor([], "work");
-    expect(none).not.toContain("Calendars.Read");
-    expect(none).toContain("Mail.ReadWrite");
-    expect(outlookScopesFor(["calendar"], "work")).toContain("Calendars.Read");
-    expect(outlookScopesFor(["calendar"], "work")).not.toContain("Calendars.Read.Shared");
-    expect(outlookScopesFor(["calendar", "shared"], "work")).toContain("Calendars.Read.Shared");
-    expect(outlookScopesFor(["settings"], "work")).toContain("MailboxSettings.ReadWrite");
-    expect(outlookScopesFor(OUTLOOK_AREAS, "work")).toHaveLength(14);
+    const added = (areas: OutlookArea[], type: "work" | "personal" = "work") => {
+      const scopes = outlookScopesFor(areas, type);
+      expect(scopes.slice(0, BASICS.length)).toEqual(BASICS);
+      return scopes.slice(BASICS.length);
+    };
+    expect(added([])).toEqual([]);
+    expect(added(["shared"])).toEqual(["Mail.ReadWrite.Shared"]);
+    expect(added(["people"])).toEqual(["Contacts.Read", "People.Read", "User.ReadBasic.All"]);
+    expect(added(["calendar"])).toEqual(["Calendars.Read"]);
+    expect(added(["settings"])).toEqual(["MailboxSettings.ReadWrite"]);
+    expect(added([...OUTLOOK_AREAS])).toEqual([
+      "Mail.ReadWrite.Shared",
+      "Contacts.Read",
+      "Contacts.Read.Shared",
+      "People.Read",
+      "User.ReadBasic.All",
+      "Calendars.Read",
+      "Calendars.Read.Shared",
+      "MailboxSettings.ReadWrite",
+    ]);
+    expect(added([...OUTLOOK_AREAS], "personal")).toEqual([
+      "Contacts.Read",
+      "People.Read",
+      "Calendars.Read",
+      "MailboxSettings.ReadWrite",
+    ]);
+  });
+
+  it("never asks Microsoft to send mail or change a calendar, whatever is ticked", async () => {
+    const { standIn } = await world();
+    const asked: string[] = [];
+    for (const areas of everyChoice)
+      for (const mailboxType of ["work", "personal"] as const)
+        await signInToOutlook({
+          name: "Outlook",
+          config:
+            mailboxType === "work"
+              ? { mailboxType, tenantId: standIn.workTenantId, areas, mailboxes: [] }
+              : { mailboxType, tenantId: "consumers", areas, mailboxes: [] },
+          clientId: standIn.clientId,
+          authBaseUrl: standIn.origin,
+          signal: AbortSignal.timeout(10_000),
+          now: Date.now,
+          open: async (url) => {
+            asked.push(new URL(url).searchParams.get("scope") ?? "");
+            await standIn.completeAuthorize(url);
+          },
+        });
+    expect(asked).toHaveLength(32);
+    for (const scope of asked) {
+      expect(scope.split(" ")).toEqual(expect.arrayContaining(BASICS));
+      expect(scope).not.toMatch(/Mail\.Send|Calendars\.ReadWrite|Contacts\.ReadWrite/i);
+    }
+  });
+
+  it("asks at sign-in for every permission an action needs, so none runs on one never asked", () => {
+    for (const spec of OUTLOOK_ACTION_SPECS) {
+      const lower = (areas: OutlookArea[]) =>
+        outlookScopesFor(areas, "work").map((scope) => scope.toLowerCase());
+      const own = spec.area ? [spec.area] : [];
+      expect(lower(own), spec.name).toEqual(expect.arrayContaining([...spec.needs]));
+      expect(lower([...own, "shared"]), spec.name).toEqual(
+        expect.arrayContaining([...(spec.sharedNeeds ?? [])]),
+      );
+    }
   });
 
   it("refuses a grant carrying a sending, writing-contacts, calendar-writing or .All scope", () => {

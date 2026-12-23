@@ -4,6 +4,7 @@ import type { IntegrationAsk } from "@shared/writeAsk";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import type { IntegrationActionSpec, IntegrationSplit } from "./binding";
 import { standInIntegration } from "./providers/standIn";
 import { IntegrationsService } from "./service";
 import { IntegrationSettingsStore } from "./store";
@@ -211,37 +212,23 @@ describe("a panel whose manifest names a broad action", () => {
   });
 });
 
-// The plan's "Off stays Off": one name for both would leave an old Off with two meanings.
+// The plan's "Off stays Off": one name for both would leave an old Off with two meanings, unless
+// the split says so and a list saved since says which one it holds.
 describe("a new action that keeps the broad action's name", () => {
-  it("is refused before any saved choice is read", () => {
-    const root = join(scratchDir("fm-split-shared-"), "integrations");
-    const service = new IntegrationsService({
+  const task = (name: string, description: string): IntegrationActionSpec => ({
+    name,
+    label: name,
+    effect: "changes",
+    description,
+    input: z.looseObject({}),
+  });
+  const planner = (root: string, actions: IntegrationActionSpec[], splits?: IntegrationSplit[]) =>
+    new IntegrationsService({
       bindings: [
         {
           kind: "stand-in",
           connections: () => [
-            {
-              id: "planner",
-              account: "sam",
-              health: "ok",
-              actions: [
-                {
-                  name: "create_task",
-                  label: "Create a task",
-                  effect: "changes",
-                  description: "Create a task.",
-                  input: z.strictObject({ title: z.string() }),
-                },
-              ],
-              splits: [
-                {
-                  name: "create_task",
-                  was: { descriptions: ["Create a task or a subtask."], effect: "changes" },
-                  covers: ["create_task"],
-                  resolve: (input) => ({ action: "create_task", input }),
-                },
-              ],
-            },
+            { id: "planner", account: "sam", health: "ok", actions, ...(splits ? { splits } : {}) },
           ],
           check: async () => {},
           remove: () => {},
@@ -250,7 +237,67 @@ describe("a new action that keeps the broad action's name", () => {
       ],
       store: new IntegrationSettingsStore(root),
     });
-    expect(() => service.view()).toThrow(/create_task was split/);
+  const split = (more: Partial<IntegrationSplit> = {}): IntegrationSplit => ({
+    name: "create_task",
+    was: { descriptions: ["Create a task or a subtask."], effect: "changes" },
+    covers: ["create_subtask"],
+    resolve: (input) => ({ action: "create_task", input }),
+    ...more,
+  });
+  const NARROW = [
+    task("create_task", "Create a task."),
+    task("create_subtask", "Create a subtask."),
+  ];
+  const ruled = (service: IntegrationsService) =>
+    Object.fromEntries(
+      service.view().integrations[0]?.actions.map((action) => [action.name, action.rule]) ?? [],
+    );
+  const folder = () => join(scratchDir("fm-split-shared-"), "integrations");
+
+  it("is refused before any saved choice is read, unless the split says it keeps the name", () => {
+    expect(() => planner(folder(), NARROW, [split()]).view()).toThrow(/create_task was split/);
+    expect(() =>
+      planner(
+        folder(),
+        [task("create_subtask", "Create a subtask.")],
+        [split({ keeps: true })],
+      ).view(),
+    ).toThrow(/create_task says it keeps its name/);
+    expect(() =>
+      planner(
+        folder(),
+        [...NARROW, task("create_task_alone", "Create a task alone.")],
+        [split({ keeps: true })],
+      ).view(),
+    ).toThrow(/create_task_alone marks a saved list/);
+  });
+
+  it("holds an old Off for both, and one chosen since for the narrower action alone", () => {
+    const root = folder();
+    const broad = () => planner(root, [task("create_task", "Create a task or a subtask.")]);
+    const now = () => planner(root, NARROW, [split({ keeps: true })]);
+    broad().configure("planner", { actions: { create_task: false } });
+    expect(ruled(now())).toEqual({ create_task: "never", create_subtask: "never" });
+
+    now().configure("planner", { actions: { create_subtask: true } });
+    expect(ruled(now())).toEqual({ create_task: "never", create_subtask: "ask" });
+    // The older build, opened again, still finds its own action off.
+    expect(ruled(broad())).toEqual({ create_task: "never" });
+
+    now().configure("planner", { actions: { create_task: true } });
+    now().configure("planner", { actions: { create_task: false } });
+    expect(ruled(now())).toEqual({ create_task: "never", create_subtask: "ask" });
+  });
+
+  // An Off the older build wrote after the split was first opened is a broad one again.
+  it("holds an Off an older build saves again for both", () => {
+    const root = folder();
+    const broad = () => planner(root, [task("create_task", "Create a task or a subtask.")]);
+    const now = () => planner(root, NARROW, [split({ keeps: true })]);
+    now().configure("planner", { actions: { create_task: false } });
+    now().configure("planner", { actions: { create_task: true } });
+    broad().configure("planner", { actions: { create_task: false } });
+    expect(ruled(now())).toEqual({ create_task: "never", create_subtask: "never" });
   });
 });
 

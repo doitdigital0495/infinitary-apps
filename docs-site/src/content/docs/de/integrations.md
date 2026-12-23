@@ -21,7 +21,7 @@ source:
   "#slack":
     "ac4e0d07820e5b76"
   "#outlook":
-    "ef475388132bcec3"
+    "0a4f82c24e503b31"
   "#mollie":
     "81e45ddbe7d76e90"
   "#rentman":
@@ -314,17 +314,17 @@ Alles, was er tun kann, ist eine eigene Aktion mit eigenem Schalter.
 Infinitary bewahrt deine Microsoft-Anmeldung in [Geheimnisse](/de/secrets/) auf, und dein erster Offizier und deine Crew sehen sie nie.
 Die Aktionen sind:
 
-- **Mails lesen:** Mails auflisten, eine Nachricht lesen, Ordner auflisten.
-- **Entwürfe, nie gesendet:** einen Entwurf erstellen (Empfänger erlaubt), eine Nachricht als Entwurf beantworten oder weiterleiten und einen Entwurf aktualisieren.
-- **Organisieren:** Mails verschieben (nie in Gelöschte Elemente), archivieren, als gelesen oder ungelesen markieren, kennzeichnen, kategorisieren und einen Ordner anlegen.
-- **Löschen:** eine Nachricht in Gelöschte Elemente verschieben. Startet ausgeschaltet und fragt jedes Mal.
-- **Personen und Profil:** dein Profil lesen, deine Kontakte, die Personen, mit denen du arbeitest, und das Verzeichnis deiner Organisation durchsuchen.
-- **Kalender, nur Lesen:** Termine auflisten und freie Zeiten finden.
-- **Postfacheinstellungen:** sie lesen; die automatische Antwort setzen, Posteingangsregeln auflisten, anlegen und löschen. Regeländerungen starten ausgeschaltet und fragen jedes Mal, und eine Regel leitet nie Mails weiter oder um.
+- **Mails lesen:** Mails eines Ordners auflisten, Mails durchsuchen, eine Nachricht oder eine ganze Unterhaltung lesen, Ordner, Entwürfe, Anhänge und Kategorien auflisten und einen Anhang speichern, damit ein Crewmitglied ihn nutzen kann.
+- **Entwürfe, nie gesendet:** einen Entwurf erstellen (Empfänger erlaubt), als Entwurf antworten, allen antworten oder weiterleiten, einen Entwurf bearbeiten und einen verwerfen. Verwerfen verschiebt den Entwurf in Gelöschte Elemente; es startet ausgeschaltet und fragt jedes Mal.
+- **Mails ordnen:** Mails verschieben (nie in Gelöschte Elemente), archivieren, als gelesen oder ungelesen markieren, eine Kennzeichnung setzen, als erledigt markieren oder entfernen, Kategorien festlegen oder entfernen und einen Ordner erstellen oder umbenennen. Eine Nachricht in Gelöschte Elemente zu verschieben ist eine eigene Aktion; sie startet ausgeschaltet und fragt jedes Mal.
+- **Personen:** dein Profil lesen, deine Kontakte durchsuchen und lesen und die Personen, mit denen du arbeitest, sowie das Verzeichnis deiner Organisation durchsuchen.
+- **Kalender lesen:** deine Kalender und Termine auflisten, einen Termin lesen und freie Zeiten finden.
+- **Einstellungen und Regeln:** die automatische Antwort, deine Arbeitszeiten sowie deine Sprache und Zeitzone lesen und Posteingangsregeln auflisten. Die automatische Antwort ein- oder auszuschalten und eine Regel zu erstellen, zu ändern oder zu löschen startet ausgeschaltet und fragt jedes Mal, und eine Regel leitet nie Mails weiter oder um.
 
 Mail-, Kontakt- und Kalenderaktionen können ein gemeinsames Postfach aus der Liste nennen, die du in der Einrichtung angegeben hast, und nur diese.
 Infinitary sendet nie Mails, löscht nie endgültig und verweigert `Mail.Send`, das Schreiben von Kalender und Kontakten und jede andere Berechtigung außerhalb dieser Liste.
 Aktionen, deren Berechtigung du nicht angehakt hast, sagen das und verlangen eine neue Anmeldung, nachdem du sie angehakt hast; eine Verbindung aus der Zeit vor diesen Aktionen funktioniert weiter für das, was sie schon durfte.
+Wenn du Outlook verbunden hast, bevor es diese Aktionen gab, bleibt ausgeschaltet, was du ausgeschaltet hast, und was du zum Lesen immer erlaubt hast, bleibt erlaubt; eine Änderung, die jetzt eine eigene Aktion ist, fragt dich zuerst.
 Du kannst die angehakten Bereiche und gemeinsamen Postfächer in der Zeile der Verbindung in den Einstellungen ändern.
 Zurückgegebene Mails, Kontakte und Termine erreichen Agenten eingezäunt als nicht vertrauenswürdige Daten von außen, und die Genehmigungskarten für Entwurf, Löschen, automatische Antwort und Regeln bieten nur **Nur dieses Mal**.
 Das Entfernen der Zeile stoppt den lokalen Konnektor, löscht seine gespeicherte Anmeldung aus [Geheimnisse](/de/secrets/) und verweist dich auf die Berechtigungsseite deines Microsoft-Kontos, um die App-Einwilligung auch dort zu widerrufen.

@@ -8,6 +8,18 @@ import { OUTLOOK_CONSUMERS_TENANT } from "@shared/outlook";
  * Never contacts Microsoft or any real mailbox.
  */
 
+export type StandInAttachment = {
+  id: string;
+  /** Graph's `@odata.type`: a file, an attached Outlook item, or a link to a cloud file. */
+  kind: "fileAttachment" | "itemAttachment" | "referenceAttachment";
+  name: string;
+  contentType: string | null;
+  size: number;
+  isInline: boolean;
+  /** A file's own bytes, which `$value` answers. */
+  bytes?: Buffer;
+};
+
 export type StandInMailMessage = {
   id: string;
   /** A folder's key: a well-known name such as `inbox`, or a custom folder's own key. */
@@ -31,6 +43,7 @@ export type StandInMailMessage = {
   internetMessageId?: string;
   flag?: { flagStatus: string };
   categories?: string[];
+  attachments?: StandInAttachment[];
 };
 
 export type StandInFolder = {
@@ -46,9 +59,15 @@ export type StandInRule = {
   displayName: string;
   sequence: number;
   isEnabled: boolean;
+  isReadOnly?: boolean;
   conditions: Record<string, unknown>;
   actions: Record<string, unknown>;
 };
+
+/** Graph's own fields, only the ones a request may select. */
+type GraphRecord = { id: string } & Record<string, unknown>;
+
+export type StandInCalendar = GraphRecord & { events: GraphRecord[] };
 
 /** One mailbox's data: the signed-in person's, or a shared one's. */
 export type StandInMailbox = {
@@ -57,6 +76,8 @@ export type StandInMailbox = {
   messages: StandInMailMessage[];
   rules: StandInRule[];
   mailboxSettings: Record<string, unknown>;
+  contacts: GraphRecord[];
+  calendars: StandInCalendar[];
 };
 
 export type RecordedGraphRequest = {
@@ -130,6 +151,13 @@ export type OutlookStandIn = {
   revokeAll(): void;
   close(): Promise<void>;
 };
+
+/** Bytes that are not text: a file read as UTF-8 on its way would not come back the same. */
+export const AGENDA_PDF = Buffer.concat([
+  Buffer.from("%PDF-1.7\n%"),
+  Buffer.from([0xe2, 0xe3, 0xcf, 0xd3, 0x00, 0xff, 0xfe]),
+  Buffer.from("\n%%EOF\n"),
+]);
 
 const DEFAULT_WORK_TENANT = "11111111-2222-3333-4444-555555555555";
 const DEFAULT_CLIENT_ID = "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee";
@@ -252,6 +280,33 @@ export async function startOutlookStandIn(
         content:
           "<div><p>Hi Alex,</p><script>alert('xss')</script><style>.h{display:none}</style><p>Agenda: Q4 timeline &amp; review.</p></div>",
       },
+      attachments: [
+        {
+          id: "AAMkAttachAgenda001=",
+          kind: "fileAttachment",
+          name: "Agenda.pdf",
+          contentType: "application/pdf",
+          size: AGENDA_PDF.length,
+          isInline: false,
+          bytes: AGENDA_PDF,
+        },
+        {
+          id: "AAMkAttachMail001=",
+          kind: "itemAttachment",
+          name: "Budget thread",
+          contentType: null,
+          size: 5120,
+          isInline: false,
+        },
+        {
+          id: "AAMkAttachLink001=",
+          kind: "referenceAttachment",
+          name: "Q4 plan.xlsx",
+          contentType: null,
+          size: 382,
+          isInline: false,
+        },
+      ],
     },
     {
       id: "AAMkDraftMsg001=",
@@ -273,6 +328,7 @@ export async function startOutlookStandIn(
       subject: "Re: Architecture review",
       from: { emailAddress: { name: "Alex", address: account } },
       toRecipients: [{ emailAddress: { name: "Jordan", address: "jordan@contoso.example" } }],
+      conversationId: "AAQkAGConversation002=",
       receivedDateTime: "2026-12-14T11:30:00Z",
       sentDateTime: "2026-12-14T11:30:00Z",
       isRead: true,
@@ -284,8 +340,91 @@ export async function startOutlookStandIn(
   ];
 
   const SHARED_ADDRESS = "team@contoso.example";
+  const makeCalendars = (address: string): StandInCalendar[] => [
+    {
+      id: "AAMkCalendarOwn=",
+      name: "Calendar",
+      isDefaultCalendar: true,
+      owner: { name: "Alex", address },
+      events: [
+        {
+          id: "e1",
+          subject: "Budget review",
+          start: { dateTime: "2026-12-21T09:00:00.0000000", timeZone: "UTC" },
+          end: { dateTime: "2026-12-21T10:00:00.0000000", timeZone: "UTC" },
+          location: { displayName: "Room 4" },
+          organizer: { emailAddress: { name: "Sam Lee", address: "sam@contoso.example" } },
+          attendees: [
+            {
+              type: "required",
+              status: { response: "accepted", time: "2026-12-16T10:00:00Z" },
+              emailAddress: { name: "Jordan Fox", address: "jordan@contoso.example" },
+            },
+          ],
+          responseStatus: { response: "tentativelyAccepted", time: "2026-12-16T10:05:00Z" },
+          onlineMeeting: { joinUrl: "https://teams.example/l/meetup-join/budget" },
+          webLink: "https://outlook.office365.com/owa/?itemid=e1&exvsurl=1&path=/calendar/item",
+          body: { contentType: "text", content: "Bring the Q4 numbers." },
+          bodyPreview: "Bring the Q4 numbers.",
+          sensitivity: "normal",
+          categories: ["Finance"],
+          hasAttachments: false,
+          isAllDay: false,
+          isCancelled: false,
+          showAs: "busy",
+        },
+      ],
+    },
+    {
+      id: "AAMkCalendarTravel=",
+      name: "Travel",
+      isDefaultCalendar: false,
+      owner: { name: "Alex", address },
+      events: [
+        {
+          id: "e2",
+          subject: "Train to Utrecht",
+          start: { dateTime: "2026-12-21T12:00:00.0000000", timeZone: "UTC" },
+          end: { dateTime: "2026-12-21T13:00:00.0000000", timeZone: "UTC" },
+          isAllDay: false,
+          isCancelled: false,
+          showAs: "oof",
+        },
+      ],
+    },
+  ];
+  const makeContacts = (): GraphRecord[] => [
+    {
+      id: "c1",
+      displayName: "Sam Lee",
+      givenName: "Sam",
+      surname: "Lee",
+      emailAddresses: [{ address: "sam@contoso.example" }],
+      companyName: "Contoso",
+      jobTitle: "Manager",
+      mobilePhone: "+31 6 0000 0001",
+      businessPhones: ["+31 20 000 0001"],
+      homePhones: [],
+      businessAddress: { street: "Stationsplein 1", city: "Utrecht", postalCode: "3511 ED" },
+      homeAddress: {},
+      birthday: "1985-04-12T11:59:00Z",
+      categories: [],
+      personalNotes: "Prefers a call before noon.",
+    },
+    {
+      id: "c2",
+      displayName: "Riley Chen",
+      emailAddresses: [{ address: "riley@fabrikam.example" }],
+      companyName: "Fabrikam",
+      jobTitle: "CFO",
+      mobilePhone: "",
+      businessPhones: [],
+    },
+  ];
   const makeMailbox = (address: string): StandInMailbox => ({
     address,
+    contacts: makeContacts(),
+    calendars: makeCalendars(address),
     folders: makeFolders(),
     messages: makeMessages(address),
     rules: [],
@@ -600,6 +739,17 @@ export async function startOutlookStandIn(
         return;
       }
 
+      if (method === "GET" && pathname === "/v1.0/me/outlook/masterCategories") {
+        if (lacks("mailboxsettings.readwrite")) return deny();
+        sendJson(res, 200, {
+          value: [
+            { id: "cat1", displayName: "Finance", color: "preset4" },
+            { id: "cat2", displayName: "Travel", color: "preset7" },
+          ],
+        });
+        return;
+      }
+
       const routeMatch = /^\/v1\.0\/(?:(me)|users\/([^/]+))\/(.+)$/.exec(pathname);
       if (routeMatch) {
         const isMe = routeMatch[1] === "me";
@@ -630,17 +780,51 @@ export async function startOutlookStandIn(
             .length,
           totalItemCount: box.messages.filter((msg) => msg.folder === folder.key).length,
         });
-        const messageJson = (msg: StandInMailMessage) => ({
+        const messageJson = ({ attachments: _apart, ...msg }: StandInMailMessage) => ({
           webLink: `https://outlook.office365.com/owa/?ItemID=${encodeURIComponent(msg.id)}&exvsurl=1&viewmodel=ReadMessageItem`,
           ...msg,
           parentFolderId: folderBy(msg.folder)?.id ?? "",
         });
         // Graph answers a read with the $select fields alone, and a write with the whole message.
-        const selected = (msg: StandInMailMessage) => {
+        const picked = (record: Record<string, unknown>) => {
           const fields = q.get("$select")?.split(",");
           return Object.fromEntries(
-            Object.entries(messageJson(msg)).filter(([key]) => !fields || fields.includes(key)),
+            Object.entries(record).filter(
+              ([key]) => !fields || fields.includes(key) || key.startsWith("@odata."),
+            ),
           );
+        };
+        const selected = (msg: StandInMailMessage) => picked(messageJson(msg));
+        const notFound = () =>
+          sendJson(res, 404, { error: { code: "ErrorItemNotFound", message: "Not found" } });
+        const search = (q.get("$search") ?? "").replace(/"/g, "").toLowerCase();
+        /** One page of a message list, by Graph's own rules for $search, $skip, $orderby and $filter. */
+        const page = (messages: StandInMailMessage[]) => {
+          const orderBy = q.get("$orderby");
+          const filter = q.get("$filter");
+          if (search && (orderBy || q.has("$skip")))
+            return sendJson(res, 400, { error: { code: "SearchWithOrderBy" } });
+          const sortedBy = orderBy?.split(" ")[0] as
+            | "receivedDateTime"
+            | "lastModifiedDateTime"
+            | undefined;
+          if (filter && sortedBy && !filter.startsWith(sortedBy))
+            return sendJson(res, 400, { error: { code: "InefficientFilter" } });
+          const conversation = filter && /conversationId eq '([^']*)'/.exec(filter)?.[1];
+          const skip = Number(q.get("$skip") ?? "0");
+          const top = Number(q.get("$top") ?? "10");
+          const by = sortedBy ?? "receivedDateTime";
+          const found = messages
+            .filter((msg) => !conversation || msg.conversationId === conversation)
+            .filter(
+              (msg) =>
+                !search || `${msg.subject} ${msg.bodyPreview}`.toLowerCase().includes(search),
+            )
+            .sort((a, b) => (b[by] ?? "").localeCompare(a[by] ?? ""));
+          return sendJson(res, 200, {
+            value: found.slice(skip, skip + top).map(selected),
+            ...(found.length > skip + top ? { "@odata.nextLink": `${pathname}?$skiptoken=1` } : {}),
+          });
         };
         const addresses = (value: unknown) =>
           (Array.isArray(value) ? value : []).map((entry) => ({
@@ -689,7 +873,7 @@ export async function startOutlookStandIn(
           return;
         }
         const folderMatch = /^mailFolders\/([^/]+)$/.exec(rest);
-        if (method === "GET" && folderMatch) {
+        if ((method === "GET" || method === "PATCH") && folderMatch) {
           const folder = folderBy(decodeURIComponent(folderMatch[1] as string));
           if (!folder) {
             sendJson(res, 404, {
@@ -697,6 +881,7 @@ export async function startOutlookStandIn(
             });
             return;
           }
+          if (method === "PATCH") folder.name = String(payload.displayName ?? folder.name);
           sendJson(res, 200, folderJson(folder));
           return;
         }
@@ -751,17 +936,11 @@ export async function startOutlookStandIn(
             });
             return;
           }
-          const top = Number(q.get("$top") ?? "10");
-          const skip = Number(q.get("$skip") ?? "0");
-          const search = (q.get("$search") ?? "").replace(/"/g, "").toLowerCase();
-          const found = box.messages
-            .filter((msg) => msg.folder === folder.key)
-            .filter(
-              (msg) =>
-                !search || `${msg.subject} ${msg.bodyPreview}`.toLowerCase().includes(search),
-            )
-            .slice(skip, skip + top);
-          sendJson(res, 200, { value: found.map(selected) });
+          page(box.messages.filter((msg) => msg.folder === folder.key));
+          return;
+        }
+        if (method === "GET" && rest === "messages") {
+          page(box.messages);
           return;
         }
 
@@ -772,21 +951,21 @@ export async function startOutlookStandIn(
             sendJson(res, 200, { value: box.rules });
             return;
           }
+          const actions = (payload.actions ?? {}) as Record<string, unknown>;
+          const unsafe = [
+            "forwardTo",
+            "forwardAsAttachmentTo",
+            "redirectTo",
+            "copyToFolder",
+            "delete",
+            "permanentDelete",
+          ];
+          if (unsafe.some((key) => Object.hasOwn(actions, key))) {
+            forbiddenGraphRequests.push(recorded);
+            sendJson(res, 400, { error: { code: "ErrorInvalidRuleAction" } });
+            return;
+          }
           if (method === "POST" && rest === "mailFolders/inbox/messageRules") {
-            const actions = (payload.actions ?? {}) as Record<string, unknown>;
-            const unsafe = [
-              "forwardTo",
-              "forwardAsAttachmentTo",
-              "redirectTo",
-              "copyToFolder",
-              "delete",
-              "permanentDelete",
-            ];
-            if (unsafe.some((key) => Object.hasOwn(actions, key))) {
-              forbiddenGraphRequests.push(recorded);
-              sendJson(res, 400, { error: { code: "ErrorInvalidRuleAction" } });
-              return;
-            }
             ruleSeq += 1;
             const rule: StandInRule = {
               id: `AQMkRule${ruleSeq}=`,
@@ -801,14 +980,25 @@ export async function startOutlookStandIn(
             return;
           }
           const ruleMatch = /^mailFolders\/inbox\/messageRules\/([^/]+)$/.exec(rest);
-          if (method === "DELETE" && ruleMatch) {
-            const at = box.rules.findIndex(
-              (rule) => rule.id === decodeURIComponent(ruleMatch[1] as string),
-            );
-            if (at < 0) {
-              sendJson(res, 404, { error: { code: "ErrorItemNotFound" } });
-              return;
-            }
+          const at = box.rules.findIndex(
+            (rule) => rule.id === decodeURIComponent(ruleMatch?.[1] ?? ""),
+          );
+          const rule = box.rules[at];
+          if (ruleMatch && !rule) {
+            notFound();
+            return;
+          }
+          if (method === "GET" && rule) {
+            sendJson(res, 200, rule);
+            return;
+          }
+          if (method === "PATCH" && rule) {
+            // Graph replaces conditions and actions whole when a request names them.
+            Object.assign(rule, payload);
+            sendJson(res, 200, rule);
+            return;
+          }
+          if (method === "DELETE" && rule) {
             box.rules.splice(at, 1);
             res.writeHead(204);
             res.end();
@@ -842,6 +1032,32 @@ export async function startOutlookStandIn(
           });
           box.messages.unshift(created);
           sendJson(res, 201, messageJson(created));
+          return;
+        }
+        const attachmentMatch = /^messages\/([^/]+)\/attachments(?:\/([^/]+)(\/\$value)?)?$/.exec(
+          rest,
+        );
+        if (method === "GET" && attachmentMatch) {
+          const [messageId, attachmentId] = [attachmentMatch[1], attachmentMatch[2]].map((part) =>
+            decodeURIComponent(part ?? ""),
+          );
+          const message = box.messages.find((msg) => msg.id === messageId);
+          const attachments = message?.attachments ?? [];
+          const json = ({ kind, bytes: _apart, ...facts }: StandInAttachment) =>
+            picked({ "@odata.type": `#microsoft.graph.${kind}`, ...facts });
+          if (message && !attachmentId) {
+            sendJson(res, 200, { value: attachments.map(json) });
+            return;
+          }
+          const one = attachments.find((attachment) => attachment.id === attachmentId);
+          if (!one) {
+            notFound();
+          } else if (attachmentMatch[3]) {
+            res.writeHead(200, { "content-type": "application/octet-stream" });
+            res.end(one.bytes ?? Buffer.alloc(0));
+          } else {
+            sendJson(res, 200, json(one));
+          }
           return;
         }
         const messageMatch =
@@ -939,61 +1155,59 @@ export async function startOutlookStandIn(
         }
 
         // Contacts, calendar, mailbox settings
-        if (method === "GET" && rest === "contacts") {
+        const contactMatch = /^contacts(?:\/([^/]+))?$/.exec(rest);
+        if (method === "GET" && contactMatch) {
           if (lacks(viaShared ? "contacts.read.shared" : "contacts.read")) return deny();
+          if (contactMatch[1]) {
+            const id = decodeURIComponent(contactMatch[1]);
+            const contact = box.contacts.find((entry) => entry.id === id);
+            if (contact) sendJson(res, 200, picked(contact));
+            else notFound();
+            return;
+          }
           const start = firstQuoted(q.get("$filter")).toLowerCase();
-          const contacts = [
-            {
-              id: "c1",
-              displayName: "Sam Lee",
-              emailAddresses: [{ address: "sam@contoso.example" }],
-              companyName: "Contoso",
-              jobTitle: "Manager",
-              mobilePhone: "+31 6 0000 0001",
-              businessPhones: [],
-            },
-            {
-              id: "c2",
-              displayName: "Riley Chen",
-              emailAddresses: [{ address: "riley@fabrikam.example" }],
-              companyName: "Fabrikam",
-              jobTitle: "CFO",
-              mobilePhone: "",
-              businessPhones: [],
-            },
-          ];
           sendJson(res, 200, {
-            value: contacts.filter((entry) => entry.displayName.toLowerCase().startsWith(start)),
+            value: box.contacts
+              .filter((entry) => String(entry.displayName).toLowerCase().startsWith(start))
+              .map(picked),
           });
           return;
         }
-        if (method === "GET" && rest === "calendarView") {
+        const viewMatch = /^(?:calendars\/([^/]+)\/)?calendarView$/.exec(rest);
+        const eventMatch = /^events\/([^/]+)$/.exec(rest);
+        if (method === "GET" && (rest === "calendars" || viewMatch || eventMatch)) {
           if (lacks(viaShared ? "calendars.read.shared" : "calendars.read")) return deny();
+          if (rest === "calendars") {
+            sendJson(res, 200, {
+              value: box.calendars.map(({ events: _apart, ...calendar }) => picked(calendar)),
+            });
+            return;
+          }
+          if (eventMatch) {
+            const id = decodeURIComponent(eventMatch[1] as string);
+            const event = box.calendars.flatMap((entry) => entry.events).find((e) => e.id === id);
+            if (event) sendJson(res, 200, picked(event));
+            else notFound();
+            return;
+          }
+          const named = viewMatch?.[1] ? decodeURIComponent(viewMatch[1]) : undefined;
+          const calendar = box.calendars.find((entry) =>
+            named ? entry.id === named : entry.isDefaultCalendar,
+          );
           const from = q.get("startDateTime");
           const to = q.get("endDateTime");
-          if (!from || !to) {
+          if (!calendar || !from || !to) {
             sendJson(res, 400, { error: { code: "ErrorInvalidRequest" } });
             return;
           }
-          const events = [
-            {
-              id: "e1",
-              subject: "Budget review",
-              start: { dateTime: "2026-12-21T09:00:00.0000000", timeZone: "UTC" },
-              end: { dateTime: "2026-12-21T10:00:00.0000000", timeZone: "UTC" },
-              location: { displayName: "Room 4" },
-              organizer: { emailAddress: { name: "Sam Lee", address: "sam@contoso.example" } },
-              isAllDay: false,
-              isCancelled: false,
-              showAs: "busy",
-            },
-          ];
+          const at = (value: unknown) => String((value as { dateTime?: string }).dateTime);
           sendJson(res, 200, {
-            value: events.filter(
-              (event) =>
-                event.start.dateTime < to.replace("Z", "") &&
-                event.end.dateTime > from.replace("Z", ""),
-            ),
+            value: calendar.events
+              .filter(
+                (event) =>
+                  at(event.start) < to.replace("Z", "") && at(event.end) > from.replace("Z", ""),
+              )
+              .map(picked),
           });
           return;
         }

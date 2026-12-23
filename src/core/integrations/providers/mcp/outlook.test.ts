@@ -7,7 +7,7 @@ import {
   OUTLOOK_CONSUMERS_TENANT,
   outlookCreateDraftInputSchema,
   outlookListMailInputSchema,
-  outlookReadMailInputSchema,
+  outlookMessageInputSchema,
   outlookRunsFor,
   outlookScopesFor,
   parseOutlookRuns,
@@ -122,7 +122,7 @@ describe("Outlook shared configuration and strict schemas", () => {
       outlookListMailInputSchema.safeParse({ folder: "inbox", mailbox: "../users/other" }).success,
     ).toBe(false);
 
-    expect(outlookReadMailInputSchema.safeParse({ message_id: "AAMkInboxMsg001=" }).success).toBe(
+    expect(outlookMessageInputSchema.safeParse({ message_id: "AAMkInboxMsg001=" }).success).toBe(
       true,
     );
     for (const bad of [
@@ -134,7 +134,7 @@ describe("Outlook shared configuration and strict schemas", () => {
       "users/other@contoso.com/messages/1",
       "",
     ]) {
-      expect(outlookReadMailInputSchema.safeParse({ message_id: bad }).success, bad).toBe(false);
+      expect(outlookMessageInputSchema.safeParse({ message_id: bad }).success, bad).toBe(false);
     }
 
     expect(
@@ -598,7 +598,7 @@ describe("OutlookBridge reads a row's ticked areas from its runs line", () => {
     const results = [
       await call("list_events", range),
       await call("search_people", { query: "sam" }),
-      await call("read_mailbox_settings", {}),
+      await call("read_auto_reply", {}),
       await call("list_mail", { mailbox: "team@contoso.example" }),
     ];
     expect(results.map((result) => result.ok)).toEqual([false, false, false, false]);

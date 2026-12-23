@@ -1,13 +1,19 @@
 import { spawn } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { Client } from "@modelcontextprotocol/client";
-import { OUTLOOK_DATA_FENCE, outlookRunsFor } from "@shared/outlook";
+import {
+  OUTLOOK_DATA_FENCE,
+  OUTLOOK_TOOLS,
+  type OutlookArea,
+  outlookRunsFor,
+} from "@shared/outlook";
 import type { IntegrationAllowance, IntegrationAsk } from "@shared/writeAsk";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { integrationKeys } from "../../../../../tests/helpers/integrationKeys";
 import { bundleOutlookMcpProcess } from "../../../../../tests/helpers/outlookMcpBundle";
 import {
+  AGENDA_PDF,
   type OutlookStandIn,
   startOutlookStandIn,
 } from "../../../../../tests/helpers/outlookStandIn";
@@ -53,6 +59,7 @@ async function outlookWorld(
     secrets?: ReturnType<typeof integrationKeys>;
     clockStart?: number;
     alwaysInsideJob?: boolean;
+    areas?: OutlookArea[];
   } = {},
 ) {
   const root = options.root ?? scratchDir("mcp-outlook-");
@@ -96,6 +103,14 @@ async function outlookWorld(
     bindings: [binding],
     store: new IntegrationSettingsStore(root),
     now: () => clock,
+    files: {
+      refusal: () => undefined,
+      save: async (_taskId, name, bytes) => {
+        const path = join(root, name);
+        writeFileSync(path, bytes);
+        return { file: path, path };
+      },
+    },
     ...(options.alwaysInsideJob
       ? {
           jobs: {
@@ -134,7 +149,14 @@ async function outlookWorld(
   const connectWork = async (name = "Outlook") => {
     const added = await integrations.add(
       "mcp",
-      { name, runs: outlookRunsFor({ mailboxType: "work", tenantId: standIn.workTenantId }) },
+      {
+        name,
+        runs: outlookRunsFor({
+          mailboxType: "work",
+          tenantId: standIn.workTenantId,
+          areas: options.areas ?? [],
+        }),
+      },
       true,
       undefined,
       { clientId: standIn.clientId },
@@ -200,34 +222,22 @@ describe("Outlook local connector end-to-end lifecycle", () => {
     expect(row?.signIn).toBe(true);
     expect(row?.runsAt).toEqual({ kind: "program" });
     expect(row?.runsRevision).toMatch(/^[0-9a-f]{64}$/);
-    // Captain's ask: separate switches for each mail action (atomic actions).
-    expect(row?.actions.map((a) => [a.name, a.effect, a.rule])).toEqual([
-      ["list_mail", "reads", "ask"],
-      ["read_mail", "reads", "ask"],
-      ["list_folders", "reads", "ask"],
-      ["create_draft", "changes", "ask"],
-      ["reply_draft", "changes", "ask"],
-      ["forward_draft", "changes", "ask"],
-      ["update_draft", "changes", "ask"],
-      ["move_mail", "changes", "ask"],
-      ["archive_mail", "changes", "ask"],
-      ["mark_read", "changes", "ask"],
-      ["flag_mail", "changes", "ask"],
-      ["categorize_mail", "changes", "ask"],
-      ["create_folder", "changes", "ask"],
-      ["delete_mail", "changes", "never"],
-      ["read_profile", "reads", "ask"],
-      ["search_contacts", "reads", "ask"],
-      ["search_people", "reads", "ask"],
-      ["search_directory", "reads", "ask"],
-      ["list_events", "reads", "ask"],
-      ["find_free_time", "reads", "ask"],
-      ["read_mailbox_settings", "reads", "ask"],
-      ["set_auto_reply", "changes", "never"],
-      ["list_rules", "reads", "ask"],
-      ["create_rule", "changes", "never"],
-      ["delete_rule", "changes", "never"],
+    // Captain's ask: separate switches for each mail action (atomic actions). Reads and changes
+    // ask; deletes, discarding a draft, automatic replies and rule changes start off (INA-426).
+    expect(row?.actions.map((a) => a.name)).toEqual(OUTLOOK_TOOLS);
+    const ruled = (rule: string) =>
+      row?.actions.filter((a) => a.rule === rule).map((a) => a.name) ?? [];
+    expect(ruled("never")).toEqual([
+      "discard_draft",
+      "delete_mail",
+      "set_auto_reply",
+      "turn_off_auto_reply",
+      "create_rule",
+      "update_rule",
+      "delete_rule",
     ]);
+    expect(ruled("ask")).toHaveLength(38);
+    expect(ruled("allow")).toEqual([]);
 
     // Persisted files never store access or refresh tokens.
     const diskText =
@@ -412,6 +422,55 @@ describe("Outlook local connector end-to-end lifecycle", () => {
     }
   });
 
+  // INA-426: save_attachment works "as Drive's file download does": the file lands whole in the
+  // task's hand-over folder, and the crew reads where it is, never what it holds.
+  it("saves an attached file byte for byte through the connector's child, and answers only its facts", async () => {
+    const world = await outlookWorld();
+    await world.connectWork();
+    const message = { message_id: "AAMkInboxMsg001=" };
+    const input = { ...message, attachment_id: "AAMkAttachAgenda001=" };
+    const crew = world.integrations.forTask("task-1");
+    await crew.call("Outlook", "save_attachment", input, undefined, REASON);
+    const saved = await world.integrations.sendAsk("task-1", world.latestAsk().id, "once");
+    expect(saved.ok).toBe(true);
+    const path = join(world.root, "Agenda.pdf");
+    expect(readFileSync(path).equals(AGENDA_PDF)).toBe(true);
+    expect(saved.answer).toContain(path);
+    expect(saved.answer).toContain(`"size":${AGENDA_PDF.length}`);
+    expect(saved.answer).not.toContain(AGENDA_PDF.toString("base64"));
+
+    // The first mate has no hand-over folder, so nothing is read for it.
+    const before = world.standIn.graphRequests.length;
+    const forFirstMate = await world.integrations.call(
+      { kind: "firstmate" },
+      "Outlook",
+      "save_attachment",
+      input,
+      REASON,
+    );
+    expect(forFirstMate.refused).toBe("refused");
+    expect(forFirstMate.text).toContain("only a crewmate can call it");
+    expect(world.standIn.graphRequests.length).toBe(before);
+  });
+
+  it("answers a call made by an earlier name as the action it became", async () => {
+    const world = await outlookWorld({ areas: ["settings"] });
+    await world.connectWork();
+    const crew = world.integrations.forTask("task-1");
+    await crew.call("Outlook", "read_mailbox_settings", {}, undefined, REASON);
+    expect(world.latestAsk().action).toBe("read_auto_reply");
+    const settings = await world.integrations.sendAsk("task-1", world.latestAsk().id, "once");
+    expect(settings.answer).toContain('"status":"disabled"');
+    // The old answer held two more parts, so this one names the actions that read them.
+    expect(settings.answer).toContain("read_working_hours and read_language_and_time_zone");
+
+    await crew.call("Outlook", "list_mail", { search: "agenda" }, undefined, REASON);
+    expect(world.latestAsk().action).toBe("search_mail");
+    const found = await world.integrations.sendAsk("task-1", world.latestAsk().id, "once");
+    expect(found.answer).toContain("Q4 Project Sync");
+    expect(found.answer).not.toContain("Architecture review");
+  });
+
   it("rotates refresh tokens in Secrets, blocks locked Secrets and account switches, survives restart, recovers via Sign in again, and cleans up on disconnect", async () => {
     const world = await outlookWorld();
     const added = await world.connectWork();
@@ -553,7 +612,7 @@ describe("Outlook local connector end-to-end lifecycle", () => {
     expect(stdout).toBe("");
   });
 
-  it("enforces exact 25 tools and rejects forbidden tools and arguments inside the bound child before reaching the bridge", async () => {
+  it("serves only the shared table's tools and rejects forbidden tools and arguments inside the bound child before reaching the bridge", async () => {
     const bridgeCalls: { op: string; input: unknown }[] = [];
     const transport = new OutlookChildTransport(
       forkChildProcess(outlookChildBundle),
@@ -566,33 +625,7 @@ describe("Outlook local connector end-to-end lifecycle", () => {
     await client.connect(transport);
     try {
       const { tools } = await client.listTools();
-      expect(tools.map((t) => t.name)).toEqual([
-        "list_mail",
-        "read_mail",
-        "list_folders",
-        "create_draft",
-        "reply_draft",
-        "forward_draft",
-        "update_draft",
-        "move_mail",
-        "archive_mail",
-        "mark_read",
-        "flag_mail",
-        "categorize_mail",
-        "create_folder",
-        "delete_mail",
-        "read_profile",
-        "search_contacts",
-        "search_people",
-        "search_directory",
-        "list_events",
-        "find_free_time",
-        "read_mailbox_settings",
-        "set_auto_reply",
-        "list_rules",
-        "create_rule",
-        "delete_rule",
-      ]);
+      expect(tools.map((t) => t.name)).toEqual(OUTLOOK_TOOLS);
       expect(tools.find((t) => t.name === "list_mail")?.annotations?.readOnlyHint).toBe(true);
       expect(tools.find((t) => t.name === "read_mail")?.annotations?.readOnlyHint).toBe(true);
       expect(tools.find((t) => t.name === "create_draft")?.annotations?.readOnlyHint).toBe(false);

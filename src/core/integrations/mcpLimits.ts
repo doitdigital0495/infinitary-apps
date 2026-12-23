@@ -1,6 +1,7 @@
 import { type McpPolicy, NO_MCP_POLICY, serverAllowed, toolDenied } from "@shared/mcpPolicy";
 import type { IntegrationActionSpec, IntegrationCaller, IntegrationConnection } from "./binding";
 import { serverBlockedWords, toolDeniedWords } from "./heldWords";
+import { namesOf } from "./splitActions";
 
 /**
  * The administrator's MCP limits on one connection (docs/managed-policy.md,
@@ -21,12 +22,14 @@ export function mcpPolicyFor(
 /** Whether the policy denies this action's MCP tool on its server. */
 export function mcpToolDenied(
   policy: McpPolicy,
-  connection: Pick<IntegrationConnection, "mcpServer">,
+  connection: Pick<IntegrationConnection, "mcpServer" | "splits">,
   spec: Pick<IntegrationActionSpec, "mcpTool">,
 ): boolean {
   const server = connection.mcpServer;
   if (!server || spec.mcpTool === undefined) return false;
-  return toolDenied(policy.deniedMcpTools, server, spec.mcpTool);
+  return namesOf(connection, spec.mcpTool).some((tool) =>
+    toolDenied(policy.deniedMcpTools, server, tool),
+  );
 }
 
 /**
@@ -36,7 +39,7 @@ export function mcpToolDenied(
  */
 export function mcpRefusal(
   policy: McpPolicy,
-  connection: Pick<IntegrationConnection, "mcpServer">,
+  connection: Pick<IntegrationConnection, "mcpServer" | "splits">,
   name: string,
   spec?: Pick<IntegrationActionSpec, "mcpTool">,
 ): string | undefined {

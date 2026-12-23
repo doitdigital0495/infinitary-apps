@@ -168,10 +168,15 @@ Nothing saved is moved or rewritten: each start reads the old choices against th
   A place Always allow here kept and a task's allowance named the broad action, so they are asked once more, and a card still open on it is refused as changed.
 - **A choice made since wins.**
   The old name leaves the off list once the person turns one of its actions on, and the others stay off by their own names.
-- **No new action keeps the old name.**
-  A saved choice under that name could then mean either action, so the service refuses such a kind when it reads its connections (`checkSplits`).
+- **A new action that keeps the old name says so.**
+  A saved choice under that name could mean either action, so the service refuses such a kind when it reads its connections (`checkSplits`) unless the entry says `keeps`, as Outlook's `mark_read` does, which once marked unread too.
+  A saved choice under a kept name stands for everything the broad action did, until the person changes one of the row's choices: the list saved then holds one more entry, the name with `_alone` after it, which says the name means the narrower action only.
+  An older build ignores that entry, and a list it saves without it stands for everything again, so an Off never stops holding.
+  A yes for a kept name still holds where the entry's old description is the one it was given to, and covers only what the narrower action does.
+- **An administrator's denied tool reaches what it became.**
+  A `deniedMcpTools` pattern that names an old action denies every action it covered (`namesOf`, docs/managed-policy.md, "MCP servers").
 - **A panel keeps its reach.**
-  An old name in a panel's manifest stands for every action it covered and nothing more (`namedActions`).
+  An old name in a panel's manifest stands for every action it covered and nothing more (`namedActions`); a kept name stands for the narrower action, and a call made by it still reaches what its input once did.
 
 ## Inside a job you allowed
 
@@ -449,12 +454,23 @@ Locked Secrets stops calls and marks the row `unavailable` until Secrets is unlo
 
 Infinitary spawns the packaged `outlookMcpProcess` child through `HostCapabilities.outlookMcpProcess` (an Electron utility process in desktop builds and Node `fork` in tests) and connects `@modelcontextprotocol/client` over a private kernel IPC transport (`OutlookChildTransport`) that carries both MCP JSON-RPC and the private Graph bridge with no TCP listener, socket file or child credentials.
 If launched without a bound parent IPC channel, the child exits non-zero immediately without accepting tool calls.
-The child validates every call against the shared schemas and forwards it to the trusted host bridge, which holds the tokens and runs `executeOutlookGraph` against fixed Microsoft Graph v1.0 routes (`redirect: "error"`, `credentials: "omit"`) for the 25 actions: `list_mail`, `read_mail`, `list_folders`; `create_draft`, `reply_draft`, `forward_draft`, `update_draft`; `move_mail`, `archive_mail`, `mark_read`, `flag_mail`, `categorize_mail`, `create_folder`; `delete_mail`; `read_profile`, `search_contacts`, `search_people`, `search_directory`; `list_events`, `find_free_time`; `read_mailbox_settings`, `set_auto_reply`, `list_rules`, `create_rule`, `delete_rule`.
-Every mail, contact and calendar action takes an optional `mailbox` (the profile, people, directory, mailbox settings, automatic reply and rule actions take none, since Microsoft has no shared permission for them): a shared mailbox must be on the row's list (the row's `--mailboxes`), and it is the action's place, so a yes covers one mailbox.
-Sending routes are refused before any request (`assertNotASendingRoute`), `move_mail`, `create_rule` and `create_folder` resolve the folder to its id and walk its parents to the top of the mailbox (`msgfolderroot`), refusing Deleted Items and everything under it, every Recoverable Items folder (which sits beside the top, not under it) and a folder the walk cannot trace within Exchange Online's 300-level folder depth, `delete_mail` posts a move to Deleted Items and never a Graph `DELETE`, `update_draft` refuses a message that is not a draft, and a rule never forwards, redirects, copies or deletes (`assertRuleActionsSafe`).
-There is no permanent delete, no send and no attachment action; personal Outlook.com accounts get no shared mailboxes, no `find_free_time` and no `search_directory`.
+The child validates every call against the shared schemas and forwards it to the trusted host bridge, which holds the tokens and runs `executeOutlookGraph` against fixed Microsoft Graph v1.0 routes (`redirect: "error"`, `credentials: "omit"`) for the 45 actions, in six groups (`OUTLOOK_GROUPS`):
+
+- **Read mail**: `list_mail`, `search_mail`, `read_mail`, `read_thread`, `list_folders`, `list_drafts`, `list_attachments`, `save_attachment`, `list_categories`.
+- **Drafts**: `create_draft`, `reply_draft`, `reply_all_draft`, `forward_draft`, `update_draft`, `discard_draft`.
+- **Tidy mail**: `move_mail`, `archive_mail`, `mark_read`, `mark_unread`, `flag_mail`, `clear_flag`, `complete_flag`, `categorize_mail`, `clear_categories`, `create_folder`, `rename_folder`, `delete_mail`.
+- **People**: `read_profile`, `search_contacts`, `read_contact`, `search_people`, `search_directory`.
+- **Read calendar**: `list_calendars`, `list_events`, `read_event`, `find_free_time`.
+- **Settings and rules**: `read_auto_reply`, `read_working_hours`, `read_language_and_time_zone`, `list_rules`, `set_auto_reply`, `turn_off_auto_reply`, `create_rule`, `update_rule`, `delete_rule`.
+
+The row's actions come from that table and not from the tool list the row saved (`outlookActions`, `outlookActions.ts`), so a row connected before an action existed lists it too.
+An earlier build had 25 actions: 24 keep their names, and six of those (`list_mail`, `reply_draft`, `mark_read`, `flag_mail`, `categorize_mail`, `set_auto_reply`) do less, their other uses now actions of their own; `read_mailbox_settings` is an old name only, which reads the automatic reply (`OUTLOOK_SPLITS`; "Splitting an action").
+`save_attachment` reads one attached file of at most 25 MiB and puts it in the calling crewmate's hand-over folder as a delivering action does; a caller with no such folder is refused before anything is read, and an attached message or a link to a cloud file is refused in words.
+Every mail, contact and calendar action but `list_categories` takes an optional `mailbox` (the profile, people, directory, category list, mailbox settings, automatic reply and rule actions take none, since Microsoft has no shared permission for them): a shared mailbox must be on the row's list (the row's `--mailboxes`), and it is the action's place, so a yes covers one mailbox.
+Sending routes are refused before any request (`assertNotASendingRoute`), `move_mail`, `create_rule`, `update_rule`, `create_folder` and `rename_folder` resolve the folder to its id and walk its parents to the top of the mailbox (`msgfolderroot`), refusing Deleted Items and everything under it, every Recoverable Items folder (which sits beside the top, not under it) and a folder the walk cannot trace within Exchange Online's 300-level folder depth, `delete_mail` and `discard_draft` post a move to Deleted Items and never a Graph `DELETE`, `update_draft` and `discard_draft` refuse a message that is not a draft, and a rule never forwards, redirects, copies or deletes (`assertRuleActionsSafe`).
+There is no permanent delete, no send and no way to attach a file; personal Outlook.com accounts get no shared mailboxes, no `find_free_time` and no `search_directory`.
 Returned mail, contacts and events reach agents fenced as untrusted outside data (`outlook-data`), and every in-memory access token is redacted from answers and errors.
-Reading actions and organizing actions start at **Asks you**; `delete_mail`, `set_auto_reply`, `create_rule` and `delete_rule` start off (`startsOff`), and the draft actions and the four that start off declare `noLasting: true` so approval cards offer only **Only this time**, `insideJob` screening never auto-passes them, and uncertain writes raise `IntegrationOutcomeUnknown` without automatic retry.
+Reading actions and organizing actions start at **Asks you**; `discard_draft`, `delete_mail`, `set_auto_reply`, `turn_off_auto_reply`, `create_rule`, `update_rule` and `delete_rule` start off (`startsOff`), and the draft actions and those that start off declare `noLasting: true` so approval cards offer only **Only this time**, `insideJob` screening never auto-passes them, and uncertain writes raise `IntegrationOutcomeUnknown` without automatic retry.
 Removing an Outlook row stops the child process, deletes its hidden Secrets entry and saved sign-in record, and shows Microsoft's consent revocation link in Settings (`https://myaccount.microsoft.com` for work/school or `https://account.live.com/consent/Manage` for personal).
 The first mate's `integration-add` with kind `mcp` and `infinitary-outlook-mcp` puts up a card whose click opens Outlook's setup (`settingsItem` `outlook?name=…`), never starting a sign-in directly.
 Unpackaged test runs may set `INFINITARY_OUTLOOK_AUTH_URL` and `INFINITARY_OUTLOOK_GRAPH_URL` to reach a local stand-in server; packaged builds ignore both.
