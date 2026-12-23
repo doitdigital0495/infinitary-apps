@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "one-resource-reading-loop",
+      "reason": "The shared computer resource reading keeps one two-second loop when a task change or another ask arrives during a round, where each such ask used to leave one more loop running; the readings shown and how often they are taken stay the same, and only the repeated work and repeated sends stop."
+    }
+  ]
+}

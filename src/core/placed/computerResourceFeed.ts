@@ -171,14 +171,20 @@ export class ComputerResourceFeed {
   private tick(): void {
     this.timer = undefined;
     if (!this.demanded()) return;
-    // Re-publish ages even when a silent peer's request is still held single-flight.
-    this.publish();
-    this.refresh();
+    // Set before the push and the reading: either can change a task or ask for
+    // a reading in the same call, and an ask that finds no timer starts another
+    // loop, which runs beside this one for as long as anyone asks (INA-493).
     this.timer = setTimeout(
       () => this.step("resource-feed", () => this.tick(), { tally: true }),
       RESOURCE_REFRESH_MS,
     );
     this.timer.unref();
+    // Re-publish ages even when a silent peer's request is still held single-flight.
+    this.publish();
+    this.refresh();
+    // Counted again from here: a tick less than a cadence after `refresh` noted
+    // its start would find no computer due and skip a whole round.
+    this.timer?.refresh();
   }
 
   private step(name: string, run: () => void, options: { tally: true }): void {

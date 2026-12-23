@@ -47,6 +47,71 @@ describe("resource demand while crew work exists", () => {
   });
 });
 
+// INA-493: "one loop on its two-second cadence however many screens, panels or
+// task changes ask for it". In the app the home's round keeps an ended heavy
+// run on its task, a task change inside the round itself.
+describe("asks that arrive while a round is underway", () => {
+  it.each(["push", "reading"] as const)(
+    "keeps one loop when they come during its %s",
+    async (during) => {
+      vi.useFakeTimers();
+      let asks = 0;
+      let rounds = 0;
+      let worked = () => {};
+      let computersChanged = () => {};
+      const askAgain = () => {
+        if (asks === 0) return;
+        asks--;
+        feed.read();
+        worked();
+        computersChanged();
+      };
+      const feed: ComputerResourceFeed = new ComputerResourceFeed({
+        resources: {
+          read: () => ({ status: "unknown", reason: "missing" }),
+          refresh: async () => ({ status: "unknown", reason: "missing" }),
+          sampledAt: () => undefined,
+        },
+        computers: () => [{ computerId: null, label: "This computer" }],
+        onComputers: (listener) => {
+          computersChanged = listener;
+          return () => {};
+        },
+        onWork: (listener) => {
+          worked = listener;
+          return () => {};
+        },
+        onContact: () => () => {},
+        working: () => true,
+        refreshLoad: async () => {
+          if (during === "reading") askAgain();
+        },
+        emit: () => {
+          if (during === "push") askAgain();
+        },
+        now: () => Date.now(),
+        step: (_name, run) => {
+          rounds++;
+          return run();
+        },
+      });
+      try {
+        await vi.advanceTimersByTimeAsync(0);
+        asks = 5;
+        await vi.advanceTimersByTimeAsync(RESOURCE_REFRESH_MS * 5);
+        expect(asks).toBe(0);
+        rounds = 0;
+        await vi.advanceTimersByTimeAsync(RESOURCE_REFRESH_MS * 10);
+        // One tick and one completed reading of the one computer, every two seconds.
+        expect(rounds).toBe(20);
+      } finally {
+        feed.dispose();
+        vi.useRealTimers();
+      }
+    },
+  );
+});
+
 // INF-2420, approved on its card: a task change re-sent every computer's
 // reading to every window. It re-sends only when crew work starts or a
 // declared run moved, so a wait in the line still shows at once.
