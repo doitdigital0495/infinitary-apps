@@ -146,9 +146,7 @@ const BOTH_NAMED =
 // Every other tool's points at create_task's, so the rule is said once: any
 // action may name the run, click or report whose authority it acts on.
 // i18n-exempt: a tool description served to the first mate
-const ORIGIN_AS_CREATE_TASK = Type.Optional(
-  Type.String({ description: "As create_task's." }),
-);
+const ORIGIN_AS_CREATE_TASK = Type.Optional(Type.String({ description: "As create_task's." }));
 
 // Distribute over the tool union so each name keeps its own argument schema.
 type AttributedTool<Tool> =

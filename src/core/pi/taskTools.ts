@@ -251,9 +251,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
         ...CONSTRAINTS_PARAM,
         description: "As spawn_crewmate's.",
       }),
-      delivery_note: Type.Optional(
-        Type.String({ description: "As spawn_crewmate's." }),
-      ),
+      delivery_note: Type.Optional(Type.String({ description: "As spawn_crewmate's." })),
       repo_id: Type.Optional(
         Type.String({
           description: "Registered repo id from context; omitted child inherits parent's",
@@ -479,13 +477,10 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       ),
       needs_merge: Type.Optional(
         Type.Array(Type.String(), {
-          description:
-            "As create_task's, before start; replaces the list, empty clears.",
+          description: "As create_task's, before start; replaces the list, empty clears.",
         }),
       ),
-      side_effect: Type.Optional(
-        Type.Boolean({ description: "As create_task's, before start." }),
-      ),
+      side_effect: Type.Optional(Type.Boolean({ description: "As create_task's, before start." })),
       moment: Type.Optional(
         stringEnum(["tag", "merge"], {
           description: "As create_task's, before start.",
