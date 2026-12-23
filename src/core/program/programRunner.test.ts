@@ -597,7 +597,7 @@ describe("the program runner", () => {
     expect(h.tasks.starts.programStarted(h.program.id)).toBe(true);
   });
 
-  // Intent: the captain's ask that the system no longer kills the app for
+  // Intent: the diagnosis of the system ending the app for
   // lack of memory. A script's asks each started a model client, all at once.
   describe("a script that asks many questions at once", () => {
     const TEN = `return await Promise.all(Array.from({ length: 10 }, (_, n) => ask("Question " + n, null)));`;

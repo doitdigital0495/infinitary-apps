@@ -394,7 +394,7 @@ describe("the Claude classifier's hold on the login's store", () => {
   });
 });
 
-// Intent: the captain's ask that the system no longer kills the app for lack
+// Intent: the diagnosis of the system ending the app for lack
 // of memory. A burst of questions started one client each, all at once.
 describe("how many one-shot clients one computer runs", () => {
   /**

@@ -494,7 +494,7 @@ describe("Automation on an integration's event", () => {
   });
 });
 
-// Intent: the captain's ask that the system no longer kills the app for lack
+// Intent: the diagnosis of the system ending the app for lack
 // of memory. A look that found hundreds of events asked about all of them at
 // once, and one cut short asked about all of them again after the restart.
 describe("the event screen on a look with many events", () => {
