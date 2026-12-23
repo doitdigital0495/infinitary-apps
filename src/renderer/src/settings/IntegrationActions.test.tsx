@@ -23,7 +23,7 @@ const MAIL: IntegrationView = {
     { name: "archive_mail", label: "Archive", effect: "changes", enabled: true, rule: "ask" },
     { name: "send_message", label: "Send", effect: "sends", enabled: true, rule: "ask" },
   ],
-  events: [{ name: "message_arrived", label: "A message arrives" }],
+  events: [{ name: "message_arrived", label: "A message arrives", every: 5 }],
 };
 
 /** Each row's tag and its switch's name, as Settings draws them in one language. */
