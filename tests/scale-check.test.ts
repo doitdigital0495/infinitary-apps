@@ -73,9 +73,12 @@ const RECENTLY_CLOSED = 40;
 const PLACED_CLOSED = 40;
 const WORK_COMPUTER = "work-computer";
 /**
- * One closed task in this many was a part of work still running: a pass over
- * running tasks reads their live parts and must not read these (INA-462).
+ * Running work split into parts, and how often a closed task was one: a pass
+ * over running tasks reads their live parts and must not read these
+ * (INA-462). They hold no open message, whose thread is its task's parts,
+ * closed ones too (`AskThreads.readAhead`).
  */
+const RUNNING_PARENTS = 3;
 const CLOSED_PART_EVERY = 50;
 /** An outside reader of one project, the round its automation run started. */
 const READER = { id: "reader", repoId: "reader-project" };
@@ -267,7 +270,7 @@ async function buildRecord() {
   );
 
   let closedSeeded = 0;
-  let runningSeeded = 0;
+  let parentsSeeded = 0;
   /**
    * Closed work from before the board's week: tasks, their events, cards,
    * threads and answered messages. The app's writers prepare about 135
@@ -294,8 +297,8 @@ async function buildRecord() {
             title: `Closed work ${index}`,
             status: "idle",
             outcome: `Finished closed work ${index}.`,
-            ...(runningSeeded > 0 && index % CLOSED_PART_EVERY === 0
-              ? { parentId: `running-${(index / CLOSED_PART_EVERY) % runningSeeded}` }
+            ...(parentsSeeded > 0 && index % CLOSED_PART_EVERY === 0
+              ? { parentId: `parent-${(index / CLOSED_PART_EVERY) % parentsSeeded}` }
               : {}),
           });
           const askId = `closed-ask-${index}`;
@@ -382,7 +385,6 @@ async function buildRecord() {
   for (let chain = 0; chain < RUNNING; chain += 1) {
     const id = `running-${chain}`;
     seedTask(tasks, { id, title: `Running work ${chain}`, status: "idle" });
-    runningSeeded += 1;
     const members =
       Math.floor(OPEN_MESSAGES / OPEN_CHAINS) + (chain < OPEN_MESSAGES % OPEN_CHAINS ? 1 : 0);
     for (let member = 0; member < members; member += 1) {
@@ -395,8 +397,19 @@ async function buildRecord() {
     }
     cardStore.upsert(card(`card-${id}`, id, `Running work ${chain} has a question`));
   }
-  // Each running task has a closed part before the first count.
-  await addClosedHistory(RUNNING * CLOSED_PART_EVERY);
+  for (let index = 0; index < RUNNING_PARENTS; index += 1) {
+    const id = `parent-${index}`;
+    seedTask(tasks, { id, title: `Running work in parts ${index}`, status: "idle" });
+    seedTask(tasks, {
+      id: `${id}-part`,
+      title: `Running part ${index}`,
+      status: "idle",
+      parentId: id,
+    });
+    parentsSeeded += 1;
+  }
+  // Each has a closed part before the first count, so growth alone moves it.
+  await addClosedHistory(RUNNING_PARENTS * CLOSED_PART_EVERY);
   vi.setSystemTime(NOW);
 
   const events: unknown[] = [];
