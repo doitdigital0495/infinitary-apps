@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "81e781a2166fb061"
+    "b2648c99873a2b68"
   "#where-integrations-live":
     "fc6ae2648e8add27"
   "#github-gitlab-github-enterprise-and-bitbucket":
@@ -52,8 +52,8 @@ description: 連結 GitHub、GitLab、Bitbucket、Google 和 MCP 伺服器，讓
 每一個都以你的身分登入。
 你的大副、船員、自動化和面板都用同樣的方式使用它，透過同一個登入、遵守同樣的規則。
 
-<img class="picture-dark" src="/pictures/integrations-dark.webp" alt="設定的整合區：「專案所在處」裡有這台電腦的一組，包含一個 GitHub 登入、它的「提交身分」一列，以及加入 GitHub Enterprise、GitLab 或 Bitbucket 的按鈕；接著是另一台電腦的一組，帶有它自己的 GitHub 登入；然後是「連線」，其中有一個在這台電腦上執行的 Notes 伺服器，以及加入 Google、MCP 伺服器、Notion、Linear、Atlassian 或 Slack 的按鈕。" width="1100" height="665" />
-<img class="picture-light" src="/pictures/integrations-light.webp" alt="設定的整合區：「專案所在處」裡有這台電腦的一組，包含一個 GitHub 登入、它的「提交身分」一列，以及加入 GitHub Enterprise、GitLab 或 Bitbucket 的按鈕；接著是另一台電腦的一組，帶有它自己的 GitHub 登入；然後是「連線」，其中有一個在這台電腦上執行的 Notes 伺服器，以及加入 Google、MCP 伺服器、Notion、Linear、Atlassian 或 Slack 的按鈕。" width="1100" height="665" />
+<img class="picture-dark" src="/pictures/integrations-dark.webp" alt="設定的整合區：「專案所在處」裡有這台電腦的一組，包含一個 GitHub 登入、它的「提交身分」一列，以及加入 GitHub Enterprise、GitLab 或 Bitbucket 的按鈕；接著是另一台電腦的一組，帶有它自己的 GitHub 登入；然後是「連線」，其中有一個在這台電腦上執行的 Notes 伺服器，以及加入 Google、MCP 伺服器、Notion、Linear、Atlassian 或 Slack 的按鈕。" width="1100" height="693" />
+<img class="picture-light" src="/pictures/integrations-light.webp" alt="設定的整合區：「專案所在處」裡有這台電腦的一組，包含一個 GitHub 登入、它的「提交身分」一列，以及加入 GitHub Enterprise、GitLab 或 Bitbucket 的按鈕；接著是另一台電腦的一組，帶有它自己的 GitHub 登入；然後是「連線」，其中有一個在這台電腦上執行的 Notes 伺服器，以及加入 Google、MCP 伺服器、Notion、Linear、Atlassian 或 Slack 的按鈕。" width="1100" height="693" />
 
 ## 整合在哪裡 {#where-integrations-live}
 

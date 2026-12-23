@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "81e781a2166fb061"
+    "b2648c99873a2b68"
   "#where-integrations-live":
     "fc6ae2648e8add27"
   "#github-gitlab-github-enterprise-and-bitbucket":
@@ -52,8 +52,8 @@ description: GitHub、GitLab、Bitbucket、Google、MCP サーバーを接続し
 どの連携も、あなたとしてサインインしています。
 一等航海士、乗組員、自動化、パネルは、同じサインインと同じルールを通じて、どれも同じ方法でそこにアクセスします。
 
-<img class="picture-dark" src="/pictures/integrations-dark.webp" alt="設定の「連携」セクション：「プロジェクトの保管先」に、このコンピューターのグループがあり、GitHub サインイン、その「コミットの作成者」の行、GitHub Enterprise、GitLab、Bitbucket を追加するボタンがあります。続いて、独自の GitHub サインインを持つ別のコンピューターのグループがあります。その下の「接続」には、このコンピューターで動く Notes サーバーと、Google、MCP サーバー、Notion、Linear、Atlassian、Slack を追加するボタンがあります。" width="1100" height="665" />
-<img class="picture-light" src="/pictures/integrations-light.webp" alt="設定の「連携」セクション：「プロジェクトの保管先」に、このコンピューターのグループがあり、GitHub サインイン、その「コミットの作成者」の行、GitHub Enterprise、GitLab、Bitbucket を追加するボタンがあります。続いて、独自の GitHub サインインを持つ別のコンピューターのグループがあります。その下の「接続」には、このコンピューターで動く Notes サーバーと、Google、MCP サーバー、Notion、Linear、Atlassian、Slack を追加するボタンがあります。" width="1100" height="665" />
+<img class="picture-dark" src="/pictures/integrations-dark.webp" alt="設定の「連携」セクション：「プロジェクトの保管先」に、このコンピューターのグループがあり、GitHub サインイン、その「コミットの作成者」の行、GitHub Enterprise、GitLab、Bitbucket を追加するボタンがあります。続いて、独自の GitHub サインインを持つ別のコンピューターのグループがあります。その下の「接続」には、このコンピューターで動く Notes サーバーと、Google、MCP サーバー、Notion、Linear、Atlassian、Slack を追加するボタンがあります。" width="1100" height="693" />
+<img class="picture-light" src="/pictures/integrations-light.webp" alt="設定の「連携」セクション：「プロジェクトの保管先」に、このコンピューターのグループがあり、GitHub サインイン、その「コミットの作成者」の行、GitHub Enterprise、GitLab、Bitbucket を追加するボタンがあります。続いて、独自の GitHub サインインを持つ別のコンピューターのグループがあります。その下の「接続」には、このコンピューターで動く Notes サーバーと、Google、MCP サーバー、Notion、Linear、Atlassian、Slack を追加するボタンがあります。" width="1100" height="693" />
 
 ## 連携の場所 {#where-integrations-live}
 

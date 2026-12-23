@@ -383,7 +383,8 @@ test("GitHub sign-in keeps distinct integration names and the crew reaches both"
       }, title);
     await expect.poll(outcome, { timeout: 60_000 }).toContain(GITHUB_NAMES_REPORT);
     const report = await outcome();
-    expect(report).toContain(STUB_LOGIN);
+    // The list the crew reads first names the account too, so the read's own answer is looked for.
+    expect(report).toMatch(new RegExp(`"login": "${STUB_LOGIN}"`));
     expect(report).toContain(GITHUB_SERVER_NAME);
     for (const note of SAMPLE_NOTES) expect(report).toContain(note);
     await test

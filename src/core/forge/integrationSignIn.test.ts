@@ -196,8 +196,9 @@ const PLACES = {
 const DIALECTS = Object.keys(PLACES) as (keyof typeof PLACES)[];
 
 /** One signed-in host whose project is none of the task's, and the integrations service over it. */
-async function connected(dialect: keyof typeof PLACES) {
-  const place: Place = PLACES[dialect];
+async function connected(dialect: keyof typeof PLACES, more: Place["answers"] = {}) {
+  const base: Place = PLACES[dialect];
+  const place: Place = { ...base, answers: { ...base.answers, ...more } };
   const seen: Seen[] = [];
   const server = createServer(async (req, res) => {
     let body = "";
@@ -356,6 +357,52 @@ describe("an action that is Off", () => {
     },
   );
 
+  // Each request would take a file out of the project under an action that adds files.
+  it.each([
+    [
+      "gitlab",
+      "commit_files",
+      "/repository/commits?actions[][action]=delete&actions[][file_path]=readings.csv",
+      { branch: "readings", commit_message: "Drop" },
+      "Give actions as a list in the JSON body",
+    ],
+    [
+      "gitlab",
+      "commit_files",
+      "/repository/commits?[actions][][action]=delete&[actions][][file_path]=readings.csv",
+      { branch: "readings", commit_message: "Drop" },
+      "Give actions as a list in the JSON body",
+    ],
+    [
+      "github",
+      "commit_file",
+      "/git/trees",
+      { tree: [{ path: "README.md", mode: "100644", type: "blob", content: "Meters" }] },
+      "Send base_tree in the body",
+    ],
+    [
+      "github",
+      "commit_file",
+      "/git/trees?base_tree=9fb037999f264ba9a7fc6274d15fa3ae2ab98312",
+      { tree: [{ path: "README.md", mode: "100644", type: "blob", content: "Meters" }] },
+      "Send base_tree in the body",
+    ],
+  ] as const)(
+    "as delete_file starts is not reached on %s by %s at %s",
+    async (dialect, action, rest, fields, why) => {
+      const { place, integrations, always, call, seen } = await connected(dialect);
+      const rows = integrations.view().integrations[0]?.actions ?? [];
+      expect(rows.find(({ name }) => name === "delete_file")?.enabled).toBe(false);
+      const writes = rows.filter(({ effect }) => effect !== "reads").map(({ name }) => name);
+      always(...writes.filter((name) => name !== "delete_file"));
+      const removal = { method: "POST", path: place.project + rest, body: JSON.stringify(fields) };
+      expect((await call(action, removal)).text).toContain(why);
+      for (const name of [...writes, "write"])
+        expect((await call(name, removal)).refused, name).toBeDefined();
+      expect(seen).toEqual([]);
+    },
+  );
+
   it("leaves a project's own write tool no way to delete the project", async () => {
     const { place, gateway, changes } = await connected("gitlab");
     const removal = {
@@ -365,6 +412,25 @@ describe("an action that is Off", () => {
     };
     const answer = await gateway.write("task-1", removal, { host: place.host });
     expect(answer).toContain("Deleting the project itself is not available");
+    expect(changes()).toEqual([]);
+  });
+});
+
+describe("an edit of a pull request that names its reviewers", () => {
+  it("sends nothing and says so when the pull request cannot be read first", async () => {
+    const { place, always, call, changes } = await connected("bitbucket-data-center", {
+      // Past the gateway's 256 KiB read limit, which it answers in plain words.
+      "/rest/api/latest/projects/FLD/repos/meterlab/pull-requests/3": {
+        id: 3,
+        description: "reading ".repeat(40_000),
+      },
+    });
+    always("edit_pull_request");
+    const answer = await call("edit_pull_request", {
+      path: `${place.project}/pull-requests/3`,
+      body: JSON.stringify({ version: 4, title: "Add", description: "", reviewers: [] }),
+    });
+    expect(answer.text).toContain("The pull request could not be read first, so nothing was sent.");
     expect(changes()).toEqual([]);
   });
 });

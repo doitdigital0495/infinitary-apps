@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "81e781a2166fb061"
+    "b2648c99873a2b68"
   "#where-integrations-live":
     "fc6ae2648e8add27"
   "#github-gitlab-github-enterprise-and-bitbucket":
@@ -52,8 +52,8 @@ description: Подключите GitHub, GitLab, Bitbucket, Google и серв�
 В каждой из них вход выполнен от вашего имени.
 Ваш старпом, экипаж, автоматизации и панели обращаются к ней одинаково — через тот же вход и по тем же правилам.
 
-<img class="picture-dark" src="/pictures/integrations-dark.webp" alt="Настройки, раздел «Интеграции»: список «Где размещены ваши проекты» с группой этого компьютера, в которой вход в GitHub, его строка «Автор коммитов» и кнопки для добавления GitHub Enterprise, GitLab или Bitbucket, затем группа другого компьютера с его собственным входом в GitHub, затем «Подключения» с сервером Notes, работающим на этом компьютере, и кнопками для добавления Google, сервера MCP, Notion, Linear, Atlassian или Slack." width="1100" height="665" />
-<img class="picture-light" src="/pictures/integrations-light.webp" alt="Настройки, раздел «Интеграции»: список «Где размещены ваши проекты» с группой этого компьютера, в которой вход в GitHub, его строка «Автор коммитов» и кнопки для добавления GitHub Enterprise, GitLab или Bitbucket, затем группа другого компьютера с его собственным входом в GitHub, затем «Подключения» с сервером Notes, работающим на этом компьютере, и кнопками для добавления Google, сервера MCP, Notion, Linear, Atlassian или Slack." width="1100" height="665" />
+<img class="picture-dark" src="/pictures/integrations-dark.webp" alt="Настройки, раздел «Интеграции»: список «Где размещены ваши проекты» с группой этого компьютера, в которой вход в GitHub, его строка «Автор коммитов» и кнопки для добавления GitHub Enterprise, GitLab или Bitbucket, затем группа другого компьютера с его собственным входом в GitHub, затем «Подключения» с сервером Notes, работающим на этом компьютере, и кнопками для добавления Google, сервера MCP, Notion, Linear, Atlassian или Slack." width="1100" height="693" />
+<img class="picture-light" src="/pictures/integrations-light.webp" alt="Настройки, раздел «Интеграции»: список «Где размещены ваши проекты» с группой этого компьютера, в которой вход в GitHub, его строка «Автор коммитов» и кнопки для добавления GitHub Enterprise, GitLab или Bitbucket, затем группа другого компьютера с его собственным входом в GitHub, затем «Подключения» с сервером Notes, работающим на этом компьютере, и кнопками для добавления Google, сервера MCP, Notion, Linear, Atlassian или Slack." width="1100" height="693" />
 
 ## Где находятся интеграции {#where-integrations-live}
 

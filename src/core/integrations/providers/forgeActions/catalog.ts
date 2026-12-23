@@ -97,7 +97,7 @@ const GITHUB: ForgeCatalog = [
       ],
       commit_file: [
         "C",
-        "Create or update one file as a commit. body: message, content in base64, branch, and sha of the file it replaces. Several files at once go through git/blobs, git/trees and git/commits, then update_branch. The default branch is refused.",
+        "Create or update one file as a commit. body: message, content in base64, branch, and sha of the file it replaces. Several files at once go through git/blobs, git/trees with base_tree, and git/commits, then update_branch. The default branch is refused.",
       ],
       delete_file: [
         "U",

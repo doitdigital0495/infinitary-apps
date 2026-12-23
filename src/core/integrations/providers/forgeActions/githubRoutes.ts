@@ -1,4 +1,4 @@
-import { byFields, type Fields, type ForgeRoutes, merges, mixed, settingsKeeping } from "./routes";
+import { byFields, type Decide, type ForgeRoutes, merges, mixed, settingsKeeping } from "./routes";
 
 const R = "/repos/{owner}/{repo}";
 const lower = (value: unknown) => (typeof value === "string" ? value.toLowerCase() : value);
@@ -9,8 +9,19 @@ const WHOLE_LABELS = {
     "Setting the whole label list adds and removes at once. Use add_issue_labels to add labels and remove_issue_label to remove one.",
 };
 
-/** A tree entry with a null `sha` takes that file out of the commit. */
-function treeAction(fields: Fields) {
+/**
+ * A tree entry with a null `sha` takes that file out of the commit, and a tree
+ * without `base_tree` takes out every file it does not list. GitHub reads both
+ * from the body only.
+ */
+const treeAction: Decide = (fields, { inQuery }) => {
+  const base = fields.get("base_tree");
+  if (typeof base !== "string" || base === "" || inQuery.has("base_tree"))
+    return {
+      // i18n-exempt: words served to the crew, which stay English
+      refused:
+        "Send base_tree in the body, the tree of the commit you build on: without it the commit loses every file the tree does not list. Nothing was sent.",
+    };
   const tree = fields.get("tree");
   const entries = Array.isArray(tree) ? tree : [];
   const removed = entries.filter(
@@ -24,7 +35,7 @@ function treeAction(fields: Fields) {
   return removed === entries.length
     ? { action: "delete_file" }
     : mixed(["commit_file", "delete_file"]);
-}
+};
 
 /** Every place GitHub keeps variables or secrets' names, `kind` being either word. */
 const kept = (kind: "variables" | "secrets") => [

@@ -29,7 +29,7 @@ const GITHUB: readonly Row[] = [
   ["create_branch", `POST ${R}/git/refs`, { ref: "refs/heads/dial", sha: "a1" }],
   ["update_branch", `PATCH ${R}/git/refs/heads/dial`, { sha: "b2", force: false }],
   ["commit_file", `PUT ${R}/contents/README.md`, { message: "Add", content: "aGk=" }],
-  ["commit_file", `POST ${R}/git/trees`, { tree: [{ path: "a", sha: "a1" }] }],
+  ["commit_file", `POST ${R}/git/trees`, { base_tree: "t", tree: [{ path: "a", sha: "a1" }] }],
   ["delete_file", `DELETE ${R}/contents/README.md`, { message: "Drop", sha: "a1" }],
   ["delete_file", `POST ${R}/git/trees`, { base_tree: "t", tree: [{ path: "a", sha: null }] }],
   ["delete_branch", `DELETE ${R}/git/refs/heads/feature/dial`],
@@ -119,6 +119,8 @@ const GITLAB: readonly Row[] = [
   ["get_branch", `GET ${P}/repository/branches/feature%2Fdial`],
   ["list_commits", `GET ${P}/repository/commits?ref_name=main`],
   ["get_commit", `GET ${P}/repository/commits/main`],
+  ["get_commit", `GET ${P}/repository/commits/feature%2Fdial`],
+  ["get_commit", `GET ${P}/repository/commits/feature%2Fdial/diff`],
   ["compare_commits", `GET ${P}/repository/compare?from=main&to=dial`],
   ["read_file", `GET ${P}/repository/files/src%2Fmeter.ts?ref=main`],
   ["list_files", `GET ${P}/repository/tree?recursive=true`],
@@ -132,6 +134,13 @@ const GITLAB: readonly Row[] = [
     { branch: "dial", actions: [{ action: "create", file_path: "a", content: "x" }] },
   ],
   ["commit_files", `PUT ${P}/repository/files/a`, { branch: "dial", content: "x" }],
+  // GitLab takes a branch's name where it takes a commit, its slash escaped.
+  [
+    "commit_files",
+    `POST ${P}/repository/commits/feature%2Fdial/cherry_pick`,
+    { branch: "readings" },
+  ],
+  ["commit_files", `POST ${P}/repository/commits/feature%2Fdial/revert`, { branch: "readings" }],
   ["delete_file", `DELETE ${P}/repository/files/a?branch=dial`],
   [
     "delete_file",
@@ -162,6 +171,7 @@ const GITLAB: readonly Row[] = [
   ["comment_on_issue", `POST ${P}/issues/12/notes`, { body: "Seen" }],
   ["delete_note", `DELETE ${P}/issues/12/notes/7`],
   ["list_merge_requests", `GET ${P}/merge_requests`],
+  ["list_merge_requests", `GET ${P}/repository/commits/feature%2Fdial/merge_requests`],
   ["get_merge_request", `GET ${P}/merge_requests/5`],
   ["list_merge_request_changes", `GET ${P}/merge_requests/5/diffs`],
   ["list_merge_request_discussions", `GET ${P}/merge_requests/5/discussions`],
@@ -192,6 +202,7 @@ const GITLAB: readonly Row[] = [
   ["get_me", "GET /user"],
   ["list_todos", "GET /todos"],
   ["list_groups", "GET /groups"],
+  ["list_groups", "GET /namespaces/octo%2Fmeters"],
   ["list_variable_names", `GET ${P}/variables`],
   ["list_variable_names", "GET /groups/octo/variables/HOST"],
   ["list_webhooks", `GET ${P}/hooks`],
@@ -498,6 +509,7 @@ describe("one request that would do two actions' work", () => {
       "commit_file",
       "POST /repos/octo/meterlab/git/trees",
       {
+        base_tree: "t",
         tree: [
           { path: "a", sha: "a1" },
           { path: "b", sha: null },
@@ -529,6 +541,16 @@ describe("one request that would do two actions' work", () => {
     );
   });
 
+  // Each spelling is one GitLab's own parser reads as the same field.
+  it.each(["state_event=close", "[state_event]=close", "state_event[=close"])(
+    "is seen where a GitLab query says %s",
+    (query) => {
+      expect(
+        through("gitlab", "edit_issue", callOf(`PUT /projects/7/issues/1?${query}`)),
+      ).toContain("is close_issue, not edit_issue");
+    },
+  );
+
   it("refuses a whole label list, a field given twice and a GitLab quick action", () => {
     expect(
       through(
@@ -558,6 +580,7 @@ describe("a merge or a default-branch move", () => {
     ["gitlab", "PUT /projects/7/merge_requests/5/merge"],
     ["gitlab", "PUT /projects/7/merge_requests/5/merge.json"],
     ["gitlab", 'PUT /projects/7 {"default_branch":"dial"}'],
+    ["gitlab", "PUT /projects/7?[default_branch]=dial"],
     ["bitbucket", "POST /repositories/octo/meterlab/pullrequests/5/merge"],
     ["bitbucket", 'PUT /repositories/octo/meterlab {"mainbranch":{"name":"dial"}}'],
     [

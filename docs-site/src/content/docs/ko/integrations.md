@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "81e781a2166fb061"
+    "b2648c99873a2b68"
   "#where-integrations-live":
     "fc6ae2648e8add27"
   "#github-gitlab-github-enterprise-and-bitbucket":
@@ -52,8 +52,8 @@ description: GitHub, GitLab, Bitbucket, Google, MCP 서버를 연결해 일등�
 각 연동은 선장님으로 로그인돼 있어요.
 일등항해사, 선원들, 자동화, 패널은 모두 같은 로그인과 같은 규칙으로 같은 방식으로 연동에 닿아요.
 
-<img class="picture-dark" src="/pictures/integrations-dark.webp" alt="설정의 연동 항목: 프로젝트가 있는 곳에 이 컴퓨터의 그룹이 있고, 그 안에 GitHub 로그인, 그 로그인의 커밋 작성자 줄, GitHub Enterprise, GitLab, Bitbucket을 추가하는 버튼이 있어요. 이어서 자체 GitHub 로그인이 있는 다른 컴퓨터의 그룹이 있어요. 그 아래 연결에는 이 컴퓨터에서 실행되는 Notes 서버와 Google, MCP 서버, Notion, Linear, Atlassian, Slack을 추가하는 버튼이 있어요." width="1100" height="665" />
-<img class="picture-light" src="/pictures/integrations-light.webp" alt="설정의 연동 항목: 프로젝트가 있는 곳에 이 컴퓨터의 그룹이 있고, 그 안에 GitHub 로그인, 그 로그인의 커밋 작성자 줄, GitHub Enterprise, GitLab, Bitbucket을 추가하는 버튼이 있어요. 이어서 자체 GitHub 로그인이 있는 다른 컴퓨터의 그룹이 있어요. 그 아래 연결에는 이 컴퓨터에서 실행되는 Notes 서버와 Google, MCP 서버, Notion, Linear, Atlassian, Slack을 추가하는 버튼이 있어요." width="1100" height="665" />
+<img class="picture-dark" src="/pictures/integrations-dark.webp" alt="설정의 연동 항목: 프로젝트가 있는 곳에 이 컴퓨터의 그룹이 있고, 그 안에 GitHub 로그인, 그 로그인의 커밋 작성자 줄, GitHub Enterprise, GitLab, Bitbucket을 추가하는 버튼이 있어요. 이어서 자체 GitHub 로그인이 있는 다른 컴퓨터의 그룹이 있어요. 그 아래 연결에는 이 컴퓨터에서 실행되는 Notes 서버와 Google, MCP 서버, Notion, Linear, Atlassian, Slack을 추가하는 버튼이 있어요." width="1100" height="693" />
+<img class="picture-light" src="/pictures/integrations-light.webp" alt="설정의 연동 항목: 프로젝트가 있는 곳에 이 컴퓨터의 그룹이 있고, 그 안에 GitHub 로그인, 그 로그인의 커밋 작성자 줄, GitHub Enterprise, GitLab, Bitbucket을 추가하는 버튼이 있어요. 이어서 자체 GitHub 로그인이 있는 다른 컴퓨터의 그룹이 있어요. 그 아래 연결에는 이 컴퓨터에서 실행되는 Notes 서버와 Google, MCP 서버, Notion, Linear, Atlassian, Slack을 추가하는 버튼이 있어요." width="1100" height="693" />
 
 ## 연동이 있는 곳 {#where-integrations-live}
 

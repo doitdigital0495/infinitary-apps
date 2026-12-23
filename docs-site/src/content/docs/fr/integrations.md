@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "81e781a2166fb061"
+    "b2648c99873a2b68"
   "#where-integrations-live":
     "fc6ae2648e8add27"
   "#github-gitlab-github-enterprise-and-bitbucket":
@@ -52,8 +52,8 @@ Une intégration est une connexion à quelque chose en dehors de vos projets, co
 Chacune est établie à votre nom.
 Votre second, votre équipage, vos automatisations et vos panneaux la joignent de la même façon, avec la même connexion et les mêmes règles.
 
-<img class="picture-dark" src="/pictures/integrations-dark.webp" alt="Réglages, section Intégrations : Là où vos projets sont hébergés, avec le groupe de cet ordinateur qui contient une connexion GitHub, sa ligne Commits au nom de et des boutons pour ajouter GitHub Enterprise, GitLab ou Bitbucket, puis le groupe d’un autre ordinateur avec sa propre connexion GitHub, puis Connexions avec un serveur Notes qui s’exécute sur cet ordinateur et des boutons pour ajouter Google, un serveur MCP, Notion, Linear, Atlassian ou Slack." width="1100" height="665" />
-<img class="picture-light" src="/pictures/integrations-light.webp" alt="Réglages, section Intégrations : Là où vos projets sont hébergés, avec le groupe de cet ordinateur qui contient une connexion GitHub, sa ligne Commits au nom de et des boutons pour ajouter GitHub Enterprise, GitLab ou Bitbucket, puis le groupe d’un autre ordinateur avec sa propre connexion GitHub, puis Connexions avec un serveur Notes qui s’exécute sur cet ordinateur et des boutons pour ajouter Google, un serveur MCP, Notion, Linear, Atlassian ou Slack." width="1100" height="665" />
+<img class="picture-dark" src="/pictures/integrations-dark.webp" alt="Réglages, section Intégrations : Là où vos projets sont hébergés, avec le groupe de cet ordinateur qui contient une connexion GitHub, sa ligne Commits au nom de et des boutons pour ajouter GitHub Enterprise, GitLab ou Bitbucket, puis le groupe d’un autre ordinateur avec sa propre connexion GitHub, puis Connexions avec un serveur Notes qui s’exécute sur cet ordinateur et des boutons pour ajouter Google, un serveur MCP, Notion, Linear, Atlassian ou Slack." width="1100" height="693" />
+<img class="picture-light" src="/pictures/integrations-light.webp" alt="Réglages, section Intégrations : Là où vos projets sont hébergés, avec le groupe de cet ordinateur qui contient une connexion GitHub, sa ligne Commits au nom de et des boutons pour ajouter GitHub Enterprise, GitLab ou Bitbucket, puis le groupe d’un autre ordinateur avec sa propre connexion GitHub, puis Connexions avec un serveur Notes qui s’exécute sur cet ordinateur et des boutons pour ajouter Google, un serveur MCP, Notion, Linear, Atlassian ou Slack." width="1100" height="693" />
 
 ## Où se trouvent les intégrations {#where-integrations-live}
 

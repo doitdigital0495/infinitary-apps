@@ -278,7 +278,9 @@ An action takes a `path` of its own, `method` where its paths take more than one
 - **One action per call.**
   `forgeSorter` (`routes.ts`) gives every method, path and body exactly one meaning: a named action, `other_read`, `other_change` or `other_delete`, or a refusal with its reason.
   Each action's own input check asks it, so a call of any action, `other_*` included, on a path another action owns is refused with that action's name before any rule or card, and an action that is Off is reached by no other name.
-  A path the server could read another way, such as one with a dot segment, a doubled slash or an encoded slash outside an id, is refused, and so is a body that holds two actions' work, such as closing an issue while relabeling it.
+  A path the server could read another way, such as one with a dot segment or a doubled slash, is refused, and so is a body that holds two actions' work, such as closing an issue while relabeling it.
+  Only GitLab takes an encoded slash, which it writes in a project's path, a branch's or tag's name and a file's path; every other host's path is refused with one.
+  A commit's removals must be seen to be judged, so GitLab's `actions` list goes in the body, never the query, and a GitHub tree needs its `base_tree`, without which it drops every file it leaves out.
 - **Removals start off** (`startsOff`), as does every path of `other_delete`.
   Undoing a setting is part of the action that sets it, such as taking a person off an issue or removing a ruleset.
 - **Merges and default-branch moves are refused** before any card, whatever action names them: they belong to the merge card.
@@ -913,7 +915,7 @@ The tab sits between Automation and Devices (`IntegrationsTab.tsx`; design skill
 Its boxes come in this order: Where your projects live, Connections, the Infinitary command, Private sites and Data, and each connection draws in exactly one of them (`integrationSplit.ts`).
 
 Where your projects live holds one group per computer (`ComputerGroup.tsx`): the first mate's computer first, then each computer that runs work in the Devices order, each headed by a hairline, the computer's name as a micro label and one line.
-The first mate's computer's group holds its code-host sign-ins - GitHub, GitHub Enterprise, GitLab and Bitbucket - each the full row below, "GitHub · octo" over "clones and pushes · 12 actions", and its line says the first mate and the crew on every computer reach those hosts through it.
+The first mate's computer's group holds its code-host sign-ins - GitHub, GitHub Enterprise, GitLab and Bitbucket - each the full row below, "GitHub · octo" over "clones and pushes · 75 actions", and its line says the first mate and the crew on every computer reach those hosts through it.
 Each other computer's group holds that computer's own sign-ins ("A computer's own sign-in" in `docs/forge.md`): "GitHub · octo" over "clones and pushes", with no actions, or "GitHub" over "not signed in to GitHub" with its Sign in and its code under the row; its line says a task that runs there uses only these, and a computer that has not reported yet shows its wait line and no chips.
 Under each signed-in code-host row, on its grid with no dot and no hairline, Commits as shows the name and email new task commits through that sign-in carry on that computer, or Git's settings there, and its Change opens the form under it (`CommitsAs.tsx`; `docs/forge.md`, "Commit identity on a connection").
 Each group's foot holds the chips for the hosts it can still add, "+ GitHub" while GitHub is not connected and "+ GitHub Enterprise", "+ GitLab" and "+ Bitbucket", with the code or key form opening under the foot; for GitHub a chip starts the device flow and shows the code in the tab.

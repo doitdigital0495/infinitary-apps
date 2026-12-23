@@ -282,7 +282,7 @@ The app's OAuth App lives on github.com alone and does not exist there, so such 
 - **A refused fetch** waits for that host's sign-in (`forgeAuthRequired`, below), keyed `forge-sign-in:<host>`.
   Automatic's project read (`git ls-remote` in `readPlacementFacts`) classifies the same refusal: that computer's project access reads unavailable with the host it needs (`projectSignIn`), and a task no computer took waits the same way when a computer refused only for that sign-in would take it (`signInHold`), this computer first, another computer behind its own `forge-sign-in:<host>@<device>`.
 - **Settings -> Integrations** (`IntegrationsTab.tsx`, with forms in `ForgeSection.tsx`, design skill `components/integrations/IntegrationRow`): "+ GitHub Enterprise" opens the key form; a known host's chip, its row's "Sign in again" and a card's sign-in open it filled in for that host.
-  The row reads "github.example.com" over "GitHub Enterprise · as mona · 2 actions".
+  The row reads "github.example.com" over "GitHub Enterprise · as mona · 75 actions".
 - **How GitLab fits**: a self-hosted GitLab is one more `ForgeServer` (kind `gitlab`, git user `oauth2`, its own `whoAmI`), one more binding for `gitlab`, and its kind in `forgeAuthRequired`'s list; the known hosts, the stamping, the key form, the store's `kind`/`gitUser`, the helper and the host-keyed waits are already its.
 - **On a computer that runs work**: the same key form signs that computer in to a GitHub Enterprise server with a key of its own ("A computer's own sign-in" below).
 - **Certificates**: the app's sign-in and API requests reach a host whose certificate comes from a company's own authority when this computer trusts that authority (`docs/architecture.md`, "Desktop platform facts").
@@ -325,7 +325,7 @@ It is a third way inside the one sign-in store, so everything above `ForgeSignIn
 - **Its health and card**: the health read asks GitHub CLI afresh, then the host.
   GitHub CLI holding no sign-in, or the host's 401, is `needs_reauth`; a program gone from its path is `unknown`; one that could not be asked is `unavailable`.
   Only the person signs GitHub CLI in again, so the row reads "Sign in to GitHub CLI again, then Check now." with a Check now button, and the host card names GitHub CLI and opens Integrations without starting a code (`forgeCliRefusedText`).
-- **Its row** reads "GitHub · octo" over "clones and pushes · through GitHub CLI · 2 actions"; "Sign out and remove" deletes the app's file only, and GitHub CLI stays signed in for the person's own use.
+- **Its row** reads "GitHub · octo" over "clones and pushes · through GitHub CLI · 75 actions"; "Sign out and remove" deletes the app's file only, and GitHub CLI stays signed in for the person's own use.
 - **The owner's earlier verdict**, "ignore any GitHub sign-in already on the Mac", stays the default: GitHub CLI is asked only for a host whose sign-in the person chose to make through it (`tests/e2e/forge-seam.spec.ts` keeps asserting that nothing else asks it).
 - **On a computer that runs work**: its own GitHub row offers the same line, and that computer asks its own GitHub CLI ("A computer's own sign-in" below).
 - **Not yet**: the row does not say which of the app's three scopes GitHub CLI's sign-in lacks; and the app cannot tell a blocked organization from a missing repository.

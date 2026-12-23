@@ -297,7 +297,7 @@ describe("the gateway on a Bitbucket Cloud repository, through crewmate tools", 
     expect(seen).toHaveLength(1);
   });
 
-  // Integrations reach every surface the same way: the Bitbucket row gets GitLab's two actions.
+  // Integrations reach every surface the same way: the Bitbucket row has named actions as GitLab's does.
   it("reaches Bitbucket through its integration row, and keeps a change for one click", async () => {
     const { service, tasks, seen } = await fixture();
     const integrations = new IntegrationsService({

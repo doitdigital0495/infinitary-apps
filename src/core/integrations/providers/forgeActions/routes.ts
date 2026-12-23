@@ -30,7 +30,11 @@ export type Meaning =
 /** A call's fields, the body's and the query's: GitLab reads a write's fields from either. */
 export type Fields = ReadonlyMap<string, unknown>;
 
-export type Decide = (fields: Fields, call: { trailingSlash: boolean }) => Meaning;
+export type Decide = (
+  fields: Fields,
+  /** `inQuery` holds the fields the path's query names, which some hosts leave unread in a write. */
+  call: { trailingSlash: boolean; inQuery: ReadonlySet<string> },
+) => Meaning;
 
 /**
  * One dialect's table. A route is `METHOD /path` where `{x}` is one segment
@@ -211,7 +215,7 @@ export function forgeSorter(dialect: ApiDialect, table: ForgeRoutes): ForgeSorte
       const found =
         find(method, canonical) ??
         (method === "POST" && table.postPatches ? find("PATCH", canonical) : undefined);
-      if (found) return found.decide(fields.fields, { trailingSlash });
+      if (found) return found.decide(fields.fields, { trailingSlash, inQuery: fields.inQuery });
       return { action: OTHER[method] ?? "other_change" };
     },
     routesOf: (action) => [
@@ -242,10 +246,14 @@ function shapeOf(dialect: ApiDialect, call: ForgeCall) {
   }
 }
 
-function fieldsOf(query: string, body?: string): { fields: Fields } | { refused: string } {
+function fieldsOf(
+  query: string,
+  body?: string,
+): { fields: Fields; inQuery: ReadonlySet<string> } | { refused: string } {
   const fields = new Map<string, unknown>();
-  for (const [name, value] of new URLSearchParams(query)) fields.set(fieldName(name), value);
-  if (body === undefined) return { fields };
+  for (const [name, value] of new URLSearchParams(query)) fields.set(queryFieldName(name), value);
+  const inQuery = new Set(fields.keys());
+  if (body === undefined) return { fields, inQuery };
   let parsed: unknown;
   try {
     parsed = JSON.parse(body);
@@ -254,20 +262,28 @@ function fieldsOf(query: string, body?: string): { fields: Fields } | { refused:
     return { refused: "body must be JSON text." };
   }
   if (parsed !== null && typeof parsed === "object" && !Array.isArray(parsed)) {
-    const asked = new Set(fields.keys());
     for (const [name, value] of Object.entries(parsed)) {
       const field = fieldName(name);
       // Which of the two a host takes is its own choice, so neither is judged alone.
-      if (asked.has(field))
+      if (inQuery.has(field))
         // i18n-exempt: words served to the crew, which stay English
         return { refused: `${field} is in both the path and body. Give it once.` };
       fields.set(field, value);
     }
   }
-  return { fields };
+  return { fields, inQuery };
 }
 
 /** `assignee_ids[]` and `position[line]` are the fields `assignee_ids` and `position`. */
 function fieldName(name: string): string {
   return /^(\w+)(?:\[\w*\])+$/.exec(name)?.[1] ?? name;
+}
+
+/**
+ * A query's field as GitLab's own parser reads it: a bracket left open or put
+ * first still names the field, so `[state_event]` and `actions[][action` are
+ * `state_event` and `actions`.
+ */
+function queryFieldName(name: string): string {
+  return /^[[\]]*([^[\]]+)/.exec(name)?.[1] ?? name;
 }

@@ -42,14 +42,19 @@ const SECRET_FIELDS = new Set(["secret", "runners_token"]);
 // i18n-exempt: a note in an answer served to the crew
 const LEFT_OUT = "Secret values and variable values were left out.";
 
+/** The gateway's answer, or undefined for a call it could not make, which it words as plain text. */
+function answerOf(text: string): { note?: string; ok?: boolean; body?: unknown } | undefined {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+}
+
 /** The gateway's answer with no variable's value and no secret in it. */
 export function withoutSecrets(action: string, text: string): string {
-  let answer: { note?: string; ok?: boolean; body?: unknown };
-  try {
-    answer = JSON.parse(text);
-  } catch {
-    return text;
-  }
+  const answer = answerOf(text);
+  if (!answer) return text;
   const removed = { any: false };
   const body =
     VARIABLE_ACTIONS.has(action) && answer.ok === true
@@ -126,11 +131,8 @@ export async function changesOther(
   if ("refused" in meaning || meaning.or === undefined) return undefined;
   const other = action === meaning.action ? meaning.or : meaning.action;
   const asked = JSON.parse(input.body ?? "{}") as Record<string, unknown>;
-  const answer = JSON.parse(await read(input.path.split("?")[0] ?? input.path)) as {
-    ok?: boolean;
-    body?: unknown;
-  };
-  if (answer.ok !== true || answer.body === null || typeof answer.body !== "object")
+  const answer = answerOf(await read(input.path.split("?")[0] ?? input.path));
+  if (answer?.ok !== true || answer.body === null || typeof answer.body !== "object")
     // i18n-exempt: words served to the crew, which stay English
     return "The pull request could not be read first, so nothing was sent.";
   const now = answer.body as Record<string, unknown>;

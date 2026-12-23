@@ -22,10 +22,18 @@ const WHOLE_LABELS = {
     "Setting the whole label list adds and removes at once. Use add_issue_labels with add_labels and remove_issue_label with remove_labels.",
 };
 
-/** A commit's `delete` entries take files out, which is an action of its own. */
+/**
+ * A commit's `delete` entries take files out, which is an action of its own.
+ * GitLab also reads the list from the query, where its entries cannot be told
+ * apart here, so only a list in the body is sent.
+ */
 function commitAction(fields: Fields): Meaning {
-  const actions = fields.get("actions");
-  const entries = Array.isArray(actions) ? actions : [];
+  const entries = fields.get("actions");
+  if (!Array.isArray(entries))
+    return {
+      // i18n-exempt: words served to the crew, which stay English
+      refused: "Give actions as a list in the JSON body, never in the path. Nothing was sent.",
+    };
   const removed = entries.filter(
     (entry) =>
       entry !== null &&
@@ -105,12 +113,12 @@ export const GITLAB_ROUTES: ForgeRoutes = {
     get_branch: [`GET ${P}/repository/branches/{branch...}`],
     list_commits: [`GET ${P}/repository/commits`],
     get_commit: [
-      `GET ${P}/repository/commits/{sha}`,
-      `GET ${P}/repository/commits/{sha}/diff`,
-      `GET ${P}/repository/commits/{sha}/refs`,
-      `GET ${P}/repository/commits/{sha}/comments`,
-      `GET ${P}/repository/commits/{sha}/statuses`,
-      `GET ${P}/repository/commits/{sha}/signature`,
+      `GET ${P}/repository/commits/{sha...}`,
+      `GET ${P}/repository/commits/{sha...}/diff`,
+      `GET ${P}/repository/commits/{sha...}/refs`,
+      `GET ${P}/repository/commits/{sha...}/comments`,
+      `GET ${P}/repository/commits/{sha...}/statuses`,
+      `GET ${P}/repository/commits/{sha...}/signature`,
     ],
     compare_commits: [`GET ${P}/repository/compare`, `GET ${P}/repository/merge_base`],
     read_file: [
@@ -132,8 +140,8 @@ export const GITLAB_ROUTES: ForgeRoutes = {
     commit_files: [
       `POST ${P}/repository/files/{path...}`,
       `PUT ${P}/repository/files/{path...}`,
-      `POST ${P}/repository/commits/{sha}/cherry_pick`,
-      `POST ${P}/repository/commits/{sha}/revert`,
+      `POST ${P}/repository/commits/{sha...}/cherry_pick`,
+      `POST ${P}/repository/commits/{sha...}/revert`,
     ],
     delete_file: [`DELETE ${P}/repository/files/{path...}`],
     delete_branch: [
@@ -209,7 +217,7 @@ export const GITLAB_ROUTES: ForgeRoutes = {
       "GET /merge_requests",
       `GET ${G}/merge_requests`,
       `GET ${P}/merge_requests`,
-      `GET ${P}/repository/commits/{sha}/merge_requests`,
+      `GET ${P}/repository/commits/{sha...}/merge_requests`,
     ],
     get_merge_request: [
       MR,
@@ -300,7 +308,7 @@ export const GITLAB_ROUTES: ForgeRoutes = {
       `GET ${G}/subgroups`,
       `GET ${G}/descendant_groups`,
       "GET /namespaces",
-      "GET /namespaces/{namespace}",
+      "GET /namespaces/{id}",
     ],
     list_variable_names: [
       ...VARIABLES.flatMap((place) => [`GET ${place}`, `GET ${place}/{key}`]),

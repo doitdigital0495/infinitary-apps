@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "81e781a2166fb061"
+    "b2648c99873a2b68"
   "#where-integrations-live":
     "fc6ae2648e8add27"
   "#github-gitlab-github-enterprise-and-bitbucket":
@@ -52,8 +52,8 @@ description: 连接 GitHub、GitLab、Bitbucket、Google 和 MCP 服务器，让
 每一项都以你的身份登录。
 你的大副、船员、自动化和面板都以同样的方式访问它，使用同一个登录、遵守同样的规则。
 
-<img class="picture-dark" src="/pictures/integrations-dark.webp" alt="设置中的“集成”部分：“项目托管处”里有这台电脑的一组，包含一个 GitHub 登录、它的“提交身份”一行，以及添加 GitHub Enterprise、GitLab 或 Bitbucket 的按钮；接着是另一台电脑的一组，带有它自己的 GitHub 登录；然后是“连接”，其中有一个在这台电脑上运行的 Notes 服务器，以及添加 Google、MCP 服务器、Notion、Linear、Atlassian 或 Slack 的按钮。" width="1100" height="665" />
-<img class="picture-light" src="/pictures/integrations-light.webp" alt="设置中的“集成”部分：“项目托管处”里有这台电脑的一组，包含一个 GitHub 登录、它的“提交身份”一行，以及添加 GitHub Enterprise、GitLab 或 Bitbucket 的按钮；接着是另一台电脑的一组，带有它自己的 GitHub 登录；然后是“连接”，其中有一个在这台电脑上运行的 Notes 服务器，以及添加 Google、MCP 服务器、Notion、Linear、Atlassian 或 Slack 的按钮。" width="1100" height="665" />
+<img class="picture-dark" src="/pictures/integrations-dark.webp" alt="设置中的“集成”部分：“项目托管处”里有这台电脑的一组，包含一个 GitHub 登录、它的“提交身份”一行，以及添加 GitHub Enterprise、GitLab 或 Bitbucket 的按钮；接着是另一台电脑的一组，带有它自己的 GitHub 登录；然后是“连接”，其中有一个在这台电脑上运行的 Notes 服务器，以及添加 Google、MCP 服务器、Notion、Linear、Atlassian 或 Slack 的按钮。" width="1100" height="693" />
+<img class="picture-light" src="/pictures/integrations-light.webp" alt="设置中的“集成”部分：“项目托管处”里有这台电脑的一组，包含一个 GitHub 登录、它的“提交身份”一行，以及添加 GitHub Enterprise、GitLab 或 Bitbucket 的按钮；接着是另一台电脑的一组，带有它自己的 GitHub 登录；然后是“连接”，其中有一个在这台电脑上运行的 Notes 服务器，以及添加 Google、MCP 服务器、Notion、Linear、Atlassian 或 Slack 的按钮。" width="1100" height="693" />
 
 ## 集成在哪里 {#where-integrations-live}
 

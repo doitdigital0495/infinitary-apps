@@ -1,7 +1,7 @@
 ---
 source:
   start:
-    "81e781a2166fb061"
+    "b2648c99873a2b68"
   "#where-integrations-live":
     "fc6ae2648e8add27"
   "#github-gitlab-github-enterprise-and-bitbucket":
@@ -52,8 +52,8 @@ description: ربط GitHub وGitLab وBitbucket وGoogle وخوادم MCP كي �
 كل تكامل مسجّل الدخول باسمك.
 يصل إليه نائب القبطان والطاقم وعمليات الأتمتة واللوحات بالطريقة نفسها، عبر تسجيل الدخول نفسه والقواعد نفسها.
 
-<img class="picture-dark" src="/pictures/integrations-dark.webp" alt="الإعدادات، قسم التكاملات: «حيث تُستضاف مشاريعك»، وفيه مجموعة هذا الحاسوب تضم تسجيل دخول إلى GitHub وصف «يودِع باسم» الخاص به وأزرارًا لإضافة GitHub Enterprise أو GitLab أو Bitbucket، ثم مجموعة حاسوب آخر بتسجيل دخوله الخاص إلى GitHub، ثم «الاتصالات» وفيها خادم Notes يعمل على هذا الحاسوب وأزرار لإضافة Google أو خادم MCP أو Notion أو Linear أو Atlassian أو Slack." width="1100" height="665" />
-<img class="picture-light" src="/pictures/integrations-light.webp" alt="الإعدادات، قسم التكاملات: «حيث تُستضاف مشاريعك»، وفيه مجموعة هذا الحاسوب تضم تسجيل دخول إلى GitHub وصف «يودِع باسم» الخاص به وأزرارًا لإضافة GitHub Enterprise أو GitLab أو Bitbucket، ثم مجموعة حاسوب آخر بتسجيل دخوله الخاص إلى GitHub، ثم «الاتصالات» وفيها خادم Notes يعمل على هذا الحاسوب وأزرار لإضافة Google أو خادم MCP أو Notion أو Linear أو Atlassian أو Slack." width="1100" height="665" />
+<img class="picture-dark" src="/pictures/integrations-dark.webp" alt="الإعدادات، قسم التكاملات: «حيث تُستضاف مشاريعك»، وفيه مجموعة هذا الحاسوب تضم تسجيل دخول إلى GitHub وصف «يودِع باسم» الخاص به وأزرارًا لإضافة GitHub Enterprise أو GitLab أو Bitbucket، ثم مجموعة حاسوب آخر بتسجيل دخوله الخاص إلى GitHub، ثم «الاتصالات» وفيها خادم Notes يعمل على هذا الحاسوب وأزرار لإضافة Google أو خادم MCP أو Notion أو Linear أو Atlassian أو Slack." width="1100" height="693" />
+<img class="picture-light" src="/pictures/integrations-light.webp" alt="الإعدادات، قسم التكاملات: «حيث تُستضاف مشاريعك»، وفيه مجموعة هذا الحاسوب تضم تسجيل دخول إلى GitHub وصف «يودِع باسم» الخاص به وأزرارًا لإضافة GitHub Enterprise أو GitLab أو Bitbucket، ثم مجموعة حاسوب آخر بتسجيل دخوله الخاص إلى GitHub، ثم «الاتصالات» وفيها خادم Notes يعمل على هذا الحاسوب وأزرار لإضافة Google أو خادم MCP أو Notion أو Linear أو Atlassian أو Slack." width="1100" height="693" />
 
 ## أين توجد التكاملات {#where-integrations-live}
 

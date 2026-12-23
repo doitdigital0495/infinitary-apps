@@ -292,7 +292,7 @@ describe("the gateway on a Bitbucket Data Center repository, through crewmate to
     expect(seen).toHaveLength(1);
   });
 
-  // Integrations reach every surface the same way: the Data Center row gets the same two actions.
+  // Integrations reach every surface the same way: the Data Center row has named actions as Bitbucket Cloud's does.
   it("reaches the server through its integration row, and keeps a change for one click", async () => {
     const { service, tasks, seen } = await fixture();
     const integrations = new IntegrationsService({
