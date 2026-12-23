@@ -5,8 +5,8 @@ The prompt-budget check read the first mate's fixed context at 21,629 tokens on 
 Passages only some turns need now sit in guides the first mate reads when their moment comes. Each rule has one home: the core names the guide in its index, and the guide holds the rule in the same words. A protected sentence did not move.
 
 - `required-actions`: the fields of a card's `required_actions` entry, its terminal step and the check before declaring one.
-- `conditions`: the conditional cases of the standing rules: a required document, stalls, new direction facts, a circular wait, a pasted or attached file, a reply under a crewmate's card, a quit, restart or update, personalization, panels, runbooks, a folder picker, Wrapped, Not until, and `unstick`.
-- `correction-case`: the offer fields of a `correction_case` call.
+- `conditions`: the conditional cases of the standing rules: a required document, stalls, direction facts (new facts, several projects, an unmet trigger), a circular wait, a pasted or attached file, a reply under a card, a quit, restart or update, personalization, panels, runbooks, a folder picker, Wrapped, Not until, `unstick` and an exhausted repair.
+- `correction-case`: the offer and recover fields of a `correction_case` call.
 - `spawn-fields`: the rarely set fields of `spawn_crewmate`'s `shape`.
 - `card-writing`: a card's noticeability line, its recommendation, its pull request link, its wording change and a runbook's card voice.
 - `task-fields`: `create_task`'s `doer` and `origin`, `update_task`'s `from` and `decision_cards`, and `schedule_prompt`'s `event_waits_for`.
@@ -20,5 +20,5 @@ Marked list from `node scripts/served-sentences.ts`:
 
 - Moved: the sentences listed above, each word for word in its guide.
 - Kept: the protected sentences, including the CI sentences "Green: the crewmate's merge card decides, never you;" and "Not green: failed-step/log diagnosis; own regression repair; evidenced flake reserve one failed-job rerun;", which stay in the core.
-- Reworded for the move: the pointer sentences on each moved field ("Its rule is in the task-fields guide, read before setting it.", and so on), and the core's `required_actions` description, which now ends with a pointer to the required-actions guide.
+- Reworded for the move: the pointer sentences on each moved field ("Its rule is in the task-fields guide, read before setting it.", and so on). The first mate's `required_actions` schema carries only a pointer to the required-actions guide; a crewmate's schema keeps the full description, since a crewmate has no guide.
 - Dropped: none.

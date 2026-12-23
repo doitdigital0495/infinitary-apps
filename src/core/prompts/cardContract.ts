@@ -228,7 +228,7 @@ export const FIRSTMATE_TRADEOFFS_GUIDE = renderInstructions(CARD_AUTHORING_PARTS
 export const FIRSTMATE_QUESTIONS_GUIDE = renderInstructions(CARD_AUTHORING_PARTS, "questions");
 /** The first mate's figures guide: how a card's figure is drawn. */
 export const FIRSTMATE_FIGURES_GUIDE = renderInstructions(CARD_AUTHORING_PARTS, "figures");
-/** The first mate's card-writing guide: a card's noticeability line, a recommendation, a pull request link and a wording change. */
+/** The first mate's card-writing guide: a card's noticeability line, a recommendation, a pull request link, a wording change and a runbook's card voice. */
 export const FIRSTMATE_CARD_WRITING_GUIDE = renderInstructions(
   CARD_AUTHORING_PARTS,
   "card-writing",
@@ -544,11 +544,11 @@ const ACTIONS_OPEN_READER = `${ACTIONS_OPEN_TARGETS}; reader_account (an account
  * A put-off choice ("Not until…", INF-3846 piece 3): the app keeps the card
  * and raises the same card again, so its author sets no reminder of its own.
  */
-const ACTIONS_UNTIL =
-  " until on an action with no effect offers Not until: kind close with task (a task key; back when that task closes, merged or not), date with at (an ISO time), event with integration, event and filter (any event an automation rule can wait for) or word (back when the captain asks). A rule raises the same card then; set no reminder.";
+export const ACTIONS_UNTIL =
+  "until on an action with no effect offers Not until: kind close with task (a task key; back when that task closes, merged or not), date with at (an ISO time), event with integration, event and filter (any event an automation rule can wait for) or word (back when the captain asks). A rule raises the same card then; set no reminder.";
 
 export function crewCardActionsDescription(mode?: AppToolWordsMode): string {
-  return `${actionsEffects(mode)} or kind request_write with ask naming the id ${appTool("github_write", mode)} returned;${ACTIONS_OPEN_READER}${ACTIONS_UNTIL}`;
+  return `${actionsEffects(mode)} or kind request_write with ask naming the id ${appTool("github_write", mode)} returned;${ACTIONS_OPEN_READER} ${ACTIONS_UNTIL}`;
 }
 
 export const CARD_PARAMS = {

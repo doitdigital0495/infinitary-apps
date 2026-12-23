@@ -419,7 +419,9 @@ export const DELIVERY_NOTE_PARAM = Type.Optional(
  * What each work-shape fact in spawn_crewmate's `shape` group means. The
  * rules ride the group's own description, never the fields' (contract
  * v4.13): a Claude seat's client drops every description below a top-level
- * parameter, and a Pi seat reads the same words in the same place.
+ * parameter, and a Pi seat reads the same words in the same place. The rules
+ * a turn rarely sets are the first mate's spawn-fields guide, which the group
+ * names; the short ones stay inline.
  */
 const SHAPE_FIELD_RULES = {
   ongoing:
@@ -433,13 +435,13 @@ const SHAPE_FIELD_RULES = {
   premium_ask:
     'True only when the user asked for premium or the best model in words, or clicked your "Try a premium model" action. Never your own judgment.',
   override_model_id: SPAWN_FIELD_RULES.override_model_id,
-  override_speed: SPAWN_FIELD_RULES.override_speed,
-  override_reasoning: SPAWN_FIELD_RULES.override_reasoning,
+  override_speed: "As update_task.crew_speed.",
+  override_reasoning: "As update_task.reasoning.",
   escalate_from: SPAWN_FIELD_RULES.escalate_from,
   rigor_ask: "Only when the user said in words how careful to be.",
   autonomy_ask:
     "Only when the user said in words whether this task merges its green work itself (true) or asks first (false). The repository default is unchanged.",
-  runs_on_ask: SPAWN_FIELD_RULES.runs_on_ask,
+  runs_on_ask: "As update_task's runs_on.",
   internal_step: INTERNAL_STEP_DESCRIPTION,
   unsafe_data_reader: SPAWN_FIELD_RULES.unsafe_data_reader,
   in_folder: SPAWN_FIELD_RULES.in_folder,

@@ -159,7 +159,7 @@ describe("selective filing reaches every agent that acts on it", () => {
       "Link unstarted tasks the report says it covers to wait on it (link_tasks blocks, on request); after merge, drop one as covered only if its whole goal was met",
     );
     expect(core).toContain("removing blocks links first. Partial or unsure tasks stay");
-    // The release-cut re-check stays in the core, beside "Never drop by age".
+    // The release-cut re-check is in the follow-ups guide, which the core names.
     expect(FOLLOW_UPS_GUIDE).toContain("naming each key checked, its fate and those unchecked");
     expect(updateParameters.properties.verdict?.description).toContain(
       "why it waits for their Start and what waiting costs. The captain reads it on its Backlog row.",

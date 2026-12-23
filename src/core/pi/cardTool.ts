@@ -46,6 +46,7 @@ import {
   crewmateEmitCardDescription,
   FIRSTMATE_EMIT_CARD_DESCRIPTION,
 } from "../prompts/cardContract";
+import { REQUIRED_ACTIONS_GUIDE } from "../prompts/requiredActionsGuide";
 import {
   bindTool,
   boundTool,
@@ -527,7 +528,7 @@ const crewOpenEffectParam = Type.Object({
  * The Firstmate's open effect: the same, `folder` on `projects` for a
  * Choose folder button (docs/fleet.md, "A folder that is not there"), and
  * `wrapped` for Open Wrapped (docs/usage.md, "The December door"). Its words
- * ride the actions parameter.
+ * ride the actions parameter, which names its conditions guide for both.
  */
 const firstmateOpenEffectParam = Type.Object({
   ...openEffectParam.properties,
@@ -550,8 +551,8 @@ const browserOpenEffectParam = Type.Object({
 
 /**
  * A put-off choice's end. Its fields ride the actions parameter
- * (`CARD_PARAMS.actions`) and `putOffUntil` reads each with a default, so
- * the served schema names only `kind`.
+ * (`CARD_PARAMS.actions`), which points the first mate to its conditions guide,
+ * and `putOffUntil` reads each with a default, so the served schema names only `kind`.
  */
 const untilParam = Type.Unsafe<UntilParam>({
   type: "object",
@@ -594,11 +595,15 @@ function crewActionParam<Effect extends TSchema>(effect: Effect) {
 
 /**
  * The fields every emit_card carries, whichever role calls it. Only the
- * top-level ones are described: an action's rules ride `actions` and the
- * tool's own description (`CARD_PARAMS`).
+ * top-level ones are described: an action's rules ride `actions`, the tool's
+ * own description (`CARD_PARAMS`) and, for the first mate, its conditions
+ * guide (put-off and folder choices).
  */
-// i18n-exempt: a parameter description served only to the first mate's model
-const REQUIRED_ACTIONS_DESCRIPTION =
+// i18n-exempt: a parameter description served to every emit_card caller
+const REQUIRED_ACTIONS_DESCRIPTION = `Required on merge cards, [] when none. ${REQUIRED_ACTIONS_GUIDE} Merge never performs them; only the captain can. The first mate may declare immediately required actions on a non-merge card.`;
+
+// i18n-exempt: the first mate reads the required-actions guide for the entry fields
+const REQUIRED_ACTIONS_POINTER =
   "Required on merge cards, [] when none. Merge never performs them; only the captain can. The first mate may declare immediately required actions on a non-merge card. Read the required-actions guide before declaring one; it gives the entry fields, the terminal step and the check.";
 
 const sharedCardParams = {
@@ -657,6 +662,15 @@ const riskParam = Type.Object({}, { additionalProperties: true, description: CAR
 
 /** The Firstmate's attribution and attach-first fields (task-system P1); no crewmate schema carries them. */
 const firstmateCardParams = {
+  // The first mate reads the required-actions guide for each entry's fields, so
+  // its served schema carries the pointer, not the full description.
+  required_actions: Type.Optional(
+    Type.Unsafe<RequiredAction[]>({
+      type: "array",
+      items: { type: "object", additionalProperties: true },
+      description: REQUIRED_ACTIONS_POINTER,
+    }),
+  ),
   // The first mate's fixed context is held to its boundary
   // (tests/firstmate-fixed-context.test.ts), and its descriptor already says
   // what body and id are (`CARD_MECHANICS`: a raw HTML fragment; reuse an open
