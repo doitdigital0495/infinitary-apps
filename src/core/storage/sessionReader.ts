@@ -9,7 +9,7 @@ import {
   statSync,
 } from "node:fs";
 import { join } from "node:path";
-import { linesHolding } from "./lineScan.ts";
+import { linesHolding, linesOf } from "./lineScan.ts";
 
 /**
  * The one reader of a rolling session's record (W1 S11; the session
@@ -546,7 +546,9 @@ export class SessionFollower {
       if (appended.bytes > 0) {
         this.offset += appended.bytes;
         this.generation = ++lastGeneration;
-        for (const entry of parseLines(appended.text)) {
+        for (const line of appended.lines) {
+          const entry = parseLine(line);
+          if (!entry) continue;
           if (this.claude) this.claude.push(entry);
           else this.pi.push(isToolResult(entry) ? this.keptResult(entry) : entry);
         }
@@ -604,8 +606,8 @@ function wholeLinesBetween(
   path: string,
   from: number,
   to: number,
-): { text: string; bytes: number } {
-  const none = { text: "", bytes: 0 };
+): { lines: Iterable<string>; bytes: number } {
+  const none = { lines: [], bytes: 0 };
   let fd: number;
   try {
     fd = openSync(path, "r");
@@ -616,7 +618,7 @@ function wholeLinesBetween(
     const buffer = Buffer.alloc(to - from);
     const read = readSync(fd, buffer, 0, buffer.length, from);
     const end = buffer.subarray(0, read).lastIndexOf(0x0a);
-    return end < 0 ? none : { text: buffer.toString("utf8", 0, end + 1), bytes: end + 1 };
+    return end < 0 ? none : { lines: linesOf(buffer.subarray(0, end + 1)), bytes: end + 1 };
   } catch {
     return none;
   } finally {
@@ -754,10 +756,10 @@ export function claudeCallsBetween(
   from: number,
   to: number,
 ): { bytes: number; calls: string[]; results: string[] } {
-  const { text, bytes } = wholeLinesBetween(path, from, to);
+  const { lines, bytes } = wholeLinesBetween(path, from, to);
   const calls: string[] = [];
   const results: string[] = [];
-  for (const line of text.split("\n")) {
+  for (const line of lines) {
     if (!CLAUDE_CALL_LINE.test(line)) continue;
     const entry = parseLine(line);
     if (entry?.type !== "assistant" && entry?.type !== "user") continue;

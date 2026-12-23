@@ -238,6 +238,8 @@ A long-running app's region is split into many small gaps, so a thread that buil
 The tally and the pass record are therefore never one string: each is read as bytes, which live outside the region, and each location or pass is parsed and written on its own, through a temporary file renamed over the old one.
 A large tally an earlier version left is read the same way and cut to the bound as it is read.
 A tally damaged anywhere, such as one with a hole in its list of locations, starts empty, and no piece of it over 1 MB is ever made a string.
+A saved conversation is read the same way, by the task's Activity, Observe and the first mate's own copy: as bytes, one line made text at a time (`linesOf`, `src/core/storage/lineScan.ts`).
+Reading a file with `readFile(path, "utf8")` builds its text inside the region, at up to two bytes a character, so a conversation of a few hundred megabytes asks for more than half a gigabyte there.
 
 ## The first mate's offer
 

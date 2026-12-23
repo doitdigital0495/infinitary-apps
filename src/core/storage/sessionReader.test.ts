@@ -1,10 +1,13 @@
-import { writeFileSync } from "node:fs";
+import { statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { describe, expect, it } from "vitest";
+import { liveHeap, liveHeapNow } from "../../../tests/helpers/liveHeap";
+import { longSession } from "../../../tests/helpers/longSession";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import {
   readSession,
+  SessionFollower,
   sessionDialect,
   sessionDialectAt,
   sessionEntriesBetween,
@@ -670,5 +673,25 @@ describe("a session's lines between two moments", () => {
         ]),
       ],
     ]);
+  });
+});
+
+describe("following a long session", () => {
+  // INA-484: a crewmate's sessions reach hundreds of MB, and the first read
+  // held every line parsed before the reader let go of any tool output.
+  it("holds one line at a time while it reads a session for the first time", async () => {
+    const file = join(scratchDir("infinitary-follow-long-"), `${SESSION}.jsonl`);
+    writeFileSync(file, longSession(60));
+    const before = await liveHeap();
+    const held: number[] = [];
+    let results = 0;
+    const follower = new SessionFollower(file, (entry) => {
+      results += 1;
+      if (results % 50 === 1) held.push(liveHeapNow() - before);
+      return { type: entry.type, id: entry.id };
+    });
+    expect(follower.read().entries.length).toBeGreaterThan(results);
+    expect(held.length).toBeGreaterThan(2);
+    expect(Math.max(...held)).toBeLessThan(statSync(file).size / 4);
   });
 });

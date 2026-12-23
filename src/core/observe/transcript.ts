@@ -45,15 +45,16 @@ export function emptyParsedSession(): ParsedSession {
  * skips unknown / malformed lines (including a trailing partial write).
  */
 export function parseSessionJsonl(raw: string): ParsedSession {
-  return finishTranscript(sessionJsonl(raw));
+  return finishTranscript(sessionJsonl(raw.split("\n")));
 }
 
 /** The same parser, pausable between lines; summaries never materialize message bodies. */
-export function* sessionJsonl(raw: string, summary = false): Generator<number, ParsedSession> {
+export function* sessionJsonl(
+  lines: Iterable<string>,
+  summary = false,
+): Generator<number, ParsedSession> {
   const { turns, ...meta } = emptyParsedSession();
-  if (!raw) return { ...meta, turns };
 
-  const lines = raw.split("\n");
   for (const line of lines) {
     yield line.length;
     const trimmed = line.trim();

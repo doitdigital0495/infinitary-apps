@@ -31,12 +31,14 @@ import {
  *   attachments, system lines, sidechains) is skipped.
  */
 export function parseClaudeTranscript(raw: string): ParsedSession {
-  return finishTranscript(claudeTranscript(raw));
+  return finishTranscript(claudeTranscript(raw.split("\n")));
 }
 
-export function* claudeTranscript(raw: string, summary = false): Generator<number, ParsedSession> {
+export function* claudeTranscript(
+  lines: Iterable<string>,
+  summary = false,
+): Generator<number, ParsedSession> {
   const { turns, ...meta } = emptyParsedSession();
-  if (!raw) return { ...meta, turns };
 
   const toolNames = new Map<string, string>();
   let pendingUsage: { messageId: string; turn: ObserveTurn } | null = null;
@@ -47,7 +49,7 @@ export function* claudeTranscript(raw: string, summary = false): Generator<numbe
     }
   };
 
-  for (const line of raw.split("\n")) {
+  for (const line of lines) {
     yield line.length;
     const trimmed = line.trim();
     if (!trimmed) continue;
