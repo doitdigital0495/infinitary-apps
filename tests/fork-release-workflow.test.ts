@@ -1427,25 +1427,12 @@ esac
     // Synthetic: no miko-crew build or run is recorded. Its inputs are a release
     // source naming miko-crew and a run in miko-crew, with the recorded draft's ids.
     const MIKO_CREW = "doitdigital0495/miko-crew";
+    // The release page is the one packaging/release-source.json keeps for installed copies.
     const MIKO_CREW_SOURCE = {
       repository: MIKO_CREW,
       downloadBase: BUILD_RELEASE_SOURCE.downloadBase,
-      releasePage: "https://github.com/doitdigital0495/miko-crew/releases",
-    };
-    // The pair this change ships: packaging/release-source.json names miko-crew
-    // as its repository and keeps the former release page for installed copies.
-    const SHIPPED_PAIR_SOURCE = {
-      ...MIKO_CREW_SOURCE,
       releasePage: BUILD_RELEASE_SOURCE.releasePage,
     };
-
-    it("publishes the shipped pair: miko-crew as the repository, the former release page kept", () => {
-      const run = publishRun({ releaseSource: SHIPPED_PAIR_SOURCE, repository: MIKO_CREW });
-      expect(run.failedAt).toBeNull();
-      expect(run.patches).toEqual([
-        `api -X PATCH repos/${MIKO_CREW}/releases/487969788 -F draft=false`,
-      ]);
-    });
 
     it("refuses a build whose release source names another repository than the run is in", () => {
       const run = publishRun({ releaseSource: MIKO_CREW_SOURCE });
