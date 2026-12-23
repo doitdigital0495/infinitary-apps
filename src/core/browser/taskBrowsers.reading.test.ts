@@ -704,22 +704,38 @@ describe("a task's own browser", () => {
       ...more,
     });
     const nodes = (button: string, choice: string, passage: string): BrowserNode[] => [
-      node("1", { role: "RootWebArea", childIds: ["2", "3", "5"] }),
+      node("1", { role: "RootWebArea", childIds: ["2", "3", "5", "7", "11"] }),
       node("2", { role: "button", name: button }),
       node("3", { childIds: ["4"], properties: { clickable: "handler" } }),
       node("4", { role: "StaticText", name: choice }),
       node("5", { childIds: ["6"], properties: { clickable: "pointer" } }),
       node("6", { role: "StaticText", name: passage }),
+      node("7", { childIds: ["8", "10"], properties: { clickable: "pointer" } }),
+      node("8", { role: "image", name: "Totals", childIds: ["9"] }),
+      node("9", { role: "StaticText", name: "12" }),
+      node("10", { role: "StaticText", name: "Open" }),
+      node("11", { childIds: ["12"], properties: { clickable: "pointer" } }),
+      node("12", { properties: { title: "Zoom in" } }),
     ];
     const long = `${"word ".repeat(100)}end of it`;
     page.nodeList = nodes("Send", "Pick one", long);
     const opened = (await browser.inspect({})).text;
     const refs = [...opened.matchAll(new RegExp(`\\[(${REF_PATTERN})\\]`, "g"))].map((at) => at[1]);
-    const [button, choice, passage] = refs as [string, string, string];
+    const [button, choice, passage, picture, tip] = refs as [
+      string,
+      string,
+      string,
+      string,
+      string,
+    ];
+    expect(opened).toContain(`clickable "Totals Open" [${picture}]`);
+    expect(opened).toContain(`clickable "Zoom in" [${tip}]`);
     page.nodeList = nodes("", "Picked", long);
     expect((await browser.inspect({ ref: button })).text).toContain("(This line has no text.)");
     expect((await browser.inspect({ ref: choice })).text).toMatch(/\]:\nPicked$/m);
     expect((await browser.inspect({ ref: passage })).text).toContain(`\n${long}`);
+    expect((await browser.inspect({ ref: picture })).text).toMatch(/\]:\nTotals Open$/m);
+    expect((await browser.inspect({ ref: tip })).text).toMatch(/\]:\nZoom in$/m);
   });
 
   it("refuses a ref the page no longer has, after a new document or for an element gone", async () => {

@@ -141,12 +141,20 @@ function clicksFromSnapshot(
     };
     // An app's own root, right under the page's body, listens for every click
     // on the page it draws. A box there that is one control holds its label only.
+    // A drawing is one picture, whatever it is drawn with, but a page can stand
+    // in one (`foreignObject`).
     const isRoot = (index: number): boolean => {
       if (names[parents[index] ?? -1] !== "BODY") return false;
       let holds = 0;
+      const drawn = new Set<number>();
       for (const child of within(index)) {
         const name = names[child] ?? "";
         if (!ELEMENT.test(name)) continue;
+        const parent = parents[child] ?? -1;
+        if (name !== "FOREIGNOBJECT" && (names[parent] === "SVG" || drawn.has(parent))) {
+          drawn.add(child);
+          continue;
+        }
         holds += 1;
         if (holds > LABEL_HOLDS || !LABEL_PARTS.has(name)) return true;
       }
@@ -351,10 +359,11 @@ const say = (held: Held, text: string, more = false): void => {
   held.more = more || joined.length > NAME_SHOWN;
 };
 
-const spaceless = (text: string): string => text.replace(/\s+/g, "");
-
 const words = (node: BrowserNode): string =>
   node.ignored ? "" : flat(node.name.replace(ICON_CHARACTERS, ""));
+
+/** Whether a node's own name stands for what it holds: a picture's line never says the words drawn in it. */
+export const isPicture = ({ role }: BrowserNode): boolean => role === "image" || role === "img";
 
 /**
  * The clickable elements that get a ref: the innermost ones only, so a
@@ -393,8 +402,7 @@ export function clickablesOf(
     }
     if (isFrame(node)) return { ...nothing(), control: true };
     const own = words(node);
-    // A picture's line says its name, never the words drawn in it.
-    if (own && (!held.text || node.role === "image" || node.role === "img")) {
+    if (own && (!held.text || isPicture(node))) {
       held.text = "";
       held.more = false;
       say(held, own);
@@ -408,7 +416,7 @@ export function clickablesOf(
         const tip = title ? "" : cutText(flat(held.title ?? ""), NAME_SHOWN);
         const text = held.more ? `${held.text}…` : held.text;
         const marked = held.mixed || (held.mark !== undefined && held.mark !== markOf(node));
-        const whole = small && !marked && (!own || spaceless(own) === spaceless(held.text));
+        const whole = small && !marked && (!own || own === held.text);
         found.set(id, { name: own || text || tip, whole, quotes: whole || own !== "" });
         held.control = true;
       }
@@ -430,8 +438,11 @@ export function wordsWithin(node: BrowserNode, byId: ReadonlyMap<string, Browser
       const child = byId.get(id);
       if (child) visit(child);
     }
-    const own = said.length === before ? words(at) : "";
-    if (own) said.push(own);
+    const own = words(at);
+    if (own && (said.length === before || isPicture(at))) {
+      said.length = before;
+      said.push(own);
+    }
   };
   visit(node);
   return said.join(" ");

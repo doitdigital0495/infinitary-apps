@@ -32,6 +32,7 @@ import {
   type ClickableRules,
   clickablesOf,
   isFrame,
+  isPicture,
   wordsWithin,
 } from "./clickable";
 import { browserCommand } from "./commandWords";
@@ -357,9 +358,7 @@ const CLICKABLE_RULES: ClickableRules = {
   control: (node) =>
     Boolean(node.properties.editable) ||
     (!node.ignored && node.target !== undefined && CONTROLS.has(node.role)),
-  shape: (node) =>
-    !node.ignored &&
-    (framed(node) || (LEAVES.has(node.role) && node.role !== "image" && node.role !== "img")),
+  shape: (node) => !node.ignored && (framed(node) || (LEAVES.has(node.role) && !isPicture(node))),
 };
 
 /** Nodes that never say anything a reader needs. */
@@ -672,15 +671,17 @@ export type Outline = {
 };
 
 /**
- * The words a clickable element holds, which its own node does not name;
- * nothing for any other node, or for one that no longer gets a ref.
+ * The words a clickable element holds, which its own node does not name, or
+ * the tooltip its line is named by when it holds none; nothing for any other
+ * node, or for one that no longer gets a ref.
  */
 export function clickableText(nodes: readonly BrowserNode[], node: BrowserNode): string {
   if (node.properties.clickable === undefined) return "";
   const byId = new Map(nodes.map((one) => [one.id, one]));
   const children = new Set(nodes.flatMap((one) => one.childIds));
   const roots = nodes.filter((one) => !children.has(one.id));
-  return clickablesOf(byId, roots, CLICKABLE_RULES).has(node.id) ? wordsWithin(node, byId) : "";
+  const clickable = clickablesOf(byId, roots, CLICKABLE_RULES).get(node.id);
+  return clickable ? wordsWithin(node, byId) || clickable.name : "";
 }
 
 /**

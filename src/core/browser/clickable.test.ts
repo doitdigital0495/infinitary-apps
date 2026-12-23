@@ -227,6 +227,22 @@ describe("clickable elements with no control role", () => {
     }
   });
 
+  it("counts a drawing right under the page's body as one picture, and not a page drawn in it", () => {
+    const strokes = Array.from({ length: 30 }, () => el("path"));
+    const drawing = (more: Omit<El, "tag"> = {}): El =>
+      el("svg", { ...more, held: [el("g", { held: strokes })] });
+    expect(
+      lines(
+        el("DIV", { handler: true, attributes: { class: "lens" }, held: [drawing()] }),
+        drawing({ handler: true, attributes: { class: "bin" } }),
+      ),
+    ).toEqual(["clickable [ref] (class: lens)", "clickable [ref] (class: bin)"]);
+    const page = el("foreignObject", { held: [el("P", { held: ["Saved."] })] });
+    expect(lines(el("DIV", { handler: true, held: [el("svg", { held: [page] })] }))).toEqual([
+      'text "Saved."',
+    ]);
+  });
+
   it("counts a pointer cursor where it starts, and never the whole page's own", () => {
     const words = el("P", { held: ["Only text."] });
     const reset = el("DIV", {
@@ -248,6 +264,11 @@ describe("clickable elements with no control role", () => {
       el("DIV", { handler: true, name, held: [el("SPAN", { held: ["Factuur 1001"] })] });
     expect(lines(app(box("Kies")))).toEqual(['clickable "Kies" [ref]', '  text "Factuur 1001"']);
     expect(lines(app(box("Factuur 1001")))).toEqual(['clickable "Factuur 1001" [ref]']);
+    // Without its space it is another word, which a search for the shown one would miss.
+    expect(lines(app(box("Factuur1001")))).toEqual([
+      'clickable "Factuur1001" [ref]',
+      '  text "Factuur 1001"',
+    ]);
     const drawn = el("SVG", { role: "img", name: "Totals", held: ["12"] });
     expect(lines(app(el("DIV", { handler: true, held: [drawn, "Open"] })))).toEqual([
       'clickable "Totals Open" [ref]',
