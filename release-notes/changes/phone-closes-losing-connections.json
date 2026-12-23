@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "phone-closes-losing-connections",
+      "kind": "fix",
+      "area": "devices",
+      "title": "Your iPhone and iPad close the spare connections they open to your computer",
+      "body": "Your iPhone or iPad tries every address of your computer at once and keeps the first that answers. Sometimes one of the other connections stayed open on your computer without being used. Those are now closed.",
+      "noPicture": "Nothing on screen changes; only an unused network connection is now closed.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
