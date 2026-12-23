@@ -103,6 +103,8 @@ export const OUTLOOK_SUBJECT_MAX_CHARS = 255;
 export const OUTLOOK_BODY_MAX_CHARS = 32_000;
 export const OUTLOOK_MESSAGE_ID_MAX_CHARS = 512;
 export const OUTLOOK_RECIPIENTS_MAX = 25;
+export const OUTLOOK_INTERNET_MESSAGE_ID_MAX_CHARS = 900;
+export const OUTLOOK_REFERENCES_MAX = 25;
 export const OUTLOOK_MAILBOXES_MAX = 20;
 export const OUTLOOK_CATEGORIES_MAX = 25;
 export const OUTLOOK_THREAD_BODY_MAX_CHARS = 4_000;
@@ -370,15 +372,38 @@ export const outlookListFoldersInputSchema = z.strictObject({
   mailbox: mailboxSchema,
 });
 
-export const outlookCreateDraftInputSchema = z.strictObject({
-  subject: subjectSchema,
-  body: bodySchema,
-  body_type: bodyTypeSchema,
-  to: recipientsSchema.default([]),
-  cc: recipientsSchema.default([]),
-  bcc: recipientsSchema.default([]),
-  mailbox: mailboxSchema,
-});
+/**
+ * One Message-ID as mail headers write it: printable ASCII between angle
+ * brackets. A space, line break or further bracket would let a value read
+ * from a stranger's mail start a header of its own. It is never trimmed: a
+ * trailing line break is refused rather than repaired.
+ */
+const internetMessageIdSchema = z
+  .string()
+  .max(OUTLOOK_INTERNET_MESSAGE_ID_MAX_CHARS)
+  .regex(
+    /^<[\x21-\x3b\x3d\x3f-\x7e]+>$/,
+    // i18n-exempt: Zod validation error served to models, which stays English
+    "one internetMessageId returned by read_mail, such as <abc@contoso.com>, with no spaces or line breaks",
+  );
+
+export const outlookCreateDraftInputSchema = z
+  .strictObject({
+    subject: subjectSchema,
+    body: bodySchema,
+    body_type: bodyTypeSchema,
+    to: recipientsSchema.default([]),
+    cc: recipientsSchema.default([]),
+    bcc: recipientsSchema.default([]),
+    in_reply_to: internetMessageIdSchema.optional(),
+    references: z.array(internetMessageIdSchema).min(1).max(OUTLOOK_REFERENCES_MAX).optional(),
+    mailbox: mailboxSchema,
+  })
+  .refine((input) => input.references === undefined || input.in_reply_to !== undefined, {
+    // i18n-exempt: Zod validation error served to models, which stays English
+    message: "references needs in_reply_to, the message this draft answers",
+    path: ["references"],
+  });
 export type OutlookCreateDraftInput = z.infer<typeof outlookCreateDraftInputSchema>;
 
 export const outlookReplyDraftInputSchema = z.strictObject({
@@ -725,6 +750,8 @@ const SPECS: readonly OutlookActionSpec[] = [
     title: "Save an Outlook draft",
     group: "drafts",
     description:
+      "Save a new draft in Drafts, with optional to, cc and bcc recipients and a text or HTML body. To answer a message received in another mailbox, such as a shared one, from the person's own: set in_reply_to to its internetMessageId from read_mail, leave mailbox out, keep its subject with RE: in front, address its sender or replyTo, and quote the original in the body; references optionally lists the internetMessageIds of the earlier messages, oldest first. The answer's replyHeaders then says whether Outlook kept the link to the original: kept, dropped or unchecked. For a message in the same mailbox use reply_draft. Only saves: nothing is ever sent, and the person sends a draft themselves in Outlook.",
+    earlier:
       "Save a new draft in Drafts, with optional to, cc and bcc recipients and a text or HTML body. Only saves: nothing is ever sent, and the person sends a draft themselves in Outlook.",
     effect: "changes",
     input: outlookCreateDraftInputSchema,

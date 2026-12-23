@@ -21,7 +21,7 @@ source:
   "#slack":
     "ac4e0d07820e5b76"
   "#outlook":
-    "0a4f82c24e503b31"
+    "904ee658cd2f3de6"
   "#mollie":
     "81e45ddbe7d76e90"
   "#rentman":
@@ -319,7 +319,7 @@ Infinitary garde votre connexion Microsoft dans [Secrets](/fr/secrets/), et votr
 Les actions sont :
 
 - **Lire le courrier :** lister le courrier d'un dossier, chercher dans le courrier, lire un message ou une conversation entière, lister les dossiers, les brouillons, les pièces jointes et les catégories, et enregistrer une pièce jointe pour qu'un équipier s'en serve.
-- **Brouillons, jamais envoyés :** créer un brouillon (destinataires autorisés), répondre, répondre à tous ou transférer en brouillon, modifier un brouillon et en abandonner un. Abandonner déplace le brouillon vers Éléments supprimés ; l'action démarre désactivée et demande à chaque fois.
+- **Brouillons, jamais envoyés :** créer un brouillon (destinataires autorisés), répondre, répondre à tous ou transférer en brouillon, modifier un brouillon et en abandonner un. Un message arrivé dans une boîte partagée peut aussi recevoir une réponse en brouillon dans votre propre boîte, liée à l'original. Abandonner déplace le brouillon vers Éléments supprimés ; l'action démarre désactivée et demande à chaque fois.
 - **Ranger le courrier :** déplacer le courrier (jamais vers Éléments supprimés), l'archiver, le marquer comme lu ou non lu, poser, terminer ou retirer un indicateur, définir ou retirer des catégories, et créer ou renommer un dossier. Déplacer un message vers Éléments supprimés est une action à part ; elle démarre désactivée et demande à chaque fois.
 - **Personnes :** lire votre profil, chercher et lire vos contacts, et chercher les personnes avec qui vous travaillez et dans l'annuaire de votre organisation.
 - **Lire le calendrier :** lister vos calendriers et vos événements, lire un événement et trouver des plages libres.

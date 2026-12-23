@@ -378,8 +378,11 @@ class Graph {
     );
   }
 
-  private async request(call: Call, file = false): Promise<Response> {
-    const timeoutMs = file ? Math.max(this.timeoutMs, GRAPH_FILE_TIMEOUT_MS) : this.timeoutMs;
+  private async request(
+    call: Call,
+    file = false,
+    timeoutMs = file ? Math.max(this.timeoutMs, GRAPH_FILE_TIMEOUT_MS) : this.timeoutMs,
+  ): Promise<Response> {
     assertNotASendingRoute(call.path);
     const url = `${this.origin}/v1.0/${call.path}${encodedQuery(call.query)}`;
     let response: Response;
@@ -444,8 +447,8 @@ class Graph {
   }
 
   /** A file's own bytes, read as they are rather than as JSON. */
-  async bytes(call: Call): Promise<Buffer> {
-    const response = await this.request(call, true);
+  async bytes(call: Call, timeoutMs?: number): Promise<Buffer> {
+    const response = await this.request(call, true, timeoutMs);
     if (!response.ok) {
       const json = await readGraphJson(response).catch(() => ({}));
       // i18n-exempt: error message served to the crew, which stays English
@@ -568,7 +571,79 @@ function recipientsPayload(addresses: readonly string[]): unknown[] {
   return addresses.map((address) => ({ emailAddress: { address } }));
 }
 
-function draftAnswer(record: Record<string, unknown>, fallbackSubject = ""): string {
+/**
+ * The MAPI properties behind In-Reply-To and References. Graph refuses both
+ * names in `internetMessageHeaders`, which takes only `x-` headers.
+ */
+// i18n-exempt: a Graph property id
+const IN_REPLY_TO_PROPERTY = "String 0x1042";
+// i18n-exempt: a Graph property id
+const REFERENCES_PROPERTY = "String 0x1039";
+
+/** The chain a reply names: the earlier messages, then the one it answers, last and once. */
+function referencesFor(inReplyTo: string, earlier: readonly string[] = []): string[] {
+  return [...earlier.filter((id) => id !== inReplyTo), inReplyTo];
+}
+
+/** One header's value in a message's source, unfolded; empty when the message has none. */
+function sourceHeader(source: string, name: string): string {
+  const head = (source.split(/\r?\n\r?\n/, 1)[0] as string).replace(/\r?\n(?=[ \t])/g, "");
+  const prefix = `${name.toLowerCase()}:`;
+  const line = head.split(/\r?\n/).find((each) => each.toLowerCase().startsWith(prefix));
+  return line?.slice(prefix.length).trim() ?? "";
+}
+
+type ReplyHeaders = "kept" | "dropped" | "unchecked";
+
+/**
+ * Whether the saved draft's own source names what it answers. Microsoft
+ * documents the two properties but not that a draft keeps them, and its
+ * answer to the save leaves them out. Every failure answers `unchecked`: the
+ * draft exists by now, so an error here, a 401 above all, would have the
+ * caller save it twice.
+ */
+async function replyHeadersOf(
+  graph: Graph,
+  draftPath: string,
+  references: readonly string[],
+): Promise<ReplyHeaders> {
+  try {
+    const source = await graph.bytes(
+      {
+        method: "GET",
+        path: `${draftPath}/$value`,
+        write: false,
+        // i18n-exempt: words served to the agent, never shown to a person
+        what: "read the Outlook draft back",
+      },
+      graph.timeoutMs,
+    );
+    const text = source.toString("latin1");
+    // i18n-exempt: a mail header's name
+    const named = sourceHeader(text, "References").split(/\s+/);
+    return sourceHeader(text, "In-Reply-To") === references.at(-1) &&
+      references.every((id) => named.includes(id))
+      ? "kept"
+      : "dropped";
+  } catch {
+    return "unchecked";
+  }
+}
+
+const REPLY_HEADERS_NOTES: Record<Exclude<ReplyHeaders, "kept">, string> = {
+  // i18n-exempt: words served to the agent, never shown to a person
+  dropped:
+    "The draft is saved, but Outlook did not keep its link to the original message: it would go out as a loose new mail. Tell the person; saving it again makes a second draft.",
+  // i18n-exempt: words served to the agent, never shown to a person
+  unchecked:
+    "The draft is saved, but whether Outlook kept its link to the original message could not be read back. Saving it again makes a second draft.",
+};
+
+function draftAnswer(
+  record: Record<string, unknown>,
+  fallbackSubject = "",
+  replyHeaders?: ReplyHeaders,
+): string {
   const id = str(record.id);
   if (!id) {
     // i18n-exempt: error message served to the crew, which stays English
@@ -584,6 +659,8 @@ function draftAnswer(record: Record<string, unknown>, fallbackSubject = ""): str
     to: formatRecipients(record.toRecipients),
     cc: formatRecipients(record.ccRecipients),
     ...(webLink ? { webLink } : {}),
+    ...(replyHeaders ? { replyHeaders } : {}),
+    ...(replyHeaders && replyHeaders !== "kept" ? { note: REPLY_HEADERS_NOTES[replyHeaders] } : {}),
   });
 }
 
@@ -1050,7 +1127,8 @@ export async function executeOutlookGraph(
     }
 
     case "create_draft": {
-      const { subject, body, body_type, to, cc, bcc } = input;
+      const { subject, body, body_type, to, cc, bcc, in_reply_to: inReplyTo } = input;
+      const references = inReplyTo ? referencesFor(inReplyTo, input.references) : undefined;
       const { json } = await graph.send({
         method: "POST",
         path: `${base}/messages`,
@@ -1061,6 +1139,14 @@ export async function executeOutlookGraph(
           toRecipients: recipientsPayload(to),
           ccRecipients: recipientsPayload(cc),
           bccRecipients: recipientsPayload(bcc),
+          ...(references
+            ? {
+                singleValueExtendedProperties: [
+                  { id: IN_REPLY_TO_PROPERTY, value: inReplyTo },
+                  { id: REFERENCES_PROPERTY, value: references.join(" ") },
+                ],
+              }
+            : {}),
         },
         write: true,
         // i18n-exempt: words served to the agent, never shown to a person
@@ -1068,7 +1154,12 @@ export async function executeOutlookGraph(
         // i18n-exempt: words served to the agent, never shown to a person
         check: "Drafts",
       });
-      return draftAnswer(json, subject);
+      const id = str(json.id);
+      return draftAnswer(
+        json,
+        subject,
+        references && id ? await replyHeadersOf(graph, messagePath(id), references) : undefined,
+      );
     }
 
     case "reply_draft":

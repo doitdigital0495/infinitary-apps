@@ -651,6 +651,12 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     OUTLOOK_RECIPIENTS_MAX: outside(
       "Exchange caps a message at 500 recipients; a draft naming more than 25 in one field is refused in words naming the limit, so the caller splits it",
     ),
+    OUTLOOK_INTERNET_MESSAGE_ID_MAX_CHARS: outside(
+      "RFC 5322 caps a header line at 998 characters; create_draft refuses a longer internetMessageId in words, and the caller saves the draft without in_reply_to",
+    ),
+    OUTLOOK_REFERENCES_MAX: physical(
+      "create_draft refuses more than 25 earlier messages in references; the caller keeps the newest, and in_reply_to alone still links the reply",
+    ),
     OUTLOOK_MAILBOXES_MAX: physical(
       "setup refuses a shared mailbox list past 20 in words naming the limit; the person keeps the mailboxes the crew needs",
     ),

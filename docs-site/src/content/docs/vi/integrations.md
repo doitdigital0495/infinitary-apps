@@ -21,7 +21,7 @@ source:
   "#slack":
     "ac4e0d07820e5b76"
   "#outlook":
-    "0a4f82c24e503b31"
+    "904ee658cd2f3de6"
   "#mollie":
     "81e45ddbe7d76e90"
   "#rentman":
@@ -319,7 +319,7 @@ Infinitary giữ thông tin đăng nhập Microsoft của bạn trong [Bí mật
 Các hành động gồm:
 
 - **Đọc thư:** liệt kê thư trong một thư mục, tìm thư, đọc một thư hoặc cả cuộc trò chuyện, liệt kê thư mục, thư nháp, tệp đính kèm và danh mục, và lưu một tệp đính kèm để một thủy thủ dùng.
-- **Thư nháp, không bao giờ gửi:** tạo thư nháp (cho phép người nhận), trả lời, trả lời tất cả hoặc chuyển tiếp dưới dạng thư nháp, sửa thư nháp và bỏ thư nháp. Bỏ sẽ chuyển thư nháp vào Mục đã xóa; hành động này mặc định tắt và hỏi mỗi lần.
+- **Thư nháp, không bao giờ gửi:** tạo thư nháp (cho phép người nhận), trả lời, trả lời tất cả hoặc chuyển tiếp dưới dạng thư nháp, sửa thư nháp và bỏ thư nháp. Thư đến một hộp thư dùng chung cũng có thể được trả lời bằng thư nháp trong hộp thư của chính bạn, liên kết với thư gốc. Bỏ sẽ chuyển thư nháp vào Mục đã xóa; hành động này mặc định tắt và hỏi mỗi lần.
 - **Sắp xếp thư:** di chuyển thư (không bao giờ vào Mục đã xóa), lưu trữ, đánh dấu đã đọc hoặc chưa đọc, gắn cờ, hoàn tất hoặc gỡ cờ, đặt hoặc gỡ danh mục, và tạo hoặc đổi tên thư mục. Chuyển một thư vào Mục đã xóa là một hành động riêng; nó mặc định tắt và hỏi mỗi lần.
 - **Người:** đọc hồ sơ của bạn, tìm và đọc danh bạ của bạn, và tìm những người bạn làm việc cùng cũng như trong danh bạ của tổ chức bạn.
 - **Đọc lịch:** liệt kê lịch và sự kiện của bạn, đọc một sự kiện và tìm thời gian rảnh.

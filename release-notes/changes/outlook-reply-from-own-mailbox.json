@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "outlook-reply-from-own-mailbox",
+      "kind": "improvement",
+      "area": "settings",
+      "title": "Answer shared Outlook mail from your own mailbox",
+      "body": "When mail arrives in a shared Outlook mailbox, your first mate or a crewmate can now save the answer as a draft in your own mailbox, linked to the original message. Your answer goes out from your own address as a reply instead of a loose new mail. If Outlook does not keep the link, the first mate or crewmate is told so. Nothing is ever sent for you, Outlook asks for no new permission, and you do not sign in again.",
+      "noPicture": "No view changes: the draft appears in Outlook, and the link to the original message is part of the mail itself.",
+      "docsSite": [
+        "integrations"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}
