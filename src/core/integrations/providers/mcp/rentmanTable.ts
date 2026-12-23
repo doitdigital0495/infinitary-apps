@@ -239,7 +239,11 @@ const DOES: Readonly<Record<Exclude<RentmanKind, "project">, (record: string) =>
     `Delete one of Rentman's ${record} by its id. It starts switched off and asks every time.`,
 };
 
-/** The action of a known pair that no name of its own claims: its verb, and the record type that verb touches. */
+/**
+ * The action a pair with no name of its own belongs to: its verb, and the
+ * record type that verb touches. A verb it does not recognize comes back as a
+ * create, so for a pair the table does not hold only a read answer counts.
+ */
 function byRecord(resource: string, verb: string): Omit<RentmanNamedAction, "pairs"> {
   if (verb === "describe")
     return {
@@ -317,9 +321,10 @@ const READ_VERBS: ReadonlySet<string> = new Set(
 );
 
 /**
- * What a call Rentman added since does. Only a verb the table knows as a read
- * reads, so a new one asks as a change; one that names a delete or a removal,
- * plain or as a named operation, is held with the deletes.
+ * What a call does that Rentman added since and no named action takes
+ * (`rentmanActionOf`). Only a verb the table knows as a read reads, so any
+ * other asks as a change; one that names a delete or a removal, plain or as a
+ * named operation, is held with the deletes.
  */
 export function rentmanUnknownKind(verb: string): "read" | "change" | "delete" {
   if (READ_VERBS.has(verb)) return "read";
