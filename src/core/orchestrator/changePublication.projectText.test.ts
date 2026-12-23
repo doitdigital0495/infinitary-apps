@@ -1,6 +1,6 @@
 import type { ChangePresentation } from "@shared/changePresentation";
 import { describe, expect, it, vi } from "vitest";
-import { original, saved } from "../../../tests/helpers/savedStory";
+import { deliveringFromAnotherBranch, original, saved } from "../../../tests/helpers/savedStory";
 
 // Integration cohort (docs/test-cohorts.md): saved() keeps its task's project in a real git
 // repository, so what the product spawns runs at this run's own priority
@@ -28,7 +28,7 @@ describe("what a publication says of a story's project text", () => {
         throw new Error("Expected a publication that keeps no project text");
       return { ...record, revisions: revisions(at.story) };
     });
-    return { ...at, region: at.forge.change?.body ?? "" };
+    return at;
   }
 
   it("says the description shows the new revision once its changed lines are there", async () => {
@@ -48,23 +48,32 @@ describe("what a publication says of a story's project text", () => {
     const said = await at.service.publication.open(TASK, again);
     expect(said).toContain(MISSING);
     expect(said).not.toContain("now shows");
-    expect(at.forge.change?.body).toBe(at.region);
+    expect(at.forge.change?.body).toMatch(/^## Why\n/);
+    expect(at.forge.change?.body).not.toContain(LINES);
     await at.service.publication.open(TASK, { ...again, around: { from: "", to: LINES } });
-    expect(at.forge.change?.body).toBe(`${LINES}\n\n${at.region}`);
+    expect(at.forge.change?.body).toMatch(/^Closes #12\n\n## Why\n/);
     expect(await at.service.publication.open(TASK, again)).toContain(
       "Its description now shows presentation 1.",
     );
   });
 
-  it("says on the merge card's way that the lines are missing", async () => {
-    const at = await published((story) => [
-      { ...story, projectText: LINES },
-      { ...story, revision: 2, projectText: LINES },
-    ]);
-    const walk = await at.service.mergeCard.walk(TASK);
-    expect(walk.did.at(-2)).toMatch(/^Published the story on /);
-    expect(walk.did.at(-1)).toContain(MISSING);
-    expect(at.forge.change?.body).toContain("Story 2 ·");
+  it("says on the merge card's way that lines a person took away are missing", async () => {
+    const { at, story } = await deliveringFromAnotherBranch();
+    const words = { ...story, title: "feat: share the story", projectText: LINES };
+    await at.service.mergeCard.walk(TASK, words);
+    const opened = at.forge.change;
+    if (!opened?.body?.startsWith(`${LINES}\n\n`)) throw new Error("Expected the lines to open");
+    at.forge.change = { ...opened, body: opened.body.slice(LINES.length + 2) };
+    const why = ["Say why the lines matter."];
+    expect(await at.service.mergeCard.walk(TASK, { ...words, why })).toMatchObject({
+      did: [
+        "Prepared story revision 2 at the committed version.",
+        expect.stringMatching(/^Published the story on pull request #1413 /),
+        expect.stringContaining(MISSING),
+      ],
+      ready: { revision: 2 },
+    });
+    expect(at.forge.change?.body).toContain("Say why the lines matter.");
     expect(at.forge.change?.body).not.toContain(LINES);
   });
 });
