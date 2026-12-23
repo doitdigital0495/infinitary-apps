@@ -169,8 +169,9 @@ test("both visible indicators stay hot for a background job and cool when no wor
 
 /**
  * INA-462's approved fix reads each task's lane, live parts and newest report
- * once for the whole crew, so one task's move must show on it alone: every
- * check below reads the whole crew's board rows together.
+ * once for the whole crew, so one task's move must show on it alone. A task's
+ * lane and report show in the whole crew's board rows, read together; its live
+ * parts show in the crew status the first mate is served.
  */
 test("each task's status moves on its own while several work at once: guidance held and served, a declared wait, a review and a part opening and closing", async () => {
   const userDataDir = scratchDir("infinitary-crew-postures-");

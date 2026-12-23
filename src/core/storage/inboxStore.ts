@@ -1091,7 +1091,7 @@ export class InboxStore {
    * serve for the idle ladder's "moving" witness: the presentation refresh
    * asks for every started task's lane, and decoding each leftover's payload
    * only to drop it was a measured share of the refresh's time on a
-   * long-lived record (INF-10903). A projection reads every lane's at once.
+   * long-lived record (INF-10903). A projection reads every task's at once.
    */
   deliverable(recipient: string, maxAttempts: number): InboxRow[];
   deliverable(recipient: string, maxAttempts: number, since: number): FreshGuidance[];

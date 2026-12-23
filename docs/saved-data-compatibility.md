@@ -658,7 +658,7 @@ An older build opens the same database, reads the table as before and keeps the 
 ## The inbox lanes index
 
 The optional `inbox_lanes` index on `inbox`, over the rows not set aside, holds each row's recipient, times, stuck and failure columns, and is installed on opening the current schema, without a migration version or changed table shape.
-It lets the presentation pass read what every inbox lane says of itself in one statement (`InboxStore.readProjection`) without reading a message's payload, and find every lane's fresh guidance reading only those messages.
+It lets the presentation pass read what every inbox lane says of itself in one statement (`InboxStore.readProjection`) without reading a message's payload, and find every task's fresh guidance reading only those messages, none on a service's own lane.
 Until an update has built it, each lane is read on its own through the recipient index, as before.
 An older build opens the same database, reads the table as before and keeps the index up to date on its own writes.
 
