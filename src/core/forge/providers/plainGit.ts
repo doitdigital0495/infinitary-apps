@@ -171,7 +171,7 @@ export class PlainGitForge implements Forge {
       });
     } catch (caught) {
       // A push cut off on this computer may have arrived.
-      if (args[0] === "push" && isGitInterrupted(caught))
+      if (args[0] === "push" && isGitInterrupted(caught) && !unsent(caught))
         throw new ForgeWriteError(
           "uncertain",
           "transient",
@@ -188,10 +188,19 @@ const SIGN_IN =
 const TRANSIENT =
   /Could not resolve host|Failed to connect|Connection timed out|Connection refused|Operation timed out|The remote end hung up unexpectedly/i;
 
+/** Whether no git ran at all, so a push sent nothing. */
+function unsent(caught: unknown): boolean {
+  return (caught as { unsent?: unknown }).unsent === true;
+}
+
 function gitFailure(caught: unknown): ForgeError {
   // This computer's own fault, whatever git had done: never the host's verdict.
   if (isGitInterrupted(caught))
-    return new ForgeError("transient", "git was interrupted on this computer before it answered");
+    return new ForgeError(
+      "transient",
+      "git was interrupted on this computer before it answered",
+      unsent(caught),
+    );
   const stderr = (caught as { stderr?: unknown }).stderr;
   const killed = (caught as { killed?: unknown }).killed === true;
   const message =

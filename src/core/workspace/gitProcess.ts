@@ -3,7 +3,7 @@ import type { HostChildProcess, HostChildSpawner } from "../host";
 import { windowsJobs } from "../placed/windowsProcesses";
 import { hostPlatform } from "../platform";
 import type { GitChildMessage, GitFailure, GitParentMessage } from "./gitProtocol";
-import { type GitRunOptions, type GitSink, gateFor, startGit } from "./gitRun";
+import { type GitRunOptions, type GitSink, startGit } from "./gitRun";
 
 /**
  * One git process the host runs (`git.ts`), and its output: the whole of
@@ -24,9 +24,9 @@ import { type GitRunOptions, type GitSink, gateFor, startGit } from "./gitRun";
  *
  * Where the host installed a starter (`installGitStarter`), one long-lived
  * process of its own starts git (`gitStarterProcess.ts`), so no start holds
- * this thread; with none, git starts from this process. So it does where
- * the starter could not end what it starts (`starterFor`). A starter lost
- * under a run fails it as interrupted (`isGitInterrupted`).
+ * this thread; with none, git starts from this process. So does a run the
+ * starter says nothing can hold back (`gateFor`). A starter lost under a run
+ * fails it as interrupted (`isGitInterrupted`).
  */
 export function runGitProcess(
   file: string,
@@ -47,16 +47,27 @@ export function runGitProcess(
       reject(Object.assign(abortError(signal), { cmd, stdout: "", stderr: "" }));
       return;
     }
-    const through = starterFor(file, run);
-    if (through) {
-      through.starter.run(file, args, through.run, signal).then(resolve, reject);
+    if (starter) {
+      starter.run(file, args, run, signal).then(resolve, reject);
       return;
     }
-    const git = startGit(file, args, run);
-    const onAbort = () => git.stop(signal ? abortError(signal) : undefined);
-    signal?.addEventListener("abort", onAbort, { once: true });
-    git.done.finally(() => signal?.removeEventListener("abort", onAbort)).then(resolve, reject);
+    startHere(file, args, run, signal).done.then(resolve, reject);
   });
+}
+
+/** A run started from this process. */
+function startHere(
+  file: string,
+  args: readonly string[],
+  options: GitRunOptions,
+  signal: AbortSignal | undefined,
+  sink?: GitSink,
+): { done: Promise<string>; stop: () => void } {
+  const git = startGit(file, args, options, sink);
+  const onAbort = () => git.stop(signal ? abortError(signal) : undefined);
+  signal?.addEventListener("abort", onAbort, { once: true });
+  const done = git.done.finally(() => signal?.removeEventListener("abort", onAbort));
+  return { done, stop: git.stop };
 }
 
 /** Git's stdout as it arrives, and how the run ended. */
@@ -90,12 +101,11 @@ export function streamGitProcess(
   const abort = new AbortController();
   let done: Promise<string>;
   let stop: () => void;
-  const through = starterFor(file, run);
-  if (through) {
-    done = through.starter.run(file, args, through.run, abort.signal, sink);
+  if (starter) {
+    done = starter.run(file, args, run, abort.signal, sink);
     stop = () => abort.abort();
   } else {
-    ({ done, stop } = startGit(file, args, run, sink));
+    ({ done, stop } = startHere(file, args, run, undefined, sink));
   }
   const ended = done.then(() => {});
   // The end of the stream is a later turn, so a reader hears a failure first.
@@ -116,21 +126,6 @@ export function installGitStarter(spawner: HostChildSpawner | undefined): void {
 let starter: GitStarter | undefined;
 
 /**
- * The starter for this run, or nothing where this process must start it. On
- * Linux and macOS the starter only starts what waits behind a gate
- * (`gateFor`); on Windows its job holds what it starts.
- */
-function starterFor(
-  file: string,
-  run: GitRunOptions,
-): { starter: GitStarter; run: GitRunOptions } | undefined {
-  if (!starter) return undefined;
-  if (hostPlatform() === "win32") return { starter, run };
-  const gate = gateFor(file, run.env.PATH, run.cwd);
-  return gate ? { starter, run: { ...run, gate } } : undefined;
-}
-
-/**
  * Whether the starter was lost under this run. Git may or may not have acted,
  * so the failure says nothing about the repository or the project's host.
  */
@@ -149,6 +144,10 @@ type Pending = {
   signal: AbortSignal | undefined;
   pid: number | undefined;
   sink: GitSink | undefined;
+  /** Whether the starter was told to start it: before that, no git ran. */
+  sent: boolean;
+  /** Starts it from this process instead, nothing being able to hold it back. */
+  here: () => void;
   /** Set when this run's own time limit is what found the starter stuck. */
   overdue: boolean;
   /** Stops listening for the abort and clears the run's clocks. */
@@ -200,6 +199,13 @@ class GitStarter {
       });
       child.runs.set(id, {
         cmd: [file, ...args].join(" "),
+        sent: false,
+        here: () => {
+          const cmd = [file, ...args].join(" ");
+          if (signal?.aborted)
+            reject(Object.assign(abortError(signal), { cmd, stdout: "", stderr: "" }));
+          else startHere(file, args, options, signal, sink).done.then(resolve, reject);
+        },
         signal,
         pid: undefined,
         sink,
@@ -242,7 +248,14 @@ class GitStarter {
         );
         return;
       }
+      run.sent = true;
       child.process.postMessage({ type: "go", id: message.id } satisfies GitParentMessage);
+      return;
+    }
+    if (message.type === "ungated") {
+      child.runs.delete(message.id);
+      run.release();
+      run.here();
       return;
     }
     if (message.type === "chunk") {
@@ -319,7 +332,10 @@ class GitStarter {
   }
 }
 
-/** The failure of a run its starter could not carry out, or an abort's where one asked first. */
+/**
+ * The failure of a run its starter could not carry out, or an abort's where
+ * one asked first. `unsent` says no git ran, so nothing was sent anywhere.
+ */
 function interrupted(run: Pending, why: string): Error {
   const error = run.signal?.aborted
     ? abortError(run.signal)
@@ -328,7 +344,8 @@ function interrupted(run: Pending, why: string): Error {
         killed: run.overdue,
         signal: run.overdue ? "SIGTERM" : null,
       });
-  return Object.assign(error, { cmd: run.cmd, stdout: "", stderr: "", interrupted: true });
+  const failed = { cmd: run.cmd, stdout: "", stderr: "", interrupted: true, unsent: !run.sent };
+  return Object.assign(error, failed);
 }
 
 function errorOf({ name, message, fields }: GitFailure): Error {

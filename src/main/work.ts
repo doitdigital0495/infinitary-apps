@@ -247,7 +247,13 @@ export async function runWorkMode(args: readonly string[], mainDir: string): Pro
   // once Electron is ready, when the process that starts git can be made.
   if (hostPlatform() === "win32" && DRAWING_COMMANDS.has(args[0] ?? "")) {
     await app.whenReady();
-    configureWindowsGit(await findWindowsGit(process.env));
+    try {
+      configureWindowsGit(await findWindowsGit(process.env));
+    } catch (error) {
+      // The process that starts git failed, which says nothing about Git itself.
+      process.stdout.write(`${(error as Error).message}\n`, () => app.exit(1));
+      return;
+    }
   }
   void runCli(args, {
     version: app.getVersion(),

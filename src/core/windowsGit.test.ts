@@ -4,7 +4,9 @@ import {
   GIT_FOR_WINDOWS,
   refuseDownloadedGit,
   type WindowsGitProbe,
+  windowsGitProbe,
 } from "./windowsGit";
+import { installGitStarter } from "./workspace/gitProcess";
 
 /**
  * INF-4243 piece 1: an installed Windows app reuses a suitable Git for
@@ -33,6 +35,32 @@ function pc(files: readonly string[], onPath: readonly string[] = []): WindowsGi
 }
 
 const perUser = "C:\\Users\\Ada Lovelace\\AppData\\Local\\Programs\\Git";
+
+// INA-427: Git is asked for its version through the process that starts git.
+it("tells a failed starter from a Git that is not there", async () => {
+  let ended: (code: number) => void = () => {};
+  installGitStarter({
+    spawn: () => ({
+      pid: undefined,
+      // A starter that ends as soon as it is asked.
+      postMessage: () => queueMicrotask(() => ended(1)),
+      onMessage: () => {},
+      onExit: (listener) => {
+        ended = listener;
+      },
+      kill: () => {},
+    }),
+  });
+  try {
+    await expect(
+      windowsGitProbe(process.env).version(`${perUser}\\cmd\\git.exe`),
+    ).rejects.toMatchObject({
+      interrupted: true,
+    });
+  } finally {
+    installGitStarter(undefined);
+  }
+});
 
 describe("finding Git for Windows", () => {
   it("reuses the install the app's offer makes, in the person's own folder", async () => {

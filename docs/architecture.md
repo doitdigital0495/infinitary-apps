@@ -232,7 +232,7 @@ Non-negotiable baseline (enforced by a startup assertion in dev builds):
   `src/core/workspace/gitProcess.ts` is the one way to it, buffered (`runGitProcess`) or streamed (`streamGitProcess`), the Windows check of an installed Git's version included; before Electron is ready no utility process can exist, so the one such check made then, on whether a window may start the background run, starts Git itself.
   A run in flight when that process ends fails as interrupted and is never started again, and the next run starts a new process; a process silent five seconds past a run's time limit or abort is killed as stuck, and its runs fail without waiting for its exit.
   No git starts before the app can end it (`go`, `src/core/workspace/gitProtocol.ts`): on a Mac and Linux perl holds the run's place in a process group of its own until the app has its process id, handing git its environment unchanged, and on Windows the process is put in a job before its first git, which it starts none without.
-  Where there is no perl, or the program would not start, the app starts it itself.
+  Where the helper finds no perl, or the program would not start, the app starts it itself.
   Before the failure is told, what the run started is ended by that group or job; a program that put itself in a session of its own is not.
   A core with no such host capability, as in tests, starts git itself.
   The Keychain capability runs every native lookup in a disposable utility process (`src/main/host/keychainProcessMain.ts`), including startup lock status, presence, access rules, values and explicit unlocks.

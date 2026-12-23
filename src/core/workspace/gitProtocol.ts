@@ -17,6 +17,8 @@ export type GitParentMessage =
 
 export type GitChildMessage =
   | { type: "started"; id: number; pid: number | undefined }
+  /** Nothing can hold this run back (`gateFor`): the app is to start it itself. */
+  | { type: "ungated"; id: number }
   /** A Buffer as the port carries it: bytes under Electron, its JSON form under `fork`. */
   | { type: "chunk"; id: number; chunk: Uint8Array }
   | { type: "done"; id: number; stdout: string }

@@ -10,9 +10,9 @@ import { PlainGitForge } from "./plainGit";
 
 // The intent (INA-427): a git cut off with the process that started it says
 // nothing about the project's host, so nobody is told to push again for it, and
-// a push cut off may have arrived.
+// a push cut off may have arrived; one cut off before git was let go was not sent.
 
-let cut: "every run" | "the push" | "nothing" = "every run";
+let cut: "every run" | "the push unasked" | "the push" | "nothing" = "every run";
 
 beforeAll(async () => {
   const forked = forkChildProcess(await bundleGitStarter());
@@ -20,16 +20,19 @@ beforeAll(async () => {
   installGitStarter({
     spawn: () => {
       const child = forked.spawn();
+      const pushes = new Set<number>();
       return {
         ...child,
         postMessage: (message) => {
-          const { type, args } = message as { type: string; args?: string[] };
-          // The push alone, or every run, ends the starter that was asked for it.
-          if (
+          const { type, id, args } = message as { type: string; id: number; args?: string[] };
+          if (type === "run" && args?.includes("push")) pushes.add(id);
+          // The starter ends where the push is asked for, or let go, or at once.
+          const lost =
             cut === "every run" ||
-            (cut === "the push" && type === "run" && args?.includes("push"))
-          )
-            process.kill(child.pid as number, "SIGKILL");
+            (pushes.has(id) &&
+              ((cut === "the push unasked" && type === "run") ||
+                (cut === "the push" && type === "go")));
+          if (lost) process.kill(child.pid as number, "SIGKILL");
           else child.postMessage(message);
         },
       };
@@ -53,7 +56,7 @@ it("reads a lost starter as this computer's fault, never the project host's answ
   expect(() => unread(lost)).toThrow("The process running git ended.");
 });
 
-it("calls a push cut off uncertain, and a read before it unsent", async () => {
+it("calls a push cut off uncertain, and one git never made unsent", async () => {
   cut = "nothing";
   const dir = scratchDir("inf-git-push-");
   const origin = scratchDir("inf-git-origin-");
@@ -80,6 +83,9 @@ it("calls a push cut off uncertain, and a read before it unsent", async () => {
   await expect(forge.openChange({ branch: "work" })).rejects.toMatchObject(uncertain);
   await expect(forge.putIn(change, headSha)).rejects.toMatchObject(uncertain);
   await expect(forge.close(change)).rejects.toMatchObject(uncertain);
+  cut = "the push unasked";
+  const unsent = { failure: "transient", beforeSend: true };
+  await expect(forge.putIn(change, headSha)).rejects.toMatchObject(unsent);
   cut = "every run";
   await expect(forge.putIn(change, headSha)).rejects.toMatchObject({ beforeSend: true });
 });

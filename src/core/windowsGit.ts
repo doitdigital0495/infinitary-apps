@@ -79,7 +79,7 @@ export function windowsGitRoots(env: NodeJS.ProcessEnv, onPath: readonly string[
 
 export async function findWindowsGit(
   env: NodeJS.ProcessEnv,
-  probe: WindowsGitProbe = realProbe(env),
+  probe: WindowsGitProbe = windowsGitProbe(env),
 ): Promise<WindowsGit | undefined> {
   for (const root of windowsGitRoots(env, await probe.onPath())) {
     const git = win32.join(root, "cmd", "git.exe");
@@ -95,7 +95,8 @@ export function isOfferedVersion(answer: string): boolean {
   return answer.trim() === `git version ${GIT_FOR_WINDOWS.version}.windows.1`;
 }
 
-function realProbe(env: NodeJS.ProcessEnv): WindowsGitProbe {
+/** What `findWindowsGit` reads of this PC. */
+export function windowsGitProbe(env: NodeJS.ProcessEnv): WindowsGitProbe {
   // Asynchronous, so the lookup never holds the app's main thread.
   const run = (file: string, args: string[]) =>
     new Promise<string | undefined>((resolve) => {
@@ -113,9 +114,12 @@ function realProbe(env: NodeJS.ProcessEnv): WindowsGitProbe {
         env,
         maxBuffer: 1024 * 1024,
         timeoutMs: 10_000,
-        // A starter that failed says nothing about whether this Git runs.
-      }).catch((error: unknown) => (isGitInterrupted(error) ? run(git, ["--version"]) : ""));
-      return answer?.trim() || undefined;
+      }).catch((error: unknown) => {
+        // A starter that failed says nothing about whether this Git is there.
+        if (isGitInterrupted(error)) throw error;
+        return "";
+      });
+      return answer.trim() || undefined;
     },
     onPath: async () =>
       ((await run("where", ["git"])) ?? "")

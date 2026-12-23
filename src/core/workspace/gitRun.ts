@@ -11,7 +11,7 @@ export type GitRunOptions = {
   cwd?: string;
   /**
    * What holds git back until `go` (`gateFor`), in a process group of its
-   * own. Not for Windows.
+   * own. Set by the starter, never on Windows.
    */
   gate?: string;
 };
@@ -49,7 +49,7 @@ function startable(file: string, path: string, cwd: string): string | undefined 
  */
 export function gateFor(file: string, path = "", cwd = process.cwd()): string | undefined {
   if (!startable(file, path, cwd)) return undefined;
-  return startable("/usr/bin/perl", path, cwd) ?? startable("perl", path, cwd);
+  return startable("perl", path, cwd);
 }
 
 /** Takes stdout as it arrives; git is read no further until `more` is called. */

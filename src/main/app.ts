@@ -798,7 +798,16 @@ export async function startApp(
             });
             return response;
           }),
-        );
+        ).catch((error: Error) => error);
+        // The process that starts git failed, which says nothing about Git itself.
+        if (setup instanceof Error) {
+          if (windowless) {
+            life.exitCode = 1;
+            life.end = { reason: "start-failed", exitCode: 1, lines: [setup.message] };
+          } else dialog.showErrorBox("Infinitary", setup.message);
+          resets.personQuit();
+          return;
+        }
         if ("git" in setup) configureWindowsGit(setup.git);
         else if (app.isPackaged) {
           if (windowless) {

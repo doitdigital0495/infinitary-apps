@@ -1,6 +1,6 @@
 import { hostPlatform } from "../platform";
 import type { GitChildMessage, GitFailure, GitParentMessage } from "./gitProtocol";
-import { type GitRun, startGit } from "./gitRun";
+import { type GitRun, type GitRunOptions, gateFor, startGit } from "./gitRun";
 
 /**
  * The entry of the process that starts git for the app (`gitProcess.ts`).
@@ -89,13 +89,13 @@ port.listen((message) => {
       error: failureOf(error),
     });
   };
-  const begin = (): GitRun | undefined => {
+  const begin = (options: GitRunOptions): GitRun | undefined => {
     let run: GitRun;
     try {
       run = startGit(
         file,
         args,
-        message,
+        options,
         streamed
           ? (chunk, more) => {
               waiting.set(id, more);
@@ -120,11 +120,17 @@ port.listen((message) => {
     running.set(id, {
       stop: (why) => failed(Object.assign(why as Error, { cmd: [file, ...args].join(" ") })),
     });
-    held.set(id, begin);
+    held.set(id, () => begin(message));
     port.send({ type: "started", id, pid: undefined });
     return;
   }
-  const run = begin();
+  // Looked up here, since a folder of the search path may be slow to answer.
+  const gate = gateFor(file, message.env.PATH, message.cwd);
+  if (!gate) {
+    port.send({ type: "ungated", id });
+    return;
+  }
+  const run = begin({ ...message, gate });
   if (!run) return;
   held.set(id, run.go);
   port.send({ type: "started", id, pid: run.pid });

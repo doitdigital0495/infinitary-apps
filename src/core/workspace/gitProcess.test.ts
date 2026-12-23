@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { createServer, type Server, type Socket } from "node:net";
 import { join } from "node:path";
 import { buffer, text } from "node:stream/consumers";
@@ -60,24 +60,11 @@ const failureOf = (running: Promise<string>): Promise<Record<string, unknown>> =
     (error: Error) => ({ ...error, name: error.name, message: error.message, cause: error.cause }),
   );
 
-/** Ends a helper a failed case left running. */
-function endIfLeft(pid: number): void {
-  try {
-    process.kill(pid, "SIGKILL");
-  } catch {
-    // ESRCH: the runner ended it.
-  }
-}
-
 /** Prints the process that started git: the shell's parent is git, and `ps` names git's. */
 const STARTED_BY = ["-c", "alias.parent=!ps -o ppid= -p $PPID", "parent"];
 
-/**
- * A git that stays running with a helper of its own holding a connection: a
- * project host that accepts and never answers, as `git.test.ts` stands in.
- * Only the helper's end closes the connection.
- */
-async function hangingGit(options: Partial<Parameters<typeof runGitProcess>[2]>) {
+/** A project host that accepts and never answers, as `git.test.ts` stands in. */
+async function silentHost() {
   let reached: (connection: Socket) => void = () => {};
   const connected = new Promise<Socket>((resolve) => {
     reached = resolve;
@@ -90,15 +77,46 @@ async function hangingGit(options: Partial<Parameters<typeof runGitProcess>[2]>)
   hosts.push(host);
   await new Promise<void>((resolve) => host.listen(0, "127.0.0.1", resolve));
   const { port } = host.address() as { port: number };
+  /** Settles once whoever connected has ended, or dropped the connection. */
+  const closed = connected.then(
+    (connection) => new Promise<void>((resolve) => connection.once("close", () => resolve())),
+  );
+  return { url: `http://127.0.0.1:${port}/project.git`, connected, closed };
+}
+
+/**
+ * A git that stays running with a helper of its own holding a connection to a
+ * silent host. Only the helper's end closes the connection.
+ */
+async function hangingGit(options: Partial<Parameters<typeof runGitProcess>[2]>) {
+  const { url, connected, closed } = await silentHost();
   const failure = failureOf(
-    run(["ls-remote", "--", `http://127.0.0.1:${port}/project.git`, "HEAD"], {
+    run(["ls-remote", "--", url, "HEAD"], {
       env: { ...hostEnv(), GIT_TERMINAL_PROMPT: "0" },
       ...options,
     }),
   );
-  const connection = await connected;
-  const closed = new Promise<void>((resolve) => connection.once("close", () => resolve()));
+  await connected;
   return { failure, closed };
+}
+
+/**
+ * Arguments for a git that ends at once, leaving one of its own, with its
+ * output, waiting on a silent host; `report` gets the ended git's id.
+ */
+async function leftBehind() {
+  const { url, connected, closed } = await silentHost();
+  const report = join(scratchDir("infinitary-git-left-"), "pid");
+  const alias = `alias.left=!GIT_TERMINAL_PROMPT=0 git ls-remote -- ${url} HEAD & echo $PPID > '${report}'`;
+  const ended = async () => {
+    await connected;
+    await vi.waitFor(() => {
+      const pid = Number(readFileSync(report, "utf8"));
+      expect(pid).toBeGreaterThan(0);
+      expect(() => process.kill(pid, 0)).toThrow();
+    });
+  };
+  return { args: ["-c", alias, "left"], ended, closed };
 }
 
 it("gives git the caller's environment and returns its output", async () => {
@@ -106,7 +124,7 @@ it("gives git the caller's environment and returns its output", async () => {
   await expect(run(["config", "--get", "inf.probe"], { env })).resolves.toBe("held\n");
 });
 
-it("hands git's gate nothing to rewrite: its environment matches a direct start's", async () => {
+it("hands the program behind the gate the environment a direct start gives it", async () => {
   // Names and values a shell drops or rewrites on its way to a program.
   const env = {
     ...hostEnv(),
@@ -117,11 +135,28 @@ it("hands git's gate nothing to rewrite: its environment matches a direct start'
     IFS: "x",
     PERL5OPT: "-Mnosuch",
   };
-  const shown = ["-c", "alias.shown=!cat /proc/$PPID/environ 2>/dev/null || env", "shown"];
-  const throughStarter = await run(shown, { env });
+  // No shell and no git in between, either of which rewrites some of these.
+  const throughStarter = await run([], { env }, "/usr/bin/env");
+  expect(starters).toHaveLength(1);
   installGitStarter(undefined);
-  expect(throughStarter).toBe(await run(shown, { env }));
+  expect(throughStarter).toBe(await run([], { env }, "/usr/bin/env"));
 });
+
+it.skipIf(process.platform === "win32")(
+  "starts git from the app where the starter finds no perl to hold it back",
+  async () => {
+    const path = scratchDir("infinitary-no-perl-");
+    symlinkSync(
+      (await run(["-c", "alias.which=!command -v git", "which"])).trim(),
+      join(path, "git"),
+    );
+    const parent = ["-c", "alias.parent=!/bin/ps -o ppid= -p $PPID", "parent"];
+    const env = { ...hostEnv(), PATH: path };
+    await expect(run(parent, { env }).then(Number)).resolves.toBe(process.pid);
+    const streamed = streamGitProcess("git", parent, { env });
+    await expect(text(streamed.stream).then(Number)).resolves.toBe(process.pid);
+  },
+);
 
 it("starts every git from one process of its own, streamed ones included", async () => {
   const direct = await run(STARTED_BY);
@@ -182,8 +217,6 @@ it("fails with the system's error for a program that does not start", async () =
     stdout: "",
     stderr: "",
   });
-  // Nothing could hold it back, so the starter is never asked to.
-  expect(starters).toHaveLength(0);
 });
 
 it("stops at the output limit, keeping that much", async () => {
@@ -275,51 +308,37 @@ it.skipIf(process.platform === "win32")(
 it.skipIf(process.platform === "win32")(
   "ends a stopped stream whose git has ended, leaving the starter to the other runs",
   async () => {
-    const report = join(scratchDir("infinitary-git-stream-"), "pids");
-    const args = ["-c", `alias.held=!sleep 60 & echo $PPID $! > '${report}'`, "held"];
     const beside = new AbortController();
     const other = await hangingGit({ signal: beside.signal });
-    const streamed = streamGitProcess("git", args, { env: hostEnv() });
-    const [git, helper] = await vi.waitFor(() => {
-      const pids = readFileSync(report, "utf8").trim().split(" ").map(Number);
-      expect(pids).toHaveLength(2);
-      return pids as [number, number];
-    });
-    try {
-      await vi.waitFor(() => expect(() => process.kill(git, 0)).toThrow());
-      const failure = streamed.done.catch((error: unknown) => error);
-      streamed.stop();
-      const stopped = await failure;
-      expect(stopped).toMatchObject({ name: "AbortError" });
-      expect(stopped).not.toHaveProperty("interrupted");
-      // The helper is in git's group, which the stop ends.
-      await vi.waitFor(() => expect(() => process.kill(helper, 0)).toThrow());
-      beside.abort();
-      await expect(other.failure).resolves.not.toHaveProperty("interrupted");
-      expect(starters).toHaveLength(1);
-    } finally {
-      endIfLeft(helper);
-    }
+    const left = await leftBehind();
+    const streamed = streamGitProcess("git", left.args, { env: hostEnv() });
+    await left.ended();
+    const failure = streamed.done.catch((error: unknown) => error);
+    streamed.stop();
+    const stopped = await failure;
+    expect(stopped).toMatchObject({ name: "AbortError" });
+    expect(stopped).not.toHaveProperty("interrupted");
+    // What git left is in its group, which the stop ends.
+    await left.closed;
+    beside.abort();
+    await expect(other.failure).resolves.not.toHaveProperty("interrupted");
+    expect(starters).toHaveLength(1);
   },
-  30_000,
 );
 
 it.skipIf(process.platform === "win32")(
-  "fails a run at its limit and ends what git left holding its output",
+  "fails a run at its limit, its git long ended, and ends what git left holding its output",
   async () => {
-    const report = join(scratchDir("infinitary-git-left-"), "pid");
-    const args = ["-c", `alias.left=!sleep 60 & echo $! > '${report}'`, "left"];
-    // Long enough for git to have started the helper and ended before it.
-    const failure = failureOf(run(args, { timeoutMs: 4_000 }));
-    try {
-      await expect(failure).resolves.toMatchObject({ killed: true, code: 0, signal: null });
-      const helper = Number(readFileSync(report, "utf8"));
-      await vi.waitFor(() => expect(() => process.kill(helper, 0)).toThrow());
-    } finally {
-      endIfLeft(Number(readFileSync(report, "utf8")));
-    }
+    // Started from this process, whose clock the test drives.
+    installGitStarter(undefined);
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const left = await leftBehind();
+    const failure = failureOf(run(left.args, { timeoutMs: 600_000 }));
+    await left.ended();
+    vi.advanceTimersByTime(600_000);
+    await expect(failure).resolves.toMatchObject({ killed: true, code: 0, signal: null });
+    await left.closed;
   },
-  30_000,
 );
 
 it("starts no git where the starter cannot be put in a job", async () => {
