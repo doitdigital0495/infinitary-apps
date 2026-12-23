@@ -30,6 +30,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | Appearance | 外观 | |
 | approval mode (`allowedApprovalModes`, what Crew actions picks) | 审批模式 | The administrator guide's word for Full access, Automatic review and Ask first together. |
 | Approves secret uses (switch) | 批准机密使用 | The computer's Settings → Devices should show the same words. |
+| artifact (of a workflow run) | 产物 | |
 | Ask first | 先询问 | a Crew actions mode |
 | audit log / audit event (sent to an organization's collector) | 审计日志 / 审计事件 | What the crew did outside a person's projects, as the administrator guide names it. |
 | Automatic review | 自动审查 | a Crew actions mode |
@@ -54,6 +55,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | check (of a finding) | 核实 | Kept apart from 检查, which is a pull request's checks. |
 | clipboard | 剪贴板 | Where Copy value puts a secret's value. |
 | clone | 克隆 | Never 复制. |
+| collaborator (on a repository) | 协作者 | |
 | collector (an organization's OpenTelemetry collector) | 收集器 | OpenTelemetry Collector stays in English as the product's name. |
 | command (run in Terminal) | 命令 | The one-time command run in “终端”, macOS's own name for Terminal. |
 | command search | 命令搜索 | |
@@ -139,11 +141,13 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | median (Usage, Cost per task) | 中位数 | The middle task of a week's finished tasks; never "average". |
 | merge | 合并 | |
 | merge queue (the host's own) | 合并队列 | |
+| merge request (GitLab) | 合并请求 | |
 | merged locally | 本地合并 | |
 | Merges on its own / Asks first | 自动合并 / 先询问 | Used instead of autonomy. |
 | message box / main message | 消息框 / 主消息框 | |
 | metric (a reported measure) | 指标 | A log record is 日志记录. |
 | middle half (Usage, Cost per task) | 中间一半 | The band between the quarter and three-quarter marks of a week's tasks. |
+| milestone (of issues) | 里程碑 | |
 | model | 模型 | |
 | mount (a FUSE file system's, on Linux) | 挂载 | |
 | Not now | 暂不 | |
@@ -160,6 +164,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | personal context | 个人背景 | What the person tells the first mate about themselves, kept in Knowledge. |
 | phone | 手机 | |
 | pin (a task) | 固定 | As for a pinned model. |
+| pipeline (GitLab, Bitbucket) | 流水线 | |
 | plan | 套餐 | A subscription plan, distinct from a task's 计划. |
 | plan (a task's list of steps) | 计划 | |
 | Point at | 指向 | The button and the verb alike. |
@@ -190,6 +195,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | redacted (decision records) | 脱敏 | The mainland word for records with personal details stripped. |
 | registry key, registry value (Windows) | 注册表项、注册表值 | Microsoft's own Simplified Chinese names. |
 | relay (Infinitary's push relay) | Infinitary 的中转服务 | It passes sealed notifications and notes it cannot read; a sealed note is 封好的信. |
+| release (where the project lives) | 发行版 | |
 | Remote Login (macOS's own name) | 远程登录 | macOS's own Simplified Chinese name in Sharing, quoted as “远程登录” in sentences. |
 | Remove (a device) | 移除 | |
 | repair (the task repairing a held batch) | 修复 | “{key} 正在修复” for the task at work; the change it makes stays 修正. |
@@ -244,10 +250,13 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | Use on (an account's setting) | 用于 | Which projects an account may serve; 所有项目 or 选定的项目. |
 | Use this client for an AI-powered agent (Google Cloud's checkbox) | “Use this client for an AI-powered agent” | Google's console shows its own translation, which the app cannot check, so the label stays English in quotes. |
 | user (another user account on this computer) | 用户 | "as {user}" is 以 {user} 身份, as in 以另一个用户身份运行. |
+| variable (GitHub Actions, GitLab CI/CD) | 变量 | |
 | version | 版本 | Used instead of SHA, hash or head. |
 | waiting on others (sub-line under Working) | 等待他人 | |
 | web search (Settings > Intelligence list) | 网页搜索 | Exa Free keeps its own name. |
+| webhook | Webhook | |
 | where the project lives | 项目托管处 | Used instead of remote, origin or upstream. |
+| workflow (GitHub Actions) | 工作流 | |
 | working copy | 工作副本 | Used instead of worktree. |
 | workspace (the personal workspace) | 工作区 | |
 | Wrapped (the Usage view) | Wrapped | The feature's name, never translated. |

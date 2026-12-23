@@ -116,7 +116,7 @@ function inputArg(raw: string | undefined): unknown {
 /** The rows of an ask ahead: one JSON list, each row checked by the app. */
 function rowsArg(raw: string | undefined): unknown[] {
   const help = [
-    `Quote one JSON list of 1 to 8 rows, such as '[{"name":"GitHub","action":"write","input":{"method":"POST","path":"/repos/o/r/issues"},"reason":"File the issue you asked for"}]'`,
+    `Quote one JSON list of 1 to 8 rows, such as '[{"name":"GitHub","action":"create_issue","input":{"path":"/repos/o/r/issues"},"reason":"File the issue you asked for"}]'`,
   ];
   if (raw === undefined) invalid("ask-ahead takes one JSON list of rows", help);
   let parsed: unknown;

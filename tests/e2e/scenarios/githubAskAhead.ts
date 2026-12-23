@@ -1,62 +1,43 @@
 import { INTEGRATIONS_COMMAND } from "../../../src/core/integrations";
 import { WRITE_ANSWERED_LEAD } from "../../../src/core/orchestrator/deliveryWakes";
 import { browserShellMessages } from "../browserScript";
-import { STUB_OPEN_ISSUE } from "../githubStub";
 import type { Scenario, ScenarioAnswer } from "../mockProvider";
 import { calledTool, providerMessages, sinceLastUser } from "../providerRequest";
+import { createIssue, deleteComment, type GitHubCall, inputOf, issued } from "./githubPlaceAllow";
 
 /**
  * A crewmate asks ahead for its job's GitHub calls (INF-7339 piece 3,
  * `integration-ask-ahead.spec.ts`): a brief carrying this marker first asks
  * ahead with `GITHUB_AHEAD_ROWS`, reports that it waits on the app's card,
  * and once it hears the captain's answer makes `GITHUB_AHEAD_CALLS` in
- * order, each in its own shell. Each call lies inside one row: the first two
- * rows' adds and changes, the third row's removals. A call kept for the
- * captain makes it report that it waits on that card.
+ * order, each in its own shell. Each call is one row's action in that row's
+ * project, never the row's own example. A call kept for the captain makes it
+ * report that it waits on that card.
  */
 export const GITHUB_AHEAD_MARKER = "file the meter notes in meterlab and meterbox through GitHub";
 export const GITHUB_AHEAD_REASON = "File the meter notes you asked for in meterlab and meterbox.";
 export const GITHUB_AHEAD_ROWS = [
-  { method: "POST", path: "/repos/octo/meterlab/issues", body: JSON.stringify({ title: "Notes" }) },
-  { method: "POST", path: "/repos/octo/meterbox/issues", body: JSON.stringify({ title: "Notes" }) },
-  { method: "DELETE", path: "/repos/octo/meterlab/issues/comments/1" },
+  createIssue("/repos/octo/meterlab", "Notes"),
+  createIssue("/repos/octo/meterbox", "Notes"),
+  deleteComment("/repos/octo/meterlab", 1),
 ] as const;
 export const GITHUB_AHEAD_CALLS = [
-  {
-    method: "PATCH",
-    path: `/repos/octo/meterlab/issues/${STUB_OPEN_ISSUE}`,
-    body: JSON.stringify({ state: "open" }),
-  },
-  {
-    method: "PATCH",
-    path: `/repos/octo/meterbox/issues/${STUB_OPEN_ISSUE}`,
-    body: JSON.stringify({ state: "open" }),
-  },
-  { method: "DELETE", path: "/repos/octo/meterlab/issues/comments/2" },
+  createIssue("/repos/octo/meterlab", "Meter notes for the lab"),
+  createIssue("/repos/octo/meterbox", "Meter notes for the box"),
+  deleteComment("/repos/octo/meterlab", 2),
 ] as const;
 
-type GitHubCall = { method: string; path: string; body?: string };
-
 const AHEAD_COMMAND = `${INTEGRATIONS_COMMAND} ask-ahead '${JSON.stringify(
-  GITHUB_AHEAD_ROWS.map((input) => ({
+  GITHUB_AHEAD_ROWS.map((row) => ({
     name: "GitHub",
-    action: "write",
-    input,
+    action: row.action,
+    input: inputOf(row),
     reason: GITHUB_AHEAD_REASON,
   })),
 )}'`;
 
 function commandOf(call: GitHubCall): string {
-  return `${INTEGRATIONS_COMMAND} call GitHub write '${JSON.stringify(call)}' --reason '${GITHUB_AHEAD_REASON}'`;
-}
-
-/**
- * Whether the conversation already carries this call. Its command sits in the
- * request escaped once or twice, so the path is found by the quote that ends
- * it; no row's path ends where a call's does.
- */
-function issued(body: string, call: GitHubCall): boolean {
-  return new RegExp(`${call.path}\\\\*"`).test(body);
+  return `${INTEGRATIONS_COMMAND} call GitHub ${call.action} '${JSON.stringify(inputOf(call))}' --reason '${GITHUB_AHEAD_REASON}'`;
 }
 
 const waiting = (card: string): ScenarioAnswer => ({

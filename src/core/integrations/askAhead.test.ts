@@ -52,16 +52,18 @@ describe("asking ahead (INF-7339 piece 3)", () => {
     ]);
 
     const asksBefore = f.kept.size;
-    expect(await f.call("PATCH", "/repos/octo/meterlab/issues/3")).not.toHaveProperty("refused");
-    expect(await f.call("POST", "/repos/octo/meterbox/git/refs")).not.toHaveProperty("refused");
+    expect(await f.call("POST", "/repos/octo/meterlab/issues")).not.toHaveProperty("refused");
+    expect(await f.call("PUT", "/repos/octo/meterbox/contents/day.txt")).not.toHaveProperty(
+      "refused",
+    );
     expect(f.kept.size).toBe(asksBefore);
     expect((await f.call("DELETE", "/repos/octo/meterbox")).refused).toBe("refused");
     const ordinary = [...f.kept.values()].at(-1);
     expect(ordinary?.ahead).toBeUndefined();
     expect(ordinary?.signature).toBeDefined();
     expect(f.writes).toEqual([
-      "task-1 PATCH /repos/octo/meterlab/issues/3",
-      "task-1 POST /repos/octo/meterbox/git/refs",
+      "task-1 POST /repos/octo/meterlab/issues",
+      "task-1 PUT /repos/octo/meterbox/contents/day.txt",
     ]);
   });
 
@@ -73,9 +75,9 @@ describe("asking ahead (INF-7339 piece 3)", () => {
     const asksBefore = f.kept.size;
     const rows = rowsOf(
       await f.ahead([
-        f.row("PUT", "/repos/octo/meterlab/contents/a.txt"),
-        f.row("POST", "/repos/octo/meterbox/issues"),
-        f.row("PATCH", "/repos/octo/meterbox/issues/1"),
+        f.row("POST", "/repos/octo/meterlab/issues"),
+        f.row("PUT", "/repos/octo/meterbox/contents/a.txt"),
+        f.row("PUT", "/repos/octo/meterbox/contents/b.txt"),
       ]),
     );
     expect(rows).toMatchObject([
@@ -88,7 +90,7 @@ describe("asking ahead (INF-7339 piece 3)", () => {
 
   it("refuses a row whose action is Off and keeps the others", async () => {
     const f = fixture();
-    f.service.configure("github", { actions: { write: false } });
+    f.service.configure("github", { actions: { create_issue: false } });
     const rows = rowsOf(
       await f.ahead([
         f.row("POST", "/repos/octo/meterlab/issues"),
@@ -137,7 +139,7 @@ describe("asking ahead (INF-7339 piece 3)", () => {
   it("keeps no yes and runs nothing when the action was turned Off after the row was asked", async () => {
     const f = fixture();
     const [row] = rowsOf(await f.ahead([f.row("POST", "/repos/octo/meterlab/issues")]));
-    f.service.configure("github", { actions: { write: false } });
+    f.service.configure("github", { actions: { create_issue: false } });
     const sent = await f.service.sendAsk("task-1", row?.ask as string, "task");
     expect(sent.outcome.kind).toBe("refused");
     expect(sent.allowance).toBeUndefined();

@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "forge-named-actions",
+      "kind": "feature",
+      "area": "settings",
+      "title": "Set what your crew may do on GitHub, GitLab and Bitbucket, action by action",
+      "body": "In Settings → Integrations, GitHub, GitHub Enterprise, GitLab and Bitbucket used to offer two actions: read, and change something. Each now offers dozens with names, such as Read a file, Create an issue and Open a pull request, in groups you can set at once. If you always allowed reading, every read stays allowed. Changes ask you again, one action at a time, and deletes start off until you turn them on. Allow for this task and Always allow here now cover one action in one project, so a yes to creating issues no longer covers committing files. Lists of variables show their names, never their values, and merging still goes through a task's own card.",
+      "picture": {
+        "dark": "forge-named-actions-dark.webp",
+        "light": "forge-named-actions-light.webp",
+        "alt": "The GitHub row open in Settings, Integrations: a Find an action field over the closed groups Read code, Change code and repository, Issues, Pull requests, GitHub Actions, Releases, Account and administration, and Other, each with one choice at its right"
+      },
+      "docsSite": ["integrations"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

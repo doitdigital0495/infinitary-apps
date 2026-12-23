@@ -26,6 +26,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | app | app | Short and common in Brazil; "o app". |
 | Appearance | Aparência | |
 | Approves secret uses (switch) | Aprova usos de segredos | The computer's Settings → Devices should show the same words. |
+| artifact (of a workflow run) | artefato | |
 | Ask first | Perguntar antes | a Crew actions mode |
 | audit log, audit event (sent to an organization's collector) | registro de auditoria, evento de auditoria | What the crew did outside the person's projects, sent through Claude Code's managed settings. |
 | Automatic review | Revisão automática | a Crew actions mode |
@@ -49,6 +50,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | claim (a recorded relationship) | afirmação | "Afirmação registrada". |
 | clipboard | área de transferência | Where Copy value puts a secret's value. |
 | clone | clonar | "clonado", never "copiado". |
+| collaborator (on a repository) | colaborador | |
 | collector (an organization's OpenTelemetry collector) | coletor | "coletor OpenTelemetry"; the product keeps its name, OpenTelemetry Collector. |
 | command search | busca de comandos | |
 | commit | commit | GitHub's Portuguese docs keep "commit"; masculine. |
@@ -133,9 +135,11 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | median (Usage, Cost per task) | mediana | The middle task of a week's finished tasks; never "average". |
 | merge | mesclar, mesclagem | GitHub's Portuguese docs say "mesclar uma solicitação de pull"; the noun is "mesclagem". |
 | merge queue (the host's own) | fila de mesclagem | |
+| merge request (GitLab) | solicitação de mesclagem | |
 | Merges on its own / Asks first | Mescla por conta própria / Pergunta antes | |
 | message box / main message | caixa de mensagem / mensagem principal | |
 | middle half (Usage, Cost per task) | metade central | The band between the quarter and three-quarter marks of a week's tasks. |
+| milestone (of issues) | marco | |
 | model | modelo | |
 | mount (a FUSE file system's, on Linux) | montagem | "limite de montagens" for FUSE's limit. |
 | Not now | Agora não | |
@@ -151,6 +155,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | personal context (Knowledge) | contexto pessoal | |
 | phone | celular | The Brazilian everyday word. |
 | picture | imagem | |
+| pipeline (GitLab, Bitbucket) | pipeline | |
 | plan | plano | |
 | Point at | Apontar para | The button; "aponte para ela" in a sentence. |
 | policy (an organization's) | política | "a política da sua organização"; the Settings group is **Definido pela sua organização**. |
@@ -179,6 +184,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | Reasoning | Raciocínio | |
 | rebase merges, merge commits (the host's settings) | mesclagens com rebase, commits de mesclagem | Named only as the settings where the project lives, as GitHub's Portuguese docs say them; the app's own action stays "atualizar". |
 | relay (Infinitary's push relay) | retransmissor do Infinitary | It passes sealed notifications and notes it cannot read; a sealed note is "bilhete lacrado". |
+| release (where the project lives) | versão publicada | |
 | released (a task's close) | publicada | Closed through an outside release process. |
 | remote access | acesso remoto | What `disableRemoteAccess` turns off: every connection from or to another device. |
 | Remote Login (macOS's own name) | Login Remoto | macOS's own Brazilian Portuguese name in Sharing. |
@@ -235,10 +241,13 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | Use on (an account's setting) | Usar em | Which projects an account may serve; “Todos os projetos” or “Projetos escolhidos”. |
 | Use this client for an AI-powered agent (Google Cloud's checkbox) | “Use this client for an AI-powered agent” | Google's console shows its own translation, which the app cannot check, so the label stays English in quotes. |
 | user (another user account on this computer) | usuário | "as {user}" is "como {user}", as in "Rodando como outro usuário". |
+| variable (GitHub Actions, GitLab CI/CD) | variável | |
 | waiting on others (sub-line under Working) | aguardando outras pessoas | |
 | web search (Settings > Intelligence list) | pesquisa na web | Exa Free keeps its own name. |
+| webhook | webhook | |
 | where the project lives | onde o projeto fica | "o host do projeto" where the English says the project's host. |
 | window wash | véu da janela | The theme color laid over the blurred background. |
+| workflow (GitHub Actions) | fluxo de trabalho | |
 | working copy | cópia de trabalho | |
 | workspace (the personal one) | espaço de trabalho | Never "área de trabalho", which is the desktop. |
 | worktree (avoided) | cópia de trabalho | |

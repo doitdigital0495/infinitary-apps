@@ -37,9 +37,9 @@ async function approval(page: Page, title: string) {
 
 // INF-7339 piece 1, the captain's picks "Adds and changes inside the same
 // place; removals ask separately" and "Answer in the footer": a crewmate's
-// task yes on one change in a GitHub repository runs its later adds and
-// changes there without a card, and a removal there still asks.
-test("a crewmate's task yes on GitHub covers its later adds and changes in that project, and a removal still asks", async () => {
+// task yes on one action in a GitHub repository runs the same action there
+// without a card, and a removal there, another action, still asks.
+test("a crewmate's task yes on GitHub covers that action anywhere in the project, and a removal still asks", async () => {
   test.setTimeout(240_000);
   const userDataDir = scratchDir("infinitary-place-allow-");
   seedGitHubSignIn(userDataDir);
@@ -51,6 +51,10 @@ test("a crewmate's task yes on GitHub covers its later adds and changes in that 
     env: github.env,
   });
   const { app, page } = launched;
+  // A removal starts off, and only the captain turns it on.
+  await page.evaluate(() =>
+    window.infinitary.integrations.configure("github", { actions: { delete_comment: true } }),
+  );
   const input = promptInput(page);
   await input.click();
   await input.fill(`${SPAWN_PROMPT_MARKER} ${GITHUB_PLACE_MARKER}`);
@@ -65,10 +69,10 @@ test("a crewmate's task yes on GitHub covers its later adds and changes in that 
   );
   await expect(body.locator("[data-inf-ask-facts]")).toContainText(GITHUB_PLACE_REASON);
   await expect(body.locator("[data-inf-ask-reach]")).toContainText(
-    INTEGRATION_ASK_WORDS.taskChanges,
+    INTEGRATION_ASK_WORDS.taskInProject,
   );
   await expect(body.locator("[data-inf-ask-still]")).toHaveText(
-    `${INTEGRATION_ASK_WORDS.stillRemovals} ${INTEGRATION_ASK_WORDS.stillScreened}`,
+    `${INTEGRATION_ASK_WORDS.stillElse} ${INTEGRATION_ASK_WORDS.stillScreened}`,
   );
   // The exact request waits in its fold until the captain opens it.
   const call = body.locator("[data-inf-ask-whole] [data-inf-call]");
@@ -90,13 +94,11 @@ test("a crewmate's task yes on GitHub covers its later adds and changes in that 
     card.getByRole("button", { name: INTEGRATION_APPROVAL_WORDS.task, exact: true }),
     "Enter",
   );
-  // The removal's card comes only after every add and change ran.
+  // The removal's card comes only after every issue was opened.
   const removalTitle = INTEGRATION_ASK_WORDS.removalTitle("GitHub");
   const removal = await approval(page, removalTitle);
-  expect(github.requests()).toEqual(
-    expect.arrayContaining(
-      GITHUB_PLACE_CALLS.slice(0, 3).map((one) => `${one.method} ${one.path}`),
-    ),
+  expect(github.openedIssues()).toEqual(
+    GITHUB_PLACE_CALLS.slice(0, 3).map(({ path, body }) => ({ path, body })),
   );
   expect(await titles(page)).not.toContain(changeTitle);
   const removalBody = cardBody(page, removalTitle);
@@ -104,7 +106,7 @@ test("a crewmate's task yes on GitHub covers its later adds and changes in that 
     INTEGRATION_ASK_WORDS.remove("issues/comments/1"),
   );
   await expect(removalBody.locator("[data-inf-ask-still]")).toHaveText(
-    `${INTEGRATION_ASK_WORDS.stillChanges} ${INTEGRATION_ASK_WORDS.stillScreened}`,
+    `${INTEGRATION_ASK_WORDS.stillElse} ${INTEGRATION_ASK_WORDS.stillScreened}`,
   );
   if (evidenceDir) await regionShot(removal, join(evidenceDir, "removal-card-after.png"));
   await pressKey(

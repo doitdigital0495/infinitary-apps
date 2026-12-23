@@ -232,22 +232,34 @@ describe("IntegrationsService", () => {
           account: "octo",
           health: "ok",
           paused: false,
-          actions: [
+          // Which actions there are is the path table's (`forgeActions.test.ts`).
+          actions: expect.arrayContaining([
             {
-              name: "read",
-              label: "Read from GitHub",
+              name: "read_file",
+              label: "Read a file",
+              group: { id: "code", label: "Read code" },
               effect: "reads",
               enabled: true,
               rule: "ask",
             },
             {
-              name: "write",
-              label: "Change something on GitHub",
+              name: "commit_file",
+              label: "Commit a file",
+              group: { id: "code_changes", label: "Change code and repository" },
               effect: "changes",
               enabled: true,
               rule: "ask",
             },
-          ],
+            {
+              name: "delete_repository",
+              label: "Delete a repository",
+              group: { id: "code_changes", label: "Change code and repository" },
+              effect: "changes",
+              enabled: false,
+              rule: "never",
+              startsOff: true,
+            },
+          ]),
         },
       ],
       addable: [],
@@ -255,7 +267,11 @@ describe("IntegrationsService", () => {
     });
     expect(first.rosterLine()).toBe("GitHub (signed in as octo)");
 
-    first.configure("github", { name: "Work GitHub", paused: true, actions: { write: false } });
+    first.configure("github", {
+      name: "Work GitHub",
+      paused: true,
+      actions: { commit_file: false },
+    });
     expect(() => first.configure("github", { actions: { merge: false } })).toThrow(
       /no action merge/,
     );
@@ -263,7 +279,8 @@ describe("IntegrationsService", () => {
     const restarted = open();
     const [row] = restarted.view().integrations;
     expect(row).toMatchObject({ name: "Work GitHub", paused: true });
-    expect(row?.actions.map((action) => action.rule)).toEqual(["ask", "never"]);
+    const rules = Object.fromEntries(row!.actions.map((action) => [action.name, action.rule]));
+    expect(rules).toMatchObject({ commit_file: "never", create_branch: "ask", read_file: "ask" });
     expect(
       await restarted.forTask("task-1").call("Work GitHub", "read", { path: "/user" }),
     ).toEqual({
@@ -1103,19 +1120,21 @@ describe("Allow for the rest of this task (INF-2993)", () => {
 
   // INF-7339 piece 1, the captain's pick "Adds and changes inside the same
   // place; removals ask separately".
-  it("runs the task's later adds and changes in the same repository without a card, and asks for any other", async () => {
+  it("runs the task's later calls of the action in the same repository without a card, and asks for any other", async () => {
     const f = fixture();
+    // Removals start off; turned on, they still ask.
+    f.service.configure("github", { actions: { delete_file: true, delete_repository: true } });
     const sent = await f.allow("task-1", "PUT", "/repos/Octo/Queue-Proof-4ca5/contents/a");
     expect(sent).toMatchObject({ ok: true, outcome: { kind: "ran" } });
     expect(sent.allowance).toMatchObject({
-      action: "write",
+      action: "commit_file",
       scope: "changes /repos/octo/queue-proof-4ca5",
       words: "adds and changes in octo/queue-proof-4ca5",
     });
     const asksBefore = f.kept.size;
     for (const [method, path] of [
-      ["POST", "/repos/octo/queue-proof-4ca5/git/refs"],
-      ["PATCH", "/repos/octo/queue-proof-4ca5/issues/1"],
+      ["PUT", "/repos/octo/queue-proof-4ca5/contents/b"],
+      ["POST", "/repos/octo/queue-proof-4ca5/git/blobs"],
     ] as const)
       expect(await f.write("task-1", method, path)).not.toHaveProperty("refused");
     expect(f.kept.size).toBe(asksBefore);
@@ -1124,7 +1143,7 @@ describe("Allow for the rest of this task (INF-2993)", () => {
       ["task-1", "PATCH", "/repos/octo/queue-proof-4ca5"],
       ["task-1", "DELETE", "/repos/octo/queue-proof-4ca5"],
       ["task-1", "PUT", "/repos/octo/meter/contents/a"],
-      ["task-1", "POST", "/repos/octo/queue-proof-4ca5/../../meter/pulls"],
+      ["task-1", "POST", "/repos/octo/queue-proof-4ca5/git/refs"],
       ["task-2", "PUT", "/repos/octo/queue-proof-4ca5/contents/a"],
     ] as const)
       expect((await f.write(taskId, method, path)).refused).toBe("refused");
@@ -1132,18 +1151,20 @@ describe("Allow for the rest of this task (INF-2993)", () => {
       { kind: "firstmate" },
       "GitHub",
       "write",
-      { method: "POST", path: "/repos/octo/queue-proof-4ca5/pulls", body: "{}" },
+      { method: "PUT", path: "/repos/octo/queue-proof-4ca5/contents/a", body: "{}" },
       f.reason,
     );
     expect(firstmate.refused).toBe("refused");
     expect(f.kept.size).toBe(asksBefore + 7);
     expect(f.writes.map((w) => `${w.by} ${w.method} ${w.path}`)).toEqual([
       "task-1 PUT /repos/Octo/Queue-Proof-4ca5/contents/a",
-      "task-1 POST /repos/octo/queue-proof-4ca5/git/refs",
-      "task-1 PATCH /repos/octo/queue-proof-4ca5/issues/1",
+      "task-1 PUT /repos/octo/queue-proof-4ca5/contents/b",
+      "task-1 POST /repos/octo/queue-proof-4ca5/git/blobs",
     ]);
     // The rule in Settings stays Ask: the choice kept nothing there.
-    expect(f.service.view().integrations[0]?.actions.map((a) => a.rule)).toEqual(["ask", "ask"]);
+    expect(
+      f.service.view().integrations[0]?.actions.find((a) => a.name === "commit_file")?.rule,
+    ).toBe("ask");
   });
 
   it("gives a yes kept before INF-7339 no new reach: its older key matches no change now", async () => {
@@ -1167,20 +1188,20 @@ describe("Allow for the rest of this task (INF-2993)", () => {
 
   it("ends when the action is turned off and on, its rule changes, or the account changes", async () => {
     const f = fixture();
-    const later = () => f.write("task-1", "POST", "/repos/octo/queue-proof-4ca5/issues");
+    const later = () => f.write("task-1", "PUT", "/repos/octo/queue-proof-4ca5/contents/b");
     const ends = async (change: () => void) => {
-      await f.allow("task-1", "POST", "/repos/octo/queue-proof-4ca5/pulls");
+      await f.allow("task-1", "PUT", "/repos/octo/queue-proof-4ca5/contents/a");
       expect((await later()).refused).toBeUndefined();
       change();
       expect((await later()).refused).toBe("refused");
     };
     await ends(() => {
-      f.service.configure("github", { actions: { write: false } });
-      f.service.configure("github", { actions: { write: true } });
+      f.service.configure("github", { actions: { commit_file: false } });
+      f.service.configure("github", { actions: { commit_file: true } });
     });
     await ends(() => {
-      f.service.setRule("github", "write", true);
-      f.service.setRule("github", "write", false);
+      f.service.setRule("github", "commit_file", true);
+      f.service.setRule("github", "commit_file", false);
     });
     await ends(() => {
       f.signIns.set("github.com", { state: "ok", login: "another-login" });
@@ -1189,15 +1210,15 @@ describe("Allow for the rest of this task (INF-2993)", () => {
 
   it("ends when the action's own description changes", async () => {
     const f = fixture();
-    await f.allow("task-1", "POST", "/repos/octo/queue-proof-4ca5/pulls");
+    await f.allow("task-1", "PUT", "/repos/octo/queue-proof-4ca5/contents/a");
     const [allowance] = f.allowances.get("task-1")!;
     // An allowance chosen for another description of the action.
     f.allowances.set("task-1", [
       { ...allowance!, signature: '["an older description","changes"]' },
     ]);
     expect(
-      (await f.write("task-1", "POST", "/repos/octo/queue-proof-4ca5/issues")).ran,
-    ).toBeUndefined();
+      (await f.write("task-1", "PUT", "/repos/octo/queue-proof-4ca5/contents/b")).refused,
+    ).toBe("refused");
   });
 });
 

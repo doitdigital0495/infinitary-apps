@@ -462,7 +462,7 @@ describe("the GitHub gateway through crewmate tools and the app's sign-in", () =
     const ask = tasks.get("task-1")?.delivery?.writeAsks?.at(-1);
     expect(ask).toMatchObject({
       kind: "integration",
-      action: "write",
+      action: "comment_on_issue",
       input: JSON.stringify(comment),
     });
     const click = await integrations.sendAsk("task-1", ask?.id ?? "");
@@ -499,7 +499,11 @@ describe("the GitHub gateway through crewmate tools and the app's sign-in", () =
     expect(held.text).toContain("The app raised its approval card");
     expect(seen).toHaveLength(before);
     expect(firstmateAsks).toEqual([
-      expect.objectContaining({ by: "firstmate", action: "write", input: JSON.stringify(comment) }),
+      expect.objectContaining({
+        by: "firstmate",
+        action: "comment_on_issue",
+        input: JSON.stringify(comment),
+      }),
     ]);
     expect(
       await integrations.sendTaken("host-row", { ask: firstmateAsks[0]! }, "once"),
@@ -521,7 +525,7 @@ describe("the GitHub gateway through crewmate tools and the app's sign-in", () =
     before = seen.length;
 
     // An action turned off in Settings reaches nobody.
-    integrations.configure("github", { actions: { read: false } });
+    integrations.configure("github", { actions: { list_repositories: false } });
     expect(
       await crewmate.call(
         "github",

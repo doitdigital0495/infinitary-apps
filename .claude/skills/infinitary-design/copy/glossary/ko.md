@@ -27,6 +27,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | Always use | 항상 사용 | The model setting that skips levels |
 | Appearance | 모양 | As macOS's Korean System Settings names it |
 | Approves secret uses (switch) | 비밀 정보 사용 승인 | The computer's Settings → Devices should show the same words. |
+| artifact (of a workflow run) | 아티팩트 | |
 | Ask first | 먼저 묻기 | a Crew actions mode |
 | audit log / audit event | 감사 로그 / 감사 이벤트 | What Infinitary sends an organization's collector about what the crew did. |
 | Automatic review | 자동 검토 | a Crew actions mode |
@@ -52,6 +53,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | claim (recorded claim) | 주장 | "Recorded claim" is 기록된 주장 |
 | clipboard | 클립보드 | Where Copy value puts a secret's value. |
 | clone | 복제 | GitHub's Korean docs say 복제; never 복사 |
+| collaborator (on a repository) | 공동 작업자 | |
 | collection | 모음 | |
 | collector (an organization's OpenTelemetry collector) | 컬렉터 | "OpenTelemetry Collector" stays as written when it names the product. |
 | command search | 명령 검색 | |
@@ -139,9 +141,11 @@ Particles after a filled value are avoided by word order, or written in the pair
 | median (Usage, Cost per task) | 중앙값 | The middle task of a week's finished tasks; never "average". |
 | merge | 병합, 병합하다 | GitHub's Korean docs; "Cannot merge" is 병합할 수 없어요 |
 | merge queue (the host's own) | 병합 대기열 | |
+| merge request (GitLab) | 병합 요청 | |
 | Merges on its own / Asks first | 알아서 병합 / 먼저 물어봄 | |
 | message box / main message | 메시지 상자 / 메인 메시지 칸 | |
 | middle half (Usage, Cost per task) | 가운데 절반 | The band between the quarter and three-quarter marks of a week's tasks. |
+| milestone (of issues) | 마일스톤 | |
 | model | 모델 | |
 | Models board | 모델 보드 | The board of models under Intelligence in Settings |
 | mount (a FUSE file system's, on Linux) | 마운트 | "마운트 한도" for FUSE's limit. |
@@ -158,6 +162,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | passcode (iOS) | 암호 | iOS's own word. |
 | phone | 휴대폰 | |
 | pin / unpin (a task) | 고정 / 고정 해제 | |
+| pipeline (GitLab, Bitbucket) | 파이프라인 | |
 | plan (a task's steps) | 계획 | "Why there was no plan" is 계획이 없었던 이유 |
 | plan (billing) | 요금제 | |
 | plugin, extension | (not used) | 패널 instead |
@@ -242,11 +247,14 @@ Particles after a filled value are avoided by word order, or written in the pair
 | Use on (an account's setting) | 사용 범위 | Which projects an account may serve; 모든 프로젝트 or 선택한 프로젝트. |
 | Use this client for an AI-powered agent (Google Cloud's checkbox) | “Use this client for an AI-powered agent” | Google's console shows its own translation, which the app cannot check, so the label stays English in quotes. |
 | user (another user account on this computer) | 사용자 | "as {user}" is "{user}(으)로", as in "다른 사용자로 실행" |
+| variable (GitHub Actions, GitLab CI/CD) | 변수 | |
 | version | 버전 | Replaces SHA and hash |
 | waiting on others (sub-line under Working) | 다른 사람을 기다림 | |
 | Waiting on you (board lane) | 선장님을 기다림 | |
 | web search (Settings > Intelligence list) | 웹 검색 | Exa Free keeps its own name. |
+| webhook | 웹훅 | |
 | where the project lives | 프로젝트가 있는 곳 | "the project's host" is 프로젝트 호스트 |
+| workflow (GitHub Actions) | 워크플로 | |
 | working copy | 작업 사본 | |
 | workspace (the personal workspace) | 작업 공간 | The personal workspace is 개인 작업 공간 |
 | worktree | (not used) | 작업 사본 instead |

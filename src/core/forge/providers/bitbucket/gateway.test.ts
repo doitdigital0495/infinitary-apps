@@ -347,7 +347,7 @@ describe("the gateway on a Bitbucket Cloud repository, through crewmate tools", 
     });
     const row = integrations.view().integrations[0];
     expect(row).toMatchObject({ kind: "bitbucket", name: "Bitbucket" });
-    expect(row?.actions.map((action) => action.name)).toEqual(["read", "write"]);
+    expect(row?.actions).toHaveLength(55);
     allowIntegrationReads(integrations);
     const crew = integrations.forTask("task-1");
     const why = "To perform the task’s requested action.";

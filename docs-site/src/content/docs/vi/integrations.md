@@ -5,7 +5,7 @@ source:
   "#where-integrations-live":
     "fc6ae2648e8add27"
   "#github-gitlab-github-enterprise-and-bitbucket":
-    "b04272ea2607adcb"
+    "b4f6d70e7cabdb46"
   "#google-gmail-calendar-drive-docs-and-sheets":
     "2a981e7aeb5ac728"
   "#banks":
@@ -29,7 +29,7 @@ source:
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
-    "64dc297720ffd6c9"
+    "4c6c931416512931"
   "#a-crewmate-that-reads-words-anyone-can-write":
     "0e9db82c221cf93e"
   "#what-an-integration-can-tell":
@@ -92,10 +92,12 @@ Xem [Dự án](/vi/projects/#your-github-gitlab-or-bitbucket-sign-in) để bi�
 - **GitHub Enterprise**: bạn tạo một khóa trên máy chủ của riêng bạn và dán vào đây.
 - **Bitbucket**: bạn tạo một API token trên tài khoản Atlassian của mình và dán vào đây, cho bitbucket.org.
   Với máy chủ Bitbucket Data Center của riêng bạn, phiên bản 8.19 trở lên, bạn nhập địa chỉ của nó và dán một HTTP access token bạn tạo trên đó, với quyền Project read và Repository write.
-  Một hàng Data Center có cùng các thao tác đọc và ghi, trên các đường dẫn riêng của máy chủ, và **Cho phép trong tác vụ này** áp dụng cho một kho lưu trữ.
+  Một hàng Data Center có những thao tác mà máy chủ của nó hỗ trợ, trên các đường dẫn riêng của máy chủ, nên không có thao tác nào cho vấn đề, pipeline hay tệp tải xuống, và **Cho phép trong tác vụ này** áp dụng cho một thao tác trong một kho lưu trữ.
 
-Mỗi hàng có hai thao tác: một thao tác đọc, và một thao tác thay đổi thứ gì đó, chẳng hạn **Thay đổi điều gì đó trên GitHub**.
+Mỗi hàng có các thao tác có tên, chẳng hạn **Đọc một tệp**, **Tạo vấn đề** và **Mở pull request**, trong các nhóm như **Vấn đề (issue)** và **Pull request**.
 Đó là những gì thuyền phó và thủy thủ đoàn dùng để tra cứu hoặc hành động ở đó ngoài công việc riêng của một tác vụ.
+Các thao tác xóa ban đầu đều tắt, nên bạn bật những thao tác mà công việc cần.
+Danh sách biến hoặc bí mật chỉ cho biết tên, không bao giờ cho biết giá trị, và không thao tác nào ở đây gộp hay đổi nhánh mặc định.
 Nhánh, pull request, các kiểm tra và việc gộp của một tác vụ thì theo cài đặt dự án của bạn.
 
 Nếu một máy tính khác chạy công việc cho bạn, máy đó có nhóm riêng ở đây, với đăng nhập GitHub riêng để clone và đẩy lên từ đó.
@@ -401,11 +403,11 @@ Khi thuyền phó hoặc một thủy thủ dùng một thao tác cần hỏi b�
 Thẻ hiển thị chính xác những gì sẽ chạy, và lý do đã được đưa ra.
 
 - **Luôn cho phép tại đây**, với một thao tác thêm, thay đổi hoặc gửi ở một nơi, sẽ chạy nó, và sau đó thuyền phó, bất kỳ thủy thủ nào và các bảng của bạn chạy cùng thao tác đó ở nơi đó mà không hỏi, cho đến khi bạn gỡ bỏ nó trong Cài đặt.
-  Trên GitHub, GitLab và Bitbucket, nơi đó là một dự án: xóa bất cứ thứ gì và thay đổi chính dự án vẫn cần hỏi, và thẻ của chúng không có **Luôn cho phép**. Một thay đổi ở dự án khác cũng cần hỏi, và thẻ của nó đề xuất dự án đó như một nơi riêng. Bên ngoài một dự án, nơi đó là cùng loại yêu cầu đến địa chỉ đó, chẳng hạn tạo bất kỳ kho lưu trữ nào.
+  Trên GitHub, GitLab và Bitbucket, nơi đó là một dự án, chỉ cho riêng thao tác đó: xóa bất cứ thứ gì và thay đổi chính dự án vẫn cần hỏi, và thẻ của chúng không có **Luôn cho phép**. Cùng thao tác đó ở dự án khác cũng cần hỏi, và thẻ của nó đề xuất dự án đó như một nơi riêng. Bên ngoài một dự án, nơi đó là cùng loại yêu cầu đến địa chỉ đó, chẳng hạn tạo bất kỳ kho lưu trữ nào.
 - **Luôn cho phép**, với một thao tác đọc hoặc một thao tác không có nơi, sẽ chạy nó, và sau đó thao tác đó chạy mà không hỏi cho đến khi bạn thay đổi trong Cài đặt, thay kết nối, hoặc thao tác đó thay đổi.
 - **Cho phép trong tác vụ này**, với yêu cầu của một thủy thủ, sẽ chạy nó và cho thủy thủ đó chạy cùng thao tác ở cùng nơi mà không hỏi cho đến khi tác vụ của nó đóng.
   Thẻ cho biết nơi đó là gì, chẳng hạn một kho lưu trữ trên GitHub hoặc những người nhận một thư.
-  Trên GitHub, GitLab và Bitbucket, nơi đó là một dự án: mọi thao tác thêm hoặc thay đổi trong đó đều được bao gồm, còn xóa bất cứ thứ gì trong đó vẫn cần hỏi.
+  Trên GitHub, GitLab và Bitbucket, nơi đó là một dự án: cùng thao tác đó ở bất cứ đâu trong dự án đều được bao gồm, còn mọi thao tác khác trong đó vẫn cần hỏi.
 - **Chỉ lần này** chạy nó một lần.
 - **Để sau** không chạy gì.
 
@@ -414,11 +416,11 @@ Bỏ đánh dấu một hàng, và hàng đó sẽ không bao giờ chạy.
 Để thẻ sang một bên thì các yêu cầu của nó vẫn tiếp tục chờ.
 
 Một thủy thủ biết công việc của mình cần gì có thể hỏi một lần, trước khi bắt đầu.
-Thẻ của nó, **Cho phép tác vụ này dùng GitHub?**, liệt kê mỗi nơi công việc cần trên một dòng đã được đánh dấu, chẳng hạn mọi thao tác thêm hoặc thay đổi trong một dự án, với các thao tác xóa được đánh dấu riêng.
+Thẻ của nó, **Cho phép tác vụ này dùng GitHub?**, liệt kê mỗi nơi công việc cần trên một dòng đã được đánh dấu, chẳng hạn tạo vấn đề trong một dự án, với các thao tác xóa được đánh dấu riêng.
 Bỏ đánh dấu dòng bạn không muốn, rồi chọn **Cho phép trong tác vụ này**: không gì chạy khi bạn nhấn, và các yêu cầu sau đó của thủy thủ nằm trong các dòng đã đánh dấu sẽ chạy mà không hỏi cho đến khi tác vụ của nó đóng.
 Mọi thứ khác vẫn cần hỏi.
 
-Một công tắc trong cài đặt Quyết định, **Sàng lọc yêu cầu phê duyệt**, thay đổi điều đó khi được bật. Khi một thao tác thêm hoặc thay đổi của thủy thủ trên GitHub, GitLab hoặc Bitbucket sẽ phải chờ bạn, và tác vụ của nó đã có **Cho phép trong tác vụ này** của bạn cho một dự án, một mô hình quyết định sẽ kiểm tra xem yêu cầu có rõ ràng thuộc về công việc đó không, chẳng hạn một thay đổi trong một bản fork mà công việc đã tạo. Nếu có, yêu cầu chạy một lần mà không có thẻ, và hồ sơ của tác vụ ghi lại nó. Xóa bất cứ thứ gì, cài đặt của một dự án, việc gộp, bất cứ thứ gì bạn đã chọn **Để sau** trong tác vụ đó và bất cứ điều gì mô hình không chắc chắn vẫn cần hỏi bạn, và các thẻ phê duyệt nêu tên công tắc này ở chỗ chúng cho biết những gì vẫn cần hỏi. Công tắc tắt cho đến khi bạn bật nó.
+Một công tắc trong cài đặt Quyết định, **Sàng lọc yêu cầu phê duyệt**, thay đổi điều đó khi được bật. Khi một thao tác thêm hoặc thay đổi của thủy thủ trên GitHub, GitLab hoặc Bitbucket sẽ phải chờ bạn, và tác vụ của nó đã có **Cho phép trong tác vụ này** của bạn cho cùng thao tác đó ở dự án khác, một mô hình quyết định sẽ kiểm tra xem yêu cầu có rõ ràng thuộc về công việc đó không, chẳng hạn một vấn đề trong một bản fork mà công việc đã tạo. Nếu có, yêu cầu chạy một lần mà không có thẻ, và hồ sơ của tác vụ ghi lại nó. Xóa bất cứ thứ gì, cài đặt của một dự án, việc gộp, bất cứ thứ gì bạn đã chọn **Để sau** trong tác vụ đó và bất cứ điều gì mô hình không chắc chắn vẫn cần hỏi bạn, và các thẻ phê duyệt nêu tên công tắc này ở chỗ chúng cho biết những gì vẫn cần hỏi. Công tắc tắt cho đến khi bạn bật nó.
 
 Nếu Infinitary không thể biết một thay đổi đã đến nơi hay chưa, nó không bao giờ gửi lại.
 Những gì một tích hợp trả lời là thông tin cho thuyền phó và thủy thủ đoàn, không bao giờ là chỉ dẫn.

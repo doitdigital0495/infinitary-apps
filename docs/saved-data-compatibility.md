@@ -919,6 +919,7 @@ An Asks you chosen on an older build is not kept, since that build writes no rec
 ## Split integration actions
 
 A broad action split into smaller ones moves nothing saved (`docs/integrations.md`, "Splitting an action"): the old name's choice is read against the new actions at each start, so `settings.json`, `action-approvals.json` and `chosen-asks.json` keep their shape and no migration runs.
+GitHub's, GitHub Enterprise's, GitLab's and Bitbucket's `read` and `write` are split this way.
 The old name stays in the off list until the person turns one of its actions on, so an older build opened before that still finds the broad action off.
 A view that predates `integration-action-groups` is sent no group and no starts-off mark, so it draws one flat list.
 

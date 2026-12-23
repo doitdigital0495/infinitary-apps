@@ -60,7 +60,7 @@ export type PanelReadOutcome =
 
 export type IntegrationActionSpec = {
   name: string;
-  /** A few plain words for the Settings row ("Read from GitHub"). */
+  /** A few plain words for the Settings row ("Create an issue"). */
   label: string;
   /**
    * The named group it sits in, in Settings and in the crew's list

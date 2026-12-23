@@ -33,6 +33,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | Appearance | Оформление | As macOS Russian names it. |
 | approval mode (`allowedApprovalModes`) | режим одобрения | One of the Crew actions modes an organization's policy allows. |
 | Approves secret uses (switch) | Одобряет использование секретов | The computer's Settings → Devices should show the same words. |
+| artifact (of a workflow run) | артефакт | |
 | Ask first | Сначала спрашивать | a Crew actions mode |
 | Asks first | Сначала спрашивает | |
 | audit log, audit event (sent to an organization's collector) | журнал аудита, событие аудита | What the crew did outside the person's projects, sent through Claude Code's managed settings. |
@@ -65,6 +66,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | clipboard | буфер обмена | Where Copy value puts a secret's value. |
 | clone | клонировать | "Клонирован", never "скопирован". |
 | code owners | владельцы кода | The project's own reviewers for a path, as GitHub names them. |
+| collaborator (on a repository) | соавтор | |
 | collection | коллекция | |
 | collector (an organization's OpenTelemetry collector) | коллектор | "коллектор OpenTelemetry"; the product keeps its name, OpenTelemetry Collector. |
 | command search | поиск команд | |
@@ -159,10 +161,12 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | median (Usage, Cost per task) | медиана | The middle task of a week's finished tasks; never "среднее". |
 | merge | слить, слияние | "Слить пул-реквест", as GitHub's Russian docs say "слияние"; never "смержить". |
 | merge queue (the host's own) | очередь слияния | |
+| merge request (GitLab) | запрос на слияние | |
 | merged locally | слито локально | The "local merge" pill is "Слито локально". |
 | Merges on its own | Сливает сам | |
 | message box | поле сообщения | |
 | middle half (Usage, Cost per task) | средняя половина | The band between the quarter and three-quarter marks of a week's tasks. |
+| milestone (of issues) | веха | |
 | model | модель | |
 | Models (Settings section) | Модели | |
 | Models board | Доска моделей | The board of models under Интеллект in Settings. |
@@ -181,6 +185,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | phone | телефон | |
 | picture | изображение | |
 | pin / unpin (a task) | закрепить / открепить | |
+| pipeline (GitLab, Bitbucket) | пайплайн | |
 | plan (a task's steps) | план | |
 | plan (subscription) | тариф | Kept apart from a task's "план". |
 | Point at | Указать | The button; in a sentence "укажите на него". |
@@ -210,6 +215,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | rebase merges, merge commits (the host's settings) | слияния с перебазированием, коммиты слияния | Named only as the settings where the project lives; the app's own action stays "обновить". |
 | record (a Usage record) | запись | Kept apart from a task's "журнал". |
 | relay (Infinitary's push relay) | ретранслятор Infinitary | Masculine; it passes sealed notifications and notes it cannot read; a sealed note is "запечатанное сообщение". |
+| release (where the project lives) | релиз | |
 | remote access | удалённый доступ | What `disableRemoteAccess` turns off: every connection from or to another device. |
 | Remote Login (macOS's own name) | «Удаленный вход» | macOS's own Russian name in Sharing, in its spelling, quoted mid-sentence. |
 | Remove (a device) | Удалить | |
@@ -268,12 +274,15 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | Use on (an account's projects) | «Использовать в» | The account menu item; its legend is «Где использовать аккаунт {account}». |
 | Use this client for an AI-powered agent (Google Cloud's checkbox) | «Use this client for an AI-powered agent» | Google's console shows its own translation, which the app cannot check, so the label stays English in quotes. |
 | user (another user account on this computer) | пользователь | "как {user}"; "Работает как {user}" for running as that user. |
+| variable (GitHub Actions, GitLab CI/CD) | переменная | |
 | version (replaces SHA, hash) | версия | |
 | waiting on others (sub-line under Working) | ждёт других | |
 | Waiting on you (board lane) | Ждёт вас | |
 | web search (Settings > Intelligence list) | веб-поиск | Exa Free keeps its own name. |
+| webhook | вебхук | |
 | Website sign-ins | Входы на сайты | |
 | where the project lives | где размещён проект | "там, где размещён проект". |
+| workflow (GitHub Actions) | рабочий процесс | |
 | working copy | рабочая копия | Replaces worktree. |
 | workspace (the personal one) | рабочее пространство | Kept apart from "рабочая копия". |
 | Wrapped (Usage's shareable picture) | Wrapped | A feature name kept in Latin letters: «Открыть Wrapped». |

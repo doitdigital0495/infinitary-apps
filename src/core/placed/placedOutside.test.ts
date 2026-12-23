@@ -156,7 +156,7 @@ describe("the integrations command on a computer that runs work", () => {
       "The issue waits for the captain.",
     );
     // INF-950: this transport journey explicitly starts with the read always allowed.
-    at.home().integrations?.setRule("github", "read", true);
+    at.home().integrations?.setRule("github", "get_me", true);
     const requests = api.requests.length;
     await at.start("t-reach");
     const home = at.home();
@@ -170,8 +170,8 @@ describe("the integrations command on a computer that runs work", () => {
     expect(listed?.output).toContain("GitHub");
     expect(listed?.output).toContain("octo");
     expect(shown?.exit).toBe(0);
-    expect(shown?.output).toContain("read");
-    expect(shown?.output).toContain("write");
+    expect(shown?.output).toContain("get_me");
+    expect(shown?.output).toContain("create_issue");
 
     // A read runs here, through this Mac's sign-in, and its answer reaches the shell there.
     expect(read?.exit).toBe(0);
@@ -190,7 +190,7 @@ describe("the integrations command on a computer that runs work", () => {
     expect(home.tasks.get("t-reach")?.delivery?.writeAsks).toEqual([
       expect.objectContaining({
         kind: "integration",
-        action: "write",
+        action: "create_issue",
         input: JSON.stringify(issue),
         reason: "File the footer bug you asked me to report.",
       }),
@@ -253,7 +253,7 @@ describe("the integrations command on a computer that runs work", () => {
     const rows = [
       {
         name: "GitHub",
-        action: "write",
+        action: "create_issue",
         input: { method: "POST", path: "/repos/acme/site/issues", body: "{}" },
         reason: "File the footer bug you asked me to report.",
       },
@@ -273,7 +273,7 @@ describe("the integrations command on a computer that runs work", () => {
     expect(kept).toEqual([
       expect.objectContaining({
         kind: "integration",
-        action: "write",
+        action: "create_issue",
         input: JSON.stringify(rows[0]?.input),
         ahead: expect.objectContaining({ signature: expect.any(String) }),
       }),

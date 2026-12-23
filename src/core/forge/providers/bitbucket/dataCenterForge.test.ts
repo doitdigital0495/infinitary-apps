@@ -583,9 +583,7 @@ describe("Bitbucket Data Center in Integrations", () => {
     });
     const [row] = binding.connections();
     expect(row).toMatchObject({ host: HOST, name: HOST, account: "jane.doe" });
-    const read = row?.actions.find((action) => action.name === "read");
-    expect(row?.actions.map((action) => action.name)).toEqual(["read", "write"]);
-    expect(read?.description).toContain("Bitbucket Data Center REST API path");
+    const read = row?.actions.find((action) => action.name === "list_pull_requests");
     expect(read?.description).toContain("/rest/");
     // Allow for the rest of this task covers one repository, whichever of the server's APIs a path names.
     const path = "/rest/api/latest/projects/FLD/repos/field-notes/pull-requests?state=OPEN";
@@ -596,7 +594,12 @@ describe("Bitbucket Data Center in Integrations", () => {
       }),
     );
     expect(read?.scope?.({ method: "GET", path })?.words).toBe("GET requests to fld/field-notes");
-    await binding.call(row?.id ?? "", "read", { path }, { kind: "task", taskId: "t1" });
+    await binding.call(
+      row?.id ?? "",
+      "list_pull_requests",
+      { method: "GET", path },
+      { kind: "task", taskId: "t1" },
+    );
     expect(reads).toEqual([{ host: HOST, path }]);
   });
 });

@@ -10,7 +10,9 @@ import { scratchDir } from "./scratchDirs";
  * A GitHub integration through a stand-in gateway, its asks and task yeses
  * kept in memory, for asking ahead (docs/integrations.md, "Asking ahead"):
  * `writes` names each request that reached GitHub, `presented` each ask
- * whose card went up. `reader` makes the task an unsafe data reader.
+ * whose card went up. `row` and `call` use the old broad `write`, which runs
+ * as the smaller action its path belongs to. `reader` makes the task an
+ * unsafe data reader.
  */
 export function askingAhead(options: { reader?: boolean } = {}) {
   const store = new IntegrationSettingsStore(scratchDir("infinitary-ask-ahead-"));
@@ -68,11 +70,15 @@ export function askingAhead(options: { reader?: boolean } = {}) {
     },
     ...(options.reader ? { readers: { is: () => true, holds: () => {} } } : {}),
   });
+  // Removals start off; a job that deletes what it made has them turned on.
+  service.configure("github", {
+    actions: { delete_file: true, delete_repository: true, other_delete: true },
+  });
   const reason = "Run the live merge check with two scratch projects, then delete both.";
-  const row = (method: string, path: string) => ({
+  const row = (method: string, path: string, body = "{}") => ({
     name: "GitHub",
     action: "write",
-    input: { method, path, body: "{}" },
+    input: { method, path, body },
     reason,
   });
   const call = (method: string, path: string) =>

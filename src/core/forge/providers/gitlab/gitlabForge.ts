@@ -166,7 +166,8 @@ export class GitLabForge implements Forge {
     this.api = {
       place: this.place,
       defaultPerPage: GITLAB_DEFAULT_PER_PAGE,
-      route: (method, raw, bodyBytes) => parseGitLabApiRequest(method, raw, project, bodyBytes),
+      route: (method, raw, bodyBytes, may) =>
+        parseGitLabApiRequest(method, raw, project, bodyBytes, may),
       nextPath: (link) => nextGitLabPagePath(link, options.apiBaseUrl, project),
       call: (method, path, body) => this.client.call(method, path, body),
       releaseUpload: (raw) => gitLabReleaseUpload(raw, project),

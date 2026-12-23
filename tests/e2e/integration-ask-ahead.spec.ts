@@ -55,6 +55,10 @@ test("a crewmate asks ahead with three rows on one card, and the captain's yes o
     env: github.env,
   });
   const { app, page } = launched;
+  // A removal starts off, and only the captain turns it on.
+  await page.evaluate(() =>
+    window.infinitary.integrations.configure("github", { actions: { delete_comment: true } }),
+  );
   const input = promptInput(page);
   await input.click();
   await input.fill(`${SPAWN_PROMPT_MARKER} ${GITHUB_AHEAD_MARKER}`);
@@ -69,11 +73,14 @@ test("a crewmate asks ahead with three rows on one card, and the captain's yes o
   await expect(facts).toContainText(AHEAD_CARD_WORDS.needs);
   const rows = body.locator("[data-inf-ahead] > li");
   await expect(rows).toHaveCount(3);
-  await expect(rows.nth(0)).toContainText(m.integrationsPlaceChanges({ project: "octo/meterlab" }));
-  await expect(rows.nth(1)).toContainText(m.integrationsPlaceChanges({ project: "octo/meterbox" }));
-  await expect(rows.nth(2)).toContainText(
-    m.integrationsPlaceRemovals({ project: "octo/meterlab" }),
-  );
+  for (const [row, action, project] of [
+    [0, m.integrationsForgeCreateIssue(), "octo/meterlab"],
+    [1, m.integrationsForgeCreateIssue(), "octo/meterbox"],
+    [2, m.integrationsForgeDeleteComment(), "octo/meterlab"],
+  ] as const) {
+    await expect(rows.nth(row)).toContainText(action);
+    await expect(rows.nth(row)).toContainText(m.integrationsPlaceInProject({ project }));
+  }
   await expect(body.locator("[data-inf-ask-still]")).toHaveText(
     `${AHEAD_CARD_WORDS.note} ${INTEGRATION_ASK_WORDS.stillScreened}`,
   );
@@ -102,11 +109,10 @@ test("a crewmate asks ahead with three rows on one card, and the captain's yes o
   // The two kept rows' calls run with no card; the removal raises its own ask.
   const removalTitle = INTEGRATION_ASK_WORDS.removalTitle("GitHub");
   const removal = await approval(page, removalTitle);
-  expect(github.requests()).toEqual(
-    expect.arrayContaining(
-      GITHUB_AHEAD_CALLS.slice(0, 2).map((one) => `${one.method} ${one.path}`),
-    ),
-  );
+  // Each kept row's own call ran once, and no row's example ever ran.
+  const opened = () => github?.openedIssues().map(({ path, body }) => ({ path, body }));
+  const kept = GITHUB_AHEAD_CALLS.slice(0, 2).map(({ path, body }) => ({ path, body }));
+  expect(opened()).toEqual(kept);
   expect(github.requests()).not.toContain(`DELETE ${GITHUB_AHEAD_CALLS[2].path}`);
   expect(await titles(page)).not.toContain(aheadTitle);
   if (evidenceDir) await regionShot(removal, join(evidenceDir, "ahead-removal-card-after.png"));
@@ -116,7 +122,5 @@ test("a crewmate asks ahead with three rows on one card, and the captain's yes o
   );
   await expect.poll(() => titles(page), { timeout: 30_000 }).not.toContain(removalTitle);
   expect(github.requests()).not.toContain(`DELETE ${GITHUB_AHEAD_CALLS[2].path}`);
-  // No row asked ahead ever ran its example.
-  for (const row of ["POST /repos/octo/meterlab/issues", "POST /repos/octo/meterbox/issues"])
-    expect(github.requests()).not.toContain(row);
+  expect(opened()).toEqual(kept);
 });

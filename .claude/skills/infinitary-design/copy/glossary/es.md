@@ -28,6 +28,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | Appearance | Apariencia | |
 | approval mode (`allowedApprovalModes`) | modo de aprobación | One of the Crew actions modes an organization's policy allows. |
 | Approves secret uses (switch) | Aprueba usos de secretos | The computer's Settings → Devices should show the same words. |
+| artifact (of a workflow run) | artefacto | |
 | Ask first | Preguntar antes | a Crew actions mode |
 | audit event | evento de auditoría | Plural "eventos de auditoría". |
 | audit log (sent to an organization's collector) | registro de auditoría | |
@@ -50,6 +51,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | claim (a recorded relationship) | afirmación | "Afirmación registrada". |
 | clipboard | portapapeles | Where Copy value puts a secret's value. |
 | clone | clonar | "clonado", never "copiado". |
+| collaborator (on a repository) | colaborador | |
 | collector (an organization's OpenTelemetry collector) | recopilador | "el recopilador de OpenTelemetry"; the product's own name "OpenTelemetry Collector" stays as written. |
 | command search | búsqueda de comandos | |
 | commit | confirmación | GitHub's Spanish docs say "confirmación"; feminine. |
@@ -136,9 +138,11 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | median (Usage, Cost per task) | mediana | The middle task of a week's finished tasks; never "average". |
 | merge | fusionar, fusión | GitHub's Spanish docs say "fusionar una solicitud de incorporación de cambios"; the noun is "fusión" ("Tu fusión queda pendiente"). |
 | merge queue (the host's own) | cola de fusión | |
+| merge request (GitLab) | solicitud de fusión | |
 | Merges on its own / Asks first | Fusiona por su cuenta / Pregunta antes | |
 | message box | cuadro de mensaje | |
 | middle half (Usage, Cost per task) | mitad central | The band between the quarter and three-quarter marks of a week's tasks. |
+| milestone (of issues) | hito | |
 | model | modelo | |
 | mount (a FUSE file system's, on Linux) | montaje | "límite de montajes" for FUSE's limit. |
 | Not now | Ahora no | |
@@ -152,6 +156,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | part (of a task) | parte | Feminine: "todas las partes". |
 | passcode (iOS) | código | As in Apple's "Face ID y código". |
 | phone | teléfono | |
+| pipeline (GitLab, Bitbucket) | pipeline | |
 | plan | plan | |
 | plugin, extension (never said) | panel | |
 | Point at | Señalar | The button; in a sentence "señálala". |
@@ -180,6 +185,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | rebase merges, merge commits (the host's settings) | fusiones con cambio de base (rebase), confirmaciones de fusión | Named only as the settings where the project lives, following GitHub's Spanish docs, with "rebase" beside it because that settings page is in English; the app's own action stays "poner al día". |
 | rebase, conflict (never said) | poner al día | One English line says "conflicts"; it reads "choca con trabajo más reciente". |
 | relay (Infinitary's push relay) | relé de Infinitary | It passes sealed notifications and notes it cannot read; a sealed note is "nota sellada". |
+| release (where the project lives) | versión publicada | |
 | Remote Login (macOS's own name) | Sesión remota | macOS's own Spanish name in Sharing. |
 | Remove (a device) | Quitar | |
 | repair (the task repairing a held batch) | reparación | "{key} lo está reparando" for the task at work; the change it makes stays corrección. |
@@ -232,10 +238,13 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | Use on (an account's setting) | Usar en | Which projects an account may serve; «Todos los proyectos» or «Proyectos elegidos». |
 | Use this client for an AI-powered agent (Google Cloud's checkbox) | «Use this client for an AI-powered agent» | Google's console shows its own translation, which the app cannot check, so the label stays English in quotes. |
 | user (another user account on this computer) | usuario | "as {user}" is "como {user}"; "Se ejecuta como {user}" for running as that user. |
+| variable (GitHub Actions, GitLab CI/CD) | variable | |
 | waiting on others (sub-line under Working) | esperando a otros | |
 | web search (Settings > Intelligence list) | búsqueda web | Exa Free keeps its own name. |
+| webhook | webhook | |
 | where the project lives | donde se aloja el proyecto | |
 | window wash | velo de la ventana | The theme color laid over the blurred background. |
+| workflow (GitHub Actions) | flujo de trabajo | |
 | working copy | copia de trabajo | |
 | workspace (the personal one) | espacio de trabajo | The project that builds in place. |
 | worktree (never said) | copia de trabajo | |

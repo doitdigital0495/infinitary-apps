@@ -348,13 +348,21 @@ test("GitHub sign-in keeps distinct integration names and the crew reaches both"
     await expect(tab.locator('[data-integration-renamed="mcp-github"]')).toHaveText(explanation);
     // INF-950: older connections also start asking. This naming journey grants
     // the two reads by keyboard before testing their routing across the restart.
-    for (const [id, action] of [
-      ["github", "read"],
-      ["mcp-github", "list_notes"],
-    ]) {
+    for (const [id, group, action] of [
+      ["github", "account", "get_me"],
+      ["mcp-github", null, "list_notes"],
+    ] as const) {
       await pressKey(tab.locator(`[data-integration-toggle="${id}"]`), "Enter");
-      const choice = tab.locator(
-        `[data-integration-actions="${id}"] [data-integration-action="${action}"] [data-integration-rule]`,
+      const actions = tab.locator(`[data-integration-actions="${id}"]`);
+      if (group)
+        await pressKey(
+          actions
+            .locator(`[data-integration-group="${group}"]`)
+            .getByRole("button", { expanded: false }),
+          "Enter",
+        );
+      const choice = actions.locator(
+        `[data-integration-action="${action}"] [data-integration-rule]`,
       );
       await expect(choice).toHaveAttribute("data-integration-rule", "ask");
       await pressKey(choice, "Enter");

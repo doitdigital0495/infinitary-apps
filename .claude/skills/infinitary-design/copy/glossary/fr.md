@@ -28,6 +28,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | Appearance | Apparence | |
 | approval mode (`allowedApprovalModes`) | mode d’approbation | One of the Crew actions modes an organization's policy allows. |
 | Approves secret uses (switch) | Approuve l’utilisation des secrets | The computer's Settings → Devices should show the same words. |
+| artifact (of a workflow run) | artefact | |
 | Ask before merging | Demander avant de fusionner | |
 | Ask first | Demander d’abord | a Crew actions mode |
 | Asks first | Demande d’abord | |
@@ -52,6 +53,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | claim (a recorded relationship) | affirmation | "Affirmation enregistrée". |
 | clipboard | presse-papiers | Where Copy value puts a secret's value. |
 | clone | cloner | "cloné", never "copié". |
+| collaborator (on a repository) | collaborateur | |
 | collector (an organization's OpenTelemetry collector) | collecteur | Masculine; "OpenTelemetry Collector" stays as written when it names the product. |
 | command search | recherche de commandes | |
 | commit | commit | GitHub's French docs keep "commit"; masculine ("le commit"). |
@@ -137,9 +139,11 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | median (Usage, Cost per task) | médiane | The middle task of a week's finished tasks; never "average". |
 | merge | fusionner, fusion | GitHub's French docs say "fusionner"; "Fusion impossible" for "Cannot merge". |
 | merge queue (the host's own) | file de fusion | |
+| merge request (GitLab) | demande de fusion | |
 | Merges on its own | Fusionne seul | "fusionne seul" in the feed. |
 | message box | zone de message | |
 | middle half (Usage, Cost per task) | moitié centrale | The band between the quarter and three-quarter marks of a week's tasks. |
+| milestone (of issues) | jalon | |
 | model | modèle | |
 | mount (a FUSE file system's, on Linux) | montage | "limite de montages" for FUSE's limit. |
 | Not now | Pas maintenant | |
@@ -152,6 +156,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | part (of a task) | partie | Feminine: "toutes les parties". |
 | passcode (iOS) | code | As French iOS says "Face ID et code". |
 | phone | téléphone | |
+| pipeline (GitLab, Bitbucket) | pipeline | |
 | plan | forfait | The word on a French bill. |
 | plugin, extension (never said) | panneau | |
 | Point at | Désigner | The button; "désignez-la" in a sentence. |
@@ -179,6 +184,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | rebase merges, merge commits (the host's settings) | fusion par rebasage (rebase), commits de fusion | Named only as the settings where the project lives, with "rebase" beside it because that settings page is in English; the app's own action stays "mettre à jour". |
 | rebase, conflict (never said) | mettre à jour, ne s’accorde pas avec | "elle ne s’accorde pas avec un travail plus récent du projet". |
 | relay (Infinitary's push relay) | relais d’Infinitary | It passes sealed notifications and notes it cannot read; a sealed note is "note scellée". |
+| release (where the project lives) | version publiée | |
 | released (closed through an outside process) | publiée | "Publiée en dehors de cette tâche". |
 | remote access (a managed computer's switch) | accès à distance | What disableRemoteAccess turns off. |
 | Remote Login (macOS's own name) | Session à distance | macOS's own French name in Sharing. |
@@ -235,10 +241,13 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | Use on (an account's setting) | Utiliser pour | Which projects an account may serve; « Tous les projets » or « Projets choisis ». |
 | Use this client for an AI-powered agent (Google Cloud's checkbox) | « Use this client for an AI-powered agent » | Google's console shows its own translation, which the app cannot check, so the label stays English in quotes. |
 | user (another user account on this computer) | utilisateur | "as {user}" is "sous l’utilisateur {user}", as in "Sous un autre utilisateur". |
+| variable (GitHub Actions, GitLab CI/CD) | variable | |
 | waiting on others (sub-line under Working) | en attente d'autres personnes | |
 | web search (Settings > Intelligence list) | recherche web | Exa Free keeps its own name. |
+| webhook | webhook | |
 | where the project lives | là où le projet est hébergé | |
 | window wash | voile de la fenêtre | The theme color laid over the blurred background. |
+| workflow (GitHub Actions) | workflow | |
 | working copy | copie de travail | |
 | workspace (the personal one) | espace de travail | It "construit sur place", with no "copie de travail". |
 | worktree (never said) | copie de travail | |

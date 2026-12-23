@@ -31,9 +31,9 @@ fakeCrewTimersEachTest();
 const TASK = { id: "task-1", title: "Let approved outside pull requests join the merge batch" };
 
 /** The rows asked ahead, as the service kept them, oldest first. */
-async function keptAhead(rows: [method: string, path: string][]) {
+async function keptAhead(rows: [method: string, path: string, body?: string][]) {
   const f = askingAhead();
-  const answer = await f.ahead(rows.map(([method, path]) => f.row(method, path)));
+  const answer = await f.ahead(rows.map(([method, path, body]) => f.row(method, path, body)));
   return { answer, asks: [...f.kept.values()] };
 }
 
@@ -44,14 +44,19 @@ const rowsOn = (body: string) =>
 
 describe("the card for rows asked ahead (INF-7339 piece 3)", () => {
   // The plan's "Done when": INF-7289's recorded sequence, asked ahead, is one
-  // card with five rows. It made a scratch project, forked it, added a file
-  // and a branch to the fork, then deleted both projects.
-  it("draws INF-7289's six calls as one card with five ticked rows, the removals marked", async () => {
+  // card. It made a scratch project, forked it, added a file and a branch to
+  // the fork, then deleted both projects. INA-426's plan gave each named
+  // action its own yes, so the file and the branch are two rows.
+  it("draws INF-7289's six calls as one card with six ticked rows, the removals marked", async () => {
     const { answer, asks } = await keptAhead([
       ["POST", "/user/repos"],
       ["POST", "/repos/octo/scratch-batch-proof/forks"],
       ["PUT", "/repos/octo-labs/scratch-batch-proof/contents/total.txt"],
-      ["POST", "/repos/octo-labs/scratch-batch-proof/git/refs"],
+      [
+        "POST",
+        "/repos/octo-labs/scratch-batch-proof/git/refs",
+        '{"ref":"refs/heads/proof","sha":"9a1c5b0"}',
+      ],
       ["DELETE", "/repos/octo/scratch-batch-proof"],
       ["DELETE", "/repos/octo-labs/scratch-batch-proof"],
     ]);
@@ -59,7 +64,7 @@ describe("the card for rows asked ahead (INF-7339 piece 3)", () => {
       "asking",
       "asking",
       "asking",
-      "same",
+      "asking",
       "asking",
       "asking",
     ]);
@@ -67,14 +72,15 @@ describe("the card for rows asked ahead (INF-7339 piece 3)", () => {
     expect(card.title).toBe(AHEAD_CARD_WORDS.title("GitHub"));
     expect(card.title).toBe("Allow this task to use GitHub?");
     expect(rowsOn(card.body ?? "")).toEqual([
-      "The same kind of request to /user/repos",
-      "Any add or change in octo/scratch-batch-proof",
-      "Any add or change in octo-labs/scratch-batch-proof",
-      "Delete the project octo/scratch-batch-proof",
-      "Delete the project octo-labs/scratch-batch-proof",
+      "Create a repository: The same kind of request to /user/repos",
+      "Create a repository: This action in octo/scratch-batch-proof",
+      "Commit a file: This action in octo-labs/scratch-batch-proof",
+      "Create a branch: This action in octo-labs/scratch-batch-proof",
+      "Delete a repository: Delete the project octo/scratch-batch-proof",
+      "Delete a repository: Delete the project octo-labs/scratch-batch-proof",
     ]);
     expect(card.body?.match(/class="inf-ask inf-ask-removes"/g)).toHaveLength(2);
-    expect(card.body?.match(/<input type="checkbox"[^>]* checked>/g)).toHaveLength(5);
+    expect(card.body?.match(/<input type="checkbox"[^>]* checked>/g)).toHaveLength(6);
     // One shared reason is said once, above the lines.
     expect(card.body?.split(asks[0]?.reason ?? "-")).toHaveLength(2);
     expect(card.body).toContain(
@@ -314,7 +320,7 @@ describe("rows asked ahead on the task's cards (INF-7339 piece 3)", () => {
     const heard = crewmate.promptCalls.slice(prompts);
     expect(heard).toHaveLength(1);
     expect(heard[0]).toContain(
-      `ask ${asks[0]?.id} (write) on GitHub, asked ahead: the captain chose ${INTEGRATION_APPROVAL_WORDS.task} for adds and changes in octo/meterlab. Nothing ran.`,
+      `ask ${asks[0]?.id} (create_issue) on GitHub, asked ahead: the captain chose ${INTEGRATION_APPROVAL_WORDS.task} for adds and changes in octo/meterlab. Nothing ran.`,
     );
     expect(heard[0]).toContain(`ask ${asks[2]?.id}`);
     expect(heard[0]).toContain(NOT_ALLOWED_WHY);

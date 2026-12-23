@@ -9,6 +9,8 @@ import { scratchDir } from "../helpers/scratchDirs";
 import { type GitHubStub, STUB_LOGIN, seedGitHubSignIn, startGitHubStub } from "./githubStub";
 import { holdFrames } from "./heldFrames";
 import { type LaunchedApp, launchApp } from "./launch";
+import { resizeWindow } from "./layout";
+import { heroShot } from "./pictures";
 import { settingsSection } from "./settings";
 import { pressKey, runFromSearch, untilFocused } from "./windowKeys";
 
@@ -66,22 +68,46 @@ test("Open Integrations reaches the GitHub row, its actions and its menu by keys
   await pressKey(toggle, "Enter");
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
   const actions = tab.locator('[data-integration-actions="github"]');
+  if (process.env.INFINITARY_TASK_EVIDENCE_DIR) {
+    await resizeWindow(app, page, { width: 1440, height: 900 });
+    await heroShot(app, page, {
+      region: actions,
+      anchors: [toggle, tab.locator('[data-commit-identity="github.com"]')],
+      name: "forge-named-actions",
+    });
+  }
+  for (const group of ["account", "issues"])
+    await pressKey(
+      actions
+        .locator(`[data-integration-group="${group}"]`)
+        .getByRole("button", { expanded: false }),
+      "Enter",
+    );
   await expect(
-    actions.locator('[data-integration-action="read"] [data-integration-rule]'),
+    actions.locator('[data-integration-action="get_me"] [data-integration-rule]'),
   ).toHaveText(INTEGRATION_RULE_WORDS.ask);
-  const write = actions.locator('[data-integration-action="write"]');
-  await expect(write.locator("[data-integration-rule]")).toHaveText(INTEGRATION_RULE_WORDS.ask);
+  const create = actions.locator('[data-integration-action="create_issue"]');
+  await expect(create.locator("[data-integration-rule]")).toHaveText(INTEGRATION_RULE_WORDS.ask);
+  // A removal starts off, and turning another action off leaves it as it was.
+  const removal = actions.locator('[data-integration-action="delete_comment"]');
+  await expect(removal.locator("[data-integration-rule]")).toHaveText(INTEGRATION_RULE_WORDS.never);
 
   // Space on the switch turns the change off, for every caller.
-  await pressKey(write.getByRole("switch"), " ");
-  await expect(write.locator("[data-integration-rule]")).toHaveText(INTEGRATION_RULE_WORDS.never);
+  await pressKey(create.getByRole("switch"), " ");
+  await expect(create.locator("[data-integration-rule]")).toHaveText(INTEGRATION_RULE_WORDS.never);
   await expect
     .poll(async () =>
-      (await view()).integrations[0]?.actions.map((action) => [action.name, action.rule]),
+      (await view()).integrations[0]?.actions
+        .filter((action) =>
+          ["get_me", "create_issue", "edit_issue", "delete_comment"].includes(action.name),
+        )
+        .map((action) => [action.name, action.rule]),
     )
     .toEqual([
-      ["read", "ask"],
-      ["write", "never"],
+      ["create_issue", "never"],
+      ["edit_issue", "ask"],
+      ["delete_comment", "never"],
+      ["get_me", "ask"],
     ]);
 
   await pressKey(row.getByRole("button", { name: "GitHub actions" }), "Enter");

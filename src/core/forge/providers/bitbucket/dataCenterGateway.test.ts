@@ -339,7 +339,7 @@ describe("the gateway on a Bitbucket Data Center repository, through crewmate to
       },
     });
     const row = integrations.view().integrations[0];
-    expect(row?.actions.map((action) => action.name)).toEqual(["read", "write"]);
+    expect(row?.actions).toHaveLength(39);
     allowIntegrationReads(integrations);
     const crew = integrations.forTask("task-1");
     const why = "To perform the task’s requested action.";
