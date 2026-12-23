@@ -1,0 +1,23 @@
+{
+  "entries": [
+    {
+      "id": "google-named-actions",
+      "kind": "feature",
+      "area": "settings",
+      "title": "Google can do far more, one named action at a time",
+      "body": "Your first mate and crew now have 67 actions in Google instead of 22, in six groups in Settings → Integrations: reading Gmail, changing and sending in Gmail, Calendar, Drive, Docs and Sheets. New ones include reading a whole conversation, archiving, starring and marking mail, changing drafts, answering an invitation, moving, copying and sharing Drive files, reading a doc with its headings and tables, and setting formulas and tabs in a sheet. Google asks you itself before reads and changes to what others own or see. Infinitary asks before each send, invitation, answer, share, comment reply and access request. Moving mail or files to the trash, deleting an event and clearing cells start off, and you turn on each one yourself. Everything you had already chosen stays as it was, and you do not need to sign in again.",
+      "picture": {
+        "dark": "google-named-actions-dark.webp",
+        "light": "google-named-actions-light.webp",
+        "alt": "Google in Settings, Integrations: a box to find an action, then six groups, Gmail: read with 7 actions, Gmail: change and send with 16, Calendar with 10, Drive with 19, Docs with 4 and Sheets with 11, each with its own menu, and four of them saying how many are off"
+      },
+      "docsSite": [
+        "integrations"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

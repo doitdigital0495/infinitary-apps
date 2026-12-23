@@ -16,7 +16,7 @@ import {
   INTEGRATION_RULE_WORDS,
   INTEGRATIONS_BROWSER_SIGN_IN_WORDS,
   INTEGRATIONS_WORDS,
-  integrationApprovalTitle,
+  integrationApprovalsTitle,
 } from "@shared/integrations";
 import { fenced, fencedSpans } from "@shared/outsideData";
 import { outsideDataDeletedNote, SAVED_OUTSIDE_DATA_WORDS } from "@shared/savedOutsideData";
@@ -44,6 +44,8 @@ import {
 } from "../helpers/googleStandIn";
 import { scratchDir } from "../helpers/scratchDirs";
 import { waitForFirstmateIdle } from "./crew";
+import { cardBody } from "./frames";
+import { leaveSettings } from "./handoverCards";
 import { openActionGroups } from "./integrationActions";
 import { type LaunchedApp, launchApp, SHORT_TICK } from "./launch";
 import { resizeWindow } from "./layout";
@@ -57,7 +59,6 @@ import {
   automationEvents,
 } from "./scenarios/automationEvents";
 import {
-  GOOGLE_CREW_CLOSED_FILE,
   type GOOGLE_CREW_COMMANDS,
   GOOGLE_CREW_FILE,
   GOOGLE_CREW_GUEST,
@@ -959,10 +960,10 @@ test("Calendar shares the Google row and a calendar selected by keys fires Autom
  *   67 actions, a search finds one, and a group's Always allowed leaves its
  *   delete off. A crewmate then reads a file's details with no card, is
  *   refused the trash, which is off, and its share reaches Google once, only
- *   after the captain's click, while an access request the captain turns
- *   down never does.
+ *   after the captain's click, while an access request the captain unticks
+ *   on the same card never does.
  * - Data: the stand-in Google's one Doc, shared with nobody.
- * - Completion signal: the list the window reads, the approval cards, then
+ * - Completion signal: the list the window reads, the approval card, then
  *   the stand-in's own record of the calls it got.
  * - Platform prerequisites: none beyond the hermetic launcher with
  *   disposable Secrets; no real sign-in.
@@ -1086,9 +1087,6 @@ test("Google's actions sit in six groups by keys, and a crewmate's share waits f
   });
 
   const transcript = join(scratchDir("infinitary-google-crew-"), "transcript.txt");
-  const titleOf = (label: string) => integrationApprovalTitle(label, INTEGRATION_KIND_NAMES.google);
-  const share = titleOf(m.integrationsGoogleActionShareFile());
-  const access = titleOf(m.integrationsGoogleActionRequestAccess());
   const answers = () =>
     Object.fromEntries(
       (existsSync(transcript) ? readFileSync(transcript, "utf8") : "")
@@ -1098,6 +1096,7 @@ test("Google's actions sit in six groups by keys, and a crewmate's share waits f
     ) as Partial<Record<keyof typeof GOOGLE_CREW_COMMANDS, string>>;
 
   await test.step("the crewmate reads with no card, and the trash does not run", async () => {
+    await leaveSettings(page);
     const input = promptInput(page);
     await input.click();
     await input.fill(`${SPAWN_PROMPT_MARKER} ${GOOGLE_CREW_MARKER} ${transcript}`);
@@ -1110,17 +1109,27 @@ test("Google's actions sit in six groups by keys, and a crewmate's share waits f
     expect(stand.files.get(GOOGLE_CREW_FILE)?.trashed).toBeFalsy();
   });
 
-  const answer = async (title: string, words: string) => {
+  await test.step("one card holds both asks: the ticked share reaches Google once, and the unticked request never does", async () => {
+    expect(called("share_file")).toEqual([]);
+    const title = integrationApprovalsTitle(2, INTEGRATION_KIND_NAMES.google);
     await showCard(page, title);
     const card = shownCard(page, title);
-    if (evidenceDir && title === share)
+    const rows = cardBody(page, title).locator("[data-inf-ask-row]");
+    await expect(rows).toHaveCount(2);
+    if (evidenceDir) {
+      await resizeWindow(app, page, { width: 1280, height: 1240 });
+      await pressKey(card.locator('[data-card-size-toggle="maximize"]'), "Enter");
       await regionShot(card, join(evidenceDir, "google-share-card-after.png"));
-    await pressKey(card.getByRole("button", { name: words, exact: true }), "Enter");
-  };
-
-  await test.step("the share reaches Google once, on the captain's click, and the request turned down never does", async () => {
-    expect(called("share_file")).toEqual([]);
-    await answer(share, INTEGRATION_APPROVAL_WORDS.once);
+    }
+    const access = rows
+      .filter({ hasText: m.integrationsGoogleActionRequestAccess() })
+      .getByRole("checkbox");
+    await pressKey(access, " ");
+    await expect(access).not.toBeChecked();
+    await pressKey(
+      card.getByRole("button", { name: INTEGRATION_APPROVAL_WORDS.once, exact: true }),
+      "Enter",
+    );
     await expect
       .poll(() => called("share_file").map(({ args }) => args), { timeout: 30_000 })
       .toEqual([
@@ -1130,15 +1139,12 @@ test("Google's actions sit in six groups by keys, and a crewmate's share waits f
           role: "commenter",
         }),
       ]);
-    await answer(access, INTEGRATION_APPROVAL_WORDS.deny);
     await expect
       .poll(() =>
-        page.evaluate(async () => (await window.infinitary.cards.list()).map((card) => card.title)),
+        page.evaluate(async () => (await window.infinitary.cards.list()).map((one) => one.title)),
       )
-      .not.toContain(access);
+      .not.toContain(title);
     expect(called("request_access")).toEqual([]);
-    expect(stand.files.has(GOOGLE_CREW_CLOSED_FILE)).toBe(false);
-    expect(called("share_file")).toHaveLength(1);
     if (evidenceDir) copyFileSync(transcript, join(evidenceDir, "google-crew-transcript.txt"));
   });
 });
