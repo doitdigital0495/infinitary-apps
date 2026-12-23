@@ -68,18 +68,21 @@ export function createLinuxFreshAuthentication(
   return {
     available: readings.available,
     desktop: readings.desktop,
-    confirm: async () => {
-      const confirmed = await askPolkit(await polkit.programs());
+    confirm: async (_reason, signal) => {
+      const confirmed = await askPolkit(await polkit.programs(), signal);
       if (!confirmed) readings.forget();
       return confirmed;
     },
   };
 }
 
-async function askPolkit(found: PolkitPrograms | undefined): Promise<boolean> {
+async function askPolkit(
+  found: PolkitPrograms | undefined,
+  signal: AbortSignal | undefined,
+): Promise<boolean> {
   const subject = await thisProcess();
   if (!found || !subject) return false;
-  const { code } = await runPolkit(found.pkcheck, [
+  const args = [
     "--action-id",
     POLKIT_ACTION,
     "--process",
@@ -87,7 +90,9 @@ async function askPolkit(found: PolkitPrograms | undefined): Promise<boolean> {
     // Ordinary app processes cannot supply polkit details. The trusted app
     // card names the exact use; the installed policy supplies the native message.
     "--allow-user-interaction",
-  ]);
+  ];
+  // Ending pkcheck takes it off the bus, and polkit then tells the authentication agent to cancel.
+  const { code } = await runPolkit(found.pkcheck, args, 0, signal);
   return code === 0;
 }
 

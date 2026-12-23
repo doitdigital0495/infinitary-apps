@@ -4914,6 +4914,8 @@
 "secretsStopSharingBody" = "سيتوقف Infinitary عن مشاركة عنصر 1Password هذا مع طاقمك. يبقى العنصر في 1Password.";
 "secretsStopSharingTitle" = "إيقاف مشاركة %1$@؟";
 "secretsStoppedSharing" = "تم إيقاف المشاركة من 1Password.";
+"secretsWaitingBody" = "أجب عن المطالبة التي فتحها نظامك على %1$@. بعد 5 دقائق على الأكثر تعود بطاقة الطلب. وعلى Linux تُغلق المطالبة أيضًا.";
+"secretsWaitingTitle" = "في انتظار كلمة مرورك على %1$@";
 "secretsWindowAdded" = "أضاف %1$@ ‏%2$@ إلى الأسرار.";
 "secretsWindowApprover" = "أكّد %1$@ أن %2$@ يوافق على استخدامات الأسرار.";
 "secretsWindowCancelled" = "ألغى %1$@ الطلب المنتظر لـ %2$@.";

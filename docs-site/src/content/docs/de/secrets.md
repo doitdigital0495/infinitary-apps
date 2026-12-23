@@ -11,7 +11,7 @@ source:
   "#copy-a-value":
     "1cc54d3483dc7550"
   "#allow-a-use":
-    "fa8a79cde4c8ae41"
+    "555fd38ff66b4167"
   "#when-several-runs-wait":
     "9a2d13b3580ea915"
   "#saved-decisions":
@@ -140,6 +140,9 @@ Eine Zeile über den Schaltflächen sagt, wie weit jede reicht.
 
 Jedes Erlauben bittet dich zuerst um eine Bestätigung: auf einem Mac mit Touch ID oder deinem Passwort, unter Linux mit deinem Passwort und unter Windows mit Windows Hello oder deinem Windows-Passwort.
 Wo Windows Hello eingerichtet ist, fragt Windows nach deinem Gesicht, deinem Fingerabdruck oder deiner PIN statt nach deinem Passwort.
+Während dein Computer auf dein Passwort wartet, sagt dir das eine Karte.
+Das Warten endet nach höchstens 5 Minuten, und wartet die Anfrage dann noch, kommt ihre Karte zurück.
+Unter Linux schließt sich außerdem die Abfrage.
 Was ein Geheimnis erhält, kann es behalten.
 Erlauben bestätigt nie eine eigene Handlung, etwa ein Deployment oder das Senden von etwas.
 Das Crewmitglied erfährt, wann sein Programm startet, damit es weiterarbeitet, und ob der Lauf zu Ende gegangen ist, nie, was er ausgegeben hat.

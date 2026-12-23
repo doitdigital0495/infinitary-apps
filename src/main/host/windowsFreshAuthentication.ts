@@ -78,8 +78,9 @@ export function createWindowsFreshAuthentication(
   return {
     // The password is always there to ask, so a PC whose bindings load can confirm.
     available: async () => true,
-    confirm: (reason) => {
-      const turn = queue.then(() => confirmOnce(reason)).catch(() => false);
+    confirm: (reason, signal) => {
+      // A wait that ended while an earlier dialog was up opens none of its own.
+      const turn = queue.then(() => !signal?.aborted && confirmOnce(reason)).catch(() => false);
       queue = turn;
       return turn;
     },

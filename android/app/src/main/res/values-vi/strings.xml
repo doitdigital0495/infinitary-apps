@@ -5490,6 +5490,8 @@
     <string name="secretsStopSharingBody">Infinitary sẽ ngừng chia sẻ mục 1Password này với đội của bạn. Mục này vẫn ở nguyên trong 1Password.</string>
     <string name="secretsStopSharingTitle">Ngừng chia sẻ %1$s?</string>
     <string name="secretsStoppedSharing">Đã ngừng chia sẻ từ 1Password.</string>
+    <string name="secretsWaitingBody">Trả lời hộp thoại mà hệ thống đã mở trên %1$s. Sau tối đa 5 phút, thẻ của yêu cầu sẽ quay lại. Trên Linux, hộp thoại cũng đóng lại.</string>
+    <string name="secretsWaitingTitle">Đang chờ mật khẩu của bạn trên %1$s</string>
     <string name="secretsWindowAdded">%1$s đã thêm %2$s vào Bí mật.</string>
     <string name="secretsWindowApprover">%1$s đã xác nhận %2$s được duyệt các lần dùng Bí mật.</string>
     <string name="secretsWindowCancelled">%1$s đã hủy yêu cầu đang chờ cho %2$s.</string>

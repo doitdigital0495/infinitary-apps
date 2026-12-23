@@ -259,9 +259,10 @@ export function runPolkit(
   program: string,
   args: string[],
   timeout = 0,
+  signal?: AbortSignal,
 ): Promise<{ code: number; stdout: string; stderr: string }> {
   return new Promise((resolve) => {
-    execFile(program, args, { env: POLKIT_ENV, timeout }, (error, stdout, stderr) => {
+    execFile(program, args, { env: POLKIT_ENV, timeout, signal }, (error, stdout, stderr) => {
       const code = !error ? 0 : typeof error.code === "number" ? error.code : -1;
       resolve({ code, stdout: String(stdout), stderr: String(stderr) });
     });

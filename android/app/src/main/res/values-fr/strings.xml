@@ -5872,6 +5872,8 @@
     <string name="secretsStopSharingBody">Infinitary cessera de partager cet élément 1Password avec votre équipage. L\'élément reste dans 1Password.</string>
     <string name="secretsStopSharingTitle">Arrêter de partager %1$s ?</string>
     <string name="secretsStoppedSharing">Partage depuis 1Password arrêté.</string>
+    <string name="secretsWaitingBody">Répondez à la demande que votre système a ouverte sur %1$s. Au bout de 5 minutes au plus, la carte de la demande revient. Sous Linux, la demande du système se ferme aussi.</string>
+    <string name="secretsWaitingTitle">En attente de votre mot de passe sur %1$s</string>
     <string name="secretsWindowAdded">%1$s a ajouté %2$s à Secrets.</string>
     <string name="secretsWindowApprover">%1$s a confirmé que %2$s approuve les utilisations de Secrets.</string>
     <string name="secretsWindowCancelled">%1$s a annulé la demande en attente pour %2$s.</string>

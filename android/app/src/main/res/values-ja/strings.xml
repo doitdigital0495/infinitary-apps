@@ -5490,6 +5490,8 @@
     <string name="secretsStopSharingBody">Infinitary はこの 1Password 項目をクルーと共有しなくなります。項目は 1Password に残ります。</string>
     <string name="secretsStopSharingTitle">%1$s の共有を停止しますか？</string>
     <string name="secretsStoppedSharing">1Password からの共有を停止しました。</string>
+    <string name="secretsWaitingBody">%1$sでシステムが開いた確認画面に応答してください。遅くとも5分後に依頼のカードが戻ります。Linuxでは確認画面も閉じます。</string>
+    <string name="secretsWaitingTitle">%1$sでパスワードの入力を待っています</string>
     <string name="secretsWindowAdded">%1$s がシークレットに %2$s を追加しました。</string>
     <string name="secretsWindowApprover">%1$s が、%2$s でシークレットの使用を承認できるよう確認しました。</string>
     <string name="secretsWindowCancelled">%1$s が %2$s の保留中のリクエストを取り消しました。</string>

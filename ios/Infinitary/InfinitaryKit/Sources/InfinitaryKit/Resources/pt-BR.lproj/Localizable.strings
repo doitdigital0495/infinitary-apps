@@ -4914,6 +4914,8 @@
 "secretsStopSharingBody" = "O Infinitary deixará de compartilhar este item do 1Password com sua equipe. O item continua no 1Password.";
 "secretsStopSharingTitle" = "Parar de compartilhar %1$@?";
 "secretsStoppedSharing" = "Compartilhamento do 1Password interrompido.";
+"secretsWaitingBody" = "Responda ao aviso que o sistema abriu em %1$@. Em no máximo 5 minutos o cartão do pedido volta. No Linux, o aviso também se fecha.";
+"secretsWaitingTitle" = "Aguardando sua senha em %1$@";
 "secretsWindowAdded" = "%1$@ adicionou %2$@ a Segredos.";
 "secretsWindowApprover" = "%1$@ confirmou que %2$@ aprova usos de Segredos.";
 "secretsWindowCancelled" = "%1$@ cancelou o pedido pendente de %2$@.";

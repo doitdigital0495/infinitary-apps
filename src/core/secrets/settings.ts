@@ -12,6 +12,7 @@ import {
   SECRET_COPY_WORDS,
   SECRET_CUT_OFF_CARD,
   SECRET_NOT_STARTED_CARD,
+  SECRET_PROMPT_CARD,
   SECRET_QUESTION_WORDS,
   SECRET_USE_CARD,
   SECRETS_CREW_OFF_WORDS,
@@ -77,6 +78,7 @@ import {
 } from "./keyringFromAWindow";
 import type { LinkedSecretSource, LinkedSecretTarget } from "./linkedSource";
 import { SecretPresses } from "./presses";
+import { SecretPrompts } from "./prompts";
 import type { ProtectedSecrets, ProtectedSecretsOptions, RecoveryRestore } from "./protected";
 import { receiptView } from "./receiptView";
 import { newReference } from "./references";
@@ -197,6 +199,8 @@ type Offer = {
   ) => Promise<void>;
   place: "card" | "settings" | "keep" | "controller";
   kind?: SecretUseAnswer;
+  /** Puts the card these passes were drawn on back up, its passes unchanged. */
+  again?: () => void;
   ask?: string;
   /** A Settings question's window (`askingWindow`): only that window spends its passes. */
   window?: string;
@@ -241,6 +245,7 @@ export class SecretsSettings {
   /** Uses whose approval card is up: a phone draws its own Allow and Deny on that card. */
   private readonly useCards = new UseCards();
   private readonly cardDrawing: SecretUseCardDrawing;
+  private readonly prompts: SecretPrompts;
   /** The switch on each paired device's row in Settings -> Devices, and the code cards it leads to. */
   private readonly enrollments: SecretEnrollments;
   private viewEpoch = 0;
@@ -266,7 +271,16 @@ export class SecretsSettings {
         options.changed();
       },
     };
+    this.prompts = new SecretPrompts({
+      raise: (card) => this.options.raise(card),
+      withdraw: (card, reason) => this.options.withdraw(card, reason),
+      homeName: () => this.options.homeName?.(),
+      taskOf: (request) => this.requesters.first(request),
+      taskTitle: (task) => this.options.taskTitle?.(task),
+      waits: (request) => this.owner?.requests.pending(request) !== undefined,
+    });
     this.cardDrawing = new SecretUseCardDrawing({
+      prompts: this.prompts,
       options: this.options,
       now: () => this.now(),
       requesters: this.requesters,
@@ -559,6 +573,7 @@ export class SecretsSettings {
   }
 
   private receiptChanged(receipt: UseReceipt): void {
+    this.prompts.settle();
     this.usesElsewhere.handoffs.wake(receipt.request);
     if (receipt.state !== "waiting" && receipt.state !== "executing") {
       this.withdrawUseCard(receipt);
@@ -616,6 +631,11 @@ export class SecretsSettings {
       this.owner = undefined;
   }
 
+  /** As Infinitary stops: ends each open system prompt, leaving its press for the next start to tell. */
+  dispose(): void {
+    this.prompts.stop();
+  }
+
   /**
    * Takes down the use cards and code cards an earlier run of Infinitary
    * left on the stack (docs/secrets.md, "Saved decisions" and "Signed
@@ -627,6 +647,7 @@ export class SecretsSettings {
   endEarlierCards(cards: Iterable<string>): void {
     for (const card of cards) {
       this.enrollments.endEarlier(card);
+      if (card.startsWith(SECRET_PROMPT_CARD)) this.options.withdraw(card, NO_LONGER_WAITING);
       if (card.startsWith(SECRET_USE_CARD) && !this.offering(cardGroupOf(card)))
         this.options.withdraw(card, NO_LONGER_WAITING);
     }
@@ -1408,13 +1429,13 @@ export class SecretsSettings {
         group,
         run: action.run,
         place: "card",
-        ...(action.kind ? { kind: action.kind } : {}),
+        ...(action.kind ? { kind: action.kind, again: () => this.options.raise(shown) } : {}),
       });
     const id = card ?? `card-secrets-${group}`;
     // A use a task asked for is its crewmate's to talk over: a reply under
     // the card reaches it, and the head names its task.
     const asker = taskId ? this.options.taskTitle?.(taskId) : undefined;
-    this.options.raise({
+    const shown: Parameters<typeof this.options.raise>[0] = {
       id,
       title,
       body,
@@ -1429,7 +1450,8 @@ export class SecretsSettings {
           : { variant: "ghost" as const }),
         effect: { kind: "host" as const, op: "secrets-decision" as const, arg: action.id },
       })),
-    });
+    };
+    this.options.raise(shown);
   }
 
   private askInPlace(
@@ -1503,7 +1525,12 @@ export class SecretsSettings {
     // An Allow pressed in a window on another computer needs that computer's
     // own key and confirmation (`inf:secrets:decide`), never this computer's:
     // the pass stays unspent and the use keeps waiting.
-    if (offer.kind && offer.kind !== "deny" && askingView()) return;
+    if (offer.kind && offer.kind !== "deny" && askingView()) {
+      // That window took the card down at its press. Drawing it anew would
+      // wait, and a decision taken meanwhile must not find its card back up.
+      offer.again?.();
+      return;
+    }
     for (const [key, sibling] of this.offers)
       if (sibling.group === offer.group) this.offers.delete(key);
     if (this.questions.get(askingWindow())?.group === offer.group)

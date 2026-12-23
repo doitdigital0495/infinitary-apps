@@ -5490,6 +5490,8 @@
     <string name="secretsStopSharingBody">Infinitary 将停止与你的船员共享此 1Password 项目。该项目仍保留在 1Password 中。</string>
     <string name="secretsStopSharingTitle">停止共享 %1$s？</string>
     <string name="secretsStoppedSharing">已停止从 1Password 共享。</string>
+    <string name="secretsWaitingBody">请回应系统在%1$s上打开的确认窗口。最多 5 分钟后，请求的卡片会重新出现。在 Linux 上，该窗口也会关闭。</string>
+    <string name="secretsWaitingTitle">正在等待你在%1$s上输入密码</string>
     <string name="secretsWindowAdded">%1$s 在机密中添加了 %2$s。</string>
     <string name="secretsWindowApprover">%1$s 确认了 %2$s 可以批准机密的使用。</string>
     <string name="secretsWindowCancelled">%1$s 取消了对 %2$s 的待处理请求。</string>

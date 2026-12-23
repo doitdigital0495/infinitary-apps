@@ -11,7 +11,7 @@ source:
   "#copy-a-value":
     "1cc54d3483dc7550"
   "#allow-a-use":
-    "fa8a79cde4c8ae41"
+    "555fd38ff66b4167"
   "#when-several-runs-wait":
     "9a2d13b3580ea915"
   "#saved-decisions":
@@ -140,6 +140,9 @@ Une ligne au-dessus des boutons indique jusqu’où va chacun.
 
 Chaque autorisation vous demande d’abord de confirmer : sur un Mac avec Touch ID ou votre mot de passe, sous Linux avec votre mot de passe, et sous Windows avec Windows Hello ou votre mot de passe Windows.
 Là où Windows Hello est configuré, Windows vous demande votre visage, votre empreinte ou votre code PIN à la place de votre mot de passe.
+Tant que votre ordinateur attend votre mot de passe, une carte le dit.
+L'attente prend fin au bout de 5 minutes au plus, et la carte de la demande revient si elle attend toujours.
+Sous Linux, la demande du système se ferme aussi.
 Ce qui reçoit un secret peut le garder.
 Autoriser n’approuve jamais une action distincte, comme déployer ou envoyer quelque chose.
 L’équipier apprend quand son programme démarre, pour continuer son travail, puis si l’exécution s’est terminée, jamais ce qu’elle a affiché.

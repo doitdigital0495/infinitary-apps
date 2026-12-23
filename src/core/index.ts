@@ -322,6 +322,8 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
       services.tagging?.stop();
       services.stopWorkPresentation();
       services.scheduler.stop();
+      // A system password prompt is another program's, which would outlive this process.
+      services.secrets.dispose();
       // An attach still in flight would make the first mate's folders after the quit.
       const firstmate = services.firstmate.dispose();
       const crew = services.supervisor.disposeAll();

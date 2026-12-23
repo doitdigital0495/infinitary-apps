@@ -11,7 +11,7 @@ source:
   "#copy-a-value":
     "1cc54d3483dc7550"
   "#allow-a-use":
-    "fa8a79cde4c8ae41"
+    "555fd38ff66b4167"
   "#when-several-runs-wait":
     "9a2d13b3580ea915"
   "#saved-decisions":
@@ -140,6 +140,9 @@ Một dòng phía trên các nút cho biết mỗi nút có phạm vi đến đ�
 
 Mỗi lần cho phép đều yêu cầu bạn xác nhận trước: trên Mac bằng Touch ID hoặc mật khẩu của bạn, trên Linux bằng mật khẩu của bạn, và trên Windows bằng Windows Hello hoặc mật khẩu Windows của bạn.
 Ở nơi đã thiết lập Windows Hello, Windows hỏi khuôn mặt, vân tay hoặc mã PIN của bạn thay cho mật khẩu.
+Trong khi máy tính chờ mật khẩu của bạn, một thẻ sẽ cho biết.
+Việc chờ kết thúc sau tối đa 5 phút, và nếu yêu cầu vẫn đang chờ, thẻ của yêu cầu sẽ quay lại.
+Trên Linux, hộp thoại cũng đóng lại.
 Thứ nhận được một bí mật có thể giữ lại nó.
 Việc cho phép không bao giờ duyệt một hành động riêng biệt, như triển khai hay gửi đi một thứ gì đó.
 Thủy thủ được báo khi chương trình của nó bắt đầu, để nó tiếp tục công việc, và được báo lần chạy có hoàn tất hay không, không bao giờ được biết chương trình đã in ra gì.

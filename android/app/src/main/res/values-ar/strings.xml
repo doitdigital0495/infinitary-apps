@@ -6445,6 +6445,8 @@
     <string name="secretsStopSharingBody">سيتوقف Infinitary عن مشاركة عنصر 1Password هذا مع طاقمك. يبقى العنصر في 1Password.</string>
     <string name="secretsStopSharingTitle">إيقاف مشاركة %1$s؟</string>
     <string name="secretsStoppedSharing">تم إيقاف المشاركة من 1Password.</string>
+    <string name="secretsWaitingBody">أجب عن المطالبة التي فتحها نظامك على %1$s. بعد 5 دقائق على الأكثر تعود بطاقة الطلب. وعلى Linux تُغلق المطالبة أيضًا.</string>
+    <string name="secretsWaitingTitle">في انتظار كلمة مرورك على %1$s</string>
     <string name="secretsWindowAdded">أضاف %1$s ‏%2$s إلى الأسرار.</string>
     <string name="secretsWindowApprover">أكّد %1$s أن %2$s يوافق على استخدامات الأسرار.</string>
     <string name="secretsWindowCancelled">ألغى %1$s الطلب المنتظر لـ %2$s.</string>

@@ -5104,6 +5104,8 @@ secretsStopSharing
 secretsStopSharingBody		
 secretsStopSharingTitle	name	
 secretsStoppedSharing		
+secretsWaitingBody	computer	
+secretsWaitingTitle	computer	
 secretsWindowAdded	computer,secret	
 secretsWindowApprover	computer,device	
 secretsWindowCancelled	computer,secret	

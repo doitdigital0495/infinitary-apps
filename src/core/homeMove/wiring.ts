@@ -85,6 +85,7 @@ export async function quiesce(services: CoreServices, stopCopies: () => void): P
   services.corrections?.stop();
   services.stopWorkPresentation();
   services.scheduler.stop();
+  services.secrets.dispose();
   const firstmate = services.firstmate.dispose();
   const crew = services.supervisor.disposeAll();
   const placedCopies = services.placed.stopCopies();

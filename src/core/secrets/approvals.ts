@@ -13,12 +13,14 @@ import type { ApprovalDevice } from "./authority";
  * now (macOS LocalAuthentication in `src/main/host/darwinFreshAuthentication.ts`,
  * Linux polkit in `src/main/host/linuxFreshAuthentication.ts`). Effects only:
  * `confirm` is true only after the system itself confirmed the person for this
- * one reason, and an adapter never caches a confirmation.
+ * one reason, and an adapter never caches a confirmation. `signal` ends a
+ * prompt still open; an adapter that cannot close its dialog ignores it, and
+ * its late answer counts for nothing.
  */
 export interface FreshAuthentication {
   /** Whether this computer can confirm the person at all. Not a confirmation. */
   available(): Promise<boolean>;
-  confirm(reason: string): Promise<boolean>;
+  confirm(reason: string, signal?: AbortSignal): Promise<boolean>;
 }
 
 /** An opaque, single-use, in-process proof. Only `LocalApprovals.confirm` makes one. */
@@ -54,31 +56,48 @@ export class LocalApprovals {
     digest: string,
     expires: number,
     reason: string,
+    signal?: AbortSignal,
   ): Promise<LocalProof | undefined> {
-    return (await this.confirmEach([{ subject, digest, expires }], reason))?.[0];
+    return (await this.confirmEach([{ subject, digest, expires }], reason, signal))?.[0];
   }
 
   /**
    * One confirmation for changes the person approved together on one card, such
    * as running a use now and saving it as a decision: each proof still binds its
    * own subject and digest and is spent once, and none is made unless every
-   * one is still live once the system confirmed the person.
+   * one is still live once the system confirmed the person. The prompt ends
+   * with the first subject's window, since no later answer could approve it.
    */
   async confirmEach(
     subjects: readonly { subject: string; digest: string; expires: number }[],
     reason: string,
+    signal?: AbortSignal,
   ): Promise<LocalProof[] | undefined> {
     const live = () => subjects.every(({ expires }) => this.now() < expires);
-    if (!this.authentication || subjects.length === 0 || !live()) return undefined;
+    const over = () => signal?.aborted === true || !live();
+    if (!this.authentication || subjects.length === 0 || over()) return undefined;
     // A computer that cannot confirm the person (polkit with no registered
     // action, as under an AppImage) may still show a dialog-less refusal that
     // reads as a declined confirmation; asking it would only repeat that.
     if (!(await this.available())) return undefined;
+    // That reading takes time: the window or the request may have ended meanwhile.
+    if (over()) return undefined;
+    const limit = new AbortController();
+    const timer = setTimeout(
+      () => limit.abort(),
+      Math.min(...subjects.map(({ expires }) => expires)) - this.now(),
+    );
+    const end = signal ? AbortSignal.any([signal, limit.signal]) : limit.signal;
     let confirmed = false;
     try {
-      confirmed = (await this.authentication.confirm(reason)) === true;
+      const ended = new Promise<false>((resolve) => {
+        end.addEventListener("abort", () => resolve(false), { once: true });
+      });
+      confirmed = (await Promise.race([this.authentication.confirm(reason, end), ended])) === true;
     } catch {
       // A failed or cancelled confirmation reveals nothing and approves nothing.
+    } finally {
+      clearTimeout(timer);
     }
     if (!confirmed || !live()) return undefined;
     return subjects.map(({ subject, digest, expires }) => {
