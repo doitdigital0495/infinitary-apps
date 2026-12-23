@@ -273,9 +273,7 @@ export class SessionHost {
     this.stopHearingOutboxes = options.tasks.listenToOutboxes({
       synced: (task, through) => {
         const held = this.held.get(task);
-        if (!held || through <= held.synced) return;
-        held.synced = through;
-        this.outbox.pump(held);
+        if (held) this.outbox.synced(held, through);
       },
       failed: (task, message) =>
         // i18n-exempt: a line in this computer's own log, read in English like its others
@@ -1035,6 +1033,7 @@ export class SessionHost {
           // The work major includes owner-only completed-operation observations.
           true,
           join(folders.root, "completions.sqlite"),
+          () => this.outbox.onDisk(held),
         );
         if (this.stopped) throw new Error("This computer is stopping.");
         this.recordJobs(held, true);
@@ -1596,6 +1595,7 @@ export class SessionHost {
       outbox,
       unwritten: [],
       synced: seq,
+      syncs: [],
       through: kept,
       sending: false,
       refused: false,

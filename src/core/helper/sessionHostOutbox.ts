@@ -5,6 +5,7 @@ import type { SessionEvent } from "../session/session";
 import type { PlacedTaskState } from "./placedTasks";
 import type { SessionHostOptions } from "./sessionHostOptions";
 
+type Sync = { seq: number; resolve: () => void };
 type Flush = { seq: number; resolve: () => void; reject: (error: Error) => void };
 
 export type OutboxTask = {
@@ -16,6 +17,8 @@ export type OutboxTask = {
   unwritten: PlacedEventRecord[];
   /** The newest event number on disk here: only events up to it are sent (`PlacedTasks.keepEvents`). */
   synced: number;
+  /** Waits for events to be on disk here (`onDisk`). */
+  syncs: Sync[];
   /** The newest number the home said it has. */
   through: number;
   sending: boolean;
@@ -101,6 +104,23 @@ export class SessionHostOutbox {
     } catch (error) {
       this.host.log(`could not keep ${held.task}'s state: ${messageOf(error)}`);
     }
+  }
+
+  /** The writer said every event up to `through` is on disk. */
+  synced(held: OutboxTask, through: number): void {
+    if (through <= held.synced) return;
+    held.synced = through;
+    const waiting = held.syncs;
+    held.syncs = waiting.filter((sync) => sync.seq > through);
+    for (const sync of waiting) if (sync.seq <= through) sync.resolve();
+    this.pump(held);
+  }
+
+  /** Resolves once every event recorded before now is on disk here, however often a write of them fails. */
+  onDisk(held: OutboxTask): Promise<void> {
+    const seq = held.state.seq;
+    if (held.synced >= seq) return Promise.resolve();
+    return new Promise((resolve) => held.syncs.push({ seq, resolve }));
   }
 
   /** Sends the next events the home does not have, one request at a time. */

@@ -21,11 +21,18 @@ import {
 export class SessionCompletionStore {
   private readonly db: Database.Database;
   private tail: { path: string; state: SessionDeltaTail } | undefined;
+  /** Each stream's newest number handed on by this run, whose row may still wait for the disk. */
+  private readonly handed = new Map<string, number>();
   readonly work = { lines: 0, sourceBytes: 0, fingerprintBytes: 0, completions: 0 };
 
   constructor(
     path: string,
     private readonly now: () => number = Date.now,
+    /**
+     * Resolves once everything delivered so far is on disk with its downstream
+     * owner. Absent, a delivery that returned is already kept there.
+     */
+    private readonly onDisk?: () => Promise<void>,
   ) {
     this.db = new Database(path);
     this.db.pragma("journal_mode = WAL");
@@ -74,19 +81,42 @@ export class SessionCompletionStore {
     }
   }
 
-  /** Delivery acknowledges only after its downstream owner has kept the fact. */
+  /**
+   * Hands on each pending fact once a run, and forgets it only once its
+   * downstream owner has kept it. A stop before then hands it on again under
+   * its own number, which the home skips if it has it; a number forgotten
+   * early would be lost for good.
+   */
   drain(path: string, deliver: (fact: ToolObservation) => void): void {
     const stream = basename(path);
     for (;;) {
       const row = this.db
-        .prepare("SELECT sequence, fact FROM outbox WHERE stream = ? ORDER BY sequence LIMIT 1")
-        .get(stream) as { sequence: number; fact: string } | undefined;
+        .prepare(
+          "SELECT sequence, fact FROM outbox WHERE stream = ? AND sequence > ? ORDER BY sequence LIMIT 1",
+        )
+        .get(stream, this.handed.get(stream) ?? 0) as
+        | { sequence: number; fact: string }
+        | undefined;
       if (!row) return;
       deliver(JSON.parse(row.fact) as ToolObservation);
-      this.db
-        .prepare("DELETE FROM outbox WHERE stream = ? AND sequence = ?")
-        .run(stream, row.sequence);
+      this.handed.set(stream, row.sequence);
+      if (!this.onDisk) this.forget(stream, row.sequence);
+      else
+        this.onDisk()
+          .then(() => this.forget(stream, row.sequence))
+          .catch((error: unknown) =>
+            console.error(
+              "[session] a kept completion is handed on again at the next start",
+              error,
+            ),
+          );
     }
+  }
+
+  private forget(stream: string, sequence: number): void {
+    // The disk may answer after the conversation let its index go.
+    if (!this.db.open) return;
+    this.db.prepare("DELETE FROM outbox WHERE stream = ? AND sequence = ?").run(stream, sequence);
   }
 
   scan(path: string, deliver: (fact: ToolObservation) => void): void {

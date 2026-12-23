@@ -10,7 +10,7 @@ import { join, resolve } from "node:path";
 import { createReadTool } from "@earendil-works/pi-coding-agent";
 import type { RepetitionNotice, ToolObservation } from "@shared/toolCompletion";
 import { placedEventRecordSchema } from "@shared/work";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { fakeSession } from "../../../tests/helpers/fakeSession";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { renderWake } from "../orchestrator/wakes";
@@ -28,7 +28,9 @@ import { TaskService } from "../tasks/taskService";
 // choice for failed repeats and efficient long-session observation, and
 // INF-6091 finding 4: repeats that worked wake the first mate only at a higher
 // count. Real read-tool content is used below; the transcript envelopes are
-// the two backends' recorded shapes.
+// the two backends' recorded shapes. INA-512's defect: a work computer killed
+// between a completion's hand-over and its sync lost that number for good, and
+// the home refused the task's every later event over the gap.
 const WORKED = REPETITION_WAKE_AT.worked;
 const picturePath = resolve("release-notes/pictures/activity-settles-setting-runs-light.png");
 async function pictureResult() {
@@ -325,24 +327,54 @@ describe("incremental completed-operation repetition", () => {
     }
   });
 
-  it("waits on gaps, ignores duplicate facts, and rolls back checkpoint, operation and inbox together on a delivery crash", () => {
+  const event = (sequence: number, operation = "read-source"): ToolObservation => ({
+    type: "tool_observation",
+    stream: "source",
+    sequence,
+    source: `source:${sequence}`,
+    at: sequence * 1000,
+    fact: {
+      kind: "completed",
+      callId: `c${sequence}`,
+      toolName: "read",
+      operation,
+      result: "unchanged",
+    },
+  });
+
+  it("goes on past a lost number with the task's counts started over, says so once, and still ignores the numbers before it", () => {
+    const e = environment();
+    const warned = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const counts = () =>
+      e.db.prepare("SELECT operation, count FROM task_repetitions ORDER BY operation").all();
+    try {
+      e.tasks.observeTool("task", event(1, "read-other"), e.enqueue);
+      e.tasks.observeTool("task", event(2), e.enqueue);
+      e.tasks.observeTool("task", event(3), e.enqueue);
+      expect(warned).not.toHaveBeenCalled();
+      // 4 is lost: counted with 2 and 3, 5 would be the third in a row.
+      e.tasks.observeTool("task", event(5), e.enqueue);
+      expect(counts()).toEqual([{ operation: "read-source", count: 1 }]);
+      e.tasks.observeTool("task", event(4), e.enqueue);
+      e.tasks.observeTool("task", event(5), e.enqueue);
+      expect(counts()).toEqual([{ operation: "read-source", count: 1 }]);
+      expect(e.notices).toHaveLength(0);
+      expect(warned.mock.calls).toEqual([[expect.stringMatching(/task .*1 lost .*before 5/)]]);
+      e.tasks.observeTool("task", event(6), e.enqueue);
+      e.tasks.observeTool("task", event(7), e.enqueue);
+      expect(e.notices).toEqual([
+        expect.objectContaining({ count: 3, first: expect.objectContaining({ callId: "c5" }) }),
+      ]);
+    } finally {
+      warned.mockRestore();
+      e.work.close();
+      e.db.close();
+    }
+  });
+
+  it("ignores duplicate facts, and rolls back checkpoint, operation and inbox together on a delivery crash", () => {
     const e = environment();
     try {
-      const event = (sequence: number): ToolObservation => ({
-        type: "tool_observation",
-        stream: "source",
-        sequence,
-        source: `source:${sequence}`,
-        at: sequence * 1000,
-        fact: {
-          kind: "completed",
-          callId: `c${sequence}`,
-          toolName: "read",
-          operation: "read-source",
-          result: "unchanged",
-        },
-      });
-      expect(() => e.tasks.observeTool("task", event(2), e.enqueue)).toThrow("ordering gap");
       e.tasks.observeTool("task", event(1), e.enqueue);
       e.tasks.observeTool("task", event(1), e.enqueue);
       e.tasks.observeTool("task", event(2), e.enqueue);
@@ -421,6 +453,39 @@ describe("incremental completed-operation repetition", () => {
       });
       e.deliver(transported.event as ToolObservation);
       expect(e.inbox.pending("firstmate")).toHaveLength(1);
+    } finally {
+      work.close();
+      e.db.close();
+    }
+  });
+
+  it("keeps a handed-on fact until it is on disk, so a stop before then hands it on again and it counts once", async () => {
+    const e = environment();
+    e.work.close();
+    let onDisk = () => {};
+    const open = () =>
+      new SessionCompletionStore(
+        e.journal,
+        () => 2000,
+        () => new Promise<void>((resolve) => (onDisk = resolve)),
+      );
+    let work = open();
+    try {
+      append(e.path, ...pi("one", {}, [{ type: "text", text: "unchanged" }]));
+      work.scan(e.path, e.deliver);
+      work.scan(e.path, e.deliver);
+      expect(e.events.map((fact) => fact.sequence)).toEqual([1]);
+      work.close();
+      work = open();
+      work.scan(e.path, e.deliver);
+      expect(e.events.map((fact) => fact.sequence)).toEqual([1, 1]);
+      expect(e.db.prepare("SELECT count FROM task_repetitions").get()).toEqual({ count: 1 });
+      onDisk();
+      await Promise.resolve();
+      work.close();
+      work = open();
+      work.scan(e.path, e.deliver);
+      expect(e.events).toHaveLength(2);
     } finally {
       work.close();
       e.db.close();

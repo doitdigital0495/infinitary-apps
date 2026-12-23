@@ -41,13 +41,15 @@ Further unchanged completions update the count without sending another logical n
 Delivered guidance retires the previous observation period's operation rows without deleting original sessions or notice evidence.
 Normal compaction, including Claude's compact summary, does not reset counts.
 
-The consumer accepts each stream's durable sequence in order, ignores redelivery and refuses gaps until the existing recovery path supplies them.
+The consumer accepts each stream's durable sequence in order and ignores a number it already has.
+A skipped number is gone for good, since the numbered events before it arrived in order: the consumer deletes the task's operation rows, goes on from the number that came and logs the skip.
+Refusing it instead would refuse every later event of the task, which then never catches up with its home (INA-512); the cost of going on is at most one missed or late notice.
 Its transaction commits the processed sequence, affected operation row, notice identity and the inbox's once-named wake together.
-The work-side source acknowledges its pending observation only after its downstream owner has kept it.
-A crash therefore retries the same notice identity without incrementing counts or rehashing pictures.
+The work-side source acknowledges its pending observation only after its downstream owner has kept it: on the home once its transaction commits, on a work computer once the numbered outbox has synced it to disk (`SessionHostOutbox.onDisk`).
+A crash before then hands the observation on again under its own number, so no number is lost and the same notice identity is retried without incrementing counts or rehashing pictures.
 This is logical notice deduplication through the existing inbox, not an exactly-once promise about model execution.
 
-A work computer retains observations in the existing numbered outbox before acknowledging its local source.
+A work computer retains observations in the existing numbered outbox, on disk, before acknowledging its local source.
 `PlacedRequests` already waits at event gaps and rejects duplicate delivery before the home consumes observations.
 The work computer always sends these observations, since it takes work only from a home on its own contract major.
 The home never fingerprints its copied transcript again.
