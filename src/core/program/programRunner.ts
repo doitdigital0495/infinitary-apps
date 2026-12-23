@@ -17,6 +17,7 @@ import {
   workShape,
 } from "../orchestrator/workShape";
 import { tierFor } from "../routing/policy";
+import { Slots } from "../slots";
 import type { TaskRecord } from "../storage/taskRecords";
 import { resultRefusal } from "../tasks/taskResult";
 import { TaskService } from "../tasks/taskService";
@@ -93,6 +94,13 @@ function fromLabels(from: unknown): { labels: string[] } | { refused: string } {
 /** Parts one program keeps open at once: one per processor, as Claude's runtime does. */
 export const PROGRAM_PARTS_CAP = Math.max(1, availableParallelism());
 
+/**
+ * Questions asked at once, across every running program; the rest wait. On
+ * Claude each runs a client of its own: four is half of
+ * `CLAUDE_ONE_SHOT_MAX`, the other half left to the event screen.
+ */
+const PROGRAM_ASKS_MAX = 4;
+
 /** A part the runner asks the host to file. */
 export type ProgramPartAsk = {
   prompt: string;
@@ -127,11 +135,12 @@ export type ProgramHost = {
   filePart(program: TaskRecord, part: ProgramPartAsk): TaskRecord | { refused: string };
   /** Closes a part whose result the program has read, done, its work kept. */
   closePart(partId: string): Promise<void>;
-  /** One tool-less typed read; null when no answer fit the schema. */
+  /** One tool-less typed read; null when no answer fit the schema. The signal ends it once the program ends. */
   ask(
     program: TaskRecord,
     prompt: string,
     schema: Record<string, unknown> | null,
+    signal: AbortSignal,
   ): Promise<unknown>;
   /** The program ended: the host records it, drops what is still open and tells its starter, else the first mate. */
   finish(program: TaskRecord, end: ProgramEnd): Promise<void>;
@@ -174,11 +183,14 @@ class RunningProgram {
   }[] = [];
   private calls = 0;
   private ended = false;
+  /** Ends the questions still being asked when the program does. */
+  private readonly stopped = new AbortController();
 
   constructor(
     private readonly host: ProgramHost,
     private readonly programId: string,
     spawner: HostChildSpawner,
+    private readonly askSlots: Slots,
     private readonly onEnd: () => void,
   ) {
     const tasks = host.tasks;
@@ -480,11 +492,20 @@ class RunningProgram {
       return;
     }
     let value: unknown;
+    const leave = await this.askSlots.take();
     try {
-      value = await this.host.ask(this.program(), prompt, schema as Record<string, unknown> | null);
+      if (this.ended) return;
+      value = await this.host.ask(
+        this.program(),
+        prompt,
+        schema as Record<string, unknown> | null,
+        this.stopped.signal,
+      );
     } catch (caught) {
       if (!this.ended) this.refuse(call, `ask() could not be answered: ${errorText(caught)}`);
       return;
+    } finally {
+      leave();
     }
     if (this.ended) return;
     this.host.tasks.note(this.programId, `asked: ${cutText(prompt, 200)}`, {
@@ -529,6 +550,7 @@ class RunningProgram {
   private async end(end: ProgramEnd): Promise<void> {
     if (this.ended) return;
     this.ended = true;
+    this.stopped.abort();
     this.child.kill();
     try {
       // Still running while it finishes: the sweep a part's close runs must not start it again.
@@ -543,6 +565,7 @@ class RunningProgram {
   stop(): void {
     if (this.ended) return;
     this.ended = true;
+    this.stopped.abort();
     this.child.kill();
     this.onEnd();
   }
@@ -557,6 +580,7 @@ export class ProgramRunner {
   private readonly running = new Map<string, RunningProgram>();
   /** Programs being dropped: they never run again, whatever the sweep finds. */
   private readonly halted = new Set<string>();
+  private readonly askSlots = new Slots(PROGRAM_ASKS_MAX);
   private readonly unsubscribe: () => void;
 
   constructor(private readonly host: ProgramHost) {
@@ -575,7 +599,7 @@ export class ProgramRunner {
     if (!spawner) return "this app has no program process, so a program cannot run here.";
     const program = this.host.tasks.get(programId);
     if (!program?.shape?.program || program.status !== "open") return undefined;
-    const running = new RunningProgram(this.host, programId, spawner, () =>
+    const running = new RunningProgram(this.host, programId, spawner, this.askSlots, () =>
       this.running.delete(programId),
     );
     this.running.set(programId, running);
@@ -870,17 +894,13 @@ export class CrewPrograms {
     program: TaskRecord,
     prompt: string,
     schema: Record<string, unknown> | null,
+    signal: AbortSignal,
   ): Promise<unknown> {
     const answer = this.options.answerJson;
     if (!answer) return null;
     return askJson(
       (instruction, text) =>
-        answer(
-          { purpose: "program-ask", taskId: program.id },
-          instruction,
-          text,
-          new AbortController().signal,
-        ),
+        answer({ purpose: "program-ask", taskId: program.id }, instruction, text, signal),
       prompt,
       schema,
     );

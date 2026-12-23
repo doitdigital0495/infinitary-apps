@@ -146,7 +146,7 @@ export function noteTo(deps: ClaudeSessionDeps): (line: string) => void {
 
 /**
  * The machine's own client (F14), checked at every open and attachment:
- * refuse with its sentence, before anything is leased, when it is gone or old.
+ * refuse with its sentence, before it is spawned, when it is gone or old.
  */
 export async function refuseMissingClient(
   deps: ClaudeSessionDeps,

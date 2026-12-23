@@ -263,7 +263,7 @@ A look that fails because Google asked the app to wait, until midnight Pacific t
   An event that declares `atOnce` (the inbox's) is one whose integration says when something arrives: a rule on it finds its place as soon as it is made, turned on, resumed or repointed, and each arrival makes it look at once (`Scheduler.lookNow`), with a look already running looking again once it ends.
   Turning a rule on, resuming it or pointing it at another event clears its cursor, so a paused time is never replayed; an edit to only its name, prompt or project keeps it.
 - A delivery a first mate turn handled tells its integration which events it carried (`handled`), which the inbox's receipts read.
-- What arrived since the cursor is one run, recorded in one transaction with the new cursor and the delivery.
+- What arrived since the cursor is one run, recorded in one transaction with the new cursor and the delivery; a long look the event screen reads is recorded in parts ("The event screen").
   A run keeps the events it carried by their ids (`schedule_runs.events`), and an event a run of the rule already carried is never sent again, even when a look overlaps.
 - While the rule's delivery waits unsent, new events fold into it as scheduled occurrences do: the message is rewritten with every event and says more arrived while it waited.
 - A cursor the integration lost (a mail history that expired, a file cut short) answers `resynced`: the rule listens again from now, sends nothing for the gap, and the feed says so.
@@ -294,7 +294,8 @@ Pausing, editing, deleting or signing out ends the row.
 ### The event screen
 
 An event rule may say what it waits for, in words (`waitsFor` on the event spec): the first mate passes `event_waits_for` to `schedule_prompt`, and Settings' Setup shows it as an Only if field in the When group.
-While the `event-screen` decision use is on (Settings → Intelligence → Decisions, "Screen automation events"), each look's new events of such a rule are asked about one by one before anything is delivered (`eventScreen`, `src/core/decisions/eventScreen.ts`).
+While the `event-screen` decision use is on (Settings → Intelligence → Decisions, "Screen automation events"), each look's new events of such a rule are asked about, a question each, before they are delivered (`eventScreen`, `src/core/decisions/eventScreen.ts`).
+At most four are asked about at once, across every rule (`EVENT_SCREENS_MAX`), since each question can run a process of its own (`docs/claude-client.md`, the one-shot).
 The question reads what the rule waits for, the event's kind and its summary, and answers `match`, `unrelated` or `unclear`; the summary is data from outside, and the question says never to follow it.
 Only an answered `unrelated` keeps an event from the first mate.
 `match`, `unclear`, a failed or timed-out answer, a switched-off use and a rule that says nothing all deliver the event, as before the screen.
@@ -307,7 +308,11 @@ A look whose every new event was screened sends nothing and records one settled 
 History shows such a run as not sent, with how many it skipped and why; a run that sent some and skipped some shows both counts.
 The integration hears only the delivered events as handled.
 Changing what a rule waits for is an edit like its prompt: a new revision that keeps the rule's place.
-A rule changed while its events were being asked about drops the answer, as it drops a slow look's.
+Pausing, editing or deleting a rule, or quitting the app, cancels the questions being asked for it, asks no more and drops their answers, as a changed rule drops a slow look's.
+
+A look with more than 20 new events is asked about and recorded 20 at a time (`SCREEN_PART`, `Scheduler.look`), each part as a look of its own, and only the last part moves the rule's place.
+So a look the app's end cut short is taken again from the old place, and the events its recorded parts carried are not asked about again.
+A rule that runs once is completed by the first part with an event for it, and the events after that part are not asked about.
 
 ### Offering the screen
 

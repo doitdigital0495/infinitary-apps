@@ -110,6 +110,12 @@ type FailedLooks = {
 };
 
 type PendingLook = { done: Promise<void>; cancel: AbortController };
+
+/**
+ * New events the event screen asks about before the look records them: a stop
+ * repeats at most this many questions, and a look this short is one run.
+ */
+const SCREEN_PART = 20;
 const PROMPT_EXCERPT = 80;
 const PREVIEW_COUNT = 3;
 
@@ -191,6 +197,8 @@ export class Scheduler {
   private readonly looking = new Map<string, PendingLook>();
   /** Rules asked to look at once while a look was running: they look again after it. */
   private readonly again = new Set<string>();
+  /** Set by `stop`: no look starts, whether an arrival or a look that ended asks for it. */
+  private halted = false;
   /** Each event rule's failed looks in a row, cleared by a look that answers. */
   private readonly failedLooks = new Map<string, FailedLooks>();
   /** Turns that read each outage run and did nothing; a restart starts the count again. */
@@ -204,6 +212,7 @@ export class Scheduler {
   /** Boot: one catch-up pass for fires missed while closed, then the tick. */
   start(ticker: Ticker): void {
     if (this.unregister) return;
+    this.halted = false;
     this.tick(this.now(), { catchUp: true });
     this.unregister = ticker.register("schedules", TICK_MS, (now) => this.tick(now));
   }
@@ -211,6 +220,8 @@ export class Scheduler {
   stop(): void {
     this.unregister?.();
     this.unregister = undefined;
+    this.halted = true;
+    for (const { cancel } of this.looking.values()) cancel.abort();
   }
 
   /**
@@ -428,6 +439,7 @@ export class Scheduler {
     reading?: EventReading,
     listeners?: Map<string, number>,
   ): void {
+    if (this.halted) return;
     const events = this.options.events;
     if (!events || record.state !== "enabled" || record.spec.kind !== "event") {
       this.failedLooks.delete(record.id);
@@ -603,6 +615,9 @@ export class Scheduler {
    * An event a run of this rule already carried is never sent again. What
    * is new is one run, recorded with the new cursor in one transaction with
    * its delivery, or folded into the rule's delivery still waiting unsent.
+   * What the event screen asks about is recorded in parts, each once it is
+   * answered, and the last one moves the cursor: a look cut short is taken
+   * again from the old cursor, less the events its parts carried.
    * A changed, paused or deleted rule drops the answer, even after a resume.
    */
   private async look(
@@ -651,29 +666,49 @@ export class Scheduler {
       if (answer.cursor !== record.cursor) this.options.store.setCursor(record.id, answer.cursor);
       return;
     }
+    const waitsFor = record.spec.waitsFor?.trim();
+    const screen = this.options.screen;
+    if (!waitsFor || !screen) {
+      this.recordEvents(current, found, fresh, answer.cursor);
+      return;
+    }
     // The event screen asks about each new event while the rule waits; a
     // rule changed meanwhile drops the answer, as a slow look's is, and the
     // rule is read again either way, since a move of repositories changes
     // its project without a new revision (INF-5005).
-    const waitsFor = record.spec.waitsFor?.trim();
-    const screen = waitsFor ? this.options.screen : undefined;
-    const items =
-      waitsFor && screen
-        ? await screen({ waitsFor, event: `${found.label} in ${found.name}` }, fresh).catch(
-            () => fresh,
-          )
-        : fresh;
-    if (screen) {
+    const asks = { waitsFor, event: `${found.label} in ${found.name}` };
+    for (let at = 0; at < fresh.length; at += SCREEN_PART) {
+      const part = fresh.slice(at, at + SCREEN_PART);
+      const items = await screen(asks, part, signal).catch(() => part);
+      // A rule that runs once is completed by the first part with an event for it.
       current = unchanged();
       if (!current) return;
+      const last = at + SCREEN_PART >= fresh.length;
+      this.recordEvents(current, found, items, last ? answer.cursor : undefined);
     }
+  }
+
+  /**
+   * Record new events as one run of the rule as it stands now, delivered or
+   * settled as screened. The cursor is absent while more of the look follows.
+   */
+  private recordEvents(
+    record: ScheduleRecord,
+    found: ListenedEvent,
+    items: readonly AutomationEventItem[],
+    cursor: string | undefined,
+  ): void {
     const kept = items.filter((item) => !item.screened);
     const now = this.now();
+    // The store keeps one run per planned moment and drops a second, so two
+    // parts recorded in one millisecond take moments of their own.
+    const newest = this.options.store.runs(record.id, 1)[0]?.plannedAt ?? 0;
+    const plannedAt = Math.max(now, newest + 1);
     const next = {
       nextFire: now,
       state:
         record.card || record.task || found.once ? ("completed" as const) : ("enabled" as const),
-      cursor: answer.cursor,
+      ...(cursor === undefined ? {} : { cursor }),
     };
     if (kept.length === 0) {
       // Nothing for the first mate: one settled run lists what was kept from it.
@@ -681,12 +716,12 @@ export class Scheduler {
         {
           scheduleId: record.id,
           revision: record.revision,
-          plannedAt: now,
+          plannedAt,
           firedAt: now,
           catchUp: false,
           missed: 0,
           prompt: eventsWords(items),
-          events: items,
+          events: [...items],
         },
         // A rule that shows a card or ends a hold waits on: nothing was delivered.
         { ...next, state: "enabled" as const },
@@ -694,12 +729,9 @@ export class Scheduler {
       );
       return;
     }
-    // The rule as it stands now: a move of repositories (INF-5005) changes
-    // its project without a new revision while the look or screen ran.
-    const rule = current;
-    const project = rule.projectId ? this.options.projectOf?.(rule.projectId) : undefined;
-    const unsent = this.unsent(rule);
-    if (unsent?.events && this.foldEvents(rule, unsent, items, next, project, found)) return;
+    const project = record.projectId ? this.options.projectOf?.(record.projectId) : undefined;
+    const unsent = this.unsent(record);
+    if (unsent?.events && this.foldEvents(record, unsent, items, next, project, found)) return;
     const prompt = fillScheduleDetails(record.prompt, {
       plannedAt: now,
       timeZone: localTimeZone(),
@@ -710,29 +742,29 @@ export class Scheduler {
       {
         scheduleId: record.id,
         revision: record.revision,
-        plannedAt: now,
+        plannedAt,
         firedAt: now,
         catchUp: false,
         missed: 0,
         prompt,
-        events: items,
+        events: [...items],
       },
       next,
       now,
       (run) =>
         this.deliver(
-          rule,
+          record,
           run,
           now,
           () =>
             wakeOf(
-              rule,
+              record,
               {
                 prompt,
                 catchUp: false,
                 missed: 0,
                 run,
-                events: eventsFact(found, kept.length, rule.spec),
+                events: eventsFact(found, kept.length, record.spec),
               },
               project,
             ),
@@ -746,7 +778,7 @@ export class Scheduler {
     record: ScheduleRecord,
     run: RecordedRun,
     fresh: readonly AutomationEventItem[],
-    next: { nextFire: number; state: RuleState; cursor: string },
+    next: { nextFire: number; state: RuleState; cursor?: string },
     project: { key: string; name: string } | undefined,
     found: ListenedEvent,
   ): boolean {
@@ -960,10 +992,12 @@ export class Scheduler {
   }
 
   /**
-   * Take back a rule's deliveries no turn was handed yet, each cancelled
-   * with why; one a turn holds goes on. Answers how many were taken back.
+   * End a rule's look and take back its deliveries no turn was handed yet,
+   * each cancelled with why; one a turn holds goes on. Answers how many
+   * were taken back.
    */
   private recall(id: string, reason: RunCancelReason): number {
+    this.looking.get(id)?.cancel.abort();
     const inbox = this.options.inbox;
     if (!inbox) return 0;
     return this.options.store.transaction(() => {
@@ -1169,7 +1203,6 @@ export class Scheduler {
     const next: ScheduleRecord = { ...record, state: "paused" };
     const recalled = this.recall(record.id, "paused");
     this.options.store.save(next);
-    this.looking.get(record.id)?.cancel.abort();
     this.failedLooks.delete(record.id);
     return { next, recalled };
   }
@@ -1267,6 +1300,7 @@ export class Scheduler {
 
   private remove(record: ScheduleRecord, options: SaysChange): boolean {
     const id = record.id;
+    this.looking.get(id)?.cancel.abort();
     const inbox = this.options.inbox;
     if (inbox) {
       inbox.withdraw(

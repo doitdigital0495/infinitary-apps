@@ -5,6 +5,7 @@ import type { AddressInfo } from "node:net";
 import { join, resolve } from "node:path";
 import { promisify } from "node:util";
 import { DEFAULT_DECISIONS } from "@shared/decisions";
+import { type DecisionUseSwitches, decisionUse } from "@shared/decisionUses";
 import { afterAll, afterEach, beforeAll, describe, expect, it, onTestFinished, vi } from "vitest";
 import { writeMockClaudeClient } from "../../../tests/e2e/mockClaudeClient";
 import {
@@ -16,6 +17,7 @@ import {
 import { startClassifierTestClock } from "../../../tests/helpers/classifierClock";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { AdaptedDecisionModel, DecisionModels } from "../decisions/decisionModel";
+import { eventScreen } from "../decisions/eventScreen";
 import { CLASSIFIER_MAX_OUTPUT_TOKENS } from "../orchestrator/seat";
 import { buildKindClassifierInstruction } from "../pi/piResources";
 import { buildClassifierPrompt, DecisionKindClassifier } from "../routing/decisionKindClassifier";
@@ -102,9 +104,11 @@ async function startStubApi(): Promise<StubApi> {
       } catch {
         // Not a messages request.
       }
-      // The classifier's request is the one serving the kind instruction;
-      // anything else is the client's own housekeeping.
-      if (!req.url?.includes("/messages") || !JSON.stringify(body.system ?? "").includes("kinds")) {
+      // A decision's request is the one serving the kind or event screen
+      // instruction; anything else is the client's own housekeeping.
+      const system = JSON.stringify(body.system ?? "");
+      const ours = system.includes("kinds") || system.includes("An automation wakes an assistant");
+      if (!req.url?.includes("/messages") || !ours) {
         answerText({ n: 0 }, res, "ok");
         return;
       }
@@ -184,8 +188,13 @@ function box(): Box {
   };
 }
 
-/** The app's classifier path, from the kind question down, with only Claude to answer. */
-function classifierOn(b: Box, model = MODEL, maxOutputTokens?: number) {
+/** The app's decision models, from the question down, with only Claude to answer. */
+function decisionsOn(
+  b: Box,
+  model = MODEL,
+  maxOutputTokens?: number,
+  uses: DecisionUseSwitches = {},
+) {
   const claude = createClaudeSessionFactory({ configDir: b.configDir, env: () => b.env });
   const open = claude.open;
   if (maxOutputTokens !== undefined) {
@@ -208,17 +217,19 @@ function classifierOn(b: Box, model = MODEL, maxOutputTokens?: number) {
     },
     sessions: { claude },
   });
-  return new DecisionKindClassifier(
-    new DecisionModels({
-      settings: {
-        getDecisions: () => DEFAULT_DECISIONS,
-        setDecisions: () => {},
-        getDecisionUses: () => ({}),
-        setDecisionUses: () => {},
-      },
-      adapted,
-    }),
-  );
+  return new DecisionModels({
+    settings: {
+      getDecisions: () => DEFAULT_DECISIONS,
+      setDecisions: () => {},
+      getDecisionUses: () => uses,
+      setDecisionUses: () => {},
+    },
+    adapted,
+  });
+}
+
+function classifierOn(b: Box, model?: string, maxOutputTokens?: number) {
+  return new DecisionKindClassifier(decisionsOn(b, model, maxOutputTokens));
 }
 
 const WORK = {
@@ -523,4 +534,40 @@ registerHooks({
     expect(served[0]?.body.tools ?? []).toEqual([]);
     expect(transcripts(b)).toEqual([]);
   }, 25_000);
+});
+
+// Intent: the diagnosis of the system ending the app for lack
+// of memory. Each new event of one look started a client of its own at once.
+describe("the event screen on the real Claude client", () => {
+  it("asks about at most four of one look's events at once, and about each once", async () => {
+    const b = box();
+    const first = api.requests.length;
+    const held: (() => void)[] = [];
+    let peak = 0;
+    api.answer((request, res) => {
+      held.push(() => answerText(request, res, "unrelated"));
+      peak = Math.max(peak, held.length);
+    });
+    const screen = eventScreen(
+      decisionsOn(b, MODEL, undefined, {
+        "event-screen": { on: true, agreed: decisionUse("event-screen")?.disclosure?.version ?? 0 },
+      }),
+    );
+    // Five, not a real burst's hundreds: enough to pass four without the
+    // bound, and few enough clients for any computer the suite runs on.
+    const items = Array.from({ length: 5 }, (_, n) => ({ id: `m${n}`, summary: `Lunch ${n}` }));
+    const screened = screen(
+      { waitsFor: "invoices", event: "An item arrives" },
+      items,
+      new AbortController().signal,
+    );
+    await vi.waitFor(() => expect(held.length).toBeGreaterThanOrEqual(4), { timeout: 10_000 });
+    const done = screened.then(() => true);
+    while (!(await Promise.race([done, new Promise((next) => setTimeout(next, 250, false))])))
+      held.shift()?.();
+    expect(await screened).toEqual(items.map((item) => ({ ...item, screened: true })));
+    expect(api.requests.length - first).toBe(5);
+    expect(peak).toBe(4);
+    await vi.waitFor(() => expect(hasActiveSession(b.configDir)).toBe(false));
+  });
 });

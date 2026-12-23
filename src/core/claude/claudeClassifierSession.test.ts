@@ -1,5 +1,7 @@
+import { stat } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { Type } from "typebox";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { deferred } from "../../../tests/helpers/deferred";
 import { scriptedClaudeQuery as scriptedQuery } from "../../../tests/helpers/scriptedClaudeQuery";
 import { CLASSIFIER_MAX_OUTPUT_TOKENS } from "../orchestrator/seat";
@@ -11,7 +13,11 @@ import type { ClaudeClientCheck } from "./claudeCli";
 import type { ClaudeRateLimit } from "./claudeEvents";
 import { CLAUDE_MODELS } from "./claudeModels";
 import { CLAUDE_MODEL_PROVIDER, type ClaudeQueryFactory } from "./claudeQueryCore";
-import { hasActiveSession, resetStoreLeasesForTest } from "./claudeStoreLease";
+import {
+  hasActiveSession,
+  resetStoreLeasesForTest,
+  runExclusiveStoreTask,
+} from "./claudeStoreLease";
 import { createClaudeSessionFactory } from "./session";
 
 /**
@@ -60,6 +66,7 @@ function factoryWith(
     check?: ClaudeClientCheck;
     readings?: ClaudeRateLimit[];
     resolveWorkSettings?: ResolveClaudeSettings;
+    configDirOf?: (accountId: string) => string;
   } = {},
 ) {
   return createClaudeSessionFactory({
@@ -73,6 +80,7 @@ function factoryWith(
     checkClient: async () => extras.check ?? READY,
     resolveWorkSettings: extras.resolveWorkSettings ?? (async () => emptySettings()),
     query,
+    ...(extras.configDirOf ? { configDirOf: extras.configDirOf } : {}),
     ...(extras.readings
       ? { onRateLimit: (_accountId, reading) => extras.readings?.push(reading) }
       : {}),
@@ -382,12 +390,128 @@ describe("the Claude classifier's hold on the login's store", () => {
     expect(hasActiveSession(CONFIG_DIR)).toBe(false);
   });
 
-  it("refuses with the client's sentence, taking no lease, when the client is gone", async () => {
+  it("refuses with the client's sentence, keeping no lease, when the client is gone", async () => {
     const { factory, attachments } = scriptedQuery({ onInput: () => {} });
     await expect(factoryWith(factory, { check: { state: "missing" } }).open(spec)).rejects.toThrow(
       /Claude/,
     );
     expect(hasActiveSession(CONFIG_DIR)).toBe(false);
     expect(attachments).toHaveLength(0);
+  });
+});
+
+// Intent: the diagnosis of the system ending the app for lack
+// of memory. A burst of questions started one client each, all at once.
+describe("how many one-shot clients one computer runs", () => {
+  /**
+   * Waits until this many clients started, then lets any other open that is
+   * free to go on reach its own: each reads files on its way, so the wait
+   * takes its turns behind those reads.
+   */
+  const started = async (clients: { length: number }, count: number) => {
+    await expect.poll(() => clients.length).toBeGreaterThanOrEqual(count);
+    for (let turn = 0; turn < 20; turn += 1) await stat(tmpdir());
+    expect(clients).toHaveLength(count);
+  };
+
+  it("runs eight at once, and gives each place that frees to the caller waiting longest", async () => {
+    const { factory, attachments } = scriptedQuery({ onInput: () => {} });
+    const claude = factoryWith(factory);
+    const answered: number[] = [];
+    const asks = Array.from({ length: 10 }, async (_, n) => {
+      const session = await claude.open(spec);
+      await session.prompt(`Question ${n}`);
+      answered.push(n);
+      session.dispose();
+    });
+    await started(attachments, 8);
+    attachments[3]?.emit(result("left"));
+    await started(attachments, 9);
+    expect(attachments[8]?.inputs.map((input) => input.message.content)).toEqual(["Question 8"]);
+    for (const at of [0, 1, 2, 4, 5, 6, 7, 8]) attachments[at]?.emit(result("left"));
+    await started(attachments, 10);
+    attachments[9]?.emit(result("left"));
+    await Promise.all(asks);
+    expect([...answered].sort((a, b) => a - b)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    await expect.poll(() => hasActiveSession(CONFIG_DIR)).toBe(false);
+  });
+
+  it("starts no client for a caller that gave up while it waited, and passes its place on", async () => {
+    const { factory, attachments } = scriptedQuery({ onInput: () => {} });
+    const claude = factoryWith(factory);
+    const running = await Promise.all(Array.from({ length: 8 }, () => claude.open(spec)));
+    for (const session of running) void session.prompt("Which way?");
+    // What a question whose time ran out does with a session that opens late.
+    const gaveUp = claude.open(spec).then((late) => late.dispose());
+    const next = claude.open(spec).then((session) => session.prompt("Still wanted?"));
+    await started(attachments, 8);
+    attachments[0]?.emit(result("left"));
+    await gaveUp;
+    await started(attachments, 9);
+    expect(attachments[8]?.inputs.map((input) => input.message.content)).toEqual(["Still wanted?"]);
+    attachments[8]?.emit(result("right"));
+    await next;
+  });
+
+  it("gives the place of a refused open back", async () => {
+    const { factory } = scriptedQuery({ onInput: (_message, emit) => emit(result("left")) });
+    let refusing = true;
+    const claude = factoryWith(factory, {
+      resolveWorkSettings: async () => {
+        if (refusing) throw new Error("the settings could not be read");
+        return emptySettings();
+      },
+    });
+    for (let n = 0; n < 8; n += 1) await expect(claude.open(spec)).rejects.toThrow();
+    refusing = false;
+    const session = await claude.open(spec);
+    await session.prompt("Which way?");
+    session.dispose();
+  });
+
+  it("answers one account's question while a sign-in keeps eight of another's waiting", async () => {
+    const { factory, attachments } = scriptedQuery({
+      onInput: (_message, emit) => emit(result("left")),
+    });
+    const claude = factoryWith(factory, { configDirOf: (id) => `/home/person/${id}` });
+    const signIn = deferred<void>();
+    const signedIn = runExclusiveStoreTask("/home/person/acct_claude", () => signIn.promise);
+    const held = Array.from({ length: 8 }, () =>
+      claude.open(spec).then((session) => session.dispose()),
+    );
+    const other = await claude.open({
+      ...spec,
+      binding: { backend: "claude", accountId: "acct_other" },
+    });
+    await other.prompt("Which way?");
+    other.dispose();
+    expect(attachments).toHaveLength(1);
+    signIn.resolve();
+    await Promise.all([signedIn, ...held]);
+    expect(hasActiveSession("/home/person/acct_claude")).toBe(false);
+  });
+
+  it("stops a client that answered and never exits, so its place and the store come back", async () => {
+    const { factory, attachments } = scriptedQuery({
+      onInput: (_message, emit) => emit(result("left")),
+      ignoresEndOfInput: true,
+    });
+    const claude = factoryWith(factory);
+    const stalled = await Promise.all(Array.from({ length: 8 }, () => claude.open(spec)));
+    for (const session of stalled) await session.prompt("Which way?");
+    const waiting = claude.open(spec);
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      for (const session of stalled) session.dispose();
+      // An answered client is given a moment to exit on its own first.
+      await vi.advanceTimersByTimeAsync(4_000);
+      expect(attachments.filter((client) => client.closed())).toHaveLength(0);
+      await vi.advanceTimersByTimeAsync(2_000);
+      expect(attachments.filter((client) => client.closed())).toHaveLength(8);
+    } finally {
+      vi.useRealTimers();
+    }
+    (await waiting).dispose();
+    await expect.poll(() => hasActiveSession(CONFIG_DIR)).toBe(false);
   });
 });

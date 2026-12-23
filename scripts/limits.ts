@@ -284,6 +284,12 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     DISCOVERY_STRANDED_LIMIT: physical("bound discovery probes stuck in a read past their kill; a new discovery waits for one to exit"),
     DISK_READ_BUDGET_MS: physical("leave disk availability unknown on a slow filesystem; other resource facts and placement do not wait for it"),
   },
+  "src/core/claude/session.ts": {
+    // Up to about 130 MiB of private memory a client, measured on Linux: eight stay near 1 GiB.
+    CLAUDE_ONE_SHOT_MAX: physical(
+      "a question past the eighth waits until a client exits, in the order asked; one whose own time runs out first fails as any late answer does",
+    ),
+  },
   "src/core/claude/claudeCostReports.ts": {
     CLAUDE_COST_REPORT_BODY_MAX: physical("a local export over 1 MiB is refused; terminal usage accounting remains available"),
     CLAUDE_FORWARD_BODY_MAX: physical(
@@ -439,6 +445,9 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     ACTION_REVIEW_LIMITS: physical(
       "each fact is cut to fit one decision question, the transcript from its oldest end; the reviewer reads what is left",
     ),
+  },
+  "src/core/decisions/eventScreen.ts": {
+    EVENT_SCREENS_MAX: physical("an event past the fourth is asked about once an earlier one is answered; none is left out"),
   },
   "src/core/decisions/correctionSources.ts": {
     // The captain chose today's sizes on INF-4527: "at most about 1,800 words, up to 600 of them from the card".
@@ -889,6 +898,7 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   },
   "src/core/program/programRunner.ts": {
     PROGRAM_PARTS_CAP: physical("a call past it waits until one of the program's open parts closes"),
+    PROGRAM_ASKS_MAX: physical("an ask() past the fourth waits until an earlier one is answered; none is left out"),
   },
   "src/core/prompts/cardContract.ts": {
     CLAUDE_TOOL_DESCRIPTION_CAP: outside("none needed: the client's own cap; tests keep descriptions under it"),

@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "question-client-burst",
+      "kind": "fix",
+      "area": "firstmate",
+      "title": "Many new events at once no longer start hundreds of Claude processes",
+      "body": "When an automation with an Only if condition found many new events, or a program asked many questions, the app started a Claude process for each at once, which could use up the computer's memory until the system ended the app. It now runs at most eight of these at a time and asks the rest in turn. If the app stops partway through a long list of events, it carries on from there instead of starting over, and pausing an automation cancels the questions it was asking.",
+      "noPicture": "No screen changes: the questions run in the background.",
+      "noDocsSite": "The site does not describe how many questions the app asks at once.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

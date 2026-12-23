@@ -36,7 +36,7 @@ function setup(screen?: SchedulerOptions["screen"], more: Partial<SchedulerOptio
   const inbox = new InboxStore(db);
   const feed: string[] = [];
   let now = Date.UTC(2026, 9, 22, 16, 0);
-  const scheduler = new Scheduler({
+  const options: SchedulerOptions = {
     store,
     notify: (wake, origin) => inbox.enqueue(FIRSTMATE_RECIPIENT, wake, undefined, origin),
     inbox,
@@ -50,7 +50,11 @@ function setup(screen?: SchedulerOptions["screen"], more: Partial<SchedulerOptio
     },
     ...(screen ? { screen } : {}),
     ...more,
-  });
+  };
+  const scheduler = new Scheduler(options);
+  /** The app started again on the same saved record, with a screen of its own. */
+  const restarted = (again: SchedulerOptions["screen"]) =>
+    new Scheduler({ ...options, screen: again });
   /** Items arriving at the stand-in, as its file gains lines. */
   const arrive = (...summaries: [string, string][]) =>
     appendFileSync(
@@ -58,10 +62,10 @@ function setup(screen?: SchedulerOptions["screen"], more: Partial<SchedulerOptio
       summaries.map(([id, summary]) => `${JSON.stringify({ id, summary })}\n`).join(""),
     );
   /** One tick of the app's clock, a minute on, with its looks answered. */
-  const tick = async () => {
+  const tick = async (on = scheduler) => {
     now += 60_000;
-    scheduler.tick(now);
-    await scheduler.settled();
+    on.tick(now);
+    await on.settled();
   };
   const served = () => inbox.allFor(FIRSTMATE_RECIPIENT).map((row) => renderWake(row));
   const rule = () =>
@@ -71,7 +75,20 @@ function setup(screen?: SchedulerOptions["screen"], more: Partial<SchedulerOptio
       true,
       "Triage new items",
     );
-  return { root, items, integrations, store, inbox, scheduler, feed, arrive, tick, served, rule };
+  return {
+    root,
+    items,
+    integrations,
+    store,
+    inbox,
+    scheduler,
+    restarted,
+    feed,
+    arrive,
+    tick,
+    served,
+    rule,
+  };
 }
 
 describe("Automation on an integration's event", () => {
@@ -474,5 +491,193 @@ describe("Automation on an integration's event", () => {
     scheduler.lookNow("stand-in");
     await scheduler.settled();
     expect({ reads, looks }).toEqual({ reads: 1, looks: 8 });
+  });
+});
+
+// Intent: the diagnosis of the system ending the app for lack
+// of memory. A look that found hundreds of events asked about all of them at
+// once, and one cut short asked about all of them again after the restart.
+describe("the event screen on a look with many events", () => {
+  const mail = (from: number, to: number): [string, string][] =>
+    Array.from({ length: to - from }, (_, at) => {
+      const n = from + at;
+      return [`m${n}`, n % 3 === 0 ? `From Acme: Invoice ${n}` : `From Bo: Lunch ${n}`];
+    });
+  const verdict = (state: DecisionState): Record<string, DecisionAnswer> => ({
+    screen: {
+      value: String(state.facts.event_summary).includes("Invoice") ? "match" : "unrelated",
+      outcome: "answered",
+      version: "es1",
+    },
+  });
+  const listen = (scheduler: Scheduler, name = "Supplier invoices") =>
+    scheduler.create(
+      { kind: "event", integration: "Stand-in", event: "item_arrived", waitsFor: "invoices" },
+      "File these: {{events}}",
+      true,
+      name,
+    );
+  /** A model that holds each question until it is let go, and counts those held. */
+  const heldModel = () => {
+    const held: { summary: string; signal: AbortSignal; release: () => void }[] = [];
+    const asked: string[] = [];
+    let peak = 0;
+    const screen = eventScreen({
+      allowsUse: () => true,
+      decide: (_caller, state, _questions, signal) => {
+        const answer = deferred<Record<string, DecisionAnswer>>();
+        const summary = String(state.facts.event_summary);
+        asked.push(summary);
+        const row = {
+          summary,
+          signal,
+          release: () => {
+            held.splice(held.indexOf(row), 1);
+            answer.resolve(verdict(state));
+          },
+        };
+        held.push(row);
+        peak = Math.max(peak, held.length);
+        return answer.promise;
+      },
+    });
+    return { screen, held, asked, peak: () => peak };
+  };
+  const turns = async () => {
+    for (let n = 0; n < 20; n += 1) await new Promise((done) => setImmediate(done));
+  };
+
+  it("asks about four events at once across every rule, each once, and keeps their order", async () => {
+    const model = heldModel();
+    const { scheduler, arrive, tick } = setup(model.screen);
+    const first = listen(scheduler);
+    const second = listen(scheduler, "Invoices again");
+    await tick();
+    arrive(...mail(0, 7));
+    const looked = tick();
+    await turns();
+    expect(model.held.length).toBe(4);
+    while (model.asked.length < 14 || model.held.length > 0) {
+      model.held.at(-1)?.release();
+      await turns();
+    }
+    await looked;
+    expect(model.peak()).toBe(4);
+    for (const rule of [first, second])
+      expect(
+        scheduler
+          .history(rule.id)
+          .flatMap((run) => run.events ?? [])
+          .map((item) => [item.id, item.screened === true]),
+      ).toEqual(mail(0, 7).map(([id], n) => [id, n % 3 !== 0]));
+  });
+
+  it.each(["pause", "edit", "delete", "stop"] as const)(
+    "asks nothing more and cancels what runs on %s, delivering nothing",
+    async (change) => {
+      const model = heldModel();
+      const { scheduler, arrive, tick, served } = setup(model.screen);
+      const record = listen(scheduler);
+      await tick();
+      arrive(...mail(0, 12));
+      const looked = tick();
+      await turns();
+      const running = [...model.held];
+      if (change === "pause") scheduler.pause(record.id);
+      if (change === "edit") scheduler.update(record.id, { prompt: "File: {{events}}" });
+      if (change === "delete") scheduler.cancel(record.id);
+      if (change === "stop") scheduler.stop();
+      expect(running.map(({ signal }) => signal.aborted)).toEqual([true, true, true, true]);
+      for (const question of running) question.release();
+      await looked;
+      expect(model.asked).toHaveLength(4);
+      expect(served()).toEqual([]);
+    },
+  );
+
+  it("starts no look once stopped, for an event that came during the last one or after it", async () => {
+    const model = heldModel();
+    const { scheduler, arrive, tick, served } = setup(model.screen);
+    listen(scheduler);
+    await tick();
+    arrive(...mail(0, 6));
+    const looked = tick();
+    await turns();
+    scheduler.lookNow("stand-in");
+    scheduler.stop();
+    for (const question of [...model.held]) question.release();
+    await looked;
+    scheduler.lookNow("stand-in");
+    await turns();
+    expect(model.asked).toHaveLength(4);
+    expect(model.held).toHaveLength(0);
+    expect(served()).toEqual([]);
+  });
+
+  it("records every part of a long look, however fast its answers come", async () => {
+    // The test's clock stands still during a look, so all three parts are recorded at one moment.
+    const screen = eventScreen({
+      allowsUse: () => true,
+      decide: async (_caller, state) => verdict(state),
+    });
+    const { scheduler, arrive, tick, served } = setup(screen);
+    const record = listen(scheduler);
+    await tick();
+    const lunches = mail(0, 70).filter(([, summary]) => summary.includes("Lunch"));
+    expect(lunches).toHaveLength(46);
+    arrive(...lunches);
+    await tick();
+    expect(served()).toEqual([]);
+    expect(
+      scheduler
+        .history(record.id)
+        .flatMap((run) => run.events ?? [])
+        .map((item) => item.id)
+        .sort(),
+    ).toEqual(lunches.map(([id]) => id).sort());
+  });
+
+  it("carries on after a restart from the events it had settled, delivering each once", async () => {
+    const before = heldModel();
+    const { scheduler, restarted, store, arrive, tick, served } = setup(before.screen);
+    const record = listen(scheduler);
+    await tick();
+    const place = store.get(record.id)?.cursor;
+    arrive(...mail(0, 70));
+    const cut = tick();
+    while (before.asked.length < 50) {
+      before.held[0]?.release();
+      await turns();
+    }
+    // The app ends here: nothing more is answered, and nothing more is saved.
+    const settled = scheduler.history(record.id).flatMap((run) => run.events ?? []);
+    expect(settled.length).toBeGreaterThanOrEqual(40);
+    // The rule's place waits for the whole look, or the rest would be lost.
+    expect(store.get(record.id)?.cursor).toBe(place);
+    scheduler.stop();
+    for (const question of [...before.held]) question.release();
+    await cut;
+
+    const asked: string[] = [];
+    const after = restarted(
+      eventScreen({
+        allowsUse: () => true,
+        decide: async (_caller, state) => {
+          asked.push(String(state.facts.event_summary));
+          return verdict(state);
+        },
+      }),
+    );
+    await tick(after);
+    const known = new Set(settled.map((item) => item.summary));
+    expect(asked).toEqual(
+      mail(0, 70)
+        .map(([, summary]) => summary)
+        .filter((summary) => !known.has(summary)),
+    );
+    expect(store.get(record.id)?.cursor).not.toBe(place);
+    const all = served().join("\n");
+    for (const [id, summary] of mail(0, 70))
+      expect(all.split(`${summary} (id ${id})`)).toHaveLength(summary.includes("Invoice") ? 2 : 1);
   });
 });
