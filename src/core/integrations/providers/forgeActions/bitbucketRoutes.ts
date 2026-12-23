@@ -53,6 +53,7 @@ const VARIABLES = [
 ];
 
 /** Bitbucket Cloud's routes under `/2.0` (docs/integrations.md, "Bitbucket"). */
+// i18n-exempt: a host's REST routes, and refusals served to the crew
 export const BITBUCKET_ROUTES: ForgeRoutes = {
   own: {
     get_repository: [`GET ${R}`],

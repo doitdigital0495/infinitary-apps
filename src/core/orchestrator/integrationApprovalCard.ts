@@ -151,11 +151,14 @@ function scopedAskBody(ask: IntegrationAsk, scope: IntegrationScope): string {
   const action = text(ask.label ?? ask.action);
   const request = !forge
     ? action
-    : `${action}<br><span class="inf-muted">${
+    : [
+        action,
+        '<br><span class="inf-muted">',
         forge.size === "project"
           ? text(forge.removes ? words.removeProject : words.changeProject)
-          : withMono(forge.removes ? words.remove : words.addOrChange, forge.path)
-      }</span>`;
+          : withMono(forge.removes ? words.remove : words.addOrChange, forge.path),
+        "</span>",
+      ].join("");
   const reach = !forge
     ? // New files in My Drive share the whole action's empty key, not its words.
       scope.key === WHOLE_ACTION.key && scope.words === WHOLE_ACTION.words

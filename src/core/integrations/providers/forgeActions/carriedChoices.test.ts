@@ -72,6 +72,8 @@ function saved({ target: [kind, host, label], read, write }: (typeof PLACES)[num
         ],
       },
     ],
+    check: unreached,
+    remove: () => {},
     call: unreached,
   };
   const now = githubIntegration(

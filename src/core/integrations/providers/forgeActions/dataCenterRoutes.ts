@@ -40,6 +40,7 @@ const wholePullRequest: Decide = (fields, call) =>
       };
 
 /** Bitbucket Data Center's routes (docs/integrations.md, "Bitbucket"). */
+// i18n-exempt: a host's REST routes, and refusals served to the crew
 export const DATA_CENTER_ROUTES: ForgeRoutes = {
   own: {
     get_repository: [`GET ${R}`],

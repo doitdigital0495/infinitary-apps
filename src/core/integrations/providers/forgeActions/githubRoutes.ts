@@ -44,6 +44,7 @@ const SECRETS = [
 ];
 
 /** GitHub's routes, which a GitHub Enterprise Server shares (docs/integrations.md, "GitHub"). */
+// i18n-exempt: a host's REST routes, and refusals served to the crew
 export const GITHUB_ROUTES: ForgeRoutes = {
   own: {
     list_repositories: [

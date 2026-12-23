@@ -96,6 +96,7 @@ const SEARCHES: Readonly<Record<string, string>> = {
 };
 
 /** GitLab's routes under `/api/v4` (docs/integrations.md, "GitLab"). */
+// i18n-exempt: a host's REST routes, and refusals served to the crew
 export const GITLAB_ROUTES: ForgeRoutes = {
   own: {
     list_projects: [`GET ${G}/projects`, `GET ${G}/projects/shared`, "GET /users/{user}/projects"],
