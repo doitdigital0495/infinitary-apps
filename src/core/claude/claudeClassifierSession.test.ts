@@ -13,7 +13,11 @@ import type { ClaudeClientCheck } from "./claudeCli";
 import type { ClaudeRateLimit } from "./claudeEvents";
 import { CLAUDE_MODELS } from "./claudeModels";
 import { CLAUDE_MODEL_PROVIDER, type ClaudeQueryFactory } from "./claudeQueryCore";
-import { hasActiveSession, resetStoreLeasesForTest } from "./claudeStoreLease";
+import {
+  hasActiveSession,
+  resetStoreLeasesForTest,
+  runExclusiveStoreTask,
+} from "./claudeStoreLease";
 import { createClaudeSessionFactory } from "./session";
 
 /**
@@ -62,6 +66,7 @@ function factoryWith(
     check?: ClaudeClientCheck;
     readings?: ClaudeRateLimit[];
     resolveWorkSettings?: ResolveClaudeSettings;
+    configDirOf?: (accountId: string) => string;
   } = {},
 ) {
   return createClaudeSessionFactory({
@@ -75,6 +80,7 @@ function factoryWith(
     checkClient: async () => extras.check ?? READY,
     resolveWorkSettings: extras.resolveWorkSettings ?? (async () => emptySettings()),
     query,
+    ...(extras.configDirOf ? { configDirOf: extras.configDirOf } : {}),
     ...(extras.readings
       ? { onRateLimit: (_accountId, reading) => extras.readings?.push(reading) }
       : {}),
@@ -384,7 +390,7 @@ describe("the Claude classifier's hold on the login's store", () => {
     expect(hasActiveSession(CONFIG_DIR)).toBe(false);
   });
 
-  it("refuses with the client's sentence, taking no lease, when the client is gone", async () => {
+  it("refuses with the client's sentence, keeping no lease, when the client is gone", async () => {
     const { factory, attachments } = scriptedQuery({ onInput: () => {} });
     await expect(factoryWith(factory, { check: { state: "missing" } }).open(spec)).rejects.toThrow(
       /Claude/,
@@ -461,6 +467,28 @@ describe("how many one-shot clients one computer runs", () => {
     const session = await claude.open(spec);
     await session.prompt("Which way?");
     session.dispose();
+  });
+
+  it("answers one account's question while a sign-in keeps eight of another's waiting", async () => {
+    const { factory, attachments } = scriptedQuery({
+      onInput: (_message, emit) => emit(result("left")),
+    });
+    const claude = factoryWith(factory, { configDirOf: (id) => `/home/person/${id}` });
+    const signIn = deferred<void>();
+    const signedIn = runExclusiveStoreTask("/home/person/acct_claude", () => signIn.promise);
+    const held = Array.from({ length: 8 }, () =>
+      claude.open(spec).then((session) => session.dispose()),
+    );
+    const other = await claude.open({
+      ...spec,
+      binding: { backend: "claude", accountId: "acct_other" },
+    });
+    await other.prompt("Which way?");
+    other.dispose();
+    expect(attachments).toHaveLength(1);
+    signIn.resolve();
+    await Promise.all([signedIn, ...held]);
+    expect(hasActiveSession("/home/person/acct_claude")).toBe(false);
   });
 
   it("stops a client that answered and never exits, so its place and the store come back", async () => {

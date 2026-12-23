@@ -139,16 +139,6 @@ import { ClaudeTranscriptLookup, carryTranscript } from "./claudeTranscript";
  */
 
 /**
- * Claude's session factory. Refuses with the client's sentence when the
- * machine's client is gone or too old, before anything is leased, the way
- * every Claude touchpoint does.
- *
- * One registration on the host's clock brings every live rolling session's
- * record up to its client's transcript and stops a client that did not
- * exit or answer an interrupt, the way the quiet watchdog rides it; no
- * session owns a timer.
- */
-/**
  * One-shot clients one computer runs at once; a question past them waits in
  * line. Each holds up to about 130 MiB of its own, so eight stay near 1 GiB.
  * A question's own clock runs while it waits here, so the two callers that
@@ -157,6 +147,16 @@ import { ClaudeTranscriptLookup, carryTranscript } from "./claudeTranscript";
  */
 export const CLAUDE_ONE_SHOT_MAX = 8;
 
+/**
+ * Claude's session factory. Refuses with the client's sentence when the
+ * machine's client is gone or too old, before one is spawned, the way
+ * every Claude touchpoint does.
+ *
+ * One registration on the host's clock brings every live rolling session's
+ * record up to its client's transcript and stops a client that did not
+ * exit or answer an interrupt, the way the quiet watchdog rides it; no
+ * session owns a timer.
+ */
 export function createClaudeSessionFactory(deps: ClaudeSessionDeps): SessionFactory {
   deps = { ...deps, costReports: deps.costReports ?? new ClaudeCostReports() };
   const oneShots = new Slots(CLAUDE_ONE_SHOT_MAX);
@@ -237,21 +237,23 @@ export function createClaudeSessionFactory(deps: ClaudeSessionDeps): SessionFact
     accountId: string,
     env: NodeJS.ProcessEnv,
   ): Promise<ModelSession> => {
-    // Before the client's version check, which starts a process of its own.
+    // Held for the session's life: the client refreshes its own login
+    // inside the run, and the refresh token behind it is single use. Taken
+    // before a place, since a sign-in can hold the store for minutes, and
+    // questions waiting it out must not keep the other accounts' from one.
+    const handBack = await acquireSessionLease(configDirFor(deps, accountId));
+    // Taken before the client's version check, which starts a process of its own.
     const leave = await oneShots.take();
+    const release = () => {
+      handBack();
+      leave();
+    };
     try {
       await admitClient(accountId, env);
-      // Held for the session's life: the client refreshes its own login
-      // inside the run, and the refresh token behind it is single use.
-      const handBack = await acquireSessionLease(configDirFor(deps, accountId));
       const access = await deps.accessSettings?.().catch(() => undefined);
-      const release = () => {
-        handBack();
-        leave();
-      };
       return new ClaudeOneShotSession(spec, accountId, env, deps, release, access);
     } catch (caught) {
-      leave();
+      release();
       throw caught;
     }
   };

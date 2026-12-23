@@ -197,6 +197,8 @@ export class Scheduler {
   private readonly looking = new Map<string, PendingLook>();
   /** Rules asked to look at once while a look was running: they look again after it. */
   private readonly again = new Set<string>();
+  /** Set by `stop`: no look starts, whether an arrival or a look that ended asks for it. */
+  private halted = false;
   /** Each event rule's failed looks in a row, cleared by a look that answers. */
   private readonly failedLooks = new Map<string, FailedLooks>();
   /** Turns that read each outage run and did nothing; a restart starts the count again. */
@@ -210,6 +212,7 @@ export class Scheduler {
   /** Boot: one catch-up pass for fires missed while closed, then the tick. */
   start(ticker: Ticker): void {
     if (this.unregister) return;
+    this.halted = false;
     this.tick(this.now(), { catchUp: true });
     this.unregister = ticker.register("schedules", TICK_MS, (now) => this.tick(now));
   }
@@ -217,6 +220,7 @@ export class Scheduler {
   stop(): void {
     this.unregister?.();
     this.unregister = undefined;
+    this.halted = true;
     for (const { cancel } of this.looking.values()) cancel.abort();
   }
 
@@ -435,6 +439,7 @@ export class Scheduler {
     reading?: EventReading,
     listeners?: Map<string, number>,
   ): void {
+    if (this.halted) return;
     const events = this.options.events;
     if (!events || record.state !== "enabled" || record.spec.kind !== "event") {
       this.failedLooks.delete(record.id);

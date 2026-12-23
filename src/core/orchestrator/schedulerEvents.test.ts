@@ -595,6 +595,25 @@ describe("the event screen on a look with many events", () => {
     },
   );
 
+  it("starts no look once stopped, for an event that came during the last one or after it", async () => {
+    const model = heldModel();
+    const { scheduler, arrive, tick, served } = setup(model.screen);
+    listen(scheduler);
+    await tick();
+    arrive(...mail(0, 6));
+    const looked = tick();
+    await turns();
+    scheduler.lookNow("stand-in");
+    scheduler.stop();
+    for (const question of [...model.held]) question.release();
+    await looked;
+    scheduler.lookNow("stand-in");
+    await turns();
+    expect(model.asked).toHaveLength(4);
+    expect(model.held).toHaveLength(0);
+    expect(served()).toEqual([]);
+  });
+
   it("records every part of a long look, however fast its answers come", async () => {
     // The test's clock stands still during a look, so all three parts are recorded at one moment.
     const screen = eventScreen({
