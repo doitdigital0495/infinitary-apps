@@ -55,6 +55,7 @@ const isolatedUnit = [
   "src/core/selfSource/offThreadRead.test.ts",
   "src/core/runbooks/runbooks.scanReads.test.ts",
   "src/core/tasks/keptJobs.reads.test.ts",
+  "src/core/placed/placedLedger.reads.test.ts",
   "src/core/userBin.keptLookup.test.ts",
   // Stands in for a runtime without ML-KEM by mocking node:crypto, which a
   // shared worker may already hold through another file's import.

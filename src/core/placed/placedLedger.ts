@@ -214,8 +214,14 @@ export class PlacedLedger {
     this.begun.add(callId);
   }
 
+  /**
+   * Read a piece at a time, as `reports` is. Every whole answer holds the
+   * key asked for, so no answer is missed and done a second time.
+   */
   private ids(): Set<string> {
-    this.answeredIds ??= new Set(this.callLog.read((value) => callLineOf(value)?.callId));
+    this.answeredIds ??= new Set(
+      this.callLog.readHolding("callId", (value) => callLineOf(value)?.callId),
+    );
     return this.answeredIds;
   }
 }
