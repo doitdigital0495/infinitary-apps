@@ -474,6 +474,6 @@ e-Boekhouden connects your own e-Boekhouden administration through its API, one 
 1. Under **Connections**, choose **e-Boekhouden**.
 2. Paste your API token into the masked token field and choose **Connect e-Boekhouden**. Infinitary checks it with a small read, then keeps it hidden in Secrets.
 
-Your first mate and crew can read records (asks you first), create or update relations, products, ledgers, cost centers, members, mutations and invoices (asks you first, and the data is checked before it is sent), email an invoice to a customer (its own rule, asks you first) and delete cost centers and products (off until you turn it on, and then every call asks). A change that gets no clear answer is never sent twice.
+Your first mate and crew get 45 actions in eight groups. They can read the administration, its bookings and ledgers, its invoices, and its customers, suppliers, products and members. They can also book each of the seven kinds of booking, create an invoice, email an invoice to a customer, and create or change records. Every action asks you first until you choose otherwise, for one action or a whole group. The data of a change is checked before it is sent. Creating an invoice never mails it; that is a separate action with its own rule. Deleting a product or a cost center is off until you turn it on, and then every call asks. A change that gets no clear answer is never sent twice.
 
 Choose **Replace token** in the row's menu to rotate the token, or **Sign out and remove** to forget it.

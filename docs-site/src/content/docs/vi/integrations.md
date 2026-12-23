@@ -513,6 +513,6 @@ e-Boekhouden kết nối hệ thống kế toán e-Boekhouden của riêng bạn
 1. Trong **Kết nối**, chọn **e-Boekhouden**.
 2. Dán mã thông báo API vào ô ẩn và chọn **Kết nối e-Boekhouden**. Infinitary kiểm tra bằng một lần đọc nhỏ rồi lưu ẩn trong Secrets.
 
-Thuyền phó và đội của bạn có thể đọc bản ghi (hỏi trước), tạo hoặc sửa quan hệ, sản phẩm, tài khoản sổ cái, trung tâm chi phí, thành viên, bút toán và hóa đơn (hỏi trước, dữ liệu được kiểm tra trước khi gửi), gửi hóa đơn qua email cho khách hàng (quy tắc riêng, hỏi trước) và xóa trung tâm chi phí và sản phẩm (tắt cho đến khi bạn bật, rồi mỗi lệnh gọi đều hỏi). Một thay đổi không có phản hồi rõ ràng sẽ không bao giờ được gửi hai lần.
+Thuyền phó và đội của bạn có 45 hành động trong tám nhóm. Họ có thể đọc thông tin đơn vị, bút toán và tài khoản kế toán, hóa đơn, cùng khách hàng, nhà cung cấp, sản phẩm và thành viên. Họ cũng có thể ghi từng loại trong bảy loại bút toán, tạo hóa đơn, gửi hóa đơn qua email cho khách hàng và tạo hoặc thay đổi bản ghi. Mỗi hành động đều hỏi trước cho đến khi bạn chọn khác đi, cho một hành động hoặc cả nhóm. Dữ liệu của một thay đổi được kiểm tra trước khi gửi. Tạo hóa đơn không bao giờ gửi email; đó là hành động riêng với quy tắc riêng. Việc xóa sản phẩm hoặc trung tâm chi phí tắt cho đến khi bạn bật, rồi mỗi lệnh gọi đều hỏi. Một thay đổi không có phản hồi rõ ràng sẽ không bao giờ được gửi hai lần.
 
 Chọn **Thay mã thông báo** trong menu của dòng để đổi mã thông báo, hoặc **Đăng xuất và gỡ bỏ** để quên nó.

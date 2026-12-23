@@ -497,7 +497,7 @@ Once the tools are listed, the row shows four actions in their place, and the cr
 | `report` | the `report_missing_capability` tool, which sends feedback to Rentman | sends | Off | none: it asks every time once on |
 
 `noLasting` removes an action's lasting and task-wide yeses from its card, which offers only Only this time (Outlook's draft, delete, auto-reply and rule actions, Rentman's `remove` and `report`).
-Where the action also `startsOff` (Rentman's `remove` and `report`, e-Boekhouden's remove) it asks on every call, so Settings refuses Always allowed for it (`checkGrant`, `integrationsNoAlwaysAllowed`), and an Always allow already saved for it is dropped when the connection's grants are reconciled (`reconcileRows`).
+Where the action also `startsOff` (Rentman's `remove` and `report`, e-Boekhouden's deletes) it asks on every call, so Settings refuses Always allowed for it (`checkGrant`, `integrationsNoAlwaysAllowed`), and an Always allow already saved for it is dropped when the connection's grants are reconciled (`reconcileRows`).
 
 `RENTMAN_READ_VERBS` names every verb that reads, and a verb it does not name is not a read: a verb or tool Rentman adds later is a change, except that one beginning `delete` or `remove`, plain or after a named-operation prefix, is held with `remove`, so a lasting yes to `change` never covers a delete.
 Each action's input refuses a verb that belongs to another action before anything asks or runs, naming the action to call, and `report_missing_capability` is reached only through `report`.
@@ -742,16 +742,39 @@ The broker does the session exchange inside the protected owner (`POST /v1/sessi
 Unpackaged runs may point `INFINITARY_EBOEKHOUDEN_URL` at a loopback stand-in (`homeIntegrations.ts`); packaged builds ignore it.
 `openapi.ts` holds the route table and the request-body schemas read from the API's OpenAPI document, and `jsonSchema.ts` checks a body against them.
 
-A row has four actions:
+A row has 45 actions in eight groups (`groups.ts`), read from two tables: `reads.ts` (24, each one GET route) and `writes.ts` (21, each one POST, PATCH or DELETE route).
 
-- `read` (reads, Asks you): the 23 GET routes by `resource`, `id`, `filters` (`name[op]` keys the resource lists) and paging (`limit` up to 2000, `offset`).
-- `change` (changes, Asks you; place is the record type): POST or PATCH on a relation, product, ledger, cost center, member, mutation or invoice.
-  The body is checked against the schema before anything is sent, so an unknown or wrongly typed field is refused.
-  A mutation or invoice is created, never updated.
-  An invoice body with `email` is refused here, since e-Boekhouden mails that invoice to the customer at once.
-- `send_invoice` (sends, Asks you; its own rule in Settings and its own yes, place `invoice-email`): creates an invoice with its `email` part, which e-Boekhouden mails to the customer at once.
-- `remove` (changes, starts Off, `noLasting`): DELETE of a cost center or a product.
-  Even once switched on, each call asks, and its card offers no Always allow or task-wide yes.
+| Group | Actions | Starts at |
+| --- | --- | --- |
+| Read administration | `list_administrations`, `list_linked_administrations`, `list_invoice_templates`, `list_email_templates`, `list_units` | Asks you |
+| Read bookings and ledgers | `list_bookings`, `get_booking`, `list_ledgers`, `get_ledger`, `list_ledger_balances`, `get_ledger_balance`, `list_cost_centers`, `get_cost_center` | Asks you |
+| Read invoices | `list_invoices`, `get_invoice`, `list_unpaid_sales_invoices`, `list_unpaid_purchase_invoices` | Asks you |
+| Read customers, suppliers, products and members | `list_relations`, `get_relation`, `list_products`, `get_product`, `list_product_groups`, `list_members`, `get_member` | Asks you |
+| Book | `book_purchase_invoice` (mutation type 1), `book_sales_invoice` (2), `book_customer_payment` (3), `book_supplier_payment` (4), `book_money_received` (5), `book_money_sent` (6), `book_journal_entry` (7) | Asks you |
+| Make and send invoices | `create_invoice`, `send_invoice` (a send) | Asks you |
+| Change records | `create_` and `update_` for `relation`, `product`, `ledger`, `cost_center` and `member` | Asks you |
+| Delete | `delete_product`, `delete_cost_center` | Off |
+
+A list's fields are named filters, `%` and `?` in a text turn it into e-Boekhouden's `like` filter, and `date_from` and `date_to` make one inclusive `date` range.
+`filters` takes the rest by e-Boekhouden's own names and operators (such as `type[not_eq]`); a name the route does not take, or two filters on one parameter, is refused, since e-Boekhouden would apply only one of them without a word.
+Paging is `limit` (up to 2000, 100 unless named, 500 for the unpaid lists) and `offset`, and an answer's `count` is its own rows, never a total.
+
+Some reads add what the API leaves out:
+
+- a booking and each of its rows carry `ledgerCode`, `ledgerName` and, on the booking, `typeName`; a balance carries its ledger's `name`.
+  The ledgers behind them are kept in memory for five minutes (`LEDGERS_KEPT_MS`) and read again sooner when one is missing or the row changes a ledger.
+- an unpaid list opens with `pageOutstandingSubtotal`, that page's sum, or null when a row has no readable amount.
+- `list_relations` gives only id, type and code, as e-Boekhouden does; `names: true` adds each name at one more request each, for at most 100 a page.
+
+An answer without the list or record it should hold is a failed read, never an empty one.
+
+A change takes the record's own fields in `body`, checked against the published schema before anything is sent, so an unknown or wrongly typed field is refused; `show <name> <action>` gives that same schema.
+A booking action sends its own mutation type and refuses a body that names another, naming the action that books it.
+`create_invoice` refuses an `email` part, since e-Boekhouden mails that invoice to the customer at once; `send_invoice` needs it and is the only action that mails, with its own rule and its own yes (place `invoice-email`).
+A delete `startsOff` and is `noLasting`: even once switched on, each call asks, and its card offers no Always allow or task-wide yes.
+
+`read`, `change` and `remove` are the broad names these actions replaced (`oldNames.ts`, "Splitting an action"): `resource` and `id`, `record` and `body.type`, or `record` name the one new action a call means.
+`send_invoice` kept its name, input and effect, so it is an action and no split, and a yes for it still holds (`earlier`).
 
 A change or removal that may have left without a clear answer (no answer, a 5xx) raises `IntegrationOutcomeUnknown` and is never sent again on its own; the answer says to read the record first.
 Answers are fenced `eboekhouden-data` and kept 30 days (`what: "e-Boekhouden data"`), deleted with the row or by Settings -> Integrations -> Data, and the API token and session token are redacted from every answer.
@@ -933,8 +956,9 @@ A panel's manifest naming the retired `net` or `secrets` is refused, saying to n
 
 ## Tests
 
-`src/core/integrations/providers/eboekhouden/eboekhoudenIntegration.test.ts` runs the kind against a loopback stand-in of the API (`tests/helpers/eboekhoudenStandIn.ts`) with real Secrets custody: connecting, a wrong token, a clashing name, reads through a session, a checked change, a delete, a write never sent twice after no answer or a 5xx, session renewal, token replacement and removal.
-`tests/e2e/eboekhouden.spec.ts` connects it through Settings against the stand-in, which answers 400 `EP_001` on the administration list as it does for a token that is not an accountant's, refuses a wrong token, sees one session and one ledger read reach the API, and finds the token in no saved file.
+`src/core/integrations/providers/eboekhouden/eboekhoudenIntegration.test.ts` runs the kind against a loopback stand-in of the API (`tests/helpers/eboekhoudenStandIn.ts`) with real Secrets custody: connecting, a wrong token, a clashing name, reads through a session, a write never sent twice after no answer or a 5xx, session renewal, token replacement and removal.
+`namedActions.test.ts` beside it runs every action through the service and reads the exact request it became, and `oldNames.test.ts` runs the broad names and a saved choice carried over.
+`tests/e2e/eboekhouden.spec.ts` connects it through Settings against the stand-in, which answers 400 `EP_001` on the administration list as it does for a token that is not an accountant's, refuses a wrong token, sees one session and one ledger read reach the API, sets one of the row's eight groups, and finds the token in no saved file.
 `src/core/integrations/service.test.ts` holds the view drawn from the github.com sign-in, settings that hold across a restart, a paused integration refusing, removal signing out, reserved names while signed out, automatic repairs and their explanations, custom names, case-insensitive conflicts and name-size boundaries, and a sign-in whose page never comes back ending at its limit with words saying it timed out.
 Its INF-950 cases exercise missing reasons, all three choices, grants across restart, existing-connection defaults, Off, account and tool changes, and honest unknown outcomes without a card.
 Transport tests explicitly choose Always allowed for their read fixtures; they do not assume reads bypass approval, and Google's tests that follow a change's card set its changes to Asks you first (`askChanges`, `tests/helpers/integrationApprovals.ts`).

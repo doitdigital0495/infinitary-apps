@@ -31,7 +31,12 @@ const paged = { limit: "100" };
 
 /** Each action of the older connection, the new one that replaces it, a call and the request it must be. */
 const REPLACED: [older: string, action: string, input: object, sent: Sent][] = [
-  ["ebh_administrations", "list_linked_administrations", {}, get("/v1/administration/linked")],
+  [
+    "ebh_administrations",
+    "list_linked_administrations",
+    {},
+    get("/v1/administration/linked", paged),
+  ],
   [
     "ebh_ledgers",
     "list_ledgers",
@@ -367,15 +372,15 @@ describe("an invoice", () => {
     expect(unmailed).toMatchObject({ ran: false, asked: undefined });
     expect(reached()).toEqual([]);
 
-    const fields = (action: string) => {
-      const shown = service.forTask("task-1").show("e-Boekhouden", action) as {
+    const fields = async (action: string) => {
+      const shown = (await service.forTask("task-1").show("e-Boekhouden", undefined, action)) as {
         action: { input: { properties: { body: { properties: object; required: string[] } } } };
       };
       const { properties, required } = shown.action.input.properties.body;
       return { email: "email" in properties, needed: required.includes("email") };
     };
-    expect(fields("create_invoice")).toEqual({ email: false, needed: false });
-    expect(fields("send_invoice")).toEqual({ email: true, needed: true });
+    expect(await fields("create_invoice")).toEqual({ email: false, needed: false });
+    expect(await fields("send_invoice")).toEqual({ email: true, needed: true });
   });
 });
 
