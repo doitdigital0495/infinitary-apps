@@ -11,22 +11,27 @@ import { readSelfSource, readSelfSourceAsync } from "./resolve";
 
 vi.mock("node:fs", { spy: true });
 vi.mock("node:fs/promises", { spy: true });
+const actual = await vi.importActual<typeof import("node:fs/promises")>("node:fs/promises");
 
 let worker: string;
 beforeAll(async () => {
   worker = await bundleSelfSourceWorker();
 });
 
-/** The path of every filesystem call the source check makes, as this thread made it. */
-const calledHere = () =>
-  [
-    ...[fs.readFileSync, fs.realpathSync, fs.statSync, fs.accessSync],
-    ...[fsp.readFile, fsp.realpath, fsp.stat, fsp.access],
-  ].flatMap((call) => vi.mocked(call).mock.calls.map(([path]) => String(path)));
+/** Every filesystem call the source check makes, with its path, as this thread made it. */
+const calledHere = () => {
+  const { readFileSync, realpathSync, statSync, accessSync } = fs;
+  const { readFile, realpath, stat, access } = fsp;
+  return Object.entries({
+    ...{ readFileSync, realpathSync, statSync, accessSync },
+    ...{ readFile, realpath, stat, access },
+  }).flatMap(([name, call]) => vi.mocked(call).mock.calls.map(([path]) => `${name} ${path}`));
+};
 
 /**
  * The real worker behind an entry that stops its check before it looks up
- * `file`, until this thread says to go on.
+ * `file`, until this thread says to go on, or for ten seconds: longer than a
+ * test may take, and an end for a thread its test left waiting.
  */
 function workerHeldAt(file: string) {
   const entry = join(scratchDir("source-worker-held-"), "worker.mjs");
@@ -39,7 +44,7 @@ const { realpathSync } = fs;
 fs.realpathSync = (path, ...rest) => {
   if (path === ${JSON.stringify(file)}) {
     Atomics.store(workerData.held, 0, 1);
-    Atomics.wait(workerData.held, 1, 0);
+    Atomics.wait(workerData.held, 1, 0, 10_000);
   }
   return realpathSync(path, ...rest);
 };
@@ -66,12 +71,12 @@ describe("the source check off the main thread", () => {
     const installed = sourceInstall(scratchDir("source-worker-"));
     const expected = readSelfSource(installed.location);
     expect(expected.availability).toBe("available");
-    expect(calledHere()).toContain(join(installed.root, installed.files[0]));
+    expect(calledHere()).toContain(`realpathSync ${join(installed.root, installed.files[0])}`);
     vi.clearAllMocks();
     expect(await readSelfSourceOffThread(installed.location, worker)).toEqual(expected);
     expect(calledHere()).toEqual([
-      join(installed.root, "self-map.json"),
-      join(installed.location.resourcesPath, "self-map.json"),
+      `statSync ${join(installed.root, "self-map.json")}`,
+      `statSync ${join(installed.location.resourcesPath, "self-map.json")}`,
     ]);
   });
 
@@ -116,34 +121,52 @@ describe("the source check off the main thread", () => {
     ];
     const { entry, held, reached, goOn } = workerHeldAt(next);
     const read = () => readSelfSourceOffThread({ ...installed.location, held } as never, entry);
-    const earlier = read();
-    await reached();
-    fs.rmSync(lost);
-    const later = read();
-    goOn();
-    expect((await earlier).availability).toBe("available");
-    expect(await later).toMatchObject({
-      availability: "unavailable",
-      reason: expect.stringContaining(lost),
-    });
+    try {
+      const earlier = read();
+      await reached();
+      fs.rmSync(lost);
+      const later = read();
+      goOn();
+      expect((await earlier).availability).toBe("available");
+      expect(await later).toMatchObject({
+        availability: "unavailable",
+        reason: expect.stringContaining(lost),
+      });
+    } finally {
+      goOn();
+    }
   });
 
   it("finds a file lost while a walk in the calling thread still runs", async () => {
     const installed = sourceInstall(scratchDir("source-overlap-here-"));
     const lost = join(installed.root, installed.files[0]);
     const read = () => readSelfSourceOffThread(installed.location, undefined);
-    const shared = [read(), read()];
-    expect(shared[1]).toBe(shared[0]);
+    let checked!: () => void;
     let goOn!: () => void;
+    const passed = new Promise<void>((done) => (checked = done));
     const held = new Promise<void>((go) => (goOn = go));
-    // The file's last check answers, and the walk does not end before it is lost.
-    vi.mocked(fsp.access).mockImplementationOnce(async () => held);
-    await vi.waitFor(() => expect(fsp.access).toHaveBeenCalled());
-    fs.rmSync(lost);
-    const later = read();
-    goOn();
-    expect((await shared[0])?.availability).toBe("available");
-    expect(await later).toMatchObject({ availability: "unavailable" });
+    vi.mocked(fsp.access).mockImplementation(async (path, mode) => {
+      await actual.access(path, mode);
+      if (path !== lost) return;
+      checked();
+      await held;
+    });
+    try {
+      const shared = [read(), read()];
+      expect(shared[1]).toBe(shared[0]);
+      await passed;
+      fs.rmSync(lost);
+      const later = read();
+      goOn();
+      expect((await shared[0])?.availability).toBe("available");
+      expect(await later).toMatchObject({
+        availability: "unavailable",
+        reason: expect.stringContaining(lost),
+      });
+    } finally {
+      goOn();
+      vi.mocked(fsp.access).mockReset();
+    }
   });
 
   it("walks anew for a caller whose source changed while a walk still runs", async () => {
