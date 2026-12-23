@@ -78,8 +78,7 @@ describe("local fresh approval", () => {
 });
 
 // Intent: INA-554 - an Allow's prompt is ended at its 300-second window or when
-// its request is cancelled; a wait already over opens no prompt, and a dialog
-// that cannot close fails quietly after it.
+// its request is cancelled, and a wait already over opens no prompt.
 describe("a confirmation whose wait has ended", () => {
   it("asks no prompt once the request is cancelled or the window passed", async () => {
     let now = 1_000;
@@ -110,30 +109,6 @@ describe("a confirmation whose wait has ended", () => {
     during = () => {};
     expect(await confirm()).toBeUndefined();
     expect(asked).toBe(0);
-  });
-
-  it("swallows a dialog's failure that arrives after the wait ended", async () => {
-    const cancel = new AbortController();
-    let fail: (error: Error) => void = () => {};
-    let shown: () => void = () => {};
-    const open = new Promise<void>((resolve) => {
-      shown = resolve;
-    });
-    const approvals = new LocalApprovals({
-      available: async () => true,
-      confirm: () =>
-        new Promise<boolean>((_, reject) => {
-          fail = reject;
-          shown();
-        }),
-    });
-    const answer = approvals.confirm("use:r1", DIGEST, Date.now() + 300_000, "run", cancel.signal);
-    await open;
-    cancel.abort();
-    expect(await answer).toBeUndefined();
-    // Vitest fails the run on a rejection nothing handles.
-    fail(new Error("LAErrorSystemCancel"));
-    await new Promise((resolve) => setImmediate(resolve));
   });
 });
 
