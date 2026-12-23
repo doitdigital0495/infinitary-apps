@@ -588,17 +588,16 @@ async function attaches(taskId: string) {
   ]);
 }
 
-describe("the 26 actions of the separate ClickUp server", () => {
-  it.each(Object.keys(REPLACED))("%s has a replacement with the same facts", async (name) => {
-    await REPLACED[name]?.();
-  });
+/** The separate server's own list of actions, as the plan names them. */
+const SEPARATE =
+  "add_comment add_plain_comment archive_task create_document_or_page create_task create_time_entry edit_comment get_list_fields get_list_info get_task_by_id get_task_structured get_time_entries get_view get_view_tasks list_workspace_lists move_task read_document read_resource search_spaces search_tasks set_custom_field update_document_page update_list_info update_task update_task_structured update_task_tag".split(
+    " ",
+  );
 
-  it("are all replaced", () => {
-    // Its own list of actions, as the plan names them.
-    expect(Object.keys(REPLACED).sort()).toEqual(
-      "add_comment add_plain_comment archive_task create_document_or_page create_task create_time_entry edit_comment get_list_fields get_list_info get_task_by_id get_task_structured get_time_entries get_view get_view_tasks list_workspace_lists move_task read_document read_resource search_spaces search_tasks set_custom_field update_document_page update_list_info update_task update_task_structured update_task_tag".split(
-        " ",
-      ),
-    );
+describe("the 26 actions of the separate ClickUp server", () => {
+  it.each(SEPARATE)("%s has a replacement with the same facts", async (name) => {
+    const replaced = REPLACED[name];
+    if (!replaced) throw new Error(`nothing shows what replaces ${name}`);
+    await replaced();
   });
 });

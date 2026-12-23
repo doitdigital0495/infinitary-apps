@@ -1127,7 +1127,7 @@ describe("what a ClickUp action refuses, with no change sent", () => {
   });
 });
 
-describe("a yes for one place", () => {
+describe("a lasting yes", () => {
   /** The place an action's yes covers, as the approval card and the crew read it. */
   const scopes = async (action: string, input: unknown) => {
     const { CLICKUP_ACTIONS } = await import("./actions");
@@ -1135,7 +1135,7 @@ describe("a yes for one place", () => {
     return spec?.scope?.(spec.input.parse(input)) ?? { key: "", words: "" };
   };
 
-  it("covers one List, folder, Space, view, Doc, channel or message, and never the next one", async () => {
+  it("is keyed to one place: a List, a folder, a Space, a view, a Doc, a channel, a message or a workspace's time entries", async () => {
     const pairs: [string, unknown, unknown, string][] = [
       ["create_task", { list_id: "l1", name: "A" }, { list_id: "l2", name: "A" }, "l1"],
       ["rename_folder", { folder_id: "f1", name: "A" }, { folder_id: "f2", name: "A" }, "f1"],
