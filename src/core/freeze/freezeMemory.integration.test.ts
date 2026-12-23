@@ -20,9 +20,6 @@ const VERSION = "0.8.19-alpha.9001";
 // Each case writes a file of 27 or 50 MB and starts one Node process; the
 // slower one's fastest measured run is 1.5 s (docs/test-cohorts.md, "Budgets").
 vi.setConfig({ testTimeout: 10_000 });
-// A recorder that never writes its file keeps its process waiting for it: the
-// process ends before the test does, so no process outlives its scratch folder.
-const PROCESS_MS = 8_000;
 
 let dir: string;
 beforeAll(async () => {
@@ -51,15 +48,24 @@ beforeAll(async () => {
 /** Runs `source` on `path` in a Node process whose every heap is `HEAP_MB`, and answers how it ended. */
 async function runSmall(name: string, source: string, path: string): Promise<string> {
   const entry = join(dir, `${name}.mjs`);
-  writeFileSync(entry, source);
+  // The tally's thread dies alone when it runs out of heap, and the app survives
+  // it by saying nothing: its process would then wait for a file that never comes.
+  writeFileSync(
+    entry,
+    `process.on("worker", (worker) => worker.on("error", (error) => {
+      console.error(error.message);
+      process.exit(1);
+    }));
+    ${source}`,
+  );
   const child = spawn(process.execPath, [`--max-old-space-size=${HEAP_MB}`, entry, path], {
     env: hostEnv(),
     stdio: ["ignore", "ignore", "pipe"],
-    timeout: PROCESS_MS,
-    killSignal: "SIGKILL",
   });
   const closed = once(child, "close");
-  // A slow setup can end the test before the deadline above does.
+  // A process still waiting for its file ends with the test, so none outlives
+  // the scratch folder. It has no deadline of its own: the test's limit counts
+  // load time (tests/helpers/budgets.ts), which a spawn timeout cannot.
   onTestFinished(async () => {
     child.kill("SIGKILL");
     await closed;
