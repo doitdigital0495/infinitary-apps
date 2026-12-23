@@ -21512,7 +21512,7 @@ ${events}` : prompt;
        */
       mollieConnector: literal(true).optional(),
       /**
-       * The first mate's computer shows a Rentman row's four effect actions
+       * The first mate's computer shows a Rentman row with actions of its own
        * (the `rentman-connector` contract change), so Settings → Integrations
        * offers the Rentman chip (docs/integrations.md, "Rentman").
        */
