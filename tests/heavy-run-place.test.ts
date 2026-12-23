@@ -255,15 +255,22 @@ setInterval(() => {}, 60000);
     }
   });
 
-  it("a gate inside a run that declared its needs rides that run's hold, and fails when the run declared less", async () => {
+  // INA-521: a Vitest run inside a caller's smaller declaration is refused too, since the line
+  // admitted runs on figures far below what they used until memory ran out.
+  it("a gate or vitest run inside a run that declared its needs rides that run's hold, and fails when the run declared less", async () => {
     const { line, shell, runs } = await computerLine();
     line.observe(reading, null);
     const program = `
-import { passHold, takeHeavyRunPlace } from ${JSON.stringify(module)};
+import { passHold, takeHeavyRunPlace, vitestRunNeeds } from ${JSON.stringify(module)};
 const quiet = { log: () => {} };
+const vitestOn = (platform) =>
+  takeHeavyRunPlace("vitest", { ...quiet, needs: vitestRunNeeds(1, undefined, platform).needs })
+    .then(() => "admitted", (error) => error.message);
+const covered = await vitestOn("darwin");
+const smaller = await vitestOn("linux");
 const journeys = await takeHeavyRunPlace("journeys", quiet);
 const phone = await takeHeavyRunPlace("phone", quiet).then(() => "admitted", (error) => error.message);
-console.log(JSON.stringify({ journeys: "admitted", phone }));
+console.log(JSON.stringify({ journeys: "admitted", covered, smaller, phone }));
 process.stdin.resume();
 process.stdin.once("end", () => journeys.close());
 `;
@@ -290,6 +297,8 @@ process.stdin.once("end", () => journeys.close());
       const answer = JSON.parse(outer.output().trim().split("\n").at(-1) as string);
       expect(answer.journeys).toBe("admitted");
       expect(answer.phone).toContain("outer run declared less");
+      expect(answer.covered).toBe("admitted");
+      expect(answer.smaller).toContain("outer run declared less");
       // The gate inside added no place of its own.
       expect(runs()).toEqual([{ taskId: "outer", state: "running", demand: declared("journeys") }]);
       outer.child.stdin.end();
@@ -405,7 +414,8 @@ function checkChangedRepo() {
 
 // INF-9271 part 1 (captain choice `run_size = up-to-four`): repo check and test commands
 // ask the load line themselves within 4 processors, Vitest runs within 2 (INF-10863,
-// captain choice `vitest-two`), ride an outer hold without asking,
+// captain choice `vitest-two`), ride an outer hold without asking (INA-521: a vitest run only
+// a hold a repo script passed on),
 // and leave CI, BORROWED_PLACE and no-line shells unchanged.
 describe("repo checks and local Vitest runs in this computer's load line", () => {
   it("sizes check:changed scopes within 4 processors and Vitest workers within 2", () => {
@@ -420,30 +430,20 @@ describe("repo checks and local Vitest runs in this computer's load line", () =>
     expect(checkChangedNeeds("full", 41)).toEqual({ processors: 4, memoryMib: 4096 });
     expect(checkChangedLanes({ processors: 2, memoryMib: 2048 })).toBe(1);
     expect(checkChangedLanes({ processors: 4, memoryMib: 4096 })).toBe(2);
-    expect(vitestRunNeeds(1)).toEqual({
-      workers: 1,
-      needs: { processors: 1, memoryMib: 2048 },
-    });
-    expect(vitestRunNeeds(2)).toEqual({
-      workers: 2,
-      needs: { processors: 2, memoryMib: 3072 },
-    });
-    expect(vitestRunNeeds(3)).toEqual({
-      workers: 2,
-      needs: { processors: 2, memoryMib: 3072 },
-    });
-    expect(vitestRunNeeds(12)).toEqual({
-      workers: 2,
-      needs: { processors: 2, memoryMib: 3072 },
-    });
-    expect(vitestRunNeeds(12, 1)).toEqual({
-      workers: 1,
-      needs: { processors: 1, memoryMib: 2048 },
-    });
-    expect(vitestRunNeeds(12, 8)).toEqual({
-      workers: 2,
-      needs: { processors: 2, memoryMib: 3072 },
-    });
+    // INA-521: Linux runs use several times the Mac's memory, so they ask what they use.
+    for (const [platform, one, two] of [
+      ["darwin", 2048, 3072],
+      ["linux", 6144, 9216],
+    ] as const) {
+      const single = { workers: 1, needs: { processors: 1, memoryMib: one } };
+      const double = { workers: 2, needs: { processors: 2, memoryMib: two } };
+      expect(vitestRunNeeds(1, undefined, platform)).toEqual(single);
+      expect(vitestRunNeeds(2, undefined, platform)).toEqual(double);
+      expect(vitestRunNeeds(3, undefined, platform)).toEqual(double);
+      expect(vitestRunNeeds(12, undefined, platform)).toEqual(double);
+      expect(vitestRunNeeds(12, 1, platform)).toEqual(single);
+      expect(vitestRunNeeds(12, 8, platform)).toEqual(double);
+    }
   });
 
   it("check:changed asks nothing when its scope is none", async () => {
@@ -711,7 +711,7 @@ process.stdin.resume();
     expect(vitestArgsSize(["--maxWorkers=50%"], repoRoot).maxWorkers).toBeUndefined();
   });
 
-  it("a nested repo check or vitest run rides INFINITARY_LOAD_HOLD without asking the line, saying when an outside wrapper holds it", async () => {
+  it("a nested repo check, or a vitest run under a passed hold, rides INFINITARY_LOAD_HOLD without asking the line, saying when an outside wrapper holds it", async () => {
     const { line, shell, runs } = await computerLine();
     line.observe(reading, null);
     const program = `
@@ -720,19 +720,17 @@ const told = [];
 const log = (line) => told.push(line);
 const check = await takeHeavyRunPlace("check-changed", { log });
 const repeats = await takeHeavyRunPlace("unit-repeats", { log });
-const vitest = await takeHeavyRunPlace("vitest", { log });
 Object.assign(process.env, passHold(process.env.INFINITARY_LOAD_HOLD));
 const passed = await takeHeavyRunPlace("vitest", { log });
 passed.close();
 console.log(JSON.stringify({
   hold: process.env.INFINITARY_LOAD_HOLD,
-  holds: [check.hold, repeats.hold, vitest.hold],
-  needs: [check.needs ?? null, repeats.needs ?? null, vitest.needs ?? null],
+  holds: [check.hold, repeats.hold],
+  needs: [check.needs ?? null, repeats.needs ?? null],
   told,
 }));
 check.close();
 repeats.close();
-vitest.close();
 `;
     const outer = start(
       join(axiBin, LOAD_COMMAND),
@@ -760,12 +758,11 @@ vitest.close();
           .findLast((line) => line.startsWith("{")) as string,
       );
       expect(answer.hold).toBeTruthy();
-      expect(answer.holds).toEqual([answer.hold, answer.hold, answer.hold]);
-      expect(answer.needs).toEqual([null, null, null]);
+      expect(answer.holds).toEqual([answer.hold, answer.hold]);
+      expect(answer.needs).toEqual([null, null]);
       expect(answer.told).toEqual([
         heavyRunWords.wrapped("check-changed"),
         heavyRunWords.wrapped("unit-repeats"),
-        heavyRunWords.wrapped("vitest"),
         heavyRunWords.held(answer.hold),
       ]);
       await expect.poll(runs).toEqual([]);
