@@ -73,13 +73,12 @@ const RECENTLY_CLOSED = 40;
 const PLACED_CLOSED = 40;
 const WORK_COMPUTER = "work-computer";
 /**
- * Running work split into parts, and how often a closed task was one: a pass
- * over running tasks reads their live parts and must not read these
- * (INA-462). They hold no open message, whose thread is its task's parts,
- * closed ones too (`AskThreads.readAhead`).
+ * Running work split into parts, each with one live part, and the closed
+ * parts it has at the first count. They hold no open message, whose thread
+ * is its task's parts, closed ones too (`AskThreads.readAhead`).
  */
 const RUNNING_PARENTS = 3;
-const CLOSED_PART_EVERY = 50;
+const CLOSED_PARTS = 30;
 /** An outside reader of one project, the round its automation run started. */
 const READER = { id: "reader", repoId: "reader-project" };
 /**
@@ -120,8 +119,20 @@ it("keeps each repeated read's statements and rows when closed history quadruple
   expect(await record.measure()).toEqual(base);
   await record.addClosedHistory(3 * CLOSED_TASKS);
   const quadrupled = await record.measure();
+  // The approved plan of INA-462 reads every running task's live parts at once, never the closed
+  // ones. A part's close has its parent read once more, so each count follows a first read again.
+  record.addClosedParts(CLOSED_PARTS);
+  await record.measure();
+  const inParts = await record.measure();
+  record.addClosedParts(3 * CLOSED_PARTS);
+  await record.measure();
+  const inMoreParts = await record.measure();
   await record.dispose();
   expect(movedCounts(base, quadrupled), "a repeated read grew with closed history").toEqual({});
+  expect(
+    movedCounts(inParts, inMoreParts),
+    "a repeated read grew with the closed parts of running work",
+  ).toEqual({});
 });
 
 type Moved = { caller: string; before: Count | null; after: Count | null };
@@ -270,7 +281,6 @@ async function buildRecord() {
   );
 
   let closedSeeded = 0;
-  let parentsSeeded = 0;
   /**
    * Closed work from before the board's week: tasks, their events, cards,
    * threads and answered messages. The app's writers prepare about 135
@@ -297,9 +307,6 @@ async function buildRecord() {
             title: `Closed work ${index}`,
             status: "idle",
             outcome: `Finished closed work ${index}.`,
-            ...(parentsSeeded > 0 && index % CLOSED_PART_EVERY === 0
-              ? { parentId: `parent-${(index / CLOSED_PART_EVERY) % parentsSeeded}` }
-              : {}),
           });
           const askId = `closed-ask-${index}`;
           tasks.capture.openAsk({ id: askId, text: `Please do closed work ${index}.` });
@@ -406,10 +413,24 @@ async function buildRecord() {
       status: "idle",
       parentId: id,
     });
-    parentsSeeded += 1;
   }
-  // Each has a closed part before the first count, so growth alone moves it.
-  await addClosedHistory(RUNNING_PARENTS * CLOSED_PART_EVERY);
+  let closedParts = 0;
+  const addClosedParts = (count: number) =>
+    outsideCensus(
+      db.transaction(() => {
+        for (let n = 0; n < count; n += 1) {
+          const index = closedParts++;
+          const id = `closed-part-${index}`;
+          seedTask(tasks, {
+            id,
+            title: `Closed part ${index}`,
+            status: "idle",
+            parentId: `parent-${index % RUNNING_PARENTS}`,
+          });
+          tasks.close(id, { status: "done", reason: "merged", actor: "host" });
+        }
+      }),
+    );
   vi.setSystemTime(NOW);
 
   const events: unknown[] = [];
@@ -602,6 +623,7 @@ async function buildRecord() {
   };
 
   return {
+    addClosedParts,
     addClosedHistory: async (count: number) => {
       const at = Date.now();
       await addClosedHistory(count);
