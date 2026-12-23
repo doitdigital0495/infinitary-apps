@@ -84,8 +84,8 @@ export type BoardCache = {
   records: Map<string, TaskRecord>;
   shown: Set<string>;
   window: BoardWindow;
-  /** A shown closed row still holds a computer move (`BoardReads.recheckMoves`). */
-  closedMoves: boolean;
+  /** The shown closed rows still holding a computer move (`BoardReads.recheckMoves`). */
+  closedMoves: Set<string>;
   /** The card facts the kept rows were compared on (`cardsKeyOf`). */
   cardsKey: string;
   /** The edges touching a shown row, by `edgeKey`. */
@@ -162,7 +162,7 @@ export function* rebuildParts(
   for (const record of tasks.listPinned())
     if (!records.has(record.id)) records.set(record.id, record);
   yield records;
-  const { shown, window, closedMoves } = shownOf(reads, records, cutoff, minimized);
+  const { shown, window } = shownOf(reads, records, cutoff, minimized);
   const ids = [...shown];
   const links = new Map<string, TaskLink>();
   for (const link of tasks.graph.linksTouching(ids)) links.set(edgeKey(link), link);
@@ -194,7 +194,7 @@ export function* rebuildParts(
     records,
     shown,
     window,
-    closedMoves,
+    closedMoves: new Set(rows.filter(closedWithMove).map((record) => record.id)),
     cardsKey,
     links,
     childCounts,
@@ -261,9 +261,16 @@ export function refresh(
   }
   for (const record of tasks.getMany([...minimized].filter((id) => !records.has(id))))
     records.set(record.id, record);
-  const { shown, window, closedMoves } = shownOf(reads, records, cutoff, minimized);
+  const { shown, window } = shownOf(reads, records, cutoff, minimized);
   const entered = [...shown].filter((id) => !cache.shown.has(id));
   const left = [...cache.shown].filter((id) => !shown.has(id));
+  // Kept by the rows that moved: read from every closed row on each write,
+  // it slowed every write on a long record.
+  for (const id of [...touched, ...entered, ...left]) {
+    const record = shown.has(id) ? records.get(id) : undefined;
+    if (record && closedWithMove(record)) cache.closedMoves.add(id);
+    else cache.closedMoves.delete(id);
+  }
   // The parents to count and rebuild: the parents a touched row had or
   // has (a row ruled out above included: its parent counts it), the
   // entered rows, and the parents of the rows that entered or left,
@@ -348,10 +355,7 @@ export function refresh(
       cached.cards !== cardFactsOf(record, graph) ||
       (touched.length > 0 &&
         !sameWaitChain(cached.view.waitChain, waitChainIn(reads.options, record, graph))) ||
-      ((reads.recheckFacts() ||
-        (reads.recheckMoves() &&
-          TaskService.isClosed(record) &&
-          record.shape?.computer_move != null)) &&
+      ((reads.recheckFacts() || (reads.recheckMoves() && closedWithMove(record))) &&
         cached.facts !== factsKey(reads.liveFacts(record)))
     )
       rebuild.add(id);
@@ -376,7 +380,6 @@ export function refresh(
     ...cache,
     shown,
     window,
-    closedMoves,
     cardsKey,
     graph,
     tasks: rows,
@@ -395,10 +398,14 @@ function unmoved(reads: BoardReads, cache: BoardCache, cutoff: number, cardsKey:
   return (
     reads.touched.size === 0 &&
     !reads.recheckFacts() &&
-    !(reads.recheckMoves() && cache.closedMoves) &&
+    !(reads.recheckMoves() && cache.closedMoves.size > 0) &&
     windowHolds(cache.window, cutoff) &&
     cache.cardsKey === cardsKey
   );
+}
+
+function closedWithMove(record: TaskRecord): boolean {
+  return TaskService.isClosed(record) && record.shape?.computer_move != null;
 }
 
 /**
@@ -427,24 +434,21 @@ function cardsKeyOf(options: BoardReads["options"], cards: readonly Card[]): str
  * each of those, however old, so a child is never orphaned on the board;
  * and every pinned task, whose parents come only by those rules.
  * A parent not in hand is read; the walk is bounded by the hierarchy cap.
- * With them, how long the clock alone leaves them as they are and whether a
- * closed one still holds a computer move.
+ * With them, how long the clock alone leaves them as they are.
  */
 function shownOf(
   reads: BoardReads,
   records: Map<string, TaskRecord>,
   cutoff: number,
   minimized: ReadonlySet<string>,
-): Pick<BoardCache, "shown" | "window" | "closedMoves"> {
+): Pick<BoardCache, "shown" | "window"> {
   const shown = new Set<string>();
   let until = Number.POSITIVE_INFINITY;
-  let closedMoves = false;
   const show = (record: TaskRecord) => {
     shown.add(record.id);
     if (!TaskService.isClosed(record)) return;
     const closedAt = record.closedAt ?? 0;
     if (closedAt >= cutoff) until = Math.min(until, closedAt);
-    if (record.shape?.computer_move != null) closedMoves = true;
   };
   // The rows whose parents come with them: pinned work closed before the
   // week lists in Pinned alone and pulls no old closed parent along.
@@ -476,7 +480,7 @@ function shownOf(
       depth += 1;
     }
   }
-  return { shown, window: { from: cutoff, until }, closedMoves };
+  return { shown, window: { from: cutoff, until } };
 }
 
 /**

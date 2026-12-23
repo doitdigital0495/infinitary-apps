@@ -274,6 +274,31 @@ describe("a card or load change's board update (INF-12309)", () => {
     }
   });
 
+  // The board keeps which closed rows hold a move, so a write that brings one back has to be told apart.
+  it("reads a closed row's move again when it came after an update that found none", async () => {
+    const w = world();
+    const standing = w.tasks.get("moved")?.shape?.computer_move;
+    if (!standing) throw new Error("the closed row holds no move");
+    const loadMoved = async (moveWaitsFor: string[]) => {
+      w.host.moveWaitsFor = moveWaitsFor;
+      w.tasks.invalidatePresentation("computer-loads");
+      await vi.runAllTimersAsync();
+    };
+    try {
+      w.tasks.placement.setComputerMove("moved", null);
+      await vi.runAllTimersAsync();
+      await loadMoved([]);
+      expect(w.row("moved")?.computerMove).toBeUndefined();
+
+      w.tasks.placement.setComputerMove("moved", standing);
+      await vi.runAllTimersAsync();
+      await loadMoved(["the commands it started finish"]);
+      expect(w.row("moved")?.computerMove?.waitingFor).toEqual(["the commands it started finish"]);
+    } finally {
+      w.close();
+    }
+  });
+
   // Bounded check: every order of up to three changes from seven kinds (399 orders).
   // Each order builds a fresh world, so on a hosted Linux runner it outlasts vitest's 5 s default.
   it("equals a board built from nothing once the pass has run, after every order of up to three changes", async () => {

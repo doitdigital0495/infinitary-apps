@@ -71,7 +71,17 @@ describe("the task protocol (task-system P3)", () => {
       for (const id of ["parser", "exporter", "landed"])
         f.tasks.create({ id, title: `Fix the ${id}`, prompt: "p", repoId: "r1" });
       f.tasks.graph.link("parser", "exporter", "blocks", "firstmate");
+      // Closed while its move still waited, and the move since cleared: nothing is left to read again.
+      f.tasks.placement.setComputerMove("landed", {
+        from: "this-mac",
+        to: "studio",
+        by: "captain",
+        at: 1,
+        phase: "waiting",
+      });
       f.tasks.close("landed", { status: "done", reason: "merged", actor: "host" });
+      f.protocol.board();
+      f.tasks.placement.setComputerMove("landed", null);
       const first = f.protocol.board();
       const rows = vi.spyOn(first.tasks, "map");
       closedCheck.mockClear();
