@@ -108,6 +108,7 @@ export {
   BATCH_STORIES_MARKER,
   messageWithoutPresentation,
   PresentationAroundError,
+  placeProjectText,
   presentationAround,
   presentationBodyLimit,
   presentationCardBody,
@@ -123,6 +124,7 @@ export {
   readPresentationRegion,
   replaceAroundPresentation,
   replacePresentationRegion,
+  replaceProjectText,
   sameAroundPresentation,
   storyAlone,
 } from "./presentation";

@@ -462,6 +462,66 @@ export function sameAroundPresentation(
 const aroundWords = ({ above, below }: { above: string; below: string }) =>
   `Above the story:\n${above.trim() || "(nothing)"}\nBelow the story:\n${below.trim() || "(nothing)"}`;
 
+const withoutQuickActions = (text: string) => text.replace(/^([ \t]*)\//gm, "$1\\/");
+
+/**
+ * How often `text` stands in `words` as whole lines: "Closes #2" is not in "Closes #24". Each
+ * line break is doubled so two copies on neighboring lines do not share one.
+ */
+const wholeLines = (words: string, text: string): number => {
+  const lines = (part: string) => `\n${part.replaceAll("\n", "\n\n")}\n`;
+  return text ? lines(words).split(lines(text)).length - 1 : 0;
+};
+
+/**
+ * INA-534: a republished story's project text put in place of the text
+ * published before, or directly above the story where there was none. A new
+ * text that is empty, unchanged or already there leaves the words as they
+ * are. Undefined when the earlier text no longer stands exactly once, so the
+ * words are a person's now.
+ */
+export function placeProjectText(
+  body: string,
+  text: { previous: string; next: string },
+  taskId: string,
+  quickActions: boolean,
+  written: WrittenStories,
+): string | undefined {
+  body = presentationLines(body);
+  const previous = presentationLines(text.previous).trim();
+  const next = presentationLines(text.next).trim();
+  if (!next || next === previous) return body;
+  const bounds = presentationBounds(body, taskId, written);
+  if (!bounds) return undefined;
+  const above = body.slice(0, bounds.first);
+  const below = body.slice(bounds.end);
+  const story = body.slice(bounds.first, bounds.end);
+  const count = (lines: string) => wholeLines(above, lines) + wholeLines(below, lines);
+  // The opening sends the text as written; a later write escapes GitLab's quick actions.
+  const forms = (lines: string) => [...new Set([lines, withoutQuickActions(lines)])];
+  const old = forms(previous).find((form) => count(form) > 0);
+  // Shortened text also stands inside the longer one it replaces.
+  const within = (form: string) => old !== undefined && wholeLines(old, form) > 0;
+  if (forms(next).some((form) => count(form) > 0 && !within(form))) return body;
+  const sent = quickActions ? withoutQuickActions(next) : next;
+  if (!previous) return `${[above.trimEnd(), sent, story].filter(Boolean).join("\n\n")}${below}`;
+  if (old === undefined || count(old) !== 1) return undefined;
+  const put = (words: string) =>
+    `\n${words}\n`.replace(`\n${old}\n`, () => `\n${sent}\n`).slice(1, -1);
+  return wholeLines(above, old) ? `${put(above)}${story}${below}` : `${above}${story}${put(below)}`;
+}
+
+/** `placeProjectText` for a write: a person's change to the earlier text sends nothing. */
+export function replaceProjectText(...args: Parameters<typeof placeProjectText>): string {
+  const placed = placeProjectText(...args);
+  if (placed !== undefined) return placed;
+  const [body, , taskId, , written] = args;
+  const words = presentationAround(body, taskId, written);
+  throw new PresentationAroundError(
+    `Nothing was sent: the story's projectText changed, but the text it replaces no longer stands exactly once around the story; someone may have changed it. ${words ? `The words around the story read now:\n${aroundWords(words)}\n` : ""}To put the new text there, pass around with the passage as it reads now as from and the new projectText as to.`,
+  );
+}
+
 /**
  * INF-497: change one exact passage of the words around the story, in place.
  * The story's own region never moves or changes. A passage someone changed
@@ -486,7 +546,7 @@ export function replaceAroundPresentation(
   const story = body.slice(bounds.first, bounds.end);
   const from = presentationLines(around.from);
   const to = quickActions
-    ? presentationLines(around.to).replace(/^([ \t]*)\//gm, "$1\\/")
+    ? withoutQuickActions(presentationLines(around.to))
     : presentationLines(around.to);
   if (from === "") {
     if (`${parts.above}${parts.below}`.trim())

@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "id": "story-lines-reach-open-pull-request",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "A crewmate can add lines such as Closes #12 to an open pull request",
+      "body": "When a crewmate changes the lines above its story on an open pull request, they now appear there right away, without a new push. Before, the app left them out and did not say so. Words you changed there yourself stay as you wrote them.",
+      "noPicture": "Nothing in the app looks different: the lines appear in the pull request's description on the host.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

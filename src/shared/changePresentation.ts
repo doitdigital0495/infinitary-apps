@@ -382,6 +382,11 @@ export type PresentationPublication = {
   /** The exact generated region sent; surrounding human text is not owned by the app. */
   region: string;
   regionHash: string;
+  /**
+   * The story's project text the description carries beside the region: this revision's, or the
+   * last one sent when this revision names none. Absent on a record saved before it was kept.
+   */
+  projectText?: string;
   /** The content the completion offer approved; the host's republication inherits it. */
   contentHash?: string;
   /**
