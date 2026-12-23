@@ -236,7 +236,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
     label: "Create task",
     description: [
       "File, add, note or backlog without starting, including saved plans, waits and containers.",
-      "when-ready can start now; declare blocked_by. Basis checked at start.",
+      "Basis checked at start.",
       "When its close ends held work's wait, link_tasks blocks from it to that work this turn and lift the hold that named it; a hold's reason wakes nothing.",
     ].join(" "),
     parameters: Type.Object({
@@ -245,14 +245,14 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
           'Sentence-case title saying what it does (max 64 chars), e.g. "Ship the bridge to alpha", not its place in a plan',
       }),
       short_title: Type.Optional(Type.String({ description: SHORT_TITLE_DESCRIPTION })),
-      goal: Type.String({ description: "As spawn_crewmate's goal." }),
-      user_words: Type.Optional(Type.String({ description: "As spawn_crewmate's user_words." })),
+      goal: Type.String({ description: "As spawn_crewmate's." }),
+      user_words: Type.Optional(Type.String({ description: "As spawn_crewmate's." })),
       constraints: Type.Optional({
         ...CONSTRAINTS_PARAM,
-        description: "As spawn_crewmate's constraints.",
+        description: "As spawn_crewmate's.",
       }),
       delivery_note: Type.Optional(
-        Type.String({ description: "As spawn_crewmate's delivery_note." }),
+        Type.String({ description: "As spawn_crewmate's." }),
       ),
       repo_id: Type.Optional(
         Type.String({
@@ -326,8 +326,8 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       unsafe_data_reader: Type.Optional(
         Type.Boolean({ description: "As spawn_crewmate's shape.unsafe_data_reader." }),
       ),
-      branch: Type.Optional(Type.String({ description: "As spawn_crewmate's branch." })),
-      into: Type.Optional(Type.String({ description: "As spawn_crewmate's into." })),
+      branch: Type.Optional(Type.String({ description: "As spawn_crewmate's." })),
+      into: Type.Optional(Type.String({ description: "As spawn_crewmate's." })),
       tags: Type.Optional(TAGS_PARAM),
     }),
     run: async (params) => {
@@ -403,7 +403,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
     description: [
       "Edit tasks; only unstarted open work can change project.",
       "Only captain-requested start_again replaces dropped work, keeping saved work/waits and returning a new key.",
-      "Drop with drop true and reason; confirm true also supersedes open children. Use replaced_by for replacement, settle_task for started work.",
+      "Drop with drop true and reason; confirm true also supersedes open children. Use settle_task for started work.",
       "start_now applies edits first, stops on refusals, and starts queued work on an available model despite allowance waits.",
       "When the user names a model, pass override_model_id (start_now starts it): it keeps its key and links; never drop it to spawn a replacement.",
       "When their words keep started work going on another model, named or described (stronger, cheaper, another provider), override_model_id switches it in place, keeping its cards; with none named, pick from models_by_intelligence_bucket. A rejected result is the escalation guide's.",
@@ -412,21 +412,21 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
     ].join(" "),
     parameters: Type.Object({
       task: Type.String({ description: "The task id or key" }),
-      title: Type.Optional(Type.String({ description: "As create_task's title." })),
+      title: Type.Optional(Type.String({ description: "As create_task's." })),
       short_title: Type.Optional(
         Type.String({
-          description: "As create_task's short_title; a new title without one drops it.",
+          description: "As create_task's; a new title without one drops it.",
         }),
       ),
       goal: Type.Optional(Type.String({ description: "New goal, one sentence" })),
       priority: Type.Optional(
-        Type.Integer({ minimum: 0, maximum: 3, description: "As create_task's priority." }),
+        Type.Integer({ minimum: 0, maximum: 3, description: "As create_task's." }),
       ),
       // What each policy means is said once, on create_task's start_policy.
       start_policy: Type.Optional(
         stringEnum(START_POLICY_VALUES, {
           description:
-            "As create_task's start_policy. on-request parks started work: stops the turn, keeps work; only start_now wakes it. Give a reason for a captain-requested pause or a stall blocker no steer can change; never steer it to stay idle.",
+            "As create_task's. on-request parks started work: stops the turn, keeps work; only start_now wakes it. Give a reason for a captain-requested pause or a stall blocker no steer can change; never steer it to stay idle.",
         }),
       ),
       // What it records is said on start_policy, so it is served bare.
@@ -466,33 +466,33 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       merge_from: Type.Optional(Type.Array(Type.String())),
       branch: Type.Optional(
         Type.String({
-          description: "As spawn_crewmate's branch, pre-start; empty clears.",
+          description: "As spawn_crewmate's, pre-start; empty clears.",
         }),
       ),
       into: Type.Optional(
-        Type.String({ description: "As spawn_crewmate's into, pre-start; empty clears." }),
+        Type.String({ description: "As spawn_crewmate's, pre-start; empty clears." }),
       ),
       start_at_approval: Type.Optional(
         Type.String({
-          description: "As create_task's start_at_approval, before start; empty clears it.",
+          description: "As create_task's, before start; empty clears it.",
         }),
       ),
       needs_merge: Type.Optional(
         Type.Array(Type.String(), {
           description:
-            "As create_task's needs_merge, before start; replaces the list, empty clears.",
+            "As create_task's, before start; replaces the list, empty clears.",
         }),
       ),
       side_effect: Type.Optional(
-        Type.Boolean({ description: "As create_task's side_effect, before start." }),
+        Type.Boolean({ description: "As create_task's, before start." }),
       ),
       moment: Type.Optional(
         stringEnum(["tag", "merge"], {
-          description: "As create_task's moment, before start.",
+          description: "As create_task's, before start.",
         }),
       ),
       moment_tag: Type.Optional(
-        Type.String({ description: "As create_task's moment_tag, before start; empty clears it." }),
+        Type.String({ description: "As create_task's, before start; empty clears it." }),
       ),
       program_bound: Type.Optional(Type.Integer()),
       crew_speed: Type.Optional(
@@ -548,7 +548,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       ),
       placement_requirements: Type.Optional(
         Type.Union([Type.Object({}, { additionalProperties: true }), Type.Null()], {
-          description: "As create_task's placement_requirements; null resets.",
+          description: "As create_task's; null resets.",
         }),
       ),
       runs_on: Type.Optional(
@@ -628,7 +628,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       // The captain's pin (INF-3127), served bare: the name says it, and the
       // refusal says it goes alone.
       pinned: Type.Optional(Type.Boolean()),
-      tags: Type.Optional({ ...TAGS_PARAM, description: "As create_task's tags." }),
+      tags: Type.Optional({ ...TAGS_PARAM, description: "As create_task's." }),
       withdraw_merge: Type.Optional(
         Type.Boolean({
           description: "Only on the captain's words: withdraw their merge click; keep work.",
@@ -965,8 +965,9 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       "and those on it move to `to`. remove true unlinks.",
     ].join(" "),
     parameters: Type.Object({
-      from: Type.String({ description: "Edge's starting task (id or key)" }),
-      to: Type.String({ description: "Edge's target task (id or key)" }),
+      // The description above says which end is which and what each takes.
+      from: Type.String(),
+      to: Type.String(),
       type: stringEnum(["blocks", "related", "discovered-from", "replaced-by"]),
       remove: Type.Optional(Type.Boolean()),
     }),

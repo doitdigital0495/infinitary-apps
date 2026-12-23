@@ -57,7 +57,7 @@ const WORK_ASK_IDS = Type.Optional(
 // i18n-exempt: a tool description served to the first mate
 const WORK_ASK_IDS_AS_SPAWN = Type.Optional(
   Type.Union([Type.String(), Type.Array(Type.String(), { minItems: 1 })], {
-    description: "As spawn_crewmate's ask_id.",
+    description: "As spawn_crewmate's.",
   }),
 );
 
@@ -147,7 +147,7 @@ const BOTH_NAMED =
 // action may name the run, click or report whose authority it acts on.
 // i18n-exempt: a tool description served to the first mate
 const ORIGIN_AS_CREATE_TASK = Type.Optional(
-  Type.String({ description: "As create_task's origin." }),
+  Type.String({ description: "As create_task's." }),
 );
 
 // Distribute over the tool union so each name keeps its own argument schema.
