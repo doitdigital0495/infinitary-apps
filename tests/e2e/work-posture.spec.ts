@@ -1,10 +1,18 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
+import { captainTurn, renderWake } from "../../src/core/orchestrator/wakes";
+import type { CrewStatusEntry } from "../../src/core/pi/crewTools";
+import { openDatabase } from "../../src/core/storage/db";
+import { scratchDir } from "../helpers/scratchDirs";
+import type { ScriptedCall } from "../helpers/scriptedCalls";
 import { emberRing, waitForFirstmateIdle } from "./crew";
+import { seedRepo } from "./githubStub";
 import { launchApp } from "./launch";
 import { CANCEL_PROMPT_MARKER, SPAWN_PROMPT_MARKER } from "./mockProvider";
+import { seedProject } from "./projectSeed";
 import { promptInput } from "./prompt";
+import { served, sinceLastUser } from "./providerRequest";
 import { expandDock, expectTaskMark, nowRow, taskKey } from "./rails";
 import { readSavedData } from "./savedData";
 import {
@@ -16,6 +24,7 @@ import {
   appliedReport,
   CREW_POSTURES,
   CREW_POSTURES_PROMPT,
+  CREW_PROJECT_ID,
   crewPostures,
   type PosturedTask,
   REFUSED_GUIDANCE,
@@ -163,8 +172,17 @@ test("both visible indicators stay hot for a background job and cool when no wor
  * once for the whole crew, so one task's move must show on it alone: every
  * check below reads the whole crew's board rows together.
  */
-test("each task's status moves on its own while several work at once: guidance held and served, a declared wait, a part opening and closing", async () => {
-  const app = await launchApp({ scenarios: [crewPostures], withMockProvider: true });
+test("each task's status moves on its own while several work at once: guidance held and served, a declared wait, a review and a part opening and closing", async () => {
+  const userDataDir = scratchDir("infinitary-crew-postures-");
+  const db = openDatabase(userDataDir);
+  seedProject(db, {
+    id: CREW_PROJECT_ID,
+    name: "exports",
+    path: seedRepo(userDataDir).repoDir,
+    runsOn: null,
+  });
+  db.close();
+  const app = await launchApp({ scenarios: [crewPostures], userDataDir, withMockProvider: true });
   try {
     const { page } = app;
     const input = promptInput(page);
@@ -207,6 +225,35 @@ test("each task's status moves on its own while several work at once: guidance h
       (await detail(name)).events
         .filter((event) => event.kind === "report")
         .map((event) => event.text);
+    /** The first mate's scripted call, and what the app answered it with. */
+    const firstmateCalls = async (words: string, call: ScriptedCall) => {
+      const { mockProvider } = app;
+      if (!mockProvider) throw new Error("The first mate's calls need the mock provider");
+      await waitForFirstmateIdle(page);
+      const turn = mockProvider.scriptFirstmateTurn(
+        served({ kind: "user", origin: "captain", body: renderWake(captainTurn(words, false)) }),
+        [call],
+      );
+      await input.fill(words);
+      await input.press("Enter");
+      await expect.poll(turn.outcome, { timeout: 30_000 }).toMatchObject({ state: "closed" });
+      // The outcome keeps only a result's start; the request that carried it holds it whole.
+      return mockProvider
+        .requestBodies()
+        .map(sinceLastUser)
+        .flatMap(({ user, results }) => (user.includes(words) ? results : []))
+        .at(-1);
+    };
+    /** The tasks the app tells the first mate have a review open, each with that review's key. */
+    const openReviews = async (words: string) => {
+      const status = await firstmateCalls(words, { name: "crew_status", args: {} });
+      const crew = JSON.parse(status ?? "[]") as CrewStatusEntry[];
+      expect(crew.map(({ title }) => title)).toContain(CREW_POSTURES.release);
+      return crew.flatMap(({ title, review }) => {
+        const key = review?.match(/^review open \(([^)]+)\)/)?.[1];
+        return key ? [{ title, key }] : [];
+      });
+    };
     const settled = { state: "idle", reason: "inactive" };
     const waiting = { ...settled, outside: VENDOR };
     const working = { state: "active", reason: "job" };
@@ -242,6 +289,30 @@ test("each task's status moves on its own while several work at once: guidance h
     await expect
       .poll(postures, { timeout: 30_000 })
       .toEqual({ vendor: settled, sheet: settled, release: settled, part: working });
+
+    // The first mate's status reads every task's live children at once.
+    expect(await openReviews("who is under review?")).toEqual([]);
+    const reviewTitle = `Review: ${CREW_POSTURES.release}`;
+    await firstmateCalls("have the release reviewed", {
+      name: "spawn_crewmate",
+      args: {
+        title: reviewTitle,
+        goal: "The release is reviewed.",
+        user_words: "have the release reviewed",
+        shape: { review_of: await idOf("release") },
+      },
+    });
+    const review = await taskKey(page, reviewTitle);
+    expect(await openReviews("who is under review now?")).toEqual([
+      { title: CREW_POSTURES.release, key: review },
+    ]);
+    await waitForFirstmateIdle(page);
+    await input.fill(`${CANCEL_PROMPT_MARKER}${reviewTitle}`);
+    await input.press("Enter");
+    await expect
+      .poll(async () => (await detail("release")).parts?.map((part) => [part.title, part.status]))
+      .toContainEqual([reviewTitle, "dropped"]);
+    expect(await openReviews("who is still under review?")).toEqual([]);
 
     await waitForFirstmateIdle(page);
     await input.fill(`${CANCEL_PROMPT_MARKER}${CREW_POSTURES.part}`);
