@@ -1,5 +1,8 @@
+import { existsSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { join } from "node:path";
+import type { ComputerMove } from "@shared/placement";
+import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import {
   type KeptOutsideData,
   type OutsideDataDeleted,
@@ -53,6 +56,24 @@ import { FIRSTMATE_READER, type OutsideReads } from "./outsideReads";
  */
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Whether a computer move still holds another copy of the task's hand-over
+ * folder that this pass cannot clear:
+ * - `moving`: work is crossing while the record still names `from`.
+ * - `retiring`: a remote `from` keeps its folder until `retireMoved` removes it
+ *   (`away` and `joined` leave no copy for the move to retire; `this-mac` goes in this pass).
+ * - `undoing`: a failed move may have unpacked files on a remote `to` until
+ *   `undoMovedDestination` removes it.
+ */
+function moveHoldsAnotherCopy(move: ComputerMove | undefined): boolean {
+  if (!move) return false;
+  if (move.phase === "moving") return true;
+  if (move.phase === "retiring")
+    return move.from !== RUNS_ON_THIS_MAC && !move.away && !move.joined;
+  if (move.phase === "undoing") return move.to !== RUNS_ON_THIS_MAC;
+  return false;
+}
 
 /**
  * What one placed task's visit came to (`SavedOutsideDataOptions.placed`):
@@ -294,6 +315,7 @@ export class SavedOutsideData {
     const rule = dueRule(due.kinds);
     const legacy = due.legacy;
     let records = 0;
+    let holdForMove = false;
     let files: string[];
     if (reader === FIRSTMATE_READER) {
       // A rule's events reach the first mate: its runs, and its messages still waiting.
@@ -302,8 +324,12 @@ export class SavedOutsideData {
       records += this.options.inbox.rewrite((payload) => scrubValue(payload, rule, at));
       files = this.firstmateFiles(claude);
     } else {
-      const record = this.options.task(reader);
-      if (!record) return "gone";
+      let current = this.options.task(reader);
+      if (!current) return "gone";
+      // While a move crosses, touching either side's folders races with the pack
+      // and could drop a file's name before its packed copy lands on the destination.
+      if (current.shape?.computer_move?.phase === "moving") return "waiting";
+      const record = current;
       // Files from outside saved into its hand-over folder go once their kind's words do.
       const cutoffs = this.cutoffs();
       const dueSaved = this.options.reads
@@ -314,21 +340,49 @@ export class SavedOutsideData {
             entry.at <= (cutoffs.get(entry.label) ?? cutoff),
         )
         .map((entry) => entry.file);
+      const handoverDir = join(
+        crewmateTempDir(this.options.paths, record.id),
+        HANDOVER_IN_DIR_NAME,
+      );
       if (dueSaved.length > 0) {
         // Here for a task on another computer too: one that moved left the originals here.
-        const dir = join(crewmateTempDir(this.options.paths, record.id), HANDOVER_IN_DIR_NAME);
-        for (const file of dueSaved) await rm(join(dir, file), { force: true });
+        for (const file of dueSaved) await rm(join(handoverDir, file), { force: true });
+        current = this.options.task(reader);
+        if (!current) return "gone";
+        if (
+          current.deviceId !== record.deviceId ||
+          current.shape?.computer_move?.phase === "moving"
+        )
+          return "waiting";
       }
       if (record.deviceId) {
         // Its conversation is on the computer that runs it: that computer replaces it there.
         const there = await this.options.placed(record, due, dueSaved);
         if (there === "unasked") return "waiting";
-        if (typeof there === "string" && there !== "gone")
+        if (typeof there === "object") return there;
+        current = this.options.task(reader);
+        if (!current) return "gone";
+        const move = current.shape?.computer_move;
+        if (
+          current.deviceId !== record.deviceId ||
+          move?.phase === "moving" ||
+          (dueSaved.length > 0 &&
+            (moveHoldsAnotherCopy(move) ||
+              dueSaved.some((file) => existsSync(join(handoverDir, file)))))
+        )
+          return "waiting";
+        if (there !== "gone") {
           this.options.reads.removed(reader, dueSaved);
-        if (there !== "gone") return there;
+          return there;
+        }
         // That computer is no longer on the list, so this Mac's copy is all that is left.
       } else {
-        this.options.reads.removed(reader, dueSaved);
+        const move = current.shape?.computer_move;
+        holdForMove =
+          dueSaved.length > 0 &&
+          (moveHoldsAnotherCopy(move) ||
+            dueSaved.some((file) => existsSync(join(handoverDir, file))));
+        if (!holdForMove) this.options.reads.removed(reader, dueSaved);
       }
       files = conversationFiles(
         {
@@ -354,6 +408,7 @@ export class SavedOutsideData {
       if (this.options.conversations.held(reader)) return "waiting";
       for (const found of dueFiles) changed += rewriteDue(found, rule, legacy);
     }
+    if (holdForMove) return "waiting";
     return changed ? "changed" : "unchanged";
   }
 

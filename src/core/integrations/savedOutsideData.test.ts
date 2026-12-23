@@ -2,8 +2,9 @@ import { createHash, randomBytes } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { BANK_DATA_FENCE, BANK_DATA_KEPT } from "@shared/bank";
-import { GOOGLE_DATA_KEPT, NOTICE_ACCEPTED } from "@shared/integrations";
+import { GOOGLE_DATA_FENCE, GOOGLE_DATA_KEPT, NOTICE_ACCEPTED } from "@shared/integrations";
 import { fencedAnswer, fencedSpans } from "@shared/outsideData";
+import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import { outsideDataDeletedNote } from "@shared/savedOutsideData";
 import { afterEach, describe, expect, it } from "vitest";
 import {
@@ -430,6 +431,195 @@ describe("words from outside in saved conversations", () => {
     w.clock.now += 60_000;
     await w.saved.sweep();
     expect(w.placed.calls.at(-1)).toEqual({ task: "task-3", files: [there] });
+    expect(listed()).toEqual([]);
+  });
+
+  // INA-532: "When a file from outside is due, or the person deletes outside content, while its
+  // task is moving between computers, its name stays in the record until every copy the move made
+  // is deleted."
+  it("keep a due attachment listed while a local task crosses to another computer, and delete both copies once it arrives", async () => {
+    const w = await world();
+    const mini = "875ece86-3e09-4c54-a108-15fafad9b31b";
+    const localPath = await w.crewSaves("task-1", randomBytes(1_024));
+    const file = localPath.split("/").at(-1);
+    const listed = () => w.reads.filesOf("task-1").map((entry) => entry.file);
+
+    w.tasks.placement.setComputerMove("task-1", {
+      from: RUNS_ON_THIS_MAC,
+      to: mini,
+      by: "captain",
+      at: w.clock.now,
+      phase: "moving",
+    });
+
+    // Past day 30 during the crossing: nothing is deleted yet (no race with packing) and the name stays.
+    w.clock.now += 31 * DAY;
+    await w.saved.sweep();
+    expect(existsSync(localPath)).toBe(true);
+    expect(listed()).toEqual([file]);
+
+    // The captain's delete during the crossing counts it as waiting and keeps the name.
+    expect(await w.saved.deleteNow()).toEqual({ conversations: 0, waiting: 1 });
+    expect(existsSync(localPath)).toBe(true);
+    expect(listed()).toEqual([file]);
+
+    // Once committed on the destination (retiring only this Mac's worktree), the next sweep removes
+    // this Mac's original and asks the destination to remove its unpacked copy before dropping the name.
+    w.tasks.placement.commitComputerMove("task-1", {
+      deviceId: mini,
+      repoDir: "",
+      worktreeDir: "",
+      branch: "inf/task-1",
+      move: {
+        from: RUNS_ON_THIS_MAC,
+        to: mini,
+        by: "captain",
+        at: w.clock.now,
+        phase: "retiring",
+      },
+      actor: "captain",
+      text: "the captain moved it",
+    });
+    w.placed.answers.push("unchanged");
+    w.clock.now += 60_000;
+    await w.saved.sweep();
+    expect(existsSync(localPath)).toBe(false);
+    expect(w.placed.calls.at(-1)).toEqual({ task: "task-1", files: [file] });
+    expect(listed()).toEqual([]);
+  });
+
+  // INA-532: moving back from another computer keeps the name both while work crosses and while
+  // the computer it left still keeps its task folder waiting to be retired.
+  it("keep a due attachment listed while a placed task crosses back to this Mac and until the old computer is retired", async () => {
+    const w = await world();
+    const mini = "875ece86-3e09-4c54-a108-15fafad9b31b";
+    seedTask(w.tasks, {
+      id: "task-3",
+      title: "Return to home",
+      status: "running",
+      deviceId: mini,
+    });
+    const unpackedHere = await w.crewSaves("task-3", randomBytes(1_024));
+    const file = unpackedHere.split("/").at(-1);
+    const listed = () => w.reads.filesOf("task-3").map((entry) => entry.file);
+
+    w.tasks.placement.setComputerMove("task-3", {
+      from: mini,
+      to: RUNS_ON_THIS_MAC,
+      by: "captain",
+      at: w.clock.now,
+      phase: "moving",
+    });
+
+    // Scoped provider removal while moving does not call the old computer and keeps the name.
+    expect(await w.saved.deleteNow(GOOGLE_DATA_FENCE)).toEqual({ conversations: 0, waiting: 1 });
+    expect(w.placed.calls).toEqual([]);
+    expect(listed()).toEqual([file]);
+
+    // Committed on this Mac, while the old computer's folder is still retiring: this Mac's copy
+    // goes now, but the name stays until the old computer's folder is removed.
+    w.tasks.placement.commitComputerMove("task-3", {
+      deviceId: null,
+      repoDir: "",
+      worktreeDir: "",
+      branch: "inf/task-3",
+      move: {
+        from: mini,
+        to: RUNS_ON_THIS_MAC,
+        by: "captain",
+        at: w.clock.now,
+        phase: "retiring",
+      },
+      actor: "captain",
+      text: "the captain moved it back",
+    });
+    w.clock.now += 60_000;
+    await w.saved.sweep();
+    expect(existsSync(unpackedHere)).toBe(false);
+    expect(listed()).toEqual([file]);
+
+    // Once the old computer's folder is retired and the move clears, the next sweep drops the name.
+    w.tasks.placement.setComputerMove("task-3", null);
+    w.clock.now += 60_000;
+    await w.saved.sweep();
+    expect(listed()).toEqual([]);
+  });
+
+  // INA-532: an unfinished move in phase undoing may still leave an unpacked copy on a remote
+  // destination until undoMovedDestination removes that computer's task folder.
+  it("keep a due attachment listed while an unfinished move's remote destination copy is being undone", async () => {
+    const w = await world();
+    const mini = "875ece86-3e09-4c54-a108-15fafad9b31b";
+    const localPath = await w.crewSaves("task-1", randomBytes(1_024));
+    const file = localPath.split("/").at(-1);
+    const listed = () => w.reads.filesOf("task-1").map((entry) => entry.file);
+
+    w.tasks.placement.setComputerMove("task-1", {
+      from: RUNS_ON_THIS_MAC,
+      to: mini,
+      by: "captain",
+      at: w.clock.now,
+      phase: "undoing",
+    });
+
+    expect(await w.saved.deleteNow()).toEqual({ conversations: 0, waiting: 1 });
+    expect(existsSync(localPath)).toBe(false);
+    expect(listed()).toEqual([file]);
+
+    w.tasks.placement.setComputerMove("task-1", null);
+    w.clock.now += 60_000;
+    await w.saved.sweep();
+    expect(listed()).toEqual([]);
+  });
+
+  // INA-532: if a move starts and commits while the pass is awaiting the old computer's answer,
+  // the pass keeps the file's name so the next sweep deletes the unpacked copy on the new computer.
+  it("keep a due attachment listed when its task moves to another computer while the pass awaits the old computer", async () => {
+    const w = await world();
+    const mini = "875ece86-3e09-4c54-a108-15fafad9b31b";
+    const air = "2b0dc9bc-6906-445e-a6b9-684888ef2bf1";
+    seedTask(w.tasks, {
+      id: "task-3",
+      title: "Cross mid-pass",
+      status: "running",
+      deviceId: mini,
+    });
+    const file = (await w.crewSaves("task-3", randomBytes(1_024))).split("/").at(-1);
+    const listed = () => w.reads.filesOf("task-3").map((entry) => entry.file);
+
+    const originalVisit = w.placed.visit;
+    let committedMidCall = false;
+    w.placed.visit = async (task, due, files) => {
+      if (task === "task-3" && !committedMidCall) {
+        committedMidCall = true;
+        w.tasks.placement.commitComputerMove("task-3", {
+          deviceId: air,
+          repoDir: "",
+          worktreeDir: "",
+          branch: "inf/task-3",
+          move: {
+            from: mini,
+            to: air,
+            by: "captain",
+            at: w.clock.now,
+            phase: "retiring",
+          },
+          actor: "captain",
+          text: "the captain moved it",
+        });
+        w.tasks.placement.setComputerMove("task-3", null);
+      }
+      return originalVisit(task, due, files);
+    };
+    w.placed.answers.push("unchanged", "unchanged");
+
+    expect(await w.saved.deleteNow()).toEqual({ conversations: 0, waiting: 1 });
+    expect(listed()).toEqual([file]);
+
+    // Next sweep reaches the new computer and only then drops the name.
+    w.clock.now += 60_000;
+    await w.saved.sweep();
+    expect(w.placed.calls.at(-1)).toEqual({ task: "task-3", files: [file] });
     expect(listed()).toEqual([]);
   });
 

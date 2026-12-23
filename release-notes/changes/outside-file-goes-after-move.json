@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "outside-file-goes-after-move",
+      "kind": "fix",
+      "title": "A file from outside no longer survives a move between computers",
+      "body": "A file a task saved from outside, such as a mail attachment, could reach the new computer unlisted when its 30 days ended, or you deleted it, while the task was moving between computers. The app now keeps tracking it until every copy from the move has been deleted.",
+      "area": "tasks",
+      "noPicture": "Only when files from outside are deleted during a move between computers changes; no view looks different.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ]
+}
