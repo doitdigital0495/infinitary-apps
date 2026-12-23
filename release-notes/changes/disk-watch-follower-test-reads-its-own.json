@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "disk-watch-follower-test-reads-its-own",
+      "reason": "The disk watch follower tests read the open files of their own programs only, so they finish on a busy Linux computer. A test change with no app behavior change."
+    }
+  ]
+}
