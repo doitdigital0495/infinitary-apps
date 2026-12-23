@@ -25,7 +25,7 @@ source:
   "#mollie":
     "81e45ddbe7d76e90"
   "#rentman":
-    "7b55e8d1c3931e10"
+    "e27ca381b49d2e1f"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -349,14 +349,17 @@ Infinitary bewahrt deine Mollie-Anmeldung in [Secrets](/de/secrets/) auf, und je
 1. Drücke auf **Rentman** und melde dich im Browser bei Rentman an.
 2. Ein MCP-Server, den du unter dieser Adresse schon hinzugefügt hast, wird beim Update zu dieser Verbindung, ohne neue Anmeldung.
 
-Jedes Rentman-Tool mischt Lesen und Ändern in einem Aufruf, daher zeigt Infinitary stattdessen vier Aktionen:
+Jedes Rentman-Tool mischt Lesen und Ändern in einem Aufruf, daher zeigt Infinitary stattdessen eine Aktion für jede Art von Datensatz und jeden Planungsschritt, in Gruppen:
 
-- **Aus Rentman lesen** listet, schlägt nach und beschreibt Datensätze und startet mit **Fragt dich**.
-- **Rentman ändern** legt Datensätze an und aktualisiert sie, startet mit **Fragt dich**; ein dauerhaftes Ja gilt für eine Art von Datensatz, etwa Projekte.
-- **In Rentman löschen** startet ausgeschaltet und fragt jedes Mal, sobald du es einschaltest.
-- **Feedback an Rentman senden** startet ausgeschaltet und fragt jedes Mal, sobald du es einschaltest.
+- **Lesen** listet und sucht pro Aktion eine Art von Datensatz, etwa Projekte, Kosten oder Rechnungen, und startet mit **Fragt dich**.
+- **Erstellen** und **Ändern** legen pro Aktion eine Art von Datensatz an oder ändern sie und starten mit **Fragt dich**.
+- **Projekte und Planung** enthält Schritte wie den Status eines Projekts festlegen, sein Equipment reservieren oder es stornieren und startet mit **Fragt dich**.
+- **Löschen** und **Feedback an Rentman** starten ausgeschaltet und fragen jedes Mal, sobald du eine Aktion einschaltest.
 
-Alles, was Rentman später hinzufügt, zählt als Änderung, außer einem späteren Löschen oder Entfernen, das bei der Löschaktion bleibt.
+Eine Aktion gilt für ihre Art von Datensatz, egal wo Rentman sie führt: Die Kosten eines Projekts zu lesen braucht **Kosten lesen**.
+Stand die frühere einzelne Leseaktion auf **Immer erlaubt**, behält jedes Lesen diese Wahl; Änderungen fragen zunächst wieder.
+Fügt Rentman einen weiteren Weg hinzu, eine dieser Arten von Datensätzen zu lesen, gilt dafür dieselbe Leseaktion.
+Alles andere, was Rentman später hinzufügt, steht unter **Neu in Rentman**: Eine neue Änderung fragt dich zuerst, ein neues Löschen startet ausgeschaltet.
 Infinitary bewahrt deine Rentman-Anmeldung in [Secrets](/de/secrets/) auf, und jede Antwort erreicht deinen ersten Offizier und deine Crew eingezäunt als nicht vertrauenswürdige Daten von außen.
 
 #### Ein Server, der eine eigene App braucht {#a-server-that-needs-an-app-of-your-own}

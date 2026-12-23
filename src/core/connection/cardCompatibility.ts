@@ -109,7 +109,7 @@ export const OUTLOOK_CONNECTOR = contractChange("outlook-connector");
 export const MOLLIE_CONNECTOR = contractChange("mollie-connector");
 /** An action's group and that it starts off, and one rule for a group (`integration-action-groups.md`). */
 export const INTEGRATION_ACTION_GROUPS = contractChange("integration-action-groups");
-/** Built-in Rentman connector with four effect actions (`rentman-connector.md`). */
+/** Built-in Rentman connector with actions of its own (`rentman-connector.md`). */
 export const RENTMAN_CONNECTOR = contractChange("rentman-connector");
 
 /** A computer that runs work saves its own crew's work before its update (`work-update-saving.md`). */

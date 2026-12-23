@@ -95,9 +95,19 @@ const children: { child: ChildProcessWithoutNullStreams; exited: Promise<number 
 let view: LaunchedApp | undefined;
 let provider: MockProviderServer | undefined;
 let google: GoogleStandIn | undefined;
-test.afterEach(async () => {
+
+/**
+ * Closes the view, always before its first mate stops: a view whose first
+ * mate is gone looks for it with a dns-sd run of its own, which outlives a
+ * view closed during the look and fails the whole run as a leftover program.
+ */
+async function closeView() {
   await view?.close();
   view = undefined;
+}
+
+test.afterEach(async () => {
+  await closeView();
   for (const { child, exited } of children.splice(0)) {
     if (child.exitCode === null && child.signalCode === null) child.kill("SIGKILL");
     await exited;
@@ -354,6 +364,7 @@ test("another computer controls a first mate started by a command: its Settings,
 
   await googleSignInFromHere(view, opened, RETURN_WAY);
 
+  await closeView();
   // What the first mate keeps, read from its own data once its run stops.
   run.child.kill("SIGTERM");
   expect(await run.exited).toBe(0);
@@ -468,6 +479,7 @@ test("another computer controls a first mate with its window: a card's Settings 
     });
   } finally {
     await Promise.all(runs.map((run) => run.stop()));
+    await closeView();
     await home.close();
   }
 });

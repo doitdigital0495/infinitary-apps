@@ -1,0 +1,23 @@
+{
+  "entries": [
+    {
+      "id": "rentman-named-actions",
+      "kind": "feature",
+      "title": "Rentman has 186 separate actions",
+      "body": "Settings now lists what your crew can do in Rentman one kind of record at a time, such as reading costs, creating tasks or setting a project's status. Set each action or a whole group to Asks you, Always allowed or Off. Your sign-in stays. If reading was always allowed, it still is, and changes ask you again. Deletes start switched off.",
+      "area": "settings",
+      "picture": {
+        "dark": "rentman-named-actions-dark.webp",
+        "light": "rentman-named-actions-light.webp",
+        "alt": "Settings, Integrations: the Rentman row open with its actions in groups, Read, Create, Update, Projects and planning, Delete and Feedback to Rentman, under a search field."
+      },
+      "docsSite": [
+        "integrations"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

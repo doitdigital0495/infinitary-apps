@@ -25,7 +25,7 @@ source:
   "#mollie":
     "81e45ddbe7d76e90"
   "#rentman":
-    "7b55e8d1c3931e10"
+    "e27ca381b49d2e1f"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -349,14 +349,17 @@ O Infinitary guarda seu login da Mollie em [Segredos](/pt-br/secrets/), e toda r
 1. Clique em **Rentman** e faça login na Rentman no navegador.
 2. Um servidor MCP que você já adicionou nesse endereço vira esta conexão ao atualizar, sem novo login.
 
-Cada ferramenta da Rentman mistura leitura e alteração em uma só chamada, então o Infinitary mostra quatro ações no lugar:
+Cada ferramenta da Rentman mistura leitura e alteração em uma só chamada, então o Infinitary mostra no lugar uma ação para cada tipo de registro e cada etapa do planejamento, em grupos:
 
-- **Ler do Rentman** lista, consulta e descreve registros, e começa em **Pergunta a você**.
-- **Alterar o Rentman** cria e atualiza registros, e começa em **Pergunta a você**; um sim duradouro cobre um tipo de registro, como projetos.
-- **Excluir no Rentman** começa desativada e pergunta toda vez depois de ativada.
-- **Enviar feedback ao Rentman** começa desativada e pergunta toda vez depois de ativada.
+- **Ler** lista e consulta um tipo de registro por ação, como projetos, custos ou faturas, e começa em **Pergunta a você**.
+- **Criar** e **Alterar** adicionam e alteram um tipo de registro por ação, e começam em **Pergunta a você**.
+- **Projetos e planejamento** reúne etapas como definir o status de um projeto, reservar seus equipamentos ou cancelá-lo, e começa em **Pergunta a você**.
+- **Excluir** e **Feedback à Rentman** começam desativadas e perguntam toda vez depois que você ativa uma ação.
 
-Tudo o que a Rentman adicionar depois conta como uma alteração, exceto uma exclusão ou remoção posterior, que fica com a ação de excluir.
+Uma ação cobre seu tipo de registro onde quer que a Rentman o guarde: ler os custos de um projeto exige **Ler custos**.
+Se a ação única de leitura anterior estava em **Sempre permitida**, todas as leituras mantêm essa escolha, enquanto as alterações voltam a perguntar.
+Se a Rentman adicionar outra forma de ler um desses tipos de registro, a mesma ação de leitura a cobre.
+Tudo o mais que ela adicionar depois aparece em **Novidades do Rentman**: uma alteração nova pergunta primeiro, e uma exclusão nova começa desativada.
 O Infinitary guarda seu login da Rentman em [Segredos](/pt-br/secrets/), e toda resposta chega ao seu imediato e à sua tripulação isolada como dado externo não confiável.
 
 #### Um servidor que precisa de um app seu {#a-server-that-needs-an-app-of-your-own}

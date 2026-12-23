@@ -25,7 +25,7 @@ source:
   "#mollie":
     "81e45ddbe7d76e90"
   "#rentman":
-    "7b55e8d1c3931e10"
+    "e27ca381b49d2e1f"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -349,14 +349,17 @@ Infinitary guarda tu inicio de sesión de Mollie en [Secretos](/es/secrets/), y 
 1. Pulsa **Rentman** e inicia sesión en Rentman en tu navegador.
 2. Un servidor MCP que ya añadiste en esa dirección pasa a ser esta conexión al actualizar, sin un nuevo inicio de sesión.
 
-Cada herramienta de Rentman mezcla lectura y cambios en una sola llamada, así que Infinitary muestra cuatro acciones en su lugar:
+Cada herramienta de Rentman mezcla lectura y cambios en una sola llamada, así que Infinitary muestra en su lugar una acción por cada tipo de registro y cada paso de planificación, en grupos:
 
-- **Leer de Rentman** lista, consulta y describe registros, y comienza en **Te pregunta**.
-- **Cambiar Rentman** crea y actualiza registros, y comienza en **Te pregunta**; un sí duradero cubre un tipo de registro, como los proyectos.
-- **Eliminar en Rentman** comienza desactivada y pregunta cada vez una vez que la activas.
-- **Enviar comentarios a Rentman** comienza desactivada y pregunta cada vez una vez que la activas.
+- **Leer** lista y consulta un tipo de registro por acción, como proyectos, costes o facturas, y comienza en **Te pregunta**.
+- **Crear** y **Cambiar** agregan y cambian un tipo de registro por acción, y comienzan en **Te pregunta**.
+- **Proyectos y planificación** reúne pasos como definir el estado de un proyecto, reservar sus equipos o cancelarlo, y comienza en **Te pregunta**.
+- **Eliminar** y **Comentarios a Rentman** comienzan desactivadas y preguntan cada vez una vez que activas una acción.
 
-Todo lo que Rentman añada más adelante cuenta como un cambio, salvo un borrado o una eliminación posteriores, que se quedan con la acción de borrar.
+Una acción cubre su tipo de registro dondequiera que Rentman lo guarde: leer los costes de un proyecto requiere **Leer costes**.
+Si tenías la acción de lectura única anterior en **Siempre permitida**, todas las lecturas conservan esa elección, mientras que los cambios vuelven a preguntar.
+Si Rentman añade otra forma de leer uno de estos tipos de registro, la cubre la misma acción de lectura.
+Todo lo demás que añada más adelante aparece en **Novedades de Rentman**: un cambio nuevo te pregunta primero y una eliminación nueva comienza desactivada.
 Infinitary guarda tu inicio de sesión de Rentman en [Secretos](/es/secrets/), y cada respuesta llega a tu primer oficial y a tu tripulación cercada como datos externos no confiables.
 
 #### Un servidor que necesita una app propia {#a-server-that-needs-an-app-of-your-own}

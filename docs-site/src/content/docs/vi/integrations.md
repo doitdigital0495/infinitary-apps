@@ -25,7 +25,7 @@ source:
   "#mollie":
     "81e45ddbe7d76e90"
   "#rentman":
-    "7b55e8d1c3931e10"
+    "e27ca381b49d2e1f"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -349,14 +349,17 @@ Infinitary lưu thông tin đăng nhập Mollie trong [Bí mật](/vi/secrets/),
 1. Nhấn **Rentman** và đăng nhập vào Rentman trong trình duyệt.
 2. Máy chủ MCP bạn đã thêm tại địa chỉ đó sẽ trở thành kết nối này khi bạn cập nhật, không cần đăng nhập lại.
 
-Mỗi công cụ của Rentman trộn việc đọc và thay đổi trong một lệnh gọi, nên Infinitary hiển thị bốn hành động thay cho chúng:
+Mỗi công cụ của Rentman trộn việc đọc và thay đổi trong một lệnh gọi, nên thay cho chúng Infinitary hiển thị một hành động cho mỗi loại bản ghi và mỗi bước lập kế hoạch, theo nhóm:
 
-- **Đọc từ Rentman** liệt kê, tra cứu và mô tả bản ghi, và bắt đầu ở chế độ **Hỏi bạn**.
-- **Thay đổi trong Rentman** tạo và cập nhật bản ghi, và bắt đầu ở chế độ **Hỏi bạn**; một lần đồng ý lâu dài áp dụng cho một loại bản ghi, chẳng hạn dự án.
-- **Xóa trong Rentman** bắt đầu ở trạng thái tắt và hỏi mỗi lần sau khi bạn bật.
-- **Gửi phản hồi cho Rentman** bắt đầu ở trạng thái tắt và hỏi mỗi lần sau khi bạn bật.
+- **Đọc** liệt kê và tra cứu một loại bản ghi cho mỗi hành động, chẳng hạn dự án, chi phí hoặc hóa đơn, và bắt đầu ở chế độ **Hỏi bạn**.
+- **Tạo** và **Thay đổi** thêm và thay đổi một loại bản ghi cho mỗi hành động, và bắt đầu ở chế độ **Hỏi bạn**.
+- **Dự án và lập kế hoạch** gồm các bước như đặt trạng thái của dự án, đặt giữ thiết bị hoặc hủy dự án, và bắt đầu ở chế độ **Hỏi bạn**.
+- **Xóa** và **Phản hồi tới Rentman** bắt đầu ở trạng thái tắt và hỏi mỗi lần sau khi bạn bật.
 
-Mọi thứ Rentman thêm sau này đều được tính là thay đổi, trừ thao tác xóa hoặc gỡ bỏ thêm sau này, vốn thuộc về hành động xóa.
+Một hành động áp dụng cho loại bản ghi của nó dù Rentman lưu ở đâu: đọc chi phí của một dự án cần **Đọc chi phí**.
+Nếu trước đây bạn đặt hành động đọc duy nhất thành **Luôn cho phép**, mọi hành động đọc giữ lựa chọn đó, còn các thay đổi lại bắt đầu bằng việc hỏi.
+Nếu Rentman thêm cách khác để đọc một trong các loại bản ghi này, chính hành động đọc đó sẽ áp dụng.
+Mọi thứ khác Rentman thêm sau này nằm trong **Mới trong Rentman**: thay đổi mới hỏi bạn trước, còn thao tác xóa mới bắt đầu ở trạng thái tắt.
 Infinitary lưu thông tin đăng nhập Rentman trong [Bí mật](/vi/secrets/), và mọi câu trả lời đều đến tay phó thuyền trưởng cùng thủy thủ đoàn trong vùng cách ly dữ liệu ngoài không tin cậy.
 
 #### Máy chủ cần một ứng dụng của riêng bạn {#a-server-that-needs-an-app-of-your-own}

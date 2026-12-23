@@ -2647,9 +2647,6 @@ public enum PhoneMessages {
     public static func `integrationsOutlookSetupWork`() -> String { PhoneWords.format("integrationsOutlookSetupWork", []) }
     public static func `integrationsPlaceChanges`(`project`: String) -> String { PhoneWords.format("integrationsPlaceChanges", [`project`]) }
     public static func `integrationsPlaceRemovals`(`project`: String) -> String { PhoneWords.format("integrationsPlaceRemovals", [`project`]) }
-    public static func `integrationsRentmanActionChange`() -> String { PhoneWords.format("integrationsRentmanActionChange", []) }
-    public static func `integrationsRentmanActionRead`() -> String { PhoneWords.format("integrationsRentmanActionRead", []) }
-    public static func `integrationsRentmanActionRemove`() -> String { PhoneWords.format("integrationsRentmanActionRemove", []) }
     public static func `integrationsRentmanActionReport`() -> String { PhoneWords.format("integrationsRentmanActionReport", []) }
     public static func `integrationsSignInAgain`() -> String { PhoneWords.format("integrationsSignInAgain", []) }
     public static func `integrationsSignInCancel`() -> String { PhoneWords.format("integrationsSignInCancel", []) }
@@ -4595,6 +4592,115 @@ public enum PhoneMessages {
     public static func `refuseThisCardIsWorking`() -> String { PhoneWords.format("refuseThisCardIsWorking", []) }
     public static func `refuseThisCardTakesNoReply`() -> String { PhoneWords.format("refuseThisCardTakesNoReply", []) }
     public static func `refuseThisIsTheOnlyCard`() -> String { PhoneWords.format("refuseThisIsTheOnlyCard", []) }
+    public static func `rentmanAddCrewCustomRate`() -> String { PhoneWords.format("rentmanAddCrewCustomRate", []) }
+    public static func `rentmanAddEquipmentToCombination`() -> String { PhoneWords.format("rentmanAddEquipmentToCombination", []) }
+    public static func `rentmanAddEquipmentToGroup`() -> String { PhoneWords.format("rentmanAddEquipmentToGroup", []) }
+    public static func `rentmanAddFunctionFromDefault`() -> String { PhoneWords.format("rentmanAddFunctionFromDefault", []) }
+    public static func `rentmanArchiveRate`() -> String { PhoneWords.format("rentmanArchiveRate", []) }
+    public static func `rentmanCancelProject`() -> String { PhoneWords.format("rentmanCancelProject", []) }
+    public static func `rentmanCancelSubproject`() -> String { PhoneWords.format("rentmanCancelSubproject", []) }
+    public static func `rentmanChangeProjectequipmentTimes`() -> String { PhoneWords.format("rentmanChangeProjectequipmentTimes", []) }
+    public static func `rentmanChangeProjectfunctionTimes`() -> String { PhoneWords.format("rentmanChangeProjectfunctionTimes", []) }
+    public static func `rentmanCreate`(`record`: String) -> String { PhoneWords.format("rentmanCreate", [`record`]) }
+    public static func `rentmanCreateProjectFromTemplate`() -> String { PhoneWords.format("rentmanCreateProjectFromTemplate", []) }
+    public static func `rentmanDelete`(`record`: String) -> String { PhoneWords.format("rentmanDelete", [`record`]) }
+    public static func `rentmanDescribeRecord`() -> String { PhoneWords.format("rentmanDescribeRecord", []) }
+    public static func `rentmanGroupCreate`() -> String { PhoneWords.format("rentmanGroupCreate", []) }
+    public static func `rentmanGroupDelete`() -> String { PhoneWords.format("rentmanGroupDelete", []) }
+    public static func `rentmanGroupOther`() -> String { PhoneWords.format("rentmanGroupOther", []) }
+    public static func `rentmanGroupProject`() -> String { PhoneWords.format("rentmanGroupProject", []) }
+    public static func `rentmanGroupReport`() -> String { PhoneWords.format("rentmanGroupReport", []) }
+    public static func `rentmanGroupUpdate`() -> String { PhoneWords.format("rentmanGroupUpdate", []) }
+    public static func `rentmanOtherChange`() -> String { PhoneWords.format("rentmanOtherChange", []) }
+    public static func `rentmanOtherDelete`() -> String { PhoneWords.format("rentmanOtherDelete", []) }
+    public static func `rentmanOtherRead`() -> String { PhoneWords.format("rentmanOtherRead", []) }
+    public static func `rentmanPutSubprojectInPlanning`() -> String { PhoneWords.format("rentmanPutSubprojectInPlanning", []) }
+    public static func `rentmanRead`(`record`: String) -> String { PhoneWords.format("rentmanRead", [`record`]) }
+    public static func `rentmanReadEquipmentAvailability`() -> String { PhoneWords.format("rentmanReadEquipmentAvailability", []) }
+    public static func `rentmanReadProjecttimeItems`() -> String { PhoneWords.format("rentmanReadProjecttimeItems", []) }
+    public static func `rentmanReadWorkspace`() -> String { PhoneWords.format("rentmanReadWorkspace", []) }
+    public static func `rentmanRecordAccessories`() -> String { PhoneWords.format("rentmanRecordAccessories", []) }
+    public static func `rentmanRecordActualcontent`() -> String { PhoneWords.format("rentmanRecordActualcontent", []) }
+    public static func `rentmanRecordAlternatives`() -> String { PhoneWords.format("rentmanRecordAlternatives", []) }
+    public static func `rentmanRecordAppointmentcrew`() -> String { PhoneWords.format("rentmanRecordAppointmentcrew", []) }
+    public static func `rentmanRecordAppointments`() -> String { PhoneWords.format("rentmanRecordAppointments", []) }
+    public static func `rentmanRecordContactpersons`() -> String { PhoneWords.format("rentmanRecordContactpersons", []) }
+    public static func `rentmanRecordContacts`() -> String { PhoneWords.format("rentmanRecordContacts", []) }
+    public static func `rentmanRecordContracts`() -> String { PhoneWords.format("rentmanRecordContracts", []) }
+    public static func `rentmanRecordCosts`() -> String { PhoneWords.format("rentmanRecordCosts", []) }
+    public static func `rentmanRecordCrew`() -> String { PhoneWords.format("rentmanRecordCrew", []) }
+    public static func `rentmanRecordCrewavailability`() -> String { PhoneWords.format("rentmanRecordCrewavailability", []) }
+    public static func `rentmanRecordCrewrates`() -> String { PhoneWords.format("rentmanRecordCrewrates", []) }
+    public static func `rentmanRecordDefaultfunctions`() -> String { PhoneWords.format("rentmanRecordDefaultfunctions", []) }
+    public static func `rentmanRecordEquipment`() -> String { PhoneWords.format("rentmanRecordEquipment", []) }
+    public static func `rentmanRecordEquipmentassignedserials`() -> String { PhoneWords.format("rentmanRecordEquipmentassignedserials", []) }
+    public static func `rentmanRecordEquipmentsetscontent`() -> String { PhoneWords.format("rentmanRecordEquipmentsetscontent", []) }
+    public static func `rentmanRecordExtrainputfields`() -> String { PhoneWords.format("rentmanRecordExtrainputfields", []) }
+    public static func `rentmanRecordFactorgroups`() -> String { PhoneWords.format("rentmanRecordFactorgroups", []) }
+    public static func `rentmanRecordFactors`() -> String { PhoneWords.format("rentmanRecordFactors", []) }
+    public static func `rentmanRecordFileFolders`() -> String { PhoneWords.format("rentmanRecordFileFolders", []) }
+    public static func `rentmanRecordFiles`() -> String { PhoneWords.format("rentmanRecordFiles", []) }
+    public static func `rentmanRecordFolders`() -> String { PhoneWords.format("rentmanRecordFolders", []) }
+    public static func `rentmanRecordInvitations`() -> String { PhoneWords.format("rentmanRecordInvitations", []) }
+    public static func `rentmanRecordInvoicelines`() -> String { PhoneWords.format("rentmanRecordInvoicelines", []) }
+    public static func `rentmanRecordInvoices`() -> String { PhoneWords.format("rentmanRecordInvoices", []) }
+    public static func `rentmanRecordLeavemutation`() -> String { PhoneWords.format("rentmanRecordLeavemutation", []) }
+    public static func `rentmanRecordLeaverequest`() -> String { PhoneWords.format("rentmanRecordLeaverequest", []) }
+    public static func `rentmanRecordLeavetypes`() -> String { PhoneWords.format("rentmanRecordLeavetypes", []) }
+    public static func `rentmanRecordLedgercodes`() -> String { PhoneWords.format("rentmanRecordLedgercodes", []) }
+    public static func `rentmanRecordPayments`() -> String { PhoneWords.format("rentmanRecordPayments", []) }
+    public static func `rentmanRecordProjectcrew`() -> String { PhoneWords.format("rentmanRecordProjectcrew", []) }
+    public static func `rentmanRecordProjectequipment`() -> String { PhoneWords.format("rentmanRecordProjectequipment", []) }
+    public static func `rentmanRecordProjectequipmentgroup`() -> String { PhoneWords.format("rentmanRecordProjectequipmentgroup", []) }
+    public static func `rentmanRecordProjectfunctiongroups`() -> String { PhoneWords.format("rentmanRecordProjectfunctiongroups", []) }
+    public static func `rentmanRecordProjectfunctions`() -> String { PhoneWords.format("rentmanRecordProjectfunctions", []) }
+    public static func `rentmanRecordProjectrequestequipment`() -> String { PhoneWords.format("rentmanRecordProjectrequestequipment", []) }
+    public static func `rentmanRecordProjectrequests`() -> String { PhoneWords.format("rentmanRecordProjectrequests", []) }
+    public static func `rentmanRecordProjects`() -> String { PhoneWords.format("rentmanRecordProjects", []) }
+    public static func `rentmanRecordProjectstatuses`() -> String { PhoneWords.format("rentmanRecordProjectstatuses", []) }
+    public static func `rentmanRecordProjecttemplates`() -> String { PhoneWords.format("rentmanRecordProjecttemplates", []) }
+    public static func `rentmanRecordProjecttimes`() -> String { PhoneWords.format("rentmanRecordProjecttimes", []) }
+    public static func `rentmanRecordProjecttypes`() -> String { PhoneWords.format("rentmanRecordProjecttypes", []) }
+    public static func `rentmanRecordProjectvehicles`() -> String { PhoneWords.format("rentmanRecordProjectvehicles", []) }
+    public static func `rentmanRecordPurchaseordercosts`() -> String { PhoneWords.format("rentmanRecordPurchaseordercosts", []) }
+    public static func `rentmanRecordPurchaseorderglobalcosts`() -> String { PhoneWords.format("rentmanRecordPurchaseorderglobalcosts", []) }
+    public static func `rentmanRecordPurchaseorders`() -> String { PhoneWords.format("rentmanRecordPurchaseorders", []) }
+    public static func `rentmanRecordQuotes`() -> String { PhoneWords.format("rentmanRecordQuotes", []) }
+    public static func `rentmanRecordRatefactors`() -> String { PhoneWords.format("rentmanRecordRatefactors", []) }
+    public static func `rentmanRecordRates`() -> String { PhoneWords.format("rentmanRecordRates", []) }
+    public static func `rentmanRecordReceivednotes`() -> String { PhoneWords.format("rentmanRecordReceivednotes", []) }
+    public static func `rentmanRecordRepairs`() -> String { PhoneWords.format("rentmanRecordRepairs", []) }
+    public static func `rentmanRecordSerialnumbers`() -> String { PhoneWords.format("rentmanRecordSerialnumbers", []) }
+    public static func `rentmanRecordStatuses`() -> String { PhoneWords.format("rentmanRecordStatuses", []) }
+    public static func `rentmanRecordStocklocations`() -> String { PhoneWords.format("rentmanRecordStocklocations", []) }
+    public static func `rentmanRecordStockmovements`() -> String { PhoneWords.format("rentmanRecordStockmovements", []) }
+    public static func `rentmanRecordSubprojects`() -> String { PhoneWords.format("rentmanRecordSubprojects", []) }
+    public static func `rentmanRecordSubrentalequipment`() -> String { PhoneWords.format("rentmanRecordSubrentalequipment", []) }
+    public static func `rentmanRecordSubrentalequipmentgroup`() -> String { PhoneWords.format("rentmanRecordSubrentalequipmentgroup", []) }
+    public static func `rentmanRecordSubrentals`() -> String { PhoneWords.format("rentmanRecordSubrentals", []) }
+    public static func `rentmanRecordSubtasks`() -> String { PhoneWords.format("rentmanRecordSubtasks", []) }
+    public static func `rentmanRecordSuppliers`() -> String { PhoneWords.format("rentmanRecordSuppliers", []) }
+    public static func `rentmanRecordTaskassignments`() -> String { PhoneWords.format("rentmanRecordTaskassignments", []) }
+    public static func `rentmanRecordTasks`() -> String { PhoneWords.format("rentmanRecordTasks", []) }
+    public static func `rentmanRecordTaskstatuses`() -> String { PhoneWords.format("rentmanRecordTaskstatuses", []) }
+    public static func `rentmanRecordTaxclasses`() -> String { PhoneWords.format("rentmanRecordTaxclasses", []) }
+    public static func `rentmanRecordTaxschemas`() -> String { PhoneWords.format("rentmanRecordTaxschemas", []) }
+    public static func `rentmanRecordTimeregistration`() -> String { PhoneWords.format("rentmanRecordTimeregistration", []) }
+    public static func `rentmanRecordTimeregistrationactivities`() -> String { PhoneWords.format("rentmanRecordTimeregistrationactivities", []) }
+    public static func `rentmanRecordVehicles`() -> String { PhoneWords.format("rentmanRecordVehicles", []) }
+    public static func `rentmanRecordWarehousestatuses`() -> String { PhoneWords.format("rentmanRecordWarehousestatuses", []) }
+    public static func `rentmanReserveProjectEquipment`() -> String { PhoneWords.format("rentmanReserveProjectEquipment", []) }
+    public static func `rentmanSetCrewDefaultRate`() -> String { PhoneWords.format("rentmanSetCrewDefaultRate", []) }
+    public static func `rentmanSetProjectClient`() -> String { PhoneWords.format("rentmanSetProjectClient", []) }
+    public static func `rentmanSetProjectLocation`() -> String { PhoneWords.format("rentmanSetProjectLocation", []) }
+    public static func `rentmanSetProjectStatus`() -> String { PhoneWords.format("rentmanSetProjectStatus", []) }
+    public static func `rentmanSetProjectType`() -> String { PhoneWords.format("rentmanSetProjectType", []) }
+    public static func `rentmanSetSubprojectInFinancial`() -> String { PhoneWords.format("rentmanSetSubprojectInFinancial", []) }
+    public static func `rentmanSetSubprojectLocation`() -> String { PhoneWords.format("rentmanSetSubprojectLocation", []) }
+    public static func `rentmanSetSubprojectStatus`() -> String { PhoneWords.format("rentmanSetSubprojectStatus", []) }
+    public static func `rentmanTakeSubprojectOutOfPlanning`() -> String { PhoneWords.format("rentmanTakeSubprojectOutOfPlanning", []) }
+    public static func `rentmanUnarchiveRate`() -> String { PhoneWords.format("rentmanUnarchiveRate", []) }
+    public static func `rentmanUpdate`(`record`: String) -> String { PhoneWords.format("rentmanUpdate", [`record`]) }
     public static func `resetCommandDone`() -> String { PhoneWords.format("resetCommandDone", []) }
     public static func `resetCommandHelp`() -> String { PhoneWords.format("resetCommandHelp", []) }
     public static func `resetCommandKept`() -> String { PhoneWords.format("resetCommandKept", []) }
@@ -10673,9 +10779,6 @@ extension PhoneWords {
         "integrationsOutlookSetupWork": [],
         "integrationsPlaceChanges": ["project"],
         "integrationsPlaceRemovals": ["project"],
-        "integrationsRentmanActionChange": [],
-        "integrationsRentmanActionRead": [],
-        "integrationsRentmanActionRemove": [],
         "integrationsRentmanActionReport": [],
         "integrationsSignInAgain": [],
         "integrationsSignInCancel": [],
@@ -12621,6 +12724,115 @@ extension PhoneWords {
         "refuseThisCardIsWorking": [],
         "refuseThisCardTakesNoReply": [],
         "refuseThisIsTheOnlyCard": [],
+        "rentmanAddCrewCustomRate": [],
+        "rentmanAddEquipmentToCombination": [],
+        "rentmanAddEquipmentToGroup": [],
+        "rentmanAddFunctionFromDefault": [],
+        "rentmanArchiveRate": [],
+        "rentmanCancelProject": [],
+        "rentmanCancelSubproject": [],
+        "rentmanChangeProjectequipmentTimes": [],
+        "rentmanChangeProjectfunctionTimes": [],
+        "rentmanCreate": ["record"],
+        "rentmanCreateProjectFromTemplate": [],
+        "rentmanDelete": ["record"],
+        "rentmanDescribeRecord": [],
+        "rentmanGroupCreate": [],
+        "rentmanGroupDelete": [],
+        "rentmanGroupOther": [],
+        "rentmanGroupProject": [],
+        "rentmanGroupReport": [],
+        "rentmanGroupUpdate": [],
+        "rentmanOtherChange": [],
+        "rentmanOtherDelete": [],
+        "rentmanOtherRead": [],
+        "rentmanPutSubprojectInPlanning": [],
+        "rentmanRead": ["record"],
+        "rentmanReadEquipmentAvailability": [],
+        "rentmanReadProjecttimeItems": [],
+        "rentmanReadWorkspace": [],
+        "rentmanRecordAccessories": [],
+        "rentmanRecordActualcontent": [],
+        "rentmanRecordAlternatives": [],
+        "rentmanRecordAppointmentcrew": [],
+        "rentmanRecordAppointments": [],
+        "rentmanRecordContactpersons": [],
+        "rentmanRecordContacts": [],
+        "rentmanRecordContracts": [],
+        "rentmanRecordCosts": [],
+        "rentmanRecordCrew": [],
+        "rentmanRecordCrewavailability": [],
+        "rentmanRecordCrewrates": [],
+        "rentmanRecordDefaultfunctions": [],
+        "rentmanRecordEquipment": [],
+        "rentmanRecordEquipmentassignedserials": [],
+        "rentmanRecordEquipmentsetscontent": [],
+        "rentmanRecordExtrainputfields": [],
+        "rentmanRecordFactorgroups": [],
+        "rentmanRecordFactors": [],
+        "rentmanRecordFileFolders": [],
+        "rentmanRecordFiles": [],
+        "rentmanRecordFolders": [],
+        "rentmanRecordInvitations": [],
+        "rentmanRecordInvoicelines": [],
+        "rentmanRecordInvoices": [],
+        "rentmanRecordLeavemutation": [],
+        "rentmanRecordLeaverequest": [],
+        "rentmanRecordLeavetypes": [],
+        "rentmanRecordLedgercodes": [],
+        "rentmanRecordPayments": [],
+        "rentmanRecordProjectcrew": [],
+        "rentmanRecordProjectequipment": [],
+        "rentmanRecordProjectequipmentgroup": [],
+        "rentmanRecordProjectfunctiongroups": [],
+        "rentmanRecordProjectfunctions": [],
+        "rentmanRecordProjectrequestequipment": [],
+        "rentmanRecordProjectrequests": [],
+        "rentmanRecordProjects": [],
+        "rentmanRecordProjectstatuses": [],
+        "rentmanRecordProjecttemplates": [],
+        "rentmanRecordProjecttimes": [],
+        "rentmanRecordProjecttypes": [],
+        "rentmanRecordProjectvehicles": [],
+        "rentmanRecordPurchaseordercosts": [],
+        "rentmanRecordPurchaseorderglobalcosts": [],
+        "rentmanRecordPurchaseorders": [],
+        "rentmanRecordQuotes": [],
+        "rentmanRecordRatefactors": [],
+        "rentmanRecordRates": [],
+        "rentmanRecordReceivednotes": [],
+        "rentmanRecordRepairs": [],
+        "rentmanRecordSerialnumbers": [],
+        "rentmanRecordStatuses": [],
+        "rentmanRecordStocklocations": [],
+        "rentmanRecordStockmovements": [],
+        "rentmanRecordSubprojects": [],
+        "rentmanRecordSubrentalequipment": [],
+        "rentmanRecordSubrentalequipmentgroup": [],
+        "rentmanRecordSubrentals": [],
+        "rentmanRecordSubtasks": [],
+        "rentmanRecordSuppliers": [],
+        "rentmanRecordTaskassignments": [],
+        "rentmanRecordTasks": [],
+        "rentmanRecordTaskstatuses": [],
+        "rentmanRecordTaxclasses": [],
+        "rentmanRecordTaxschemas": [],
+        "rentmanRecordTimeregistration": [],
+        "rentmanRecordTimeregistrationactivities": [],
+        "rentmanRecordVehicles": [],
+        "rentmanRecordWarehousestatuses": [],
+        "rentmanReserveProjectEquipment": [],
+        "rentmanSetCrewDefaultRate": [],
+        "rentmanSetProjectClient": [],
+        "rentmanSetProjectLocation": [],
+        "rentmanSetProjectStatus": [],
+        "rentmanSetProjectType": [],
+        "rentmanSetSubprojectInFinancial": [],
+        "rentmanSetSubprojectLocation": [],
+        "rentmanSetSubprojectStatus": [],
+        "rentmanTakeSubprojectOutOfPlanning": [],
+        "rentmanUnarchiveRate": [],
+        "rentmanUpdate": ["record"],
         "resetCommandDone": [],
         "resetCommandHelp": [],
         "resetCommandKept": [],

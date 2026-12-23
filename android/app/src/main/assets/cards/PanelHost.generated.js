@@ -90229,99 +90229,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Any removal in ${project}`;
   }
-  function integrationsRentmanActionChange() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `تغيير Rentman`;
-      case "de":
-        return `Rentman ändern`;
-      case "es":
-        return `Cambiar Rentman`;
-      case "fr":
-        return `Modifier Rentman`;
-      case "ja":
-        return `Rentman を変更する`;
-      case "ko":
-        return `Rentman 변경하기`;
-      case "pt-BR":
-        return `Alterar o Rentman`;
-      case "ru":
-        return `Изменить данные в Rentman`;
-      case "vi":
-        return `Thay đổi trong Rentman`;
-      case "zh-Hans":
-        return `更改 Rentman`;
-      case "zh-Hant":
-        return `變更 Rentman`;
-      case "en-XA":
-        return `[Çĥáñĝé Ŕéñţɱáñ ~~~~~]`;
-      case "ar-XB":
-        return `‮Change Rentman‬`;
-    }
-    return `Change Rentman`;
-  }
-  function integrationsRentmanActionRead() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `القراءة من Rentman`;
-      case "de":
-        return `Aus Rentman lesen`;
-      case "es":
-        return `Leer de Rentman`;
-      case "fr":
-        return `Lire dans Rentman`;
-      case "ja":
-        return `Rentman から読み取る`;
-      case "ko":
-        return `Rentman에서 읽기`;
-      case "pt-BR":
-        return `Ler do Rentman`;
-      case "ru":
-        return `Читать из Rentman`;
-      case "vi":
-        return `Đọc từ Rentman`;
-      case "zh-Hans":
-        return `从 Rentman 读取`;
-      case "zh-Hant":
-        return `從 Rentman 讀取`;
-      case "en-XA":
-        return `[Ŕéáð ƒŕöɱ Ŕéñţɱáñ ~~~~~~]`;
-      case "ar-XB":
-        return `‮Read from Rentman‬`;
-    }
-    return `Read from Rentman`;
-  }
-  function integrationsRentmanActionRemove() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `الحذف في Rentman`;
-      case "de":
-        return `In Rentman löschen`;
-      case "es":
-        return `Eliminar en Rentman`;
-      case "fr":
-        return `Supprimer dans Rentman`;
-      case "ja":
-        return `Rentman で削除する`;
-      case "ko":
-        return `Rentman에서 삭제하기`;
-      case "pt-BR":
-        return `Excluir no Rentman`;
-      case "ru":
-        return `Удалить в Rentman`;
-      case "vi":
-        return `Xóa trong Rentman`;
-      case "zh-Hans":
-        return `在 Rentman 中删除`;
-      case "zh-Hant":
-        return `在 Rentman 中刪除`;
-      case "en-XA":
-        return `[Ðéļéţé îñ Ŕéñţɱáñ ~~~~~~]`;
-      case "ar-XB":
-        return `‮Delete in Rentman‬`;
-    }
-    return `Delete in Rentman`;
-  }
   function integrationsRentmanActionReport() {
     switch (currentLanguage()) {
       case "ar":
@@ -117762,6 +117669,3389 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮This is the only card‬`;
     }
     return `This is the only card`;
+  }
+  function rentmanAddCrewCustomRate() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إضافة سعر خاص لفرد من الطاقم`;
+      case "de":
+        return `Eigenen Tarif für ein Crewmitglied hinzufügen`;
+      case "es":
+        return `Agregar una tarifa propia a un miembro del personal`;
+      case "fr":
+        return `Ajouter un tarif personnalisé à un membre d’équipe`;
+      case "ja":
+        return `スタッフに個別の料金を追加する`;
+      case "ko":
+        return `스태프에게 맞춤 요금 추가`;
+      case "pt-BR":
+        return `Adicionar uma tarifa própria a um membro da equipe`;
+      case "ru":
+        return `Добавить сотруднику индивидуальную ставку`;
+      case "vi":
+        return `Thêm đơn giá riêng cho một nhân sự`;
+      case "zh-Hans":
+        return `为工作人员添加自定义费率`;
+      case "zh-Hant":
+        return `為工作人員加入自訂費率`;
+      case "en-XA":
+        return `[Åðð á çûšţöɱ ŕáţé ƒöŕ á çŕéŵ ɱéɱƀéŕ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Add a custom rate for a crew member‬`;
+    }
+    return `Add a custom rate for a crew member`;
+  }
+  function rentmanAddEquipmentToCombination() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إضافة معدات إلى تركيبة`;
+      case "de":
+        return `Equipment zu einer Kombination hinzufügen`;
+      case "es":
+        return `Agregar equipos a una combinación`;
+      case "fr":
+        return `Ajouter des équipements à une combinaison`;
+      case "ja":
+        return `機材を組み合わせに追加する`;
+      case "ko":
+        return `조합에 장비 추가`;
+      case "pt-BR":
+        return `Adicionar equipamentos a uma combinação`;
+      case "ru":
+        return `Добавить оборудование в комбинацию`;
+      case "vi":
+        return `Thêm thiết bị vào một tổ hợp`;
+      case "zh-Hans":
+        return `将设备添加到组合`;
+      case "zh-Hant":
+        return `將設備加入組合`;
+      case "en-XA":
+        return `[Åðð éǫûîþɱéñţ ţö á çöɱƀîñáţîöñ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Add equipment to a combination‬`;
+    }
+    return `Add equipment to a combination`;
+  }
+  function rentmanAddEquipmentToGroup() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إضافة معدات إلى مجموعة معدات في مشروع`;
+      case "de":
+        return `Equipment zu einer Projekt-Equipmentgruppe hinzufügen`;
+      case "es":
+        return `Agregar equipos a un grupo de equipos de un proyecto`;
+      case "fr":
+        return `Ajouter des équipements à un groupe d’un projet`;
+      case "ja":
+        return `プロジェクトの機材グループに機材を追加する`;
+      case "ko":
+        return `프로젝트 장비 그룹에 장비 추가`;
+      case "pt-BR":
+        return `Adicionar equipamentos a um grupo de um projeto`;
+      case "ru":
+        return `Добавить оборудование в группу проекта`;
+      case "vi":
+        return `Thêm thiết bị vào nhóm thiết bị của dự án`;
+      case "zh-Hans":
+        return `将设备添加到项目设备组`;
+      case "zh-Hant":
+        return `將設備加入專案設備群組`;
+      case "en-XA":
+        return `[Åðð éǫûîþɱéñţ ţö á þŕöĵéçţ éǫûîþɱéñţ ĝŕöûþ ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Add equipment to a project equipment group‬`;
+    }
+    return `Add equipment to a project equipment group`;
+  }
+  function rentmanAddFunctionFromDefault() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إضافة وظيفة افتراضية إلى مشروع`;
+      case "de":
+        return `Standardfunktion zu einem Projekt hinzufügen`;
+      case "es":
+        return `Agregar una función predeterminada a un proyecto`;
+      case "fr":
+        return `Ajouter une fonction par défaut à un projet`;
+      case "ja":
+        return `標準の役割をプロジェクトに追加する`;
+      case "ko":
+        return `프로젝트에 기본 역할 추가`;
+      case "pt-BR":
+        return `Adicionar uma função padrão a um projeto`;
+      case "ru":
+        return `Добавить в проект стандартную функцию`;
+      case "vi":
+        return `Thêm vai trò mặc định vào dự án`;
+      case "zh-Hans":
+        return `将默认职能添加到项目`;
+      case "zh-Hant":
+        return `將預設職能加入專案`;
+      case "en-XA":
+        return `[Åðð á ðéƒáûļţ ƒûñçţîöñ ţö á þŕöĵéçţ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Add a default function to a project‬`;
+    }
+    return `Add a default function to a project`;
+  }
+  function rentmanArchiveRate() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أرشفة سعر`;
+      case "de":
+        return `Tarif archivieren`;
+      case "es":
+        return `Archivar una tarifa`;
+      case "fr":
+        return `Archiver un tarif`;
+      case "ja":
+        return `料金をアーカイブする`;
+      case "ko":
+        return `요금 보관`;
+      case "pt-BR":
+        return `Arquivar uma tarifa`;
+      case "ru":
+        return `Архивировать ставку`;
+      case "vi":
+        return `Lưu trữ một đơn giá`;
+      case "zh-Hans":
+        return `归档费率`;
+      case "zh-Hant":
+        return `封存費率`;
+      case "en-XA":
+        return `[Åŕçĥîṽé á ŕáţé ~~~~~]`;
+      case "ar-XB":
+        return `‮Archive a rate‬`;
+    }
+    return `Archive a rate`;
+  }
+  function rentmanCancelProject() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إلغاء مشروع`;
+      case "de":
+        return `Projekt stornieren`;
+      case "es":
+        return `Cancelar un proyecto`;
+      case "fr":
+        return `Annuler un projet`;
+      case "ja":
+        return `プロジェクトを取り消す`;
+      case "ko":
+        return `프로젝트 취소`;
+      case "pt-BR":
+        return `Cancelar um projeto`;
+      case "ru":
+        return `Отменить проект`;
+      case "vi":
+        return `Hủy dự án`;
+      case "zh-Hans":
+        return `取消项目`;
+      case "zh-Hant":
+        return `取消專案`;
+      case "en-XA":
+        return `[Çáñçéļ á þŕöĵéçţ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Cancel a project‬`;
+    }
+    return `Cancel a project`;
+  }
+  function rentmanCancelSubproject() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إلغاء مشروع فرعي`;
+      case "de":
+        return `Teilprojekt stornieren`;
+      case "es":
+        return `Cancelar un subproyecto`;
+      case "fr":
+        return `Annuler un sous-projet`;
+      case "ja":
+        return `サブプロジェクトを取り消す`;
+      case "ko":
+        return `하위 프로젝트 취소`;
+      case "pt-BR":
+        return `Cancelar um subprojeto`;
+      case "ru":
+        return `Отменить подпроект`;
+      case "vi":
+        return `Hủy dự án con`;
+      case "zh-Hans":
+        return `取消子项目`;
+      case "zh-Hant":
+        return `取消子專案`;
+      case "en-XA":
+        return `[Çáñçéļ á šûƀþŕöĵéçţ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Cancel a subproject‬`;
+    }
+    return `Cancel a subproject`;
+  }
+  function rentmanChangeProjectequipmentTimes() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغيير أوقات معدات مشروع`;
+      case "de":
+        return `Zeiten von Projekt-Equipment ändern`;
+      case "es":
+        return `Cambiar los horarios de los equipos de un proyecto`;
+      case "fr":
+        return `Modifier les horaires des équipements d’un projet`;
+      case "ja":
+        return `プロジェクトの機材の時間を変更する`;
+      case "ko":
+        return `프로젝트 장비의 시간 변경`;
+      case "pt-BR":
+        return `Alterar os horários dos equipamentos de um projeto`;
+      case "ru":
+        return `Изменить время оборудования проекта`;
+      case "vi":
+        return `Thay đổi thời gian của thiết bị trong dự án`;
+      case "zh-Hans":
+        return `更改项目设备的时间`;
+      case "zh-Hant":
+        return `更改專案設備的時間`;
+      case "en-XA":
+        return `[Çĥáñĝé ţĥé ţîɱéš öƒ þŕöĵéçţ éǫûîþɱéñţ ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Change the times of project equipment‬`;
+    }
+    return `Change the times of project equipment`;
+  }
+  function rentmanChangeProjectfunctionTimes() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغيير أوقات وظيفة في مشروع`;
+      case "de":
+        return `Zeiten einer Projektfunktion ändern`;
+      case "es":
+        return `Cambiar los horarios de una función de un proyecto`;
+      case "fr":
+        return `Modifier les horaires d’une fonction de projet`;
+      case "ja":
+        return `プロジェクトの役割の時間を変更する`;
+      case "ko":
+        return `프로젝트 역할의 시간 변경`;
+      case "pt-BR":
+        return `Alterar os horários de uma função de um projeto`;
+      case "ru":
+        return `Изменить время функции проекта`;
+      case "vi":
+        return `Thay đổi thời gian của một vai trò trong dự án`;
+      case "zh-Hans":
+        return `更改项目职能的时间`;
+      case "zh-Hant":
+        return `更改專案職能的時間`;
+      case "en-XA":
+        return `[Çĥáñĝé ţĥé ţîɱéš öƒ á þŕöĵéçţ ƒûñçţîöñ ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Change the times of a project function‬`;
+    }
+    return `Change the times of a project function`;
+  }
+  function rentmanCreate(input2) {
+    const record2 = input2.record;
+    switch (currentLanguage()) {
+      case "ar":
+        return `إنشاء ${record2}`;
+      case "de":
+        return `${record2} erstellen`;
+      case "es":
+        return `Crear ${record2}`;
+      case "fr":
+        return `Créer des ${record2}`;
+      case "ja":
+        return `${record2}を作成する`;
+      case "ko":
+        return `${record2} 만들기`;
+      case "pt-BR":
+        return `Criar ${record2}`;
+      case "ru":
+        return `Создать ${record2}`;
+      case "vi":
+        return `Tạo ${record2}`;
+      case "zh-Hans":
+        return `创建${record2}`;
+      case "zh-Hant":
+        return `建立${record2}`;
+      case "en-XA":
+        return `[Çŕéáţé ${record2} ~~~]`;
+      case "ar-XB":
+        return `‮Create ‬${record2}`;
+    }
+    return `Create ${record2}`;
+  }
+  function rentmanCreateProjectFromTemplate() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إنشاء مشروع من قالب`;
+      case "de":
+        return `Projekt aus einer Vorlage erstellen`;
+      case "es":
+        return `Crear un proyecto a partir de una plantilla`;
+      case "fr":
+        return `Créer un projet à partir d’un modèle`;
+      case "ja":
+        return `テンプレートからプロジェクトを作成する`;
+      case "ko":
+        return `템플릿으로 프로젝트 만들기`;
+      case "pt-BR":
+        return `Criar um projeto a partir de um modelo`;
+      case "ru":
+        return `Создать проект из шаблона`;
+      case "vi":
+        return `Tạo dự án từ mẫu`;
+      case "zh-Hans":
+        return `用模板创建项目`;
+      case "zh-Hant":
+        return `用範本建立專案`;
+      case "en-XA":
+        return `[Çŕéáţé á þŕöĵéçţ ƒŕöɱ á ţéɱþļáţé ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Create a project from a template‬`;
+    }
+    return `Create a project from a template`;
+  }
+  function rentmanDelete(input2) {
+    const record2 = input2.record;
+    switch (currentLanguage()) {
+      case "ar":
+        return `حذف ${record2}`;
+      case "de":
+        return `${record2} löschen`;
+      case "es":
+        return `Eliminar ${record2}`;
+      case "fr":
+        return `Supprimer des ${record2}`;
+      case "ja":
+        return `${record2}を削除する`;
+      case "ko":
+        return `${record2} 삭제`;
+      case "pt-BR":
+        return `Excluir ${record2}`;
+      case "ru":
+        return `Удалить ${record2}`;
+      case "vi":
+        return `Xóa ${record2}`;
+      case "zh-Hans":
+        return `删除${record2}`;
+      case "zh-Hant":
+        return `刪除${record2}`;
+      case "en-XA":
+        return `[Ðéļéţé ${record2} ~~~]`;
+      case "ar-XB":
+        return `‮Delete ‬${record2}`;
+    }
+    return `Delete ${record2}`;
+  }
+  function rentmanDescribeRecord() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة حقول السجل`;
+      case "de":
+        return `Felder eines Datensatzes lesen`;
+      case "es":
+        return `Leer los campos de un registro`;
+      case "fr":
+        return `Lire les champs d’un enregistrement`;
+      case "ja":
+        return `レコードの項目を読み取る`;
+      case "ko":
+        return `레코드의 필드 읽기`;
+      case "pt-BR":
+        return `Ler os campos de um registro`;
+      case "ru":
+        return `Читать поля записи`;
+      case "vi":
+        return `Đọc các trường của bản ghi`;
+      case "zh-Hans":
+        return `读取记录的字段`;
+      case "zh-Hant":
+        return `讀取紀錄的欄位`;
+      case "en-XA":
+        return `[Ŕéáð ŵĥîçĥ ƒîéļðš á ŕéçöŕð ĥáš ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Read which fields a record has‬`;
+    }
+    return `Read which fields a record has`;
+  }
+  function rentmanGroupCreate() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إنشاء`;
+      case "de":
+        return `Erstellen`;
+      case "es":
+        return `Crear`;
+      case "fr":
+        return `Créer`;
+      case "ja":
+        return `作成`;
+      case "ko":
+        return `만들기`;
+      case "pt-BR":
+        return `Criar`;
+      case "ru":
+        return `Создание`;
+      case "vi":
+        return `Tạo`;
+      case "zh-Hans":
+        return `创建`;
+      case "zh-Hant":
+        return `建立`;
+      case "en-XA":
+        return `[Çŕéáţé ~~]`;
+      case "ar-XB":
+        return `‮Create‬`;
+    }
+    return `Create`;
+  }
+  function rentmanGroupDelete() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حذف`;
+      case "de":
+        return `Löschen`;
+      case "es":
+        return `Eliminar`;
+      case "fr":
+        return `Supprimer`;
+      case "ja":
+        return `削除`;
+      case "ko":
+        return `삭제`;
+      case "pt-BR":
+        return `Excluir`;
+      case "ru":
+        return `Удаление`;
+      case "vi":
+        return `Xóa`;
+      case "zh-Hans":
+        return `删除`;
+      case "zh-Hant":
+        return `刪除`;
+      case "en-XA":
+        return `[Ðéļéţé ~~]`;
+      case "ar-XB":
+        return `‮Delete‬`;
+    }
+    return `Delete`;
+  }
+  function rentmanGroupOther() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الجديد في Rentman`;
+      case "de":
+        return `Neu in Rentman`;
+      case "es":
+        return `Novedades de Rentman`;
+      case "fr":
+        return `Nouveautés de Rentman`;
+      case "ja":
+        return `Rentman の新機能`;
+      case "ko":
+        return `Rentman의 새 기능`;
+      case "pt-BR":
+        return `Novidades do Rentman`;
+      case "ru":
+        return `Новое в Rentman`;
+      case "vi":
+        return `Mới trong Rentman`;
+      case "zh-Hans":
+        return `Rentman 新增`;
+      case "zh-Hant":
+        return `Rentman 新增`;
+      case "en-XA":
+        return `[Ñéŵ îñ Ŕéñţɱáñ ~~~~~]`;
+      case "ar-XB":
+        return `‮New in Rentman‬`;
+    }
+    return `New in Rentman`;
+  }
+  function rentmanGroupProject() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المشاريع والتخطيط`;
+      case "de":
+        return `Projekte und Planung`;
+      case "es":
+        return `Proyectos y planificación`;
+      case "fr":
+        return `Projets et planification`;
+      case "ja":
+        return `プロジェクトと計画`;
+      case "ko":
+        return `프로젝트와 일정 계획`;
+      case "pt-BR":
+        return `Projetos e planejamento`;
+      case "ru":
+        return `Проекты и планирование`;
+      case "vi":
+        return `Dự án và lập kế hoạch`;
+      case "zh-Hans":
+        return `项目与排期`;
+      case "zh-Hant":
+        return `專案與排程`;
+      case "en-XA":
+        return `[Þŕöĵéçţš áñð þļáññîñĝ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Projects and planning‬`;
+    }
+    return `Projects and planning`;
+  }
+  function rentmanGroupReport() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الملاحظات إلى Rentman`;
+      case "de":
+        return `Feedback an Rentman`;
+      case "es":
+        return `Comentarios a Rentman`;
+      case "fr":
+        return `Retours à Rentman`;
+      case "ja":
+        return `Rentman へのフィードバック`;
+      case "ko":
+        return `Rentman에 보내는 의견`;
+      case "pt-BR":
+        return `Feedback à Rentman`;
+      case "ru":
+        return `Отзывы в Rentman`;
+      case "vi":
+        return `Phản hồi tới Rentman`;
+      case "zh-Hans":
+        return `给 Rentman 的反馈`;
+      case "zh-Hant":
+        return `給 Rentman 的意見`;
+      case "en-XA":
+        return `[Ƒééðƀáçķ ţö Ŕéñţɱáñ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Feedback to Rentman‬`;
+    }
+    return `Feedback to Rentman`;
+  }
+  function rentmanGroupUpdate() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعديل`;
+      case "de":
+        return `Ändern`;
+      case "es":
+        return `Cambiar`;
+      case "fr":
+        return `Modifier`;
+      case "ja":
+        return `変更`;
+      case "ko":
+        return `변경`;
+      case "pt-BR":
+        return `Alterar`;
+      case "ru":
+        return `Изменение`;
+      case "vi":
+        return `Thay đổi`;
+      case "zh-Hans":
+        return `更改`;
+      case "zh-Hant":
+        return `更改`;
+      case "en-XA":
+        return `[Ûþðáţé ~~]`;
+      case "ar-XB":
+        return `‮Update‬`;
+    }
+    return `Update`;
+  }
+  function rentmanOtherChange() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغيير أي جديد في Rentman`;
+      case "de":
+        return `Neues in Rentman ändern`;
+      case "es":
+        return `Cambiar lo nuevo de Rentman`;
+      case "fr":
+        return `Modifier les nouveautés de Rentman`;
+      case "ja":
+        return `Rentman の新しい項目を変更する`;
+      case "ko":
+        return `Rentman의 새 항목 변경`;
+      case "pt-BR":
+        return `Alterar o que há de novo no Rentman`;
+      case "ru":
+        return `Изменить новые данные в Rentman`;
+      case "vi":
+        return `Thay đổi các mục mới trong Rentman`;
+      case "zh-Hans":
+        return `更改 Rentman 中的新内容`;
+      case "zh-Hant":
+        return `更改 Rentman 中的新內容`;
+      case "en-XA":
+        return `[Çĥáñĝé áñýţĥîñĝ ñéŵ îñ Ŕéñţɱáñ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Change anything new in Rentman‬`;
+    }
+    return `Change anything new in Rentman`;
+  }
+  function rentmanOtherDelete() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حذف أي جديد في Rentman`;
+      case "de":
+        return `Neues in Rentman löschen`;
+      case "es":
+        return `Eliminar lo nuevo de Rentman`;
+      case "fr":
+        return `Supprimer les nouveautés de Rentman`;
+      case "ja":
+        return `Rentman の新しい項目を削除する`;
+      case "ko":
+        return `Rentman의 새 항목 삭제`;
+      case "pt-BR":
+        return `Excluir o que há de novo no Rentman`;
+      case "ru":
+        return `Удалить новые данные в Rentman`;
+      case "vi":
+        return `Xóa các mục mới trong Rentman`;
+      case "zh-Hans":
+        return `删除 Rentman 中的新内容`;
+      case "zh-Hant":
+        return `刪除 Rentman 中的新內容`;
+      case "en-XA":
+        return `[Ðéļéţé áñýţĥîñĝ ñéŵ îñ Ŕéñţɱáñ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Delete anything new in Rentman‬`;
+    }
+    return `Delete anything new in Rentman`;
+  }
+  function rentmanOtherRead() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة أي جديد في Rentman`;
+      case "de":
+        return `Neues in Rentman lesen`;
+      case "es":
+        return `Leer lo nuevo de Rentman`;
+      case "fr":
+        return `Lire les nouveautés de Rentman`;
+      case "ja":
+        return `Rentman の新しい項目を読み取る`;
+      case "ko":
+        return `Rentman의 새 항목 읽기`;
+      case "pt-BR":
+        return `Ler o que há de novo no Rentman`;
+      case "ru":
+        return `Читать новые данные в Rentman`;
+      case "vi":
+        return `Đọc các mục mới trong Rentman`;
+      case "zh-Hans":
+        return `读取 Rentman 中的新内容`;
+      case "zh-Hant":
+        return `讀取 Rentman 中的新內容`;
+      case "en-XA":
+        return `[Ŕéáð áñýţĥîñĝ ñéŵ îñ Ŕéñţɱáñ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Read anything new in Rentman‬`;
+    }
+    return `Read anything new in Rentman`;
+  }
+  function rentmanPutSubprojectInPlanning() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إدراج مشروع فرعي في التخطيط`;
+      case "de":
+        return `Teilprojekt in die Planung aufnehmen`;
+      case "es":
+        return `Incluir un subproyecto en la planificación`;
+      case "fr":
+        return `Mettre un sous-projet dans la planification`;
+      case "ja":
+        return `サブプロジェクトを計画に入れる`;
+      case "ko":
+        return `하위 프로젝트를 일정 계획에 넣기`;
+      case "pt-BR":
+        return `Colocar um subprojeto no planejamento`;
+      case "ru":
+        return `Включить подпроект в планирование`;
+      case "vi":
+        return `Đưa dự án con vào kế hoạch`;
+      case "zh-Hans":
+        return `将子项目纳入排期`;
+      case "zh-Hant":
+        return `將子專案納入排程`;
+      case "en-XA":
+        return `[Þûţ á šûƀþŕöĵéçţ îñ ţĥé þļáññîñĝ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Put a subproject in the planning‬`;
+    }
+    return `Put a subproject in the planning`;
+  }
+  function rentmanRead(input2) {
+    const record2 = input2.record;
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة ${record2}`;
+      case "de":
+        return `${record2} lesen`;
+      case "es":
+        return `Leer ${record2}`;
+      case "fr":
+        return `Lire des ${record2}`;
+      case "ja":
+        return `${record2}を読み取る`;
+      case "ko":
+        return `${record2} 읽기`;
+      case "pt-BR":
+        return `Ler ${record2}`;
+      case "ru":
+        return `Читать ${record2}`;
+      case "vi":
+        return `Đọc ${record2}`;
+      case "zh-Hans":
+        return `读取${record2}`;
+      case "zh-Hant":
+        return `讀取${record2}`;
+      case "en-XA":
+        return `[Ŕéáð ${record2} ~~]`;
+      case "ar-XB":
+        return `‮Read ‬${record2}`;
+    }
+    return `Read ${record2}`;
+  }
+  function rentmanReadEquipmentAvailability() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة توفر المعدات`;
+      case "de":
+        return `Verfügbarkeit von Equipment lesen`;
+      case "es":
+        return `Leer la disponibilidad de equipos`;
+      case "fr":
+        return `Lire la disponibilité des équipements`;
+      case "ja":
+        return `機材の空き状況を読み取る`;
+      case "ko":
+        return `장비 가용 여부 읽기`;
+      case "pt-BR":
+        return `Ler a disponibilidade de equipamentos`;
+      case "ru":
+        return `Читать доступность оборудования`;
+      case "vi":
+        return `Đọc tình trạng sẵn có của thiết bị`;
+      case "zh-Hans":
+        return `读取设备可用情况`;
+      case "zh-Hant":
+        return `讀取設備可用情況`;
+      case "en-XA":
+        return `[Ŕéáð éǫûîþɱéñţ áṽáîļáƀîļîţý ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Read equipment availability‬`;
+    }
+    return `Read equipment availability`;
+  }
+  function rentmanReadProjecttimeItems() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة ما يرتبط بوقت مشروع`;
+      case "de":
+        return `Verknüpfungen einer Projektzeit lesen`;
+      case "es":
+        return `Leer lo vinculado a un horario de proyecto`;
+      case "fr":
+        return `Lire les éléments liés à un horaire de projet`;
+      case "ja":
+        return `プロジェクトの時間に関連付けた項目を読み取る`;
+      case "ko":
+        return `프로젝트 시간에 연결된 항목 읽기`;
+      case "pt-BR":
+        return `Ler o que está vinculado a um horário de projeto`;
+      case "ru":
+        return `Читать связи времени проекта`;
+      case "vi":
+        return `Đọc các mục gắn với thời gian dự án`;
+      case "zh-Hans":
+        return `读取与项目时间关联的内容`;
+      case "zh-Hant":
+        return `讀取與專案時間關聯的內容`;
+      case "en-XA":
+        return `[Ŕéáð ŵĥáţ îš ļîñķéð ţö á þŕöĵéçţ ţîɱé ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Read what is linked to a project time‬`;
+    }
+    return `Read what is linked to a project time`;
+  }
+  function rentmanReadWorkspace() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة معلومات مساحة العمل`;
+      case "de":
+        return `Angaben zum Arbeitsbereich lesen`;
+      case "es":
+        return `Leer la información del espacio de trabajo`;
+      case "fr":
+        return `Lire les informations de l’espace de travail`;
+      case "ja":
+        return `ワークスペースの情報を読み取る`;
+      case "ko":
+        return `워크스페이스 정보 읽기`;
+      case "pt-BR":
+        return `Ler as informações do espaço de trabalho`;
+      case "ru":
+        return `Читать сведения о рабочей области`;
+      case "vi":
+        return `Đọc thông tin không gian làm việc`;
+      case "zh-Hans":
+        return `读取工作区信息`;
+      case "zh-Hant":
+        return `讀取工作區資訊`;
+      case "en-XA":
+        return `[Ŕéáð ŵöŕķšþáçé îñƒöŕɱáţîöñ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Read workspace information‬`;
+    }
+    return `Read workspace information`;
+  }
+  function rentmanRecordAccessories() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الملحقات`;
+      case "de":
+        return `Zubehör`;
+      case "es":
+        return `accesorios`;
+      case "fr":
+        return `accessoires`;
+      case "ja":
+        return `付属品`;
+      case "ko":
+        return `액세서리`;
+      case "pt-BR":
+        return `acessórios`;
+      case "ru":
+        return `аксессуары`;
+      case "vi":
+        return `phụ kiện`;
+      case "zh-Hans":
+        return `配件`;
+      case "zh-Hant":
+        return `配件`;
+      case "en-XA":
+        return `[áççéššöŕîéš ~~~~]`;
+      case "ar-XB":
+        return `‮accessories‬`;
+    }
+    return `accessories`;
+  }
+  function rentmanRecordActualcontent() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المحتويات الفعلية للصناديق`;
+      case "de":
+        return `Tatsächliche Case-Inhalte`;
+      case "es":
+        return `contenidos reales de los cases`;
+      case "fr":
+        return `contenus réels des caisses`;
+      case "ja":
+        return `ケースの実際の内容`;
+      case "ko":
+        return `케이스 실제 내용물`;
+      case "pt-BR":
+        return `conteúdos reais dos cases`;
+      case "ru":
+        return `фактическое содержимое кейсов`;
+      case "vi":
+        return `nội dung thực tế của thùng`;
+      case "zh-Hans":
+        return `箱体实际内容`;
+      case "zh-Hant":
+        return `箱體實際內容`;
+      case "en-XA":
+        return `[áçţûáļ çášé çöñţéñţš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮actual case contents‬`;
+    }
+    return `actual case contents`;
+  }
+  function rentmanRecordAlternatives() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المعدات البديلة`;
+      case "de":
+        return `Alternatives Equipment`;
+      case "es":
+        return `equipos alternativos`;
+      case "fr":
+        return `équipements alternatifs`;
+      case "ja":
+        return `代替機材`;
+      case "ko":
+        return `대체 장비`;
+      case "pt-BR":
+        return `equipamentos alternativos`;
+      case "ru":
+        return `альтернативное оборудование`;
+      case "vi":
+        return `thiết bị thay thế`;
+      case "zh-Hans":
+        return `替代设备`;
+      case "zh-Hant":
+        return `替代設備`;
+      case "en-XA":
+        return `[áļţéŕñáţîṽé éǫûîþɱéñţ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮alternative equipment‬`;
+    }
+    return `alternative equipment`;
+  }
+  function rentmanRecordAppointmentcrew() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `طاقم المواعيد`;
+      case "de":
+        return `Crew in Terminen`;
+      case "es":
+        return `personal de las citas`;
+      case "fr":
+        return `équipes des rendez-vous`;
+      case "ja":
+        return `予定のスタッフ`;
+      case "ko":
+        return `일정 스태프`;
+      case "pt-BR":
+        return `equipes dos compromissos`;
+      case "ru":
+        return `персонал встреч`;
+      case "vi":
+        return `nhân sự của lịch hẹn`;
+      case "zh-Hans":
+        return `预约人员`;
+      case "zh-Hant":
+        return `預約人員`;
+      case "en-XA":
+        return `[áþþöîñţɱéñţ çŕéŵ ~~~~~~]`;
+      case "ar-XB":
+        return `‮appointment crew‬`;
+    }
+    return `appointment crew`;
+  }
+  function rentmanRecordAppointments() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المواعيد`;
+      case "de":
+        return `Termine`;
+      case "es":
+        return `citas`;
+      case "fr":
+        return `rendez-vous`;
+      case "ja":
+        return `予定`;
+      case "ko":
+        return `일정`;
+      case "pt-BR":
+        return `compromissos`;
+      case "ru":
+        return `встречи`;
+      case "vi":
+        return `lịch hẹn`;
+      case "zh-Hans":
+        return `预约`;
+      case "zh-Hant":
+        return `預約`;
+      case "en-XA":
+        return `[áþþöîñţɱéñţš ~~~~]`;
+      case "ar-XB":
+        return `‮appointments‬`;
+    }
+    return `appointments`;
+  }
+  function rentmanRecordContactpersons() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جهات الاتصال الشخصية`;
+      case "de":
+        return `Ansprechpartner`;
+      case "es":
+        return `personas de contacto`;
+      case "fr":
+        return `interlocuteurs`;
+      case "ja":
+        return `担当者`;
+      case "ko":
+        return `담당자`;
+      case "pt-BR":
+        return `pessoas de contato`;
+      case "ru":
+        return `контактных лиц`;
+      case "vi":
+        return `người liên hệ`;
+      case "zh-Hans":
+        return `联系人`;
+      case "zh-Hant":
+        return `聯絡人`;
+      case "en-XA":
+        return `[çöñţáçţ þéŕšöñš ~~~~~]`;
+      case "ar-XB":
+        return `‮contact persons‬`;
+    }
+    return `contact persons`;
+  }
+  function rentmanRecordContacts() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جهات الاتصال`;
+      case "de":
+        return `Kontakte`;
+      case "es":
+        return `contactos`;
+      case "fr":
+        return `contacts`;
+      case "ja":
+        return `連絡先`;
+      case "ko":
+        return `연락처`;
+      case "pt-BR":
+        return `contatos`;
+      case "ru":
+        return `контакты`;
+      case "vi":
+        return `liên hệ`;
+      case "zh-Hans":
+        return `联系方`;
+      case "zh-Hant":
+        return `聯絡對象`;
+      case "en-XA":
+        return `[çöñţáçţš ~~~]`;
+      case "ar-XB":
+        return `‮contacts‬`;
+    }
+    return `contacts`;
+  }
+  function rentmanRecordContracts() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `العقود`;
+      case "de":
+        return `Verträge`;
+      case "es":
+        return `contratos`;
+      case "fr":
+        return `contrats`;
+      case "ja":
+        return `契約`;
+      case "ko":
+        return `계약`;
+      case "pt-BR":
+        return `contratos`;
+      case "ru":
+        return `договоры`;
+      case "vi":
+        return `hợp đồng`;
+      case "zh-Hans":
+        return `合同`;
+      case "zh-Hant":
+        return `合約`;
+      case "en-XA":
+        return `[çöñţŕáçţš ~~~]`;
+      case "ar-XB":
+        return `‮contracts‬`;
+    }
+    return `contracts`;
+  }
+  function rentmanRecordCosts() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التكاليف`;
+      case "de":
+        return `Kosten`;
+      case "es":
+        return `costes`;
+      case "fr":
+        return `coûts`;
+      case "ja":
+        return `費用`;
+      case "ko":
+        return `비용`;
+      case "pt-BR":
+        return `custos`;
+      case "ru":
+        return `расходы`;
+      case "vi":
+        return `chi phí`;
+      case "zh-Hans":
+        return `费用`;
+      case "zh-Hant":
+        return `費用`;
+      case "en-XA":
+        return `[çöšţš ~~]`;
+      case "ar-XB":
+        return `‮costs‬`;
+    }
+    return `costs`;
+  }
+  function rentmanRecordCrew() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أفراد الطاقم`;
+      case "de":
+        return `Crewmitglieder`;
+      case "es":
+        return `miembros del personal`;
+      case "fr":
+        return `membres d’équipe`;
+      case "ja":
+        return `スタッフ`;
+      case "ko":
+        return `스태프`;
+      case "pt-BR":
+        return `membros da equipe`;
+      case "ru":
+        return `сотрудников`;
+      case "vi":
+        return `nhân sự`;
+      case "zh-Hans":
+        return `工作人员`;
+      case "zh-Hant":
+        return `工作人員`;
+      case "en-XA":
+        return `[çŕéŵ ɱéɱƀéŕš ~~~~]`;
+      case "ar-XB":
+        return `‮crew members‬`;
+    }
+    return `crew members`;
+  }
+  function rentmanRecordCrewavailability() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أوقات توفر الطاقم`;
+      case "de":
+        return `Crew-Verfügbarkeiten`;
+      case "es":
+        return `disponibilidades del personal`;
+      case "fr":
+        return `disponibilités d’équipe`;
+      case "ja":
+        return `スタッフの稼働可否`;
+      case "ko":
+        return `스태프 가용 시간`;
+      case "pt-BR":
+        return `disponibilidades da equipe`;
+      case "ru":
+        return `доступность сотрудников`;
+      case "vi":
+        return `lịch rảnh của nhân sự`;
+      case "zh-Hans":
+        return `人员空闲情况`;
+      case "zh-Hant":
+        return `人員空檔`;
+      case "en-XA":
+        return `[çŕéŵ áṽáîļáƀîļîţý ~~~~~~]`;
+      case "ar-XB":
+        return `‮crew availability‬`;
+    }
+    return `crew availability`;
+  }
+  function rentmanRecordCrewrates() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أسعار الطاقم`;
+      case "de":
+        return `Crew-Tarife`;
+      case "es":
+        return `tarifas del personal`;
+      case "fr":
+        return `tarifs d’équipe`;
+      case "ja":
+        return `スタッフの料金`;
+      case "ko":
+        return `스태프 요금`;
+      case "pt-BR":
+        return `tarifas da equipe`;
+      case "ru":
+        return `ставки сотрудников`;
+      case "vi":
+        return `đơn giá nhân sự`;
+      case "zh-Hans":
+        return `人员费率`;
+      case "zh-Hant":
+        return `人員費率`;
+      case "en-XA":
+        return `[çŕéŵ ŕáţéš ~~~~]`;
+      case "ar-XB":
+        return `‮crew rates‬`;
+    }
+    return `crew rates`;
+  }
+  function rentmanRecordDefaultfunctions() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الوظائف الافتراضية`;
+      case "de":
+        return `Standardfunktionen`;
+      case "es":
+        return `funciones predeterminadas`;
+      case "fr":
+        return `fonctions par défaut`;
+      case "ja":
+        return `標準の役割`;
+      case "ko":
+        return `기본 역할`;
+      case "pt-BR":
+        return `funções padrão`;
+      case "ru":
+        return `стандартные функции`;
+      case "vi":
+        return `vai trò mặc định`;
+      case "zh-Hans":
+        return `默认职能`;
+      case "zh-Hant":
+        return `預設職能`;
+      case "en-XA":
+        return `[ðéƒáûļţ ƒûñçţîöñš ~~~~~~]`;
+      case "ar-XB":
+        return `‮default functions‬`;
+    }
+    return `default functions`;
+  }
+  function rentmanRecordEquipment() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المعدات`;
+      case "de":
+        return `Equipment`;
+      case "es":
+        return `equipos`;
+      case "fr":
+        return `équipements`;
+      case "ja":
+        return `機材`;
+      case "ko":
+        return `장비`;
+      case "pt-BR":
+        return `equipamentos`;
+      case "ru":
+        return `оборудование`;
+      case "vi":
+        return `thiết bị`;
+      case "zh-Hans":
+        return `设备`;
+      case "zh-Hant":
+        return `設備`;
+      case "en-XA":
+        return `[éǫûîþɱéñţ ~~~]`;
+      case "ar-XB":
+        return `‮equipment‬`;
+    }
+    return `equipment`;
+  }
+  function rentmanRecordEquipmentassignedserials() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الأرقام التسلسلية المخصصة`;
+      case "de":
+        return `Zugewiesene Seriennummern`;
+      case "es":
+        return `números de serie asignados`;
+      case "fr":
+        return `numéros de série attribués`;
+      case "ja":
+        return `割り当て済みのシリアル番号`;
+      case "ko":
+        return `할당된 일련번호`;
+      case "pt-BR":
+        return `números de série atribuídos`;
+      case "ru":
+        return `назначенные серийные номера`;
+      case "vi":
+        return `số sê-ri đã gán`;
+      case "zh-Hans":
+        return `已分配的序列号`;
+      case "zh-Hant":
+        return `已指派的序號`;
+      case "en-XA":
+        return `[áššîĝñéð šéŕîáļ ñûɱƀéŕš ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮assigned serial numbers‬`;
+    }
+    return `assigned serial numbers`;
+  }
+  function rentmanRecordEquipmentsetscontent() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `محتويات أطقم المعدات`;
+      case "de":
+        return `Inhalte von Equipment-Sets`;
+      case "es":
+        return `contenidos de conjuntos de equipos`;
+      case "fr":
+        return `contenus des ensembles d’équipements`;
+      case "ja":
+        return `機材セットの内容`;
+      case "ko":
+        return `장비 세트 구성`;
+      case "pt-BR":
+        return `conteúdos de conjuntos de equipamentos`;
+      case "ru":
+        return `содержимое комплектов оборудования`;
+      case "vi":
+        return `nội dung bộ thiết bị`;
+      case "zh-Hans":
+        return `设备套装内容`;
+      case "zh-Hant":
+        return `設備組合內容`;
+      case "en-XA":
+        return `[éǫûîþɱéñţ šéţ çöñţéñţš ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮equipment set contents‬`;
+    }
+    return `equipment set contents`;
+  }
+  function rentmanRecordExtrainputfields() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حقول الإدخال الإضافية`;
+      case "de":
+        return `Zusätzliche Eingabefelder`;
+      case "es":
+        return `campos de entrada adicionales`;
+      case "fr":
+        return `champs de saisie supplémentaires`;
+      case "ja":
+        return `追加の入力欄`;
+      case "ko":
+        return `추가 입력란`;
+      case "pt-BR":
+        return `campos de entrada extras`;
+      case "ru":
+        return `дополнительные поля ввода`;
+      case "vi":
+        return `trường nhập bổ sung`;
+      case "zh-Hans":
+        return `额外输入字段`;
+      case "zh-Hant":
+        return `額外輸入欄位`;
+      case "en-XA":
+        return `[éẋţŕá îñþûţ ƒîéļðš ~~~~~~]`;
+      case "ar-XB":
+        return `‮extra input fields‬`;
+    }
+    return `extra input fields`;
+  }
+  function rentmanRecordFactorgroups() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مجموعات المعاملات`;
+      case "de":
+        return `Faktorgruppen`;
+      case "es":
+        return `grupos de factores`;
+      case "fr":
+        return `groupes de facteurs`;
+      case "ja":
+        return `係数グループ`;
+      case "ko":
+        return `계수 그룹`;
+      case "pt-BR":
+        return `grupos de fatores`;
+      case "ru":
+        return `группы коэффициентов`;
+      case "vi":
+        return `nhóm hệ số`;
+      case "zh-Hans":
+        return `系数组`;
+      case "zh-Hant":
+        return `係數群組`;
+      case "en-XA":
+        return `[ƒáçţöŕ ĝŕöûþš ~~~~~]`;
+      case "ar-XB":
+        return `‮factor groups‬`;
+    }
+    return `factor groups`;
+  }
+  function rentmanRecordFactors() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المعاملات`;
+      case "de":
+        return `Faktoren`;
+      case "es":
+        return `factores`;
+      case "fr":
+        return `facteurs`;
+      case "ja":
+        return `係数`;
+      case "ko":
+        return `계수`;
+      case "pt-BR":
+        return `fatores`;
+      case "ru":
+        return `коэффициенты`;
+      case "vi":
+        return `hệ số`;
+      case "zh-Hans":
+        return `系数`;
+      case "zh-Hant":
+        return `係數`;
+      case "en-XA":
+        return `[ƒáçţöŕš ~~~]`;
+      case "ar-XB":
+        return `‮factors‬`;
+    }
+    return `factors`;
+  }
+  function rentmanRecordFileFolders() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مجلدات الملفات`;
+      case "de":
+        return `Dateiordner`;
+      case "es":
+        return `carpetas de archivos`;
+      case "fr":
+        return `dossiers de fichiers`;
+      case "ja":
+        return `ファイルのフォルダ`;
+      case "ko":
+        return `파일 폴더`;
+      case "pt-BR":
+        return `pastas de arquivos`;
+      case "ru":
+        return `папки файлов`;
+      case "vi":
+        return `thư mục tệp`;
+      case "zh-Hans":
+        return `文件的文件夹`;
+      case "zh-Hant":
+        return `檔案的資料夾`;
+      case "en-XA":
+        return `[ƒîļé ƒöļðéŕš ~~~~]`;
+      case "ar-XB":
+        return `‮file folders‬`;
+    }
+    return `file folders`;
+  }
+  function rentmanRecordFiles() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الملفات`;
+      case "de":
+        return `Dateien`;
+      case "es":
+        return `archivos`;
+      case "fr":
+        return `fichiers`;
+      case "ja":
+        return `ファイル`;
+      case "ko":
+        return `파일`;
+      case "pt-BR":
+        return `arquivos`;
+      case "ru":
+        return `файлы`;
+      case "vi":
+        return `tệp`;
+      case "zh-Hans":
+        return `文件`;
+      case "zh-Hant":
+        return `檔案`;
+      case "en-XA":
+        return `[ƒîļéš ~~]`;
+      case "ar-XB":
+        return `‮files‬`;
+    }
+    return `files`;
+  }
+  function rentmanRecordFolders() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المجلدات`;
+      case "de":
+        return `Ordner`;
+      case "es":
+        return `carpetas`;
+      case "fr":
+        return `dossiers`;
+      case "ja":
+        return `フォルダ`;
+      case "ko":
+        return `폴더`;
+      case "pt-BR":
+        return `pastas`;
+      case "ru":
+        return `папки`;
+      case "vi":
+        return `thư mục`;
+      case "zh-Hans":
+        return `文件夹`;
+      case "zh-Hant":
+        return `資料夾`;
+      case "en-XA":
+        return `[ƒöļðéŕš ~~~]`;
+      case "ar-XB":
+        return `‮folders‬`;
+    }
+    return `folders`;
+  }
+  function rentmanRecordInvitations() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `دعوات الطاقم`;
+      case "de":
+        return `Crew-Einladungen`;
+      case "es":
+        return `invitaciones al personal`;
+      case "fr":
+        return `invitations d’équipe`;
+      case "ja":
+        return `スタッフへの招待`;
+      case "ko":
+        return `스태프 초대`;
+      case "pt-BR":
+        return `convites à equipe`;
+      case "ru":
+        return `приглашения сотрудников`;
+      case "vi":
+        return `lời mời nhân sự`;
+      case "zh-Hans":
+        return `人员邀请`;
+      case "zh-Hant":
+        return `人員邀請`;
+      case "en-XA":
+        return `[çŕéŵ îñṽîţáţîöñš ~~~~~~]`;
+      case "ar-XB":
+        return `‮crew invitations‬`;
+    }
+    return `crew invitations`;
+  }
+  function rentmanRecordInvoicelines() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بنود الفواتير`;
+      case "de":
+        return `Rechnungszeilen`;
+      case "es":
+        return `líneas de factura`;
+      case "fr":
+        return `lignes de facture`;
+      case "ja":
+        return `請求書の明細`;
+      case "ko":
+        return `청구서 항목`;
+      case "pt-BR":
+        return `itens de fatura`;
+      case "ru":
+        return `строки счетов`;
+      case "vi":
+        return `dòng hóa đơn`;
+      case "zh-Hans":
+        return `发票明细`;
+      case "zh-Hant":
+        return `發票明細`;
+      case "en-XA":
+        return `[îñṽöîçé ļîñéš ~~~~~]`;
+      case "ar-XB":
+        return `‮invoice lines‬`;
+    }
+    return `invoice lines`;
+  }
+  function rentmanRecordInvoices() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الفواتير`;
+      case "de":
+        return `Rechnungen`;
+      case "es":
+        return `facturas`;
+      case "fr":
+        return `factures`;
+      case "ja":
+        return `請求書`;
+      case "ko":
+        return `청구서`;
+      case "pt-BR":
+        return `faturas`;
+      case "ru":
+        return `счета`;
+      case "vi":
+        return `hóa đơn`;
+      case "zh-Hans":
+        return `发票`;
+      case "zh-Hant":
+        return `發票`;
+      case "en-XA":
+        return `[îñṽöîçéš ~~~]`;
+      case "ar-XB":
+        return `‮invoices‬`;
+    }
+    return `invoices`;
+  }
+  function rentmanRecordLeavemutation() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغييرات رصيد الإجازات`;
+      case "de":
+        return `Änderungen am Urlaubskonto`;
+      case "es":
+        return `ajustes del saldo de vacaciones`;
+      case "fr":
+        return `ajustements du solde de congés`;
+      case "ja":
+        return `休暇残高の増減`;
+      case "ko":
+        return `휴가 잔액 변동`;
+      case "pt-BR":
+        return `ajustes no saldo de férias`;
+      case "ru":
+        return `изменения остатка отпуска`;
+      case "vi":
+        return `thay đổi số ngày phép`;
+      case "zh-Hans":
+        return `假期余额变动`;
+      case "zh-Hant":
+        return `假期餘額異動`;
+      case "en-XA":
+        return `[ļéáṽé ƀáļáñçé çĥáñĝéš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮leave balance changes‬`;
+    }
+    return `leave balance changes`;
+  }
+  function rentmanRecordLeaverequest() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `طلبات الإجازة`;
+      case "de":
+        return `Urlaubsanträge`;
+      case "es":
+        return `solicitudes de vacaciones`;
+      case "fr":
+        return `demandes de congés`;
+      case "ja":
+        return `休暇申請`;
+      case "ko":
+        return `휴가 신청`;
+      case "pt-BR":
+        return `pedidos de férias`;
+      case "ru":
+        return `заявки на отпуск`;
+      case "vi":
+        return `đơn xin nghỉ phép`;
+      case "zh-Hans":
+        return `请假申请`;
+      case "zh-Hant":
+        return `請假申請`;
+      case "en-XA":
+        return `[ļéáṽé ŕéǫûéšţš ~~~~~]`;
+      case "ar-XB":
+        return `‮leave requests‬`;
+    }
+    return `leave requests`;
+  }
+  function rentmanRecordLeavetypes() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أنواع الإجازات`;
+      case "de":
+        return `Urlaubsarten`;
+      case "es":
+        return `tipos de vacaciones`;
+      case "fr":
+        return `types de congés`;
+      case "ja":
+        return `休暇の種類`;
+      case "ko":
+        return `휴가 유형`;
+      case "pt-BR":
+        return `tipos de férias`;
+      case "ru":
+        return `виды отпуска`;
+      case "vi":
+        return `loại nghỉ phép`;
+      case "zh-Hans":
+        return `假期类型`;
+      case "zh-Hant":
+        return `假期類型`;
+      case "en-XA":
+        return `[ļéáṽé ţýþéš ~~~~]`;
+      case "ar-XB":
+        return `‮leave types‬`;
+    }
+    return `leave types`;
+  }
+  function rentmanRecordLedgercodes() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `رموز دفتر الأستاذ`;
+      case "de":
+        return `Sachkonten`;
+      case "es":
+        return `códigos contables`;
+      case "fr":
+        return `codes comptables`;
+      case "ja":
+        return `勘定コード`;
+      case "ko":
+        return `원장 코드`;
+      case "pt-BR":
+        return `códigos contábeis`;
+      case "ru":
+        return `коды счетов учёта`;
+      case "vi":
+        return `mã tài khoản kế toán`;
+      case "zh-Hans":
+        return `总账科目代码`;
+      case "zh-Hant":
+        return `總帳科目代碼`;
+      case "en-XA":
+        return `[ļéðĝéŕ çöðéš ~~~~]`;
+      case "ar-XB":
+        return `‮ledger codes‬`;
+    }
+    return `ledger codes`;
+  }
+  function rentmanRecordPayments() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المدفوعات`;
+      case "de":
+        return `Zahlungen`;
+      case "es":
+        return `pagos`;
+      case "fr":
+        return `paiements`;
+      case "ja":
+        return `支払い`;
+      case "ko":
+        return `결제`;
+      case "pt-BR":
+        return `pagamentos`;
+      case "ru":
+        return `платежи`;
+      case "vi":
+        return `khoản thanh toán`;
+      case "zh-Hans":
+        return `付款`;
+      case "zh-Hant":
+        return `付款`;
+      case "en-XA":
+        return `[þáýɱéñţš ~~~]`;
+      case "ar-XB":
+        return `‮payments‬`;
+    }
+    return `payments`;
+  }
+  function rentmanRecordProjectcrew() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `طاقم المشاريع`;
+      case "de":
+        return `Projekt-Crew`;
+      case "es":
+        return `personal de los proyectos`;
+      case "fr":
+        return `équipes de projet`;
+      case "ja":
+        return `プロジェクトのスタッフ`;
+      case "ko":
+        return `프로젝트 스태프`;
+      case "pt-BR":
+        return `equipes dos projetos`;
+      case "ru":
+        return `персонал проектов`;
+      case "vi":
+        return `nhân sự của dự án`;
+      case "zh-Hans":
+        return `项目人员`;
+      case "zh-Hant":
+        return `專案人員`;
+      case "en-XA":
+        return `[þŕöĵéçţ çŕéŵ ~~~~]`;
+      case "ar-XB":
+        return `‮project crew‬`;
+    }
+    return `project crew`;
+  }
+  function rentmanRecordProjectequipment() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `معدات المشاريع`;
+      case "de":
+        return `Projekt-Equipment`;
+      case "es":
+        return `equipos de los proyectos`;
+      case "fr":
+        return `équipements de projet`;
+      case "ja":
+        return `プロジェクトの機材`;
+      case "ko":
+        return `프로젝트 장비`;
+      case "pt-BR":
+        return `equipamentos dos projetos`;
+      case "ru":
+        return `оборудование проектов`;
+      case "vi":
+        return `thiết bị của dự án`;
+      case "zh-Hans":
+        return `项目设备`;
+      case "zh-Hant":
+        return `專案設備`;
+      case "en-XA":
+        return `[þŕöĵéçţ éǫûîþɱéñţ ~~~~~~]`;
+      case "ar-XB":
+        return `‮project equipment‬`;
+    }
+    return `project equipment`;
+  }
+  function rentmanRecordProjectequipmentgroup() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مجموعات معدات المشاريع`;
+      case "de":
+        return `Projekt-Equipmentgruppen`;
+      case "es":
+        return `grupos de equipos de los proyectos`;
+      case "fr":
+        return `groupes d’équipements de projet`;
+      case "ja":
+        return `プロジェクトの機材グループ`;
+      case "ko":
+        return `프로젝트 장비 그룹`;
+      case "pt-BR":
+        return `grupos de equipamentos dos projetos`;
+      case "ru":
+        return `группы оборудования проектов`;
+      case "vi":
+        return `nhóm thiết bị của dự án`;
+      case "zh-Hans":
+        return `项目设备组`;
+      case "zh-Hant":
+        return `專案設備群組`;
+      case "en-XA":
+        return `[þŕöĵéçţ éǫûîþɱéñţ ĝŕöûþš ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮project equipment groups‬`;
+    }
+    return `project equipment groups`;
+  }
+  function rentmanRecordProjectfunctiongroups() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مجموعات وظائف المشاريع`;
+      case "de":
+        return `Projekt-Funktionsgruppen`;
+      case "es":
+        return `grupos de funciones de los proyectos`;
+      case "fr":
+        return `groupes de fonctions de projet`;
+      case "ja":
+        return `プロジェクトの役割グループ`;
+      case "ko":
+        return `프로젝트 역할 그룹`;
+      case "pt-BR":
+        return `grupos de funções dos projetos`;
+      case "ru":
+        return `группы функций проектов`;
+      case "vi":
+        return `nhóm vai trò của dự án`;
+      case "zh-Hans":
+        return `项目职能组`;
+      case "zh-Hant":
+        return `專案職能群組`;
+      case "en-XA":
+        return `[þŕöĵéçţ ƒûñçţîöñ ĝŕöûþš ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮project function groups‬`;
+    }
+    return `project function groups`;
+  }
+  function rentmanRecordProjectfunctions() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `وظائف المشاريع`;
+      case "de":
+        return `Projektfunktionen`;
+      case "es":
+        return `funciones de los proyectos`;
+      case "fr":
+        return `fonctions de projet`;
+      case "ja":
+        return `プロジェクトの役割`;
+      case "ko":
+        return `프로젝트 역할`;
+      case "pt-BR":
+        return `funções dos projetos`;
+      case "ru":
+        return `функции проектов`;
+      case "vi":
+        return `vai trò trong dự án`;
+      case "zh-Hans":
+        return `项目职能`;
+      case "zh-Hant":
+        return `專案職能`;
+      case "en-XA":
+        return `[þŕöĵéçţ ƒûñçţîöñš ~~~~~~]`;
+      case "ar-XB":
+        return `‮project functions‬`;
+    }
+    return `project functions`;
+  }
+  function rentmanRecordProjectrequestequipment() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `معدات طلبات المشاريع`;
+      case "de":
+        return `Equipment in Projektanfragen`;
+      case "es":
+        return `equipos de las solicitudes de proyecto`;
+      case "fr":
+        return `équipements des demandes de projet`;
+      case "ja":
+        return `プロジェクト依頼の機材`;
+      case "ko":
+        return `프로젝트 요청 장비`;
+      case "pt-BR":
+        return `equipamentos dos pedidos de projeto`;
+      case "ru":
+        return `оборудование заявок на проекты`;
+      case "vi":
+        return `thiết bị trong yêu cầu dự án`;
+      case "zh-Hans":
+        return `项目请求中的设备`;
+      case "zh-Hant":
+        return `專案請求中的設備`;
+      case "en-XA":
+        return `[þŕöĵéçţ ŕéǫûéšţ éǫûîþɱéñţ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮project request equipment‬`;
+    }
+    return `project request equipment`;
+  }
+  function rentmanRecordProjectrequests() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `طلبات المشاريع`;
+      case "de":
+        return `Projektanfragen`;
+      case "es":
+        return `solicitudes de proyecto`;
+      case "fr":
+        return `demandes de projet`;
+      case "ja":
+        return `プロジェクト依頼`;
+      case "ko":
+        return `프로젝트 요청`;
+      case "pt-BR":
+        return `pedidos de projeto`;
+      case "ru":
+        return `заявки на проекты`;
+      case "vi":
+        return `yêu cầu dự án`;
+      case "zh-Hans":
+        return `项目请求`;
+      case "zh-Hant":
+        return `專案請求`;
+      case "en-XA":
+        return `[þŕöĵéçţ ŕéǫûéšţš ~~~~~~]`;
+      case "ar-XB":
+        return `‮project requests‬`;
+    }
+    return `project requests`;
+  }
+  function rentmanRecordProjects() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المشاريع`;
+      case "de":
+        return `Projekte`;
+      case "es":
+        return `proyectos`;
+      case "fr":
+        return `projets`;
+      case "ja":
+        return `プロジェクト`;
+      case "ko":
+        return `프로젝트`;
+      case "pt-BR":
+        return `projetos`;
+      case "ru":
+        return `проекты`;
+      case "vi":
+        return `dự án`;
+      case "zh-Hans":
+        return `项目`;
+      case "zh-Hant":
+        return `專案`;
+      case "en-XA":
+        return `[þŕöĵéçţš ~~~]`;
+      case "ar-XB":
+        return `‮projects‬`;
+    }
+    return `projects`;
+  }
+  function rentmanRecordProjectstatuses() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حالات المشاريع`;
+      case "de":
+        return `Projektstatus`;
+      case "es":
+        return `estados de proyecto`;
+      case "fr":
+        return `statuts de projet`;
+      case "ja":
+        return `プロジェクトの状態`;
+      case "ko":
+        return `프로젝트 상태`;
+      case "pt-BR":
+        return `status de projeto`;
+      case "ru":
+        return `статусы проектов`;
+      case "vi":
+        return `trạng thái dự án`;
+      case "zh-Hans":
+        return `项目状态`;
+      case "zh-Hant":
+        return `專案狀態`;
+      case "en-XA":
+        return `[þŕöĵéçţ šţáţûšéš ~~~~~~]`;
+      case "ar-XB":
+        return `‮project statuses‬`;
+    }
+    return `project statuses`;
+  }
+  function rentmanRecordProjecttemplates() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قوالب المشاريع`;
+      case "de":
+        return `Projektvorlagen`;
+      case "es":
+        return `plantillas de proyecto`;
+      case "fr":
+        return `modèles de projet`;
+      case "ja":
+        return `プロジェクトのテンプレート`;
+      case "ko":
+        return `프로젝트 템플릿`;
+      case "pt-BR":
+        return `modelos de projeto`;
+      case "ru":
+        return `шаблоны проектов`;
+      case "vi":
+        return `mẫu dự án`;
+      case "zh-Hans":
+        return `项目模板`;
+      case "zh-Hant":
+        return `專案範本`;
+      case "en-XA":
+        return `[þŕöĵéçţ ţéɱþļáţéš ~~~~~~]`;
+      case "ar-XB":
+        return `‮project templates‬`;
+    }
+    return `project templates`;
+  }
+  function rentmanRecordProjecttimes() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أوقات المشاريع`;
+      case "de":
+        return `Projektzeiten`;
+      case "es":
+        return `horarios de proyecto`;
+      case "fr":
+        return `horaires de projet`;
+      case "ja":
+        return `プロジェクトの時間`;
+      case "ko":
+        return `프로젝트 시간`;
+      case "pt-BR":
+        return `horários de projeto`;
+      case "ru":
+        return `время проектов`;
+      case "vi":
+        return `thời gian dự án`;
+      case "zh-Hans":
+        return `项目时间`;
+      case "zh-Hant":
+        return `專案時間`;
+      case "en-XA":
+        return `[þŕöĵéçţ ţîɱéš ~~~~~]`;
+      case "ar-XB":
+        return `‮project times‬`;
+    }
+    return `project times`;
+  }
+  function rentmanRecordProjecttypes() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أنواع المشاريع`;
+      case "de":
+        return `Projekttypen`;
+      case "es":
+        return `tipos de proyecto`;
+      case "fr":
+        return `types de projet`;
+      case "ja":
+        return `プロジェクトの種類`;
+      case "ko":
+        return `프로젝트 유형`;
+      case "pt-BR":
+        return `tipos de projeto`;
+      case "ru":
+        return `типы проектов`;
+      case "vi":
+        return `loại dự án`;
+      case "zh-Hans":
+        return `项目类型`;
+      case "zh-Hant":
+        return `專案類型`;
+      case "en-XA":
+        return `[þŕöĵéçţ ţýþéš ~~~~~]`;
+      case "ar-XB":
+        return `‮project types‬`;
+    }
+    return `project types`;
+  }
+  function rentmanRecordProjectvehicles() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مركبات المشاريع`;
+      case "de":
+        return `Projektfahrzeuge`;
+      case "es":
+        return `vehículos de los proyectos`;
+      case "fr":
+        return `véhicules de projet`;
+      case "ja":
+        return `プロジェクトの車両`;
+      case "ko":
+        return `프로젝트 차량`;
+      case "pt-BR":
+        return `veículos dos projetos`;
+      case "ru":
+        return `транспорт проектов`;
+      case "vi":
+        return `xe của dự án`;
+      case "zh-Hans":
+        return `项目车辆`;
+      case "zh-Hant":
+        return `專案車輛`;
+      case "en-XA":
+        return `[þŕöĵéçţ ṽéĥîçļéš ~~~~~~]`;
+      case "ar-XB":
+        return `‮project vehicles‬`;
+    }
+    return `project vehicles`;
+  }
+  function rentmanRecordPurchaseordercosts() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تكاليف أوامر الشراء`;
+      case "de":
+        return `Kosten in Bestellungen`;
+      case "es":
+        return `costes de los pedidos de compra`;
+      case "fr":
+        return `coûts des bons de commande`;
+      case "ja":
+        return `発注書の費用`;
+      case "ko":
+        return `구매 주문 비용`;
+      case "pt-BR":
+        return `custos das ordens de compra`;
+      case "ru":
+        return `расходы заказов на закупку`;
+      case "vi":
+        return `chi phí của đơn mua hàng`;
+      case "zh-Hans":
+        return `采购订单费用`;
+      case "zh-Hant":
+        return `採購單費用`;
+      case "en-XA":
+        return `[þûŕçĥášé öŕðéŕ çöšţš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮purchase order costs‬`;
+    }
+    return `purchase order costs`;
+  }
+  function rentmanRecordPurchaseorderglobalcosts() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التكاليف العامة لأوامر الشراء`;
+      case "de":
+        return `Allgemeine Bestellkosten`;
+      case "es":
+        return `costes generales de los pedidos de compra`;
+      case "fr":
+        return `coûts globaux des bons de commande`;
+      case "ja":
+        return `発注書全体の費用`;
+      case "ko":
+        return `구매 주문 전체 비용`;
+      case "pt-BR":
+        return `custos gerais das ordens de compra`;
+      case "ru":
+        return `общие расходы заказов на закупку`;
+      case "vi":
+        return `chi phí chung của đơn mua hàng`;
+      case "zh-Hans":
+        return `采购订单总体费用`;
+      case "zh-Hant":
+        return `採購單整體費用`;
+      case "en-XA":
+        return `[öṽéŕáļļ þûŕçĥášé öŕðéŕ çöšţš ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮overall purchase order costs‬`;
+    }
+    return `overall purchase order costs`;
+  }
+  function rentmanRecordPurchaseorders() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أوامر الشراء`;
+      case "de":
+        return `Bestellungen`;
+      case "es":
+        return `pedidos de compra`;
+      case "fr":
+        return `bons de commande`;
+      case "ja":
+        return `発注書`;
+      case "ko":
+        return `구매 주문`;
+      case "pt-BR":
+        return `ordens de compra`;
+      case "ru":
+        return `заказы на закупку`;
+      case "vi":
+        return `đơn mua hàng`;
+      case "zh-Hans":
+        return `采购订单`;
+      case "zh-Hant":
+        return `採購單`;
+      case "en-XA":
+        return `[þûŕçĥášé öŕðéŕš ~~~~~]`;
+      case "ar-XB":
+        return `‮purchase orders‬`;
+    }
+    return `purchase orders`;
+  }
+  function rentmanRecordQuotes() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عروض الأسعار`;
+      case "de":
+        return `Angebote`;
+      case "es":
+        return `presupuestos`;
+      case "fr":
+        return `devis`;
+      case "ja":
+        return `見積書`;
+      case "ko":
+        return `견적`;
+      case "pt-BR":
+        return `orçamentos`;
+      case "ru":
+        return `сметы`;
+      case "vi":
+        return `báo giá`;
+      case "zh-Hans":
+        return `报价单`;
+      case "zh-Hant":
+        return `報價單`;
+      case "en-XA":
+        return `[ǫûöţéš ~~]`;
+      case "ar-XB":
+        return `‮quotes‬`;
+    }
+    return `quotes`;
+  }
+  function rentmanRecordRatefactors() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `معاملات الأسعار`;
+      case "de":
+        return `Tariffaktoren`;
+      case "es":
+        return `factores de tarifa`;
+      case "fr":
+        return `facteurs de tarif`;
+      case "ja":
+        return `料金の係数`;
+      case "ko":
+        return `요금 계수`;
+      case "pt-BR":
+        return `fatores de tarifa`;
+      case "ru":
+        return `коэффициенты ставок`;
+      case "vi":
+        return `hệ số đơn giá`;
+      case "zh-Hans":
+        return `费率系数`;
+      case "zh-Hant":
+        return `費率係數`;
+      case "en-XA":
+        return `[ŕáţé ƒáçţöŕš ~~~~]`;
+      case "ar-XB":
+        return `‮rate factors‬`;
+    }
+    return `rate factors`;
+  }
+  function rentmanRecordRates() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الأسعار`;
+      case "de":
+        return `Tarife`;
+      case "es":
+        return `tarifas`;
+      case "fr":
+        return `tarifs`;
+      case "ja":
+        return `料金`;
+      case "ko":
+        return `요금`;
+      case "pt-BR":
+        return `tarifas`;
+      case "ru":
+        return `ставки`;
+      case "vi":
+        return `đơn giá`;
+      case "zh-Hans":
+        return `费率`;
+      case "zh-Hant":
+        return `費率`;
+      case "en-XA":
+        return `[ŕáţéš ~~]`;
+      case "ar-XB":
+        return `‮rates‬`;
+    }
+    return `rates`;
+  }
+  function rentmanRecordReceivednotes() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الملاحظات المستلمة`;
+      case "de":
+        return `Eingegangene Notizen`;
+      case "es":
+        return `notas recibidas`;
+      case "fr":
+        return `notes reçues`;
+      case "ja":
+        return `受け取ったメモ`;
+      case "ko":
+        return `받은 메모`;
+      case "pt-BR":
+        return `notas recebidas`;
+      case "ru":
+        return `полученные заметки`;
+      case "vi":
+        return `ghi chú đã nhận`;
+      case "zh-Hans":
+        return `收到的备注`;
+      case "zh-Hant":
+        return `收到的備註`;
+      case "en-XA":
+        return `[ŕéçéîṽéð ñöţéš ~~~~~]`;
+      case "ar-XB":
+        return `‮received notes‬`;
+    }
+    return `received notes`;
+  }
+  function rentmanRecordRepairs() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الإصلاحات`;
+      case "de":
+        return `Reparaturen`;
+      case "es":
+        return `reparaciones`;
+      case "fr":
+        return `réparations`;
+      case "ja":
+        return `修理`;
+      case "ko":
+        return `수리`;
+      case "pt-BR":
+        return `reparos`;
+      case "ru":
+        return `ремонты`;
+      case "vi":
+        return `sửa chữa`;
+      case "zh-Hans":
+        return `维修记录`;
+      case "zh-Hant":
+        return `維修紀錄`;
+      case "en-XA":
+        return `[ŕéþáîŕš ~~~]`;
+      case "ar-XB":
+        return `‮repairs‬`;
+    }
+    return `repairs`;
+  }
+  function rentmanRecordSerialnumbers() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الأرقام التسلسلية`;
+      case "de":
+        return `Seriennummern`;
+      case "es":
+        return `números de serie`;
+      case "fr":
+        return `numéros de série`;
+      case "ja":
+        return `シリアル番号`;
+      case "ko":
+        return `일련번호`;
+      case "pt-BR":
+        return `números de série`;
+      case "ru":
+        return `серийные номера`;
+      case "vi":
+        return `số sê-ri`;
+      case "zh-Hans":
+        return `序列号`;
+      case "zh-Hant":
+        return `序號`;
+      case "en-XA":
+        return `[šéŕîáļ ñûɱƀéŕš ~~~~~]`;
+      case "ar-XB":
+        return `‮serial numbers‬`;
+    }
+    return `serial numbers`;
+  }
+  function rentmanRecordStatuses() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الحالات`;
+      case "de":
+        return `Status`;
+      case "es":
+        return `estados`;
+      case "fr":
+        return `statuts`;
+      case "ja":
+        return `状態`;
+      case "ko":
+        return `상태`;
+      case "pt-BR":
+        return `status`;
+      case "ru":
+        return `статусы`;
+      case "vi":
+        return `trạng thái`;
+      case "zh-Hans":
+        return `状态`;
+      case "zh-Hant":
+        return `狀態`;
+      case "en-XA":
+        return `[šţáţûšéš ~~~]`;
+      case "ar-XB":
+        return `‮statuses‬`;
+    }
+    return `statuses`;
+  }
+  function rentmanRecordStocklocations() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مواقع المخزون`;
+      case "de":
+        return `Lagerstandorte`;
+      case "es":
+        return `ubicaciones de almacén`;
+      case "fr":
+        return `emplacements de stock`;
+      case "ja":
+        return `在庫の場所`;
+      case "ko":
+        return `재고 위치`;
+      case "pt-BR":
+        return `locais de estoque`;
+      case "ru":
+        return `места хранения`;
+      case "vi":
+        return `địa điểm kho`;
+      case "zh-Hans":
+        return `库存地点`;
+      case "zh-Hant":
+        return `庫存地點`;
+      case "en-XA":
+        return `[šţöçķ ļöçáţîöñš ~~~~~]`;
+      case "ar-XB":
+        return `‮stock locations‬`;
+    }
+    return `stock locations`;
+  }
+  function rentmanRecordStockmovements() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حركات المخزون`;
+      case "de":
+        return `Lagerbewegungen`;
+      case "es":
+        return `movimientos de existencias`;
+      case "fr":
+        return `mouvements de stock`;
+      case "ja":
+        return `在庫の移動`;
+      case "ko":
+        return `재고 이동`;
+      case "pt-BR":
+        return `movimentações de estoque`;
+      case "ru":
+        return `движения запасов`;
+      case "vi":
+        return `biến động tồn kho`;
+      case "zh-Hans":
+        return `库存变动`;
+      case "zh-Hant":
+        return `庫存異動`;
+      case "en-XA":
+        return `[šţöçķ ɱöṽéɱéñţš ~~~~~]`;
+      case "ar-XB":
+        return `‮stock movements‬`;
+    }
+    return `stock movements`;
+  }
+  function rentmanRecordSubprojects() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المشاريع الفرعية`;
+      case "de":
+        return `Teilprojekte`;
+      case "es":
+        return `subproyectos`;
+      case "fr":
+        return `sous-projets`;
+      case "ja":
+        return `サブプロジェクト`;
+      case "ko":
+        return `하위 프로젝트`;
+      case "pt-BR":
+        return `subprojetos`;
+      case "ru":
+        return `подпроекты`;
+      case "vi":
+        return `dự án con`;
+      case "zh-Hans":
+        return `子项目`;
+      case "zh-Hant":
+        return `子專案`;
+      case "en-XA":
+        return `[šûƀþŕöĵéçţš ~~~~]`;
+      case "ar-XB":
+        return `‮subprojects‬`;
+    }
+    return `subprojects`;
+  }
+  function rentmanRecordSubrentalequipment() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `معدات التأجير من الباطن`;
+      case "de":
+        return `Equipment in Zumietungen`;
+      case "es":
+        return `equipos de subalquiler`;
+      case "fr":
+        return `équipements sous-loués`;
+      case "ja":
+        return `サブレンタルの機材`;
+      case "ko":
+        return `재임대 장비`;
+      case "pt-BR":
+        return `equipamentos sublocados`;
+      case "ru":
+        return `оборудование субаренды`;
+      case "vi":
+        return `thiết bị thuê lại`;
+      case "zh-Hans":
+        return `转租设备`;
+      case "zh-Hant":
+        return `轉租設備`;
+      case "en-XA":
+        return `[šûƀŕéñţáļ éǫûîþɱéñţ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮subrental equipment‬`;
+    }
+    return `subrental equipment`;
+  }
+  function rentmanRecordSubrentalequipmentgroup() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مجموعات معدات التأجير من الباطن`;
+      case "de":
+        return `Equipmentgruppen in Zumietungen`;
+      case "es":
+        return `grupos de equipos de subalquiler`;
+      case "fr":
+        return `groupes d’équipements sous-loués`;
+      case "ja":
+        return `サブレンタルの機材グループ`;
+      case "ko":
+        return `재임대 장비 그룹`;
+      case "pt-BR":
+        return `grupos de equipamentos sublocados`;
+      case "ru":
+        return `группы оборудования субаренды`;
+      case "vi":
+        return `nhóm thiết bị thuê lại`;
+      case "zh-Hans":
+        return `转租设备组`;
+      case "zh-Hant":
+        return `轉租設備群組`;
+      case "en-XA":
+        return `[šûƀŕéñţáļ éǫûîþɱéñţ ĝŕöûþš ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮subrental equipment groups‬`;
+    }
+    return `subrental equipment groups`;
+  }
+  function rentmanRecordSubrentals() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عمليات التأجير من الباطن`;
+      case "de":
+        return `Zumietungen`;
+      case "es":
+        return `subalquileres`;
+      case "fr":
+        return `sous-locations`;
+      case "ja":
+        return `サブレンタル`;
+      case "ko":
+        return `재임대`;
+      case "pt-BR":
+        return `sublocações`;
+      case "ru":
+        return `договоры субаренды`;
+      case "vi":
+        return `lượt thuê lại`;
+      case "zh-Hans":
+        return `转租记录`;
+      case "zh-Hant":
+        return `轉租紀錄`;
+      case "en-XA":
+        return `[šûƀŕéñţáļš ~~~~]`;
+      case "ar-XB":
+        return `‮subrentals‬`;
+    }
+    return `subrentals`;
+  }
+  function rentmanRecordSubtasks() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المهام الفرعية`;
+      case "de":
+        return `Teilaufgaben`;
+      case "es":
+        return `subtareas`;
+      case "fr":
+        return `sous-tâches`;
+      case "ja":
+        return `サブタスク`;
+      case "ko":
+        return `하위 작업`;
+      case "pt-BR":
+        return `subtarefas`;
+      case "ru":
+        return `подзадачи`;
+      case "vi":
+        return `tác vụ con`;
+      case "zh-Hans":
+        return `子任务`;
+      case "zh-Hant":
+        return `子任務`;
+      case "en-XA":
+        return `[šûƀţášķš ~~~]`;
+      case "ar-XB":
+        return `‮subtasks‬`;
+    }
+    return `subtasks`;
+  }
+  function rentmanRecordSuppliers() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `موردي المعدات`;
+      case "de":
+        return `Equipment-Lieferanten`;
+      case "es":
+        return `proveedores de equipos`;
+      case "fr":
+        return `fournisseurs d’équipements`;
+      case "ja":
+        return `機材の仕入れ先`;
+      case "ko":
+        return `장비 공급업체`;
+      case "pt-BR":
+        return `fornecedores de equipamentos`;
+      case "ru":
+        return `поставщиков оборудования`;
+      case "vi":
+        return `nhà cung cấp thiết bị`;
+      case "zh-Hans":
+        return `设备供应商`;
+      case "zh-Hant":
+        return `設備供應商`;
+      case "en-XA":
+        return `[éǫûîþɱéñţ šûþþļîéŕš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮equipment suppliers‬`;
+    }
+    return `equipment suppliers`;
+  }
+  function rentmanRecordTaskassignments() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إسنادات المهام`;
+      case "de":
+        return `Aufgabenzuweisungen`;
+      case "es":
+        return `asignaciones de tareas`;
+      case "fr":
+        return `attributions de tâches`;
+      case "ja":
+        return `タスクの割り当て`;
+      case "ko":
+        return `작업 할당`;
+      case "pt-BR":
+        return `atribuições de tarefas`;
+      case "ru":
+        return `назначения задач`;
+      case "vi":
+        return `phân công tác vụ`;
+      case "zh-Hans":
+        return `任务分配`;
+      case "zh-Hant":
+        return `任務指派`;
+      case "en-XA":
+        return `[ţášķ áššîĝñɱéñţš ~~~~~~]`;
+      case "ar-XB":
+        return `‮task assignments‬`;
+    }
+    return `task assignments`;
+  }
+  function rentmanRecordTasks() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المهام`;
+      case "de":
+        return `Aufgaben`;
+      case "es":
+        return `tareas`;
+      case "fr":
+        return `tâches`;
+      case "ja":
+        return `タスク`;
+      case "ko":
+        return `작업`;
+      case "pt-BR":
+        return `tarefas`;
+      case "ru":
+        return `задачи`;
+      case "vi":
+        return `tác vụ`;
+      case "zh-Hans":
+        return `任务`;
+      case "zh-Hant":
+        return `任務`;
+      case "en-XA":
+        return `[ţášķš ~~]`;
+      case "ar-XB":
+        return `‮tasks‬`;
+    }
+    return `tasks`;
+  }
+  function rentmanRecordTaskstatuses() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حالات المهام`;
+      case "de":
+        return `Aufgabenstatus`;
+      case "es":
+        return `estados de tarea`;
+      case "fr":
+        return `statuts de tâche`;
+      case "ja":
+        return `タスクの状態`;
+      case "ko":
+        return `작업 상태`;
+      case "pt-BR":
+        return `status de tarefa`;
+      case "ru":
+        return `статусы задач`;
+      case "vi":
+        return `trạng thái tác vụ`;
+      case "zh-Hans":
+        return `任务状态`;
+      case "zh-Hant":
+        return `任務狀態`;
+      case "en-XA":
+        return `[ţášķ šţáţûšéš ~~~~~]`;
+      case "ar-XB":
+        return `‮task statuses‬`;
+    }
+    return `task statuses`;
+  }
+  function rentmanRecordTaxclasses() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فئات الضرائب`;
+      case "de":
+        return `Steuerklassen`;
+      case "es":
+        return `clases de impuesto`;
+      case "fr":
+        return `classes de taxe`;
+      case "ja":
+        return `税区分`;
+      case "ko":
+        return `세금 등급`;
+      case "pt-BR":
+        return `classes de imposto`;
+      case "ru":
+        return `налоговые классы`;
+      case "vi":
+        return `nhóm thuế`;
+      case "zh-Hans":
+        return `税种`;
+      case "zh-Hant":
+        return `稅別`;
+      case "en-XA":
+        return `[ţáẋ çļáššéš ~~~~]`;
+      case "ar-XB":
+        return `‮tax classes‬`;
+    }
+    return `tax classes`;
+  }
+  function rentmanRecordTaxschemas() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أنظمة الضرائب`;
+      case "de":
+        return `Steuerschemata`;
+      case "es":
+        return `esquemas de impuestos`;
+      case "fr":
+        return `régimes de taxe`;
+      case "ja":
+        return `税の方式`;
+      case "ko":
+        return `세금 체계`;
+      case "pt-BR":
+        return `esquemas de impostos`;
+      case "ru":
+        return `налоговые схемы`;
+      case "vi":
+        return `chế độ thuế`;
+      case "zh-Hans":
+        return `税务方案`;
+      case "zh-Hant":
+        return `稅務方案`;
+      case "en-XA":
+        return `[ţáẋ šçĥéɱéš ~~~~]`;
+      case "ar-XB":
+        return `‮tax schemes‬`;
+    }
+    return `tax schemes`;
+  }
+  function rentmanRecordTimeregistration() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تسجيلات الوقت`;
+      case "de":
+        return `Zeiterfassungen`;
+      case "es":
+        return `registros de tiempo`;
+      case "fr":
+        return `saisies de temps`;
+      case "ja":
+        return `勤務時間の記録`;
+      case "ko":
+        return `시간 기록`;
+      case "pt-BR":
+        return `registros de horas`;
+      case "ru":
+        return `записи рабочего времени`;
+      case "vi":
+        return `bản ghi giờ làm`;
+      case "zh-Hans":
+        return `工时记录`;
+      case "zh-Hant":
+        return `工時紀錄`;
+      case "en-XA":
+        return `[ţîɱé ŕéĝîšţŕáţîöñš ~~~~~~]`;
+      case "ar-XB":
+        return `‮time registrations‬`;
+    }
+    return `time registrations`;
+  }
+  function rentmanRecordTimeregistrationactivities() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أنشطة تسجيل الوقت`;
+      case "de":
+        return `Aktivitäten der Zeiterfassung`;
+      case "es":
+        return `actividades de registro de tiempo`;
+      case "fr":
+        return `activités de saisie de temps`;
+      case "ja":
+        return `勤務時間の記録の作業内容`;
+      case "ko":
+        return `시간 기록 활동`;
+      case "pt-BR":
+        return `atividades de registro de horas`;
+      case "ru":
+        return `виды работ в учёте времени`;
+      case "vi":
+        return `hoạt động ghi giờ làm`;
+      case "zh-Hans":
+        return `工时记录活动`;
+      case "zh-Hant":
+        return `工時紀錄活動`;
+      case "en-XA":
+        return `[ţîɱé ŕéĝîšţŕáţîöñ áçţîṽîţîéš ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮time registration activities‬`;
+    }
+    return `time registration activities`;
+  }
+  function rentmanRecordVehicles() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المركبات`;
+      case "de":
+        return `Fahrzeuge`;
+      case "es":
+        return `vehículos`;
+      case "fr":
+        return `véhicules`;
+      case "ja":
+        return `車両`;
+      case "ko":
+        return `차량`;
+      case "pt-BR":
+        return `veículos`;
+      case "ru":
+        return `транспортные средства`;
+      case "vi":
+        return `xe`;
+      case "zh-Hans":
+        return `车辆`;
+      case "zh-Hant":
+        return `車輛`;
+      case "en-XA":
+        return `[ṽéĥîçļéš ~~~]`;
+      case "ar-XB":
+        return `‮vehicles‬`;
+    }
+    return `vehicles`;
+  }
+  function rentmanRecordWarehousestatuses() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حالات المستودع`;
+      case "de":
+        return `Lagerstatus`;
+      case "es":
+        return `estados de almacén`;
+      case "fr":
+        return `statuts d’entrepôt`;
+      case "ja":
+        return `倉庫の状態`;
+      case "ko":
+        return `창고 상태`;
+      case "pt-BR":
+        return `status de armazém`;
+      case "ru":
+        return `статусы склада`;
+      case "vi":
+        return `trạng thái kho`;
+      case "zh-Hans":
+        return `仓库状态`;
+      case "zh-Hant":
+        return `倉庫狀態`;
+      case "en-XA":
+        return `[ŵáŕéĥöûšé šţáţûšéš ~~~~~~]`;
+      case "ar-XB":
+        return `‮warehouse statuses‬`;
+    }
+    return `warehouse statuses`;
+  }
+  function rentmanReserveProjectEquipment() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حجز المعدات المخططة لمشروع`;
+      case "de":
+        return `Geplantes Equipment eines Projekts reservieren`;
+      case "es":
+        return `Reservar los equipos planificados de un proyecto`;
+      case "fr":
+        return `Réserver les équipements prévus d’un projet`;
+      case "ja":
+        return `プロジェクトで計画した機材を確保する`;
+      case "ko":
+        return `프로젝트에 계획된 장비 예약`;
+      case "pt-BR":
+        return `Reservar os equipamentos planejados de um projeto`;
+      case "ru":
+        return `Зарезервировать запланированное оборудование проекта`;
+      case "vi":
+        return `Đặt giữ thiết bị đã lên kế hoạch của dự án`;
+      case "zh-Hans":
+        return `预留项目计划的设备`;
+      case "zh-Hant":
+        return `保留專案計劃的設備`;
+      case "en-XA":
+        return `[Ŕéšéŕṽé á þŕöĵéçţ'š þļáññéð éǫûîþɱéñţ ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Reserve a project's planned equipment‬`;
+    }
+    return `Reserve a project's planned equipment`;
+  }
+  function rentmanSetCrewDefaultRate() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعيين السعر الافتراضي لفرد من الطاقم`;
+      case "de":
+        return `Standardtarif eines Crewmitglieds festlegen`;
+      case "es":
+        return `Definir la tarifa predeterminada de un miembro del personal`;
+      case "fr":
+        return `Définir le tarif par défaut d’un membre d’équipe`;
+      case "ja":
+        return `スタッフの標準料金を設定する`;
+      case "ko":
+        return `스태프의 기본 요금 설정`;
+      case "pt-BR":
+        return `Definir a tarifa padrão de um membro da equipe`;
+      case "ru":
+        return `Задать ставку сотрудника по умолчанию`;
+      case "vi":
+        return `Đặt đơn giá mặc định của một nhân sự`;
+      case "zh-Hans":
+        return `设置工作人员的默认费率`;
+      case "zh-Hant":
+        return `設定工作人員的預設費率`;
+      case "en-XA":
+        return `[Šéţ á çŕéŵ ɱéɱƀéŕ'š ðéƒáûļţ ŕáţé ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Set a crew member's default rate‬`;
+    }
+    return `Set a crew member's default rate`;
+  }
+  function rentmanSetProjectClient() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعيين عميل مشروع`;
+      case "de":
+        return `Kunden eines Projekts festlegen`;
+      case "es":
+        return `Definir el cliente de un proyecto`;
+      case "fr":
+        return `Définir le client d’un projet`;
+      case "ja":
+        return `プロジェクトの顧客を設定する`;
+      case "ko":
+        return `프로젝트의 고객 설정`;
+      case "pt-BR":
+        return `Definir o cliente de um projeto`;
+      case "ru":
+        return `Задать клиента проекта`;
+      case "vi":
+        return `Đặt khách hàng của dự án`;
+      case "zh-Hans":
+        return `设置项目的客户`;
+      case "zh-Hant":
+        return `設定專案的客戶`;
+      case "en-XA":
+        return `[Šéţ á þŕöĵéçţ'š çļîéñţ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Set a project's client‬`;
+    }
+    return `Set a project's client`;
+  }
+  function rentmanSetProjectLocation() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعيين موقع مشروع`;
+      case "de":
+        return `Ort eines Projekts festlegen`;
+      case "es":
+        return `Definir la ubicación de un proyecto`;
+      case "fr":
+        return `Définir le lieu d’un projet`;
+      case "ja":
+        return `プロジェクトの場所を設定する`;
+      case "ko":
+        return `프로젝트의 장소 설정`;
+      case "pt-BR":
+        return `Definir o local de um projeto`;
+      case "ru":
+        return `Задать место проекта`;
+      case "vi":
+        return `Đặt địa điểm của dự án`;
+      case "zh-Hans":
+        return `设置项目的地点`;
+      case "zh-Hant":
+        return `設定專案的地點`;
+      case "en-XA":
+        return `[Šéţ á þŕöĵéçţ'š ļöçáţîöñ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Set a project's location‬`;
+    }
+    return `Set a project's location`;
+  }
+  function rentmanSetProjectStatus() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعيين حالة مشروع`;
+      case "de":
+        return `Status eines Projekts festlegen`;
+      case "es":
+        return `Definir el estado de un proyecto`;
+      case "fr":
+        return `Définir le statut d’un projet`;
+      case "ja":
+        return `プロジェクトの状態を設定する`;
+      case "ko":
+        return `프로젝트의 상태 설정`;
+      case "pt-BR":
+        return `Definir o status de um projeto`;
+      case "ru":
+        return `Задать статус проекта`;
+      case "vi":
+        return `Đặt trạng thái của dự án`;
+      case "zh-Hans":
+        return `设置项目的状态`;
+      case "zh-Hant":
+        return `設定專案的狀態`;
+      case "en-XA":
+        return `[Šéţ á þŕöĵéçţ'š šţáţûš ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Set a project's status‬`;
+    }
+    return `Set a project's status`;
+  }
+  function rentmanSetProjectType() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعيين نوع مشروع`;
+      case "de":
+        return `Typ eines Projekts festlegen`;
+      case "es":
+        return `Definir el tipo de un proyecto`;
+      case "fr":
+        return `Définir le type d’un projet`;
+      case "ja":
+        return `プロジェクトの種類を設定する`;
+      case "ko":
+        return `프로젝트의 유형 설정`;
+      case "pt-BR":
+        return `Definir o tipo de um projeto`;
+      case "ru":
+        return `Задать тип проекта`;
+      case "vi":
+        return `Đặt loại của dự án`;
+      case "zh-Hans":
+        return `设置项目的类型`;
+      case "zh-Hant":
+        return `設定專案的類型`;
+      case "en-XA":
+        return `[Šéţ á þŕöĵéçţ'š ţýþé ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Set a project's type‬`;
+    }
+    return `Set a project's type`;
+  }
+  function rentmanSetSubprojectInFinancial() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تحديد احتساب مشروع فرعي في النظرة المالية`;
+      case "de":
+        return `Festlegen, ob ein Teilprojekt in den Finanzen zählt`;
+      case "es":
+        return `Definir si un subproyecto cuenta en las finanzas`;
+      case "fr":
+        return `Définir si un sous-projet compte dans les finances`;
+      case "ja":
+        return `サブプロジェクトを財務の集計に含めるか設定する`;
+      case "ko":
+        return `하위 프로젝트의 재무 집계 포함 여부 설정`;
+      case "pt-BR":
+        return `Definir se um subprojeto conta nas finanças`;
+      case "ru":
+        return `Задать учёт подпроекта в финансовом обзоре`;
+      case "vi":
+        return `Đặt việc tính dự án con vào tổng quan tài chính`;
+      case "zh-Hans":
+        return `设置子项目是否计入财务概览`;
+      case "zh-Hant":
+        return `設定子專案是否計入財務總覽`;
+      case "en-XA":
+        return `[Šéţ îƒ á šûƀþŕöĵéçţ çöûñţš îñ ţĥé ƒîñáñçîáļ öṽéŕṽîéŵ ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Set if a subproject counts in the financial overview‬`;
+    }
+    return `Set if a subproject counts in the financial overview`;
+  }
+  function rentmanSetSubprojectLocation() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعيين موقع مشروع فرعي`;
+      case "de":
+        return `Ort eines Teilprojekts festlegen`;
+      case "es":
+        return `Definir la ubicación de un subproyecto`;
+      case "fr":
+        return `Définir le lieu d’un sous-projet`;
+      case "ja":
+        return `サブプロジェクトの場所を設定する`;
+      case "ko":
+        return `하위 프로젝트의 장소 설정`;
+      case "pt-BR":
+        return `Definir o local de um subprojeto`;
+      case "ru":
+        return `Задать место подпроекта`;
+      case "vi":
+        return `Đặt địa điểm của dự án con`;
+      case "zh-Hans":
+        return `设置子项目的地点`;
+      case "zh-Hant":
+        return `設定子專案的地點`;
+      case "en-XA":
+        return `[Šéţ á šûƀþŕöĵéçţ'š ļöçáţîöñ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Set a subproject's location‬`;
+    }
+    return `Set a subproject's location`;
+  }
+  function rentmanSetSubprojectStatus() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعيين حالة مشروع فرعي`;
+      case "de":
+        return `Status eines Teilprojekts festlegen`;
+      case "es":
+        return `Definir el estado de un subproyecto`;
+      case "fr":
+        return `Définir le statut d’un sous-projet`;
+      case "ja":
+        return `サブプロジェクトの状態を設定する`;
+      case "ko":
+        return `하위 프로젝트의 상태 설정`;
+      case "pt-BR":
+        return `Definir o status de um subprojeto`;
+      case "ru":
+        return `Задать статус подпроекта`;
+      case "vi":
+        return `Đặt trạng thái của dự án con`;
+      case "zh-Hans":
+        return `设置子项目的状态`;
+      case "zh-Hant":
+        return `設定子專案的狀態`;
+      case "en-XA":
+        return `[Šéţ á šûƀþŕöĵéçţ'š šţáţûš ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Set a subproject's status‬`;
+    }
+    return `Set a subproject's status`;
+  }
+  function rentmanTakeSubprojectOutOfPlanning() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إخراج مشروع فرعي من التخطيط`;
+      case "de":
+        return `Teilprojekt aus der Planung nehmen`;
+      case "es":
+        return `Sacar un subproyecto de la planificación`;
+      case "fr":
+        return `Retirer un sous-projet de la planification`;
+      case "ja":
+        return `サブプロジェクトを計画から外す`;
+      case "ko":
+        return `하위 프로젝트를 일정 계획에서 빼기`;
+      case "pt-BR":
+        return `Tirar um subprojeto do planejamento`;
+      case "ru":
+        return `Убрать подпроект из планирования`;
+      case "vi":
+        return `Đưa dự án con ra khỏi kế hoạch`;
+      case "zh-Hans":
+        return `将子项目移出排期`;
+      case "zh-Hant":
+        return `將子專案移出排程`;
+      case "en-XA":
+        return `[Ţáķé á šûƀþŕöĵéçţ öûţ öƒ ţĥé þļáññîñĝ ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Take a subproject out of the planning‬`;
+    }
+    return `Take a subproject out of the planning`;
+  }
+  function rentmanUnarchiveRate() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `استعادة سعر مؤرشف`;
+      case "de":
+        return `Archivierten Tarif wiederherstellen`;
+      case "es":
+        return `Restaurar una tarifa archivada`;
+      case "fr":
+        return `Restaurer un tarif archivé`;
+      case "ja":
+        return `アーカイブした料金を元に戻す`;
+      case "ko":
+        return `보관한 요금 복원`;
+      case "pt-BR":
+        return `Restaurar uma tarifa arquivada`;
+      case "ru":
+        return `Восстановить ставку из архива`;
+      case "vi":
+        return `Khôi phục đơn giá đã lưu trữ`;
+      case "zh-Hans":
+        return `恢复已归档的费率`;
+      case "zh-Hant":
+        return `還原已封存的費率`;
+      case "en-XA":
+        return `[Ŕéšţöŕé áñ áŕçĥîṽéð ŕáţé ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Restore an archived rate‬`;
+    }
+    return `Restore an archived rate`;
+  }
+  function rentmanUpdate(input2) {
+    const record2 = input2.record;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعديل ${record2}`;
+      case "de":
+        return `${record2} ändern`;
+      case "es":
+        return `Cambiar ${record2}`;
+      case "fr":
+        return `Modifier des ${record2}`;
+      case "ja":
+        return `${record2}を変更する`;
+      case "ko":
+        return `${record2} 변경`;
+      case "pt-BR":
+        return `Alterar ${record2}`;
+      case "ru":
+        return `Изменить ${record2}`;
+      case "vi":
+        return `Thay đổi ${record2}`;
+      case "zh-Hans":
+        return `更改${record2}`;
+      case "zh-Hant":
+        return `更改${record2}`;
+      case "en-XA":
+        return `[Ûþðáţé ${record2} ~~~]`;
+      case "ar-XB":
+        return `‮Update ‬${record2}`;
+    }
+    return `Update ${record2}`;
   }
   function resetCommandDone() {
     switch (currentLanguage()) {
@@ -234177,9 +237467,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsOutlookSetupWork,
     integrationsPlaceChanges,
     integrationsPlaceRemovals,
-    integrationsRentmanActionChange,
-    integrationsRentmanActionRead,
-    integrationsRentmanActionRemove,
     integrationsRentmanActionReport,
     integrationsSignInAgain,
     integrationsSignInCancel,
@@ -234963,6 +238250,115 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     refuseThisCardIsWorking,
     refuseThisCardTakesNoReply,
     refuseThisIsTheOnlyCard,
+    rentmanAddCrewCustomRate,
+    rentmanAddEquipmentToCombination,
+    rentmanAddEquipmentToGroup,
+    rentmanAddFunctionFromDefault,
+    rentmanArchiveRate,
+    rentmanCancelProject,
+    rentmanCancelSubproject,
+    rentmanChangeProjectequipmentTimes,
+    rentmanChangeProjectfunctionTimes,
+    rentmanCreate,
+    rentmanCreateProjectFromTemplate,
+    rentmanDelete,
+    rentmanDescribeRecord,
+    rentmanGroupCreate,
+    rentmanGroupDelete,
+    rentmanGroupOther,
+    rentmanGroupProject,
+    rentmanGroupReport,
+    rentmanGroupUpdate,
+    rentmanOtherChange,
+    rentmanOtherDelete,
+    rentmanOtherRead,
+    rentmanPutSubprojectInPlanning,
+    rentmanRead,
+    rentmanReadEquipmentAvailability,
+    rentmanReadProjecttimeItems,
+    rentmanReadWorkspace,
+    rentmanRecordAccessories,
+    rentmanRecordActualcontent,
+    rentmanRecordAlternatives,
+    rentmanRecordAppointmentcrew,
+    rentmanRecordAppointments,
+    rentmanRecordContactpersons,
+    rentmanRecordContacts,
+    rentmanRecordContracts,
+    rentmanRecordCosts,
+    rentmanRecordCrew,
+    rentmanRecordCrewavailability,
+    rentmanRecordCrewrates,
+    rentmanRecordDefaultfunctions,
+    rentmanRecordEquipment,
+    rentmanRecordEquipmentassignedserials,
+    rentmanRecordEquipmentsetscontent,
+    rentmanRecordExtrainputfields,
+    rentmanRecordFactorgroups,
+    rentmanRecordFactors,
+    rentmanRecordFileFolders,
+    rentmanRecordFiles,
+    rentmanRecordFolders,
+    rentmanRecordInvitations,
+    rentmanRecordInvoicelines,
+    rentmanRecordInvoices,
+    rentmanRecordLeavemutation,
+    rentmanRecordLeaverequest,
+    rentmanRecordLeavetypes,
+    rentmanRecordLedgercodes,
+    rentmanRecordPayments,
+    rentmanRecordProjectcrew,
+    rentmanRecordProjectequipment,
+    rentmanRecordProjectequipmentgroup,
+    rentmanRecordProjectfunctiongroups,
+    rentmanRecordProjectfunctions,
+    rentmanRecordProjectrequestequipment,
+    rentmanRecordProjectrequests,
+    rentmanRecordProjects,
+    rentmanRecordProjectstatuses,
+    rentmanRecordProjecttemplates,
+    rentmanRecordProjecttimes,
+    rentmanRecordProjecttypes,
+    rentmanRecordProjectvehicles,
+    rentmanRecordPurchaseordercosts,
+    rentmanRecordPurchaseorderglobalcosts,
+    rentmanRecordPurchaseorders,
+    rentmanRecordQuotes,
+    rentmanRecordRatefactors,
+    rentmanRecordRates,
+    rentmanRecordReceivednotes,
+    rentmanRecordRepairs,
+    rentmanRecordSerialnumbers,
+    rentmanRecordStatuses,
+    rentmanRecordStocklocations,
+    rentmanRecordStockmovements,
+    rentmanRecordSubprojects,
+    rentmanRecordSubrentalequipment,
+    rentmanRecordSubrentalequipmentgroup,
+    rentmanRecordSubrentals,
+    rentmanRecordSubtasks,
+    rentmanRecordSuppliers,
+    rentmanRecordTaskassignments,
+    rentmanRecordTasks,
+    rentmanRecordTaskstatuses,
+    rentmanRecordTaxclasses,
+    rentmanRecordTaxschemas,
+    rentmanRecordTimeregistration,
+    rentmanRecordTimeregistrationactivities,
+    rentmanRecordVehicles,
+    rentmanRecordWarehousestatuses,
+    rentmanReserveProjectEquipment,
+    rentmanSetCrewDefaultRate,
+    rentmanSetProjectClient,
+    rentmanSetProjectLocation,
+    rentmanSetProjectStatus,
+    rentmanSetProjectType,
+    rentmanSetSubprojectInFinancial,
+    rentmanSetSubprojectLocation,
+    rentmanSetSubprojectStatus,
+    rentmanTakeSubprojectOutOfPlanning,
+    rentmanUnarchiveRate,
+    rentmanUpdate,
     resetCommandDone,
     resetCommandHelp,
     resetCommandKept,
@@ -240881,9 +244277,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsOutlookSetupWork": [],
     "integrationsPlaceChanges": ["project"],
     "integrationsPlaceRemovals": ["project"],
-    "integrationsRentmanActionChange": [],
-    "integrationsRentmanActionRead": [],
-    "integrationsRentmanActionRemove": [],
     "integrationsRentmanActionReport": [],
     "integrationsSignInAgain": [],
     "integrationsSignInCancel": [],
@@ -241667,6 +245060,115 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "refuseThisCardIsWorking": [],
     "refuseThisCardTakesNoReply": [],
     "refuseThisIsTheOnlyCard": [],
+    "rentmanAddCrewCustomRate": [],
+    "rentmanAddEquipmentToCombination": [],
+    "rentmanAddEquipmentToGroup": [],
+    "rentmanAddFunctionFromDefault": [],
+    "rentmanArchiveRate": [],
+    "rentmanCancelProject": [],
+    "rentmanCancelSubproject": [],
+    "rentmanChangeProjectequipmentTimes": [],
+    "rentmanChangeProjectfunctionTimes": [],
+    "rentmanCreate": ["record"],
+    "rentmanCreateProjectFromTemplate": [],
+    "rentmanDelete": ["record"],
+    "rentmanDescribeRecord": [],
+    "rentmanGroupCreate": [],
+    "rentmanGroupDelete": [],
+    "rentmanGroupOther": [],
+    "rentmanGroupProject": [],
+    "rentmanGroupReport": [],
+    "rentmanGroupUpdate": [],
+    "rentmanOtherChange": [],
+    "rentmanOtherDelete": [],
+    "rentmanOtherRead": [],
+    "rentmanPutSubprojectInPlanning": [],
+    "rentmanRead": ["record"],
+    "rentmanReadEquipmentAvailability": [],
+    "rentmanReadProjecttimeItems": [],
+    "rentmanReadWorkspace": [],
+    "rentmanRecordAccessories": [],
+    "rentmanRecordActualcontent": [],
+    "rentmanRecordAlternatives": [],
+    "rentmanRecordAppointmentcrew": [],
+    "rentmanRecordAppointments": [],
+    "rentmanRecordContactpersons": [],
+    "rentmanRecordContacts": [],
+    "rentmanRecordContracts": [],
+    "rentmanRecordCosts": [],
+    "rentmanRecordCrew": [],
+    "rentmanRecordCrewavailability": [],
+    "rentmanRecordCrewrates": [],
+    "rentmanRecordDefaultfunctions": [],
+    "rentmanRecordEquipment": [],
+    "rentmanRecordEquipmentassignedserials": [],
+    "rentmanRecordEquipmentsetscontent": [],
+    "rentmanRecordExtrainputfields": [],
+    "rentmanRecordFactorgroups": [],
+    "rentmanRecordFactors": [],
+    "rentmanRecordFileFolders": [],
+    "rentmanRecordFiles": [],
+    "rentmanRecordFolders": [],
+    "rentmanRecordInvitations": [],
+    "rentmanRecordInvoicelines": [],
+    "rentmanRecordInvoices": [],
+    "rentmanRecordLeavemutation": [],
+    "rentmanRecordLeaverequest": [],
+    "rentmanRecordLeavetypes": [],
+    "rentmanRecordLedgercodes": [],
+    "rentmanRecordPayments": [],
+    "rentmanRecordProjectcrew": [],
+    "rentmanRecordProjectequipment": [],
+    "rentmanRecordProjectequipmentgroup": [],
+    "rentmanRecordProjectfunctiongroups": [],
+    "rentmanRecordProjectfunctions": [],
+    "rentmanRecordProjectrequestequipment": [],
+    "rentmanRecordProjectrequests": [],
+    "rentmanRecordProjects": [],
+    "rentmanRecordProjectstatuses": [],
+    "rentmanRecordProjecttemplates": [],
+    "rentmanRecordProjecttimes": [],
+    "rentmanRecordProjecttypes": [],
+    "rentmanRecordProjectvehicles": [],
+    "rentmanRecordPurchaseordercosts": [],
+    "rentmanRecordPurchaseorderglobalcosts": [],
+    "rentmanRecordPurchaseorders": [],
+    "rentmanRecordQuotes": [],
+    "rentmanRecordRatefactors": [],
+    "rentmanRecordRates": [],
+    "rentmanRecordReceivednotes": [],
+    "rentmanRecordRepairs": [],
+    "rentmanRecordSerialnumbers": [],
+    "rentmanRecordStatuses": [],
+    "rentmanRecordStocklocations": [],
+    "rentmanRecordStockmovements": [],
+    "rentmanRecordSubprojects": [],
+    "rentmanRecordSubrentalequipment": [],
+    "rentmanRecordSubrentalequipmentgroup": [],
+    "rentmanRecordSubrentals": [],
+    "rentmanRecordSubtasks": [],
+    "rentmanRecordSuppliers": [],
+    "rentmanRecordTaskassignments": [],
+    "rentmanRecordTasks": [],
+    "rentmanRecordTaskstatuses": [],
+    "rentmanRecordTaxclasses": [],
+    "rentmanRecordTaxschemas": [],
+    "rentmanRecordTimeregistration": [],
+    "rentmanRecordTimeregistrationactivities": [],
+    "rentmanRecordVehicles": [],
+    "rentmanRecordWarehousestatuses": [],
+    "rentmanReserveProjectEquipment": [],
+    "rentmanSetCrewDefaultRate": [],
+    "rentmanSetProjectClient": [],
+    "rentmanSetProjectLocation": [],
+    "rentmanSetProjectStatus": [],
+    "rentmanSetProjectType": [],
+    "rentmanSetSubprojectInFinancial": [],
+    "rentmanSetSubprojectLocation": [],
+    "rentmanSetSubprojectStatus": [],
+    "rentmanTakeSubprojectOutOfPlanning": [],
+    "rentmanUnarchiveRate": [],
+    "rentmanUpdate": ["record"],
     "resetCommandDone": [],
     "resetCommandHelp": [],
     "resetCommandKept": [],
@@ -255163,7 +258665,7 @@ ${FRAME_KEYBOARD_SCRIPT}
        */
       mollieConnector: literal(true).optional(),
       /**
-       * The first mate's computer shows a Rentman row's four effect actions
+       * The first mate's computer shows a Rentman row with actions of its own
        * (the `rentman-connector` contract change), so Settings → Integrations
        * offers the Rentman chip (docs/integrations.md, "Rentman").
        */
