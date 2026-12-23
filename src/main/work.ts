@@ -245,7 +245,7 @@ export async function runWorkMode(args: readonly string[], mainDir: string): Pro
   // On Windows, the Git for Windows the window found or installed runs the
   // work's commands and git (src/core/windowsGit.ts). Its version is asked
   // once Electron is ready, when the process that starts git can be made.
-  if (hostPlatform() === "win32") {
+  if (hostPlatform() === "win32" && DRAWING_COMMANDS.has(args[0] ?? "")) {
     await app.whenReady();
     configureWindowsGit(await findWindowsGit(process.env));
   }

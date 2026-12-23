@@ -89,7 +89,7 @@ port.listen((message) => {
       error: failureOf(error),
     });
   };
-  const begin = (gated: boolean): GitRun | undefined => {
+  const begin = (): GitRun | undefined => {
     let run: GitRun;
     try {
       run = startGit(
@@ -102,7 +102,6 @@ port.listen((message) => {
               port.send({ type: "chunk", id, chunk });
             }
           : undefined,
-        gated,
       );
     } catch (error) {
       failed(error);
@@ -121,11 +120,11 @@ port.listen((message) => {
     running.set(id, {
       stop: (why) => failed(Object.assign(why as Error, { cmd: [file, ...args].join(" ") })),
     });
-    held.set(id, () => begin(false));
+    held.set(id, begin);
     port.send({ type: "started", id, pid: undefined });
     return;
   }
-  const run = begin(true);
+  const run = begin();
   if (!run) return;
   held.set(id, run.go);
   port.send({ type: "started", id, pid: run.pid });

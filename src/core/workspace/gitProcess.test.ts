@@ -10,6 +10,8 @@ import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { homeSourceOf } from "../devices/sourceArchive";
 import type { HostChildSpawner } from "../host";
 import { hostEnv } from "../hostEnv";
+import { windowsJobs } from "../placed/windowsProcesses";
+import * as platform from "../platform";
 import { forkChildProcess } from "../sql/forkChildProcess";
 import { git, writeGitBlob } from "./git";
 import { installGitStarter, runGitProcess, STARTER_GRACE_MS, streamGitProcess } from "./gitProcess";
@@ -38,6 +40,7 @@ const hosts: Server[] = [];
 const connections: Socket[] = [];
 afterEach(async () => {
   vi.useRealTimers();
+  vi.restoreAllMocks();
   for (const connection of connections.splice(0)) connection.destroy();
   await Promise.all(hosts.splice(0).map((host) => new Promise((done) => host.close(done))));
 });
@@ -56,6 +59,15 @@ const failureOf = (running: Promise<string>): Promise<Record<string, unknown>> =
     },
     (error: Error) => ({ ...error, name: error.name, message: error.message, cause: error.cause }),
   );
+
+/** Ends a helper a failed case left running. */
+function endIfLeft(pid: number): void {
+  try {
+    process.kill(pid, "SIGKILL");
+  } catch {
+    // ESRCH: the runner ended it.
+  }
+}
 
 /** Prints the process that started git: the shell's parent is git, and `ps` names git's. */
 const STARTED_BY = ["-c", "alias.parent=!ps -o ppid= -p $PPID", "parent"];
@@ -92,10 +104,23 @@ async function hangingGit(options: Partial<Parameters<typeof runGitProcess>[2]>)
 it("gives git the caller's environment and returns its output", async () => {
   const env = { ...hostEnv(), GIT_CONFIG_PARAMETERS: "'inf.probe=held'" };
   await expect(run(["config", "--get", "inf.probe"], { env })).resolves.toBe("held\n");
-  // A name no shell can read, which the wait before git must still hand on.
-  await expect(
-    run(["-c", "alias.shown=!env", "shown"], { env: { ...env, "inf.dotted": "kept" } }),
-  ).resolves.toContain("\ninf.dotted=kept\n");
+});
+
+it("hands git's gate nothing to rewrite: its environment matches a direct start's", async () => {
+  // Names and values a shell drops or rewrites on its way to a program.
+  const env = {
+    ...hostEnv(),
+    "inf.dotted": "kept",
+    PWD: "/elsewhere",
+    OLDPWD: "/gone",
+    SHLVL: "3",
+    IFS: "x",
+    PERL5OPT: "-Mnosuch",
+  };
+  const shown = ["-c", "alias.shown=!cat /proc/$PPID/environ 2>/dev/null || env", "shown"];
+  const throughStarter = await run(shown, { env });
+  installGitStarter(undefined);
+  expect(throughStarter).toBe(await run(shown, { env }));
 });
 
 it("starts every git from one process of its own, streamed ones included", async () => {
@@ -157,6 +182,8 @@ it("fails with the system's error for a program that does not start", async () =
     stdout: "",
     stderr: "",
   });
+  // Nothing could hold it back, so the starter is never asked to.
+  expect(starters).toHaveLength(0);
 });
 
 it("stops at the output limit, keeping that much", async () => {
@@ -265,15 +292,63 @@ it.skipIf(process.platform === "win32")(
       const stopped = await failure;
       expect(stopped).toMatchObject({ name: "AbortError" });
       expect(stopped).not.toHaveProperty("interrupted");
+      // The helper is in git's group, which the stop ends.
+      await vi.waitFor(() => expect(() => process.kill(helper, 0)).toThrow());
       beside.abort();
       await expect(other.failure).resolves.not.toHaveProperty("interrupted");
       expect(starters).toHaveLength(1);
     } finally {
-      process.kill(helper, "SIGKILL");
+      endIfLeft(helper);
     }
   },
   30_000,
 );
+
+it.skipIf(process.platform === "win32")(
+  "fails a run at its limit and ends what git left holding its output",
+  async () => {
+    const report = join(scratchDir("infinitary-git-left-"), "pid");
+    const args = ["-c", `alias.left=!sleep 60 & echo $! > '${report}'`, "left"];
+    // Long enough for git to have started the helper and ended before it.
+    const failure = failureOf(run(args, { timeoutMs: 4_000 }));
+    try {
+      await expect(failure).resolves.toMatchObject({ killed: true, code: 0, signal: null });
+      const helper = Number(readFileSync(report, "utf8"));
+      await vi.waitFor(() => expect(() => process.kill(helper, 0)).toThrow());
+    } finally {
+      endIfLeft(Number(readFileSync(report, "utf8")));
+    }
+  },
+  30_000,
+);
+
+it("starts no git where the starter cannot be put in a job", async () => {
+  vi.spyOn(platform, "hostPlatform").mockReturnValue("win32");
+  vi.spyOn(windowsJobs, "lead").mockReturnValue(undefined);
+  const sent: string[] = [];
+  let answer: (message: unknown) => void = () => {};
+  installGitStarter({
+    spawn: () => ({
+      pid: 1,
+      // A starter on Windows, which starts nothing until it is told to.
+      postMessage: (message) => {
+        const { type, id } = message as { type: string; id: number };
+        sent.push(type);
+        if (type === "run") queueMicrotask(() => answer({ type: "started", id, pid: undefined }));
+      },
+      onMessage: (listener) => {
+        answer = listener;
+      },
+      onExit: () => {},
+      kill: () => {},
+    }),
+  });
+  await expect(failureOf(run(["--version"]))).resolves.toMatchObject({
+    interrupted: true,
+    message: expect.stringContaining("could not be put in a job"),
+  });
+  expect(sent).toEqual(["run", "abort"]);
+});
 
 it.each(["its time limit", "an abort"])(
   "kills a starter that stays silent past %s, so the run never outwaits it",

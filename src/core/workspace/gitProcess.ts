@@ -3,7 +3,7 @@ import type { HostChildProcess, HostChildSpawner } from "../host";
 import { windowsJobs } from "../placed/windowsProcesses";
 import { hostPlatform } from "../platform";
 import type { GitChildMessage, GitFailure, GitParentMessage } from "./gitProtocol";
-import { type GitRunOptions, type GitSink, startGit } from "./gitRun";
+import { type GitRunOptions, type GitSink, gateFor, startGit } from "./gitRun";
 
 /**
  * One git process the host runs (`git.ts`), and its output: the whole of
@@ -24,8 +24,9 @@ import { type GitRunOptions, type GitSink, startGit } from "./gitRun";
  *
  * Where the host installed a starter (`installGitStarter`), one long-lived
  * process of its own starts git (`gitStarterProcess.ts`), so no start holds
- * this thread; with none, git starts from this process. A starter lost under
- * a run fails it as interrupted (`isGitInterrupted`).
+ * this thread; with none, git starts from this process. So it does where
+ * the starter could not end what it starts (`starterFor`). A starter lost
+ * under a run fails it as interrupted (`isGitInterrupted`).
  */
 export function runGitProcess(
   file: string,
@@ -46,8 +47,9 @@ export function runGitProcess(
       reject(Object.assign(abortError(signal), { cmd, stdout: "", stderr: "" }));
       return;
     }
-    if (starter) {
-      starter.run(file, args, run, signal).then(resolve, reject);
+    const through = starterFor(file, run);
+    if (through) {
+      through.starter.run(file, args, through.run, signal).then(resolve, reject);
       return;
     }
     const git = startGit(file, args, run);
@@ -88,8 +90,9 @@ export function streamGitProcess(
   const abort = new AbortController();
   let done: Promise<string>;
   let stop: () => void;
-  if (starter) {
-    done = starter.run(file, args, run, abort.signal, sink);
+  const through = starterFor(file, run);
+  if (through) {
+    done = through.starter.run(file, args, through.run, abort.signal, sink);
     stop = () => abort.abort();
   } else {
     ({ done, stop } = startGit(file, args, run, sink));
@@ -111,6 +114,21 @@ export function installGitStarter(spawner: HostChildSpawner | undefined): void {
 }
 
 let starter: GitStarter | undefined;
+
+/**
+ * The starter for this run, or nothing where this process must start it. On
+ * Linux and macOS the starter only starts what waits behind a gate
+ * (`gateFor`); on Windows its job holds what it starts.
+ */
+function starterFor(
+  file: string,
+  run: GitRunOptions,
+): { starter: GitStarter; run: GitRunOptions } | undefined {
+  if (!starter) return undefined;
+  if (hostPlatform() === "win32") return { starter, run };
+  const gate = gateFor(file, run.env.PATH, run.cwd);
+  return gate ? { starter, run: { ...run, gate } } : undefined;
+}
 
 /**
  * Whether the starter was lost under this run. Git may or may not have acted,
@@ -143,8 +161,8 @@ type Pending = {
 type Child = {
   process: HostChildProcess;
   runs: Map<number, Pending>;
-  /** On Windows, the job the process leads; null where it could not be made. */
-  job?: { pid: number; started: string } | null;
+  /** On Windows, the job the process leads. */
+  job?: { pid: number; started: string };
 };
 
 class GitStarter {
@@ -214,7 +232,15 @@ class GitStarter {
     if (!run) return;
     if (message.type === "started") {
       run.pid = message.pid;
-      this.own(child);
+      if (!this.own(child)) {
+        child.runs.delete(message.id);
+        run.release();
+        child.process.postMessage({ type: "abort", id: message.id } satisfies GitParentMessage);
+        run.reject(
+          interrupted(run, "The process that starts git could not be put in a job; no git ran."),
+        );
+        return;
+      }
       child.process.postMessage({ type: "go", id: message.id } satisfies GitParentMessage);
       return;
     }
@@ -234,13 +260,16 @@ class GitStarter {
 
   /**
    * Windows: every program a process in a job starts is in the job too, so
-   * the starter leads one before it is told to start its first git.
+   * the starter leads one before it is told to start a git. False where the
+   * job could not be made, and then none starts.
    */
-  private own(child: Child): void {
-    if (child.job !== undefined || hostPlatform() !== "win32") return;
+  private own(child: Child): boolean {
+    if (child.job || hostPlatform() !== "win32") return true;
     const { pid } = child.process;
     const started = pid === undefined ? undefined : windowsJobs.lead(pid);
-    child.job = pid !== undefined && started ? { pid, started } : null;
+    if (pid === undefined || !started) return false;
+    child.job = { pid, started };
+    return true;
   }
 
   /**
@@ -283,16 +312,21 @@ class GitStarter {
           // ESRCH: it has already ended.
         }
       }
-      const error = run.signal?.aborted
-        ? abortError(run.signal)
-        : Object.assign(new Error(`Command failed: ${run.cmd}\nThe process running git ended.`), {
-            code: null,
-            killed: run.overdue,
-            signal: run.overdue ? "SIGTERM" : null,
-          });
-      run.reject(Object.assign(error, { cmd: run.cmd, stdout: "", stderr: "", interrupted: true }));
+      run.reject(interrupted(run, "The process running git ended."));
     }
   }
+}
+
+/** The failure of a run its starter could not carry out, or an abort's where one asked first. */
+function interrupted(run: Pending, why: string): Error {
+  const error = run.signal?.aborted
+    ? abortError(run.signal)
+    : Object.assign(new Error(`Command failed: ${run.cmd}\n${why}`), {
+        code: null,
+        killed: run.overdue,
+        signal: run.overdue ? "SIGTERM" : null,
+      });
+  return Object.assign(error, { cmd: run.cmd, stdout: "", stderr: "", interrupted: true });
 }
 
 function errorOf({ name, message, fields }: GitFailure): Error {
