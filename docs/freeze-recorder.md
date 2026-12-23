@@ -200,9 +200,9 @@ The reading names what fills the main thread's heap (INA-417): `caches` holds, f
 
 | Cache | What it holds |
 | --- | --- |
-| `firstmateTranscripts` | the first mate's Claude transcript copies, parsed |
-| `crewTranscripts` | every other record folder's Claude transcript copies, parsed |
-| `followedSessions` | the sessions the Crewmate tab follows |
+| `firstmateTranscripts` | the ids kept of the first mate's Claude transcript copies |
+| `crewTranscripts` | the ids kept of every other record folder's Claude transcript copies |
+| `followedSessions` | the sessions the Crewmate tab follows, without their tool output |
 | `builtTranscripts` | the Crewmate tab's built transcripts |
 | `observeSessions` | Observe's parsed sessions |
 | `piSessions` | the open Pi sessions' entries |
@@ -210,6 +210,7 @@ The reading names what fills the main thread's heap (INA-417): `caches` holds, f
 `boardRows` is the task board's row count alone, about 50 KB a row as measured for INA-417: walking its records would decode their fields.
 
 `bytes` is counted by walking the values (`src/core/freeze/heldBytes.ts`), never estimated from a file's size, with V8's sizes in Electron, and is within 5% of the heap they take.
+A transcript copy's figure leaves out where each kept line stands and the index by id, so it reads low; both are a few MB for the longest conversation.
 The walk gives the main thread back every 4 ms (`HELD_SLICE_MS`), and every other figure of the line is read before it starts.
 It reads only what is already in memory: it parses no session line and builds no board.
 
@@ -237,6 +238,9 @@ A long-running app's region is split into many small gaps, so a thread that buil
 The tally and the pass record are therefore never one string: each is read as bytes, which live outside the region, and each location or pass is parsed and written on its own, through a temporary file renamed over the old one.
 A large tally an earlier version left is read the same way and cut to the bound as it is read.
 A tally damaged anywhere, such as one with a hole in its list of locations, starts empty, and no piece of it over 1 MB is ever made a string.
+A saved conversation is read the same way, by the task's Activity, Observe and the first mate's own copy: as bytes, one line made text at a time (`linesOf`, `src/core/storage/lineScan.ts`).
+Reading a file with `readFile(path, "utf8")` builds its text inside the region, at up to two bytes a character, so a conversation of a few hundred megabytes asks for more than half a gigabyte there.
+Making one string of a buffer that large (`toString`) keeps the text outside the region, but holds the conversation in memory a second time.
 
 ## The first mate's offer
 

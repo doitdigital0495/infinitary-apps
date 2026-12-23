@@ -1,6 +1,8 @@
-import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { liveHeap } from "../../../tests/helpers/liveHeap";
+import { longSession } from "../../../tests/helpers/longSession";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { SessionRecordStore } from "./sessionRecordStore";
 
@@ -119,6 +121,25 @@ describe("the Claude seat's transcript copy", () => {
     expect(after.byUuid.get("b")).toEqual({ type: "assistant", uuid: "b" });
   });
 
+  // INA-484: a first mate's 268 MB transcript took 321 MB of the app's heap for
+  // as long as its session was open, and the app stopped when its heap was full.
+  it("holds a long session at a small part of its size, and reads each line back as it was written", async () => {
+    const { transcripts, source } = setup();
+    writeFileSync(source, longSession(120));
+    transcripts.mirror(SESSION, source);
+    const before = await liveHeap();
+    await transcripts.catchUp(SESSION);
+    const held = (await liveHeap()) - before;
+    expect(held).toBeLessThan(statSync(source).size / 10);
+    const { entries } = transcripts.index(SESSION);
+    expect(entries).toHaveLength(120 * 13);
+    // What the turn close hashes (`PrefixDigest`): the serialized line, whole.
+    const written = readFileSync(source, "utf8").trimEnd().split("\n");
+    for (const at of [3, 700, entries.length - 1]) {
+      expect(JSON.stringify(entries[at])).toBe(JSON.stringify(JSON.parse(written[at] as string)));
+    }
+  });
+
   // INF-2392: the unfinished line was kept as a view of the whole read, so a
   // session's first read stayed alive for as long as its entries were held.
   // Node copies a short line into its shared allocation pool, whose block is
@@ -207,7 +228,7 @@ describe("the Claude seat's transcript copy", () => {
       expect(entriesWhenOtherWorkRan).toBeLessThan(8);
       const plain = new SessionRecordStore(dirname(transcripts.transcriptPath(SESSION)));
       expect(transcripts.index(SESSION)).toBe(held);
-      expect(held.entries).toEqual(plain.index(SESSION).entries);
+      expect(JSON.stringify(held.entries)).toBe(JSON.stringify(plain.entries(SESSION)));
       expect([...held.byUuid.keys()]).toEqual([...plain.index(SESSION).byUuid.keys()]);
     });
 

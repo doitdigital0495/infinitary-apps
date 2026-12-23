@@ -40,3 +40,19 @@ export function* linesHolding(file: string, text: string): Generator<string> {
     closeSync(fd);
   }
 }
+
+/**
+ * Each line of a file's bytes, one at a time, the last with or without its
+ * newline. A whole file is never one string: in Electron every thread shares
+ * one region of JavaScript memory, and a string the size of a long session
+ * can find no unbroken room in it and end the app (docs/freeze-recorder.md,
+ * "One shared region of JavaScript memory"). Bytes live outside that region.
+ */
+export function* linesOf(bytes: Buffer): Generator<string> {
+  for (let start = 0; start < bytes.length; ) {
+    const newline = bytes.indexOf(NEWLINE, start);
+    const end = newline < 0 ? bytes.length : newline;
+    yield bytes.toString("utf8", start, end);
+    start = end + 1;
+  }
+}

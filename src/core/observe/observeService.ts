@@ -17,7 +17,8 @@ import {
 import { renderKeptAppToolMentions } from "../axi/appToolWords";
 import type { AppDatabase } from "../storage/db";
 import { DecisionStore, type RoutingDecision } from "../storage/decisionStore";
-import { sessionDialectOf } from "../storage/sessionReader";
+import { linesOf } from "../storage/lineScan";
+import { sessionDialectAt } from "../storage/sessionReader";
 import type { SettingsStore } from "../storage/settingsStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import { UsageStore } from "../storage/usageStore";
@@ -370,10 +371,13 @@ export class ObserveService {
       )
         return cached;
       this.transcriptParses += 1;
-      const raw = await readFile(path, "utf8");
-      const backend = parser === "firstmate" ? (sessionDialectOf(raw) ?? "pi") : parser;
+      // As bytes, never `utf8`: read as text, a file fills the heap with twice its size.
+      const written = linesOf(await readFile(path));
+      const backend = parser === "firstmate" ? (sessionDialectAt(path) ?? "pi") : parser;
       const lines =
-        backend === "claude" ? claudeTranscript(raw, summaryOnly) : sessionJsonl(raw, summaryOnly);
+        backend === "claude"
+          ? claudeTranscript(written, summaryOnly)
+          : sessionJsonl(written, summaryOnly);
       let work = 0;
       let next = lines.next();
       while (!next.done) {

@@ -35,6 +35,7 @@ import {
   CLIENT_NOTICE,
   type FollowerRead,
   SessionFollower,
+  sessionEntryAt,
   sessionFilesIn,
 } from "../storage/sessionReader";
 import type { TaskEvent } from "../storage/taskEventStore";
@@ -215,8 +216,9 @@ export class CrewTranscripts {
     const entryId = ref.slice(split + 1);
     const path = this.files(task).find((candidate) => basename(candidate) === file);
     if (!path) return undefined;
-    const { entries } = this.follower(path).read();
-    return entries.find((candidate, index) => entryIdOf(candidate, index) === entryId);
+    if (!entryId.startsWith("@")) return sessionEntryAt(path, entryId);
+    // An entry its session gave no id is named by its place (`entryIdOf`), which only a whole read tells.
+    return new SessionFollower(path).read().entries[Number(entryId.slice(1))];
   }
 
   /**
@@ -238,7 +240,7 @@ export class CrewTranscripts {
   private follower(path: string): SessionFollower {
     let follower = this.followed.get(path);
     if (follower) this.followed.delete(path);
-    else follower = new SessionFollower(path);
+    else follower = new SessionFollower(path, answeredEntry);
     this.followed.set(path, follower);
     if (this.followed.size > FOLLOWED_MAX) {
       const oldest = this.followed.keys().next().value;
@@ -876,25 +878,54 @@ function targetOf(name: string, args: JsonRecord, worktree: string): string {
   }
 }
 
-/** What a call's result answered: its line count, its first line, and its pictures by ref. */
-function resultOf(message: JsonRecord, entryRef: string): CrewResult {
+/** What the tab shows of a call's result before it is opened, its pictures by their place in it. */
+type Answer = Pick<CrewResult, "lines" | "preview"> & {
+  pictures: { index: number; mimeType: string }[];
+};
+
+/**
+ * A tool result's entry as the followers hold it: what the tab shows of it,
+ * in place of its output. Tool output is most of a long session: sixteen
+ * followed sessions of 100 MB took about 790 MB of heap with it (INA-484). A
+ * result or a picture the captain opens is read back from the file (`entryAt`).
+ */
+function answeredEntry(entry: JsonRecord): JsonRecord {
+  const { role, toolCallId, isError, ...message } = entry.message as JsonRecord;
+  const kept = { ...entry, message: { role, toolCallId, isError, answer: answerOf(message) } };
+  // Copied through JSON: a first line cut from the output is a view that keeps all of it alive.
+  return JSON.parse(JSON.stringify(kept)) as JsonRecord;
+}
+
+function answerOf(message: JsonRecord): Answer {
   const content = Array.isArray(message.content) ? (message.content as JsonRecord[]) : [];
   const text = textOf(content).replace(/\s+$/, "");
-  const pictures: CrewPictureRef[] = [];
+  const pictures: Answer["pictures"] = [];
   content.forEach((part, index) => {
     if (part?.type === "image" && typeof part.data === "string" && part.data) {
       pictures.push({
-        ref: `${entryRef}#${index}`,
+        index,
         mimeType: typeof part.mimeType === "string" && part.mimeType ? part.mimeType : "image/png",
       });
     }
   });
   return {
-    ref: entryRef,
     lines: text ? text.split("\n").length : 0,
     preview: clip(redactObserveText(firstLine(text))),
-    error: message.isError === true,
     pictures,
+  };
+}
+
+/** What a call's result answered: its line count, its first line, and its pictures by ref. */
+function resultOf(message: JsonRecord, entryRef: string): CrewResult {
+  const { lines, preview, pictures } = (message.answer as Answer | undefined) ?? answerOf(message);
+  return {
+    ref: entryRef,
+    lines,
+    preview,
+    error: message.isError === true,
+    pictures: pictures.map(
+      ({ index, mimeType }): CrewPictureRef => ({ ref: `${entryRef}#${index}`, mimeType }),
+    ),
   };
 }
 

@@ -3,6 +3,7 @@ import {
   mkdirSync,
   readFileSync,
   renameSync,
+  statSync,
   unlinkSync,
   writeFileSync,
 } from "node:fs";
@@ -13,6 +14,8 @@ import { FIRSTMATE_SESSION_ID } from "@shared/observe";
 import type { BackendId } from "@shared/providers";
 import type { WorkShape } from "@shared/routingPolicy";
 import { describe, expect, it } from "vitest";
+import { liveHeap } from "../../../tests/helpers/liveHeap";
+import { longSession } from "../../../tests/helpers/longSession";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { AntigravityRecord } from "../antigravity/antigravityRecord";
@@ -108,6 +111,43 @@ describe("ObserveService", () => {
       const held = service.heldSessions();
       expect(held).toHaveLength(1);
       expect(held[0]).toMatchObject({ turns });
+    } finally {
+      db.close();
+    }
+  });
+
+  // INA-484: the list read the first mate's whole transcript as one string, and
+  // the app stopped when its memory had no unbroken room for a second one.
+  it("lists a long first mate session without holding its text in the heap", async () => {
+    const root = scratchDir("infinitary-observe-long-");
+    const file = join(root, "session.jsonl");
+    writeFileSync(file, longSession(60));
+    const db = openInMemoryDatabase();
+    const settings = new SettingsStore(db);
+    settings.setFirstmateSessionFile(file);
+    const service = new ObserveService({
+      enabled: true,
+      db,
+      tasks: new TaskService({ db, strict: true }),
+      settings,
+      repos: new RepoRegistry(db, join(root, "fleet-unused")),
+    });
+    try {
+      const before = await liveHeap();
+      let listed: Awaited<ReturnType<ObserveService["list"]>> | undefined;
+      const listing = service.list().then((rows) => {
+        listed = rows;
+      });
+      const held: number[] = [];
+      while (!listed) held.push((await liveHeap()) - before);
+      await listing;
+      expect(held.length).toBeGreaterThan(3);
+      expect(Math.max(...held)).toBeLessThan(statSync(file).size / 4);
+      expect(listed[0]).toMatchObject({
+        backend: "claude",
+        model: "anthropic-claude/fixture-model",
+        transcriptNote: null,
+      });
     } finally {
       db.close();
     }
