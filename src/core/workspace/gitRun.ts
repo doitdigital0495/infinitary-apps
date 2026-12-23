@@ -70,6 +70,7 @@ export function timedOut(cmd: string): Error {
 function launchError(errno: number, file: string, args: readonly string[]): Error {
   const code = getSystemErrorName(-errno);
   const named = ["EACCES", "EAGAIN", "EMFILE", "ENFILE", "ENOENT"].includes(code);
+  // i18n-exempt: an error's field, as Node words it
   const syscall = named ? `spawn ${file}` : "spawn";
   const fields = { errno: -errno, code, syscall };
   return Object.assign(
