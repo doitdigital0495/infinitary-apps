@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "usage-queries-and-warm-commands",
+      "kind": "fix",
+      "area": "other",
+      "title": "Fewer pauses from usage panels and crewmates' commands",
+      "body": "A usage panel read the whole usage record again after almost everything the app saved, and could run out of time on a long record. It now reads again only when something it shows changed, and reads faster. Crewmates' commands also reuse a program that is already running instead of starting a new one each time, which briefly held up the window.",
+      "noPicture": "The fix changes how long background work takes, not how any view looks.",
+      "noDocsSite": "No docs site page describes how the app runs panel queries or crewmates' commands.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

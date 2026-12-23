@@ -23,11 +23,11 @@ import { type SecretsOp, secretsAxi } from "./secretsCommands";
 import { type StopsOp, stopsAxi } from "./stopCommands";
 
 /**
- * The command process's entry (docs/axi-commands.md, "The channel"): one
- * process for one `infinitary-<tool>-axi` command, started by the app when the
- * task's channel accepted it. axi-sdk-js writes `process.exitCode` and
- * reads `process.argv`, so its dispatcher runs here, in a process of its
- * own, and never in the app's.
+ * The command process's entry (docs/axi-commands.md, "The command process"):
+ * it runs one `infinitary-<tool>-axi` command at a time, each one a task's
+ * channel accepted. axi-sdk-js writes `process.exitCode` and reads
+ * `process.argv`, so its dispatcher runs here, in a process of its own, and
+ * never in the app's, and never for two commands at once.
  *
  * The same file runs under Electron's `utilityProcess` in the app (reached
  * through `HostCapabilities.axiProcess`) and under a plain `fork` in tests,
@@ -106,7 +106,15 @@ const TOOLS: Record<
 const port = parentPort();
 const waiting = new Map<number, (reply: never) => void>();
 let calls = 0;
-let started = false;
+/** The run this process is on, or none while it waits for one. */
+let running: number | undefined;
+
+/** Ends the run, so a reply it no longer waits for reaches nothing. */
+function done(run: number, stdout: string, exitCode: number): void {
+  waiting.clear();
+  running = undefined;
+  port.send({ type: "done", run, stdout, exitCode });
+}
 
 async function run(message: AxiRunMessage): Promise<void> {
   let stdout = "";
@@ -122,11 +130,11 @@ async function run(message: AxiRunMessage): Promise<void> {
   const make = Object.hasOwn(TOOLS, message.tool) ? TOOLS[message.tool] : undefined;
   const isBridged = !make && isAppToolCommand(message.tool);
   if (!make && !isBridged) {
-    port.send({
-      type: "done",
-      stdout: `error: ${message.tool} is not a command this app runs\ncode: UNKNOWN_TOOL\n`,
-      exitCode: 1,
-    });
+    done(
+      message.run,
+      `error: ${message.tool} is not a command this app runs\ncode: UNKNOWN_TOOL\n`,
+      1,
+    );
     return;
   }
   const connect = async (): Promise<Connection> => ({
@@ -134,7 +142,7 @@ async function run(message: AxiRunMessage): Promise<void> {
       new Promise<never>((resolve) => {
         calls += 1;
         waiting.set(calls, resolve);
-        port.send({ type: "call", id: calls, command, op, input });
+        port.send({ type: "call", run: message.run, id: calls, command, op, input });
       }),
   });
   try {
@@ -156,17 +164,18 @@ async function run(message: AxiRunMessage): Promise<void> {
   }
   if (message.tool === INBOX_COMMAND) stdout = withRenamedNotice(stdout, message.argv);
   const code = Number(process.exitCode ?? 0);
-  port.send({ type: "done", stdout, exitCode: Number.isInteger(code) ? code : 1 });
+  done(message.run, stdout, Number.isInteger(code) ? code : 1);
 }
 
 port.listen((message) => {
   if (message.type === "run") {
-    if (started) return;
-    started = true;
+    if (running !== undefined) return;
+    running = message.run;
     void run(message);
     return;
   }
   if (message.type === "result") {
+    if (message.run !== running) return;
     const resolve = waiting.get(message.id);
     waiting.delete(message.id);
     resolve?.(message.reply as never);

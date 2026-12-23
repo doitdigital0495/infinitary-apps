@@ -17,11 +17,12 @@ import type { StopsOp, StopsReply } from "./stopCommands";
 /**
  * What passes between the app and the command process that runs one
  * `infinitary-<tool>-axi` command (docs/axi-commands.md, "The channel"). The app
- * starts the process for one command and sends `run`; the command's table
- * reaches the task's own tool only through `call`, which the app answers
- * for that one task; the process ends with `done`, carrying what the shell
- * prints and its exit code. Nothing here names a task: the app bound the
- * process to the task its key named before it started.
+ * sends `run`; the command's table reaches the task's own tool only through
+ * `call`, which the app answers for that one task; the command ends with
+ * `done`, carrying what the shell prints and its exit code, and its process
+ * waits for the next `run`. Nothing here names a task: the app bound the run
+ * to the task its key named, and every message names its run, so nothing one
+ * command sent late is answered for the next one's task.
  */
 
 /**
@@ -116,9 +117,11 @@ export type IntegrationReply = ChannelReply<IntegrationChannelAnswer>;
 export type InboxReply = ChannelReply<IntegrationChannelAnswer>;
 export type CaptainReply = ChannelReply<IntegrationChannelAnswer>;
 
-/** The app's first and only instruction to a command process. */
+/** One command for a process that is running none. */
 export type AxiRunMessage = {
   type: "run";
+  /** This run's number, which every message about it carries. */
+  run: number;
   /** The command's name as the shell ran it: `infinitary-browser-axi`. */
   tool: string;
   argv: string[];
@@ -136,6 +139,7 @@ export type AxiRunMessage = {
 
 export type AxiCallMessage = {
   type: "call";
+  run: number;
   id: number;
   /** The command as the crewmate named it (`click`), for the words of a kept answer. */
   command: string;
@@ -155,6 +159,7 @@ export type AxiCallMessage = {
 
 export type AxiResultMessage = {
   type: "result";
+  run: number;
   id: number;
   reply:
     | BrowserReply
@@ -166,7 +171,7 @@ export type AxiResultMessage = {
     | AppToolReply;
 };
 
-export type AxiDoneMessage = { type: "done"; stdout: string; exitCode: number };
+export type AxiDoneMessage = { type: "done"; run: number; stdout: string; exitCode: number };
 
 /** From the app to the command process. */
 export type AxiParentMessage = AxiRunMessage | AxiResultMessage;

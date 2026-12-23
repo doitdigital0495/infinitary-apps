@@ -734,8 +734,9 @@ export const readCatalog = {
   // plugin with no grant reaches nothing. Live the way the captain's B3
   // decided: after any app event (and a quota reading, which is not one)
   // the host re-runs it on the 40 ms coalescing tick, the query process
-  // answers from what it has unless the database's `data_version` moved,
-  // and an answer that says the same thing is not delivered again.
+  // answers from what it has while nothing the query reads can have changed
+  // (src/core/sql/sqlEngine.ts), and an answer that says the same thing is
+  // not delivered again.
   sql: entry({
     channel: "inf:sql:query",
     args: sqlQuerySchema,

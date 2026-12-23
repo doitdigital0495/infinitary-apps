@@ -80,7 +80,7 @@ export type ComputerBrowsersOptions = {
    * browser opens.
    */
   installedOnly?: () => Promise<boolean>;
-  /** Starts the process one command runs in (`src/main/host/axiProcess.ts`). */
+  /** Starts a process that runs commands, one at a time (`src/main/host/axiProcess.ts`). */
   spawner: HostChildSpawner;
   /** The launcher's folder (`resources/axi-bin`). */
   binDir: string;

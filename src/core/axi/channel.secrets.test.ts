@@ -101,7 +101,7 @@ describe("the Secrets command's disposable operation proof", () => {
     expect(receipt.state).toBe("waiting");
     expect(executions).toBe(0);
     outputs.push(waiting.stdout);
-    // The command process has exited, so another command can run while approval waits.
+    // The command has ended, so another can run while approval waits.
     outputs.push((await run(["status", receipt.request])).stdout);
     expect(received?.env).toEqual({ SERVICE_TOKEN: "s1" });
     // Relative arguments resolve from the folder the crewmate's shell ran the command in.

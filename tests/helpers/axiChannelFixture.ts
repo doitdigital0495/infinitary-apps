@@ -2,6 +2,7 @@ import { execFile } from "node:child_process";
 import { join, resolve } from "node:path";
 import { afterEach, beforeAll, vi } from "vitest";
 import { AxiChannel, type TaskShell } from "../../src/core/axi/channel";
+import type { HostChildSpawner } from "../../src/core/host";
 import { forkChildProcess } from "../../src/core/sql/forkChildProcess";
 import { scratchDir } from "./scratchDirs";
 
@@ -24,9 +25,10 @@ export function channelFixture(bundleAxiProcess: () => Promise<string>) {
   async function openChannel(
     keysDir = join(scratchDir("infinitary-axi-channel-"), "task-channel"),
     answering?: (shell: string) => void,
+    spawner: HostChildSpawner = forkChildProcess(entry),
   ) {
     const channel = await AxiChannel.open({
-      spawner: forkChildProcess(entry),
+      spawner,
       binDir: BIN_DIR,
       version: "9.9.9-test",
       keysDir,

@@ -201,7 +201,7 @@ describe("errors to an organization's managed collector", () => {
     telemetry.heard({ type: "task_finished", taskId: "task-2", status: "completed" });
     telemetry.processGone({ type: "GPU", reason: "crashed", exitCode: 9 });
     telemetry.processGone({ type: "Utility", reason: "clean-exit", name: "Audio Service" });
-    // The app ends each task command's utility process itself once it answers.
+    // The app itself ends a task command's utility process that waited too long for the next command.
     telemetry.processGone({ type: "Utility", reason: "killed", name: "Node Utility Process" });
     await telemetry.flush();
     void crewmate;

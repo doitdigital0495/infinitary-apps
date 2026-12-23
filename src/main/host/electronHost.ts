@@ -77,7 +77,7 @@ export type ElectronHostOptions = {
   recordProcessPath?: string | undefined;
   /** The built `selfSourceWorker` entry: the thread that checks the app's own source. */
   selfSourceWorkerPath?: string | undefined;
-  /** The built `axiProcess` entry: the process that runs one task command. */
+  /** The built `axiProcess` entry: a process that runs task commands, one at a time. */
   axiProcessPath?: string | undefined;
   /** The built `programProcess` entry: the process that runs one program's script. */
   programProcessPath?: string | undefined;

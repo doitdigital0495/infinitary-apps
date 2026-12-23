@@ -49,9 +49,9 @@ const RETRY_DELAYS_MS = [30_000, 60_000, 120_000, 240_000, 300_000];
 
 /**
  * The ends of a process that count as a crash. A process the app stops
- * itself (each task command's utility process once it answers, a disk probe,
- * a keychain helper past its time) ends `killed`, and a finished one
- * `clean-exit`: neither is a crash.
+ * itself (a task command's utility process once it has waited too long for
+ * the next command, a disk probe, a keychain helper past its time) ends
+ * `killed`, and a finished one `clean-exit`: neither is a crash.
  */
 const CRASH_REASONS: ReadonlySet<string> = new Set([
   "crashed",

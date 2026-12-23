@@ -22,7 +22,7 @@ import { BROWSER_COMMAND } from "../browser/commandWords";
 import type { CrewmateBrowser } from "../browser/taskBrowsers";
 import type { FeedbackAnswer, TaskFeedback } from "../feedback/feedbackCommand";
 import type { TaskFiles } from "../files/taskFiles";
-import type { HostChildProcess, HostChildSpawner } from "../host";
+import type { HostChildSpawner } from "../host";
 import {
   INBOX_COMMAND,
   INFINITARY_COMMAND,
@@ -61,6 +61,7 @@ import type { AppToolAnswer, BridgeToolSpec } from "./appToolCommands";
 import { appToolCommandSpec, isAppToolCommand } from "./appToolRegistry";
 import { type AppToolWordsMode, appToolWordsChosen, withAppToolWords } from "./appToolWords";
 import { answerTaskAxiCommand } from "./cli";
+import { CommandProcesses, type CommandRun } from "./commandProcesses";
 import type { FeedbackOpInput } from "./feedbackCommands";
 import type { FilesOpInput } from "./fileCommands";
 import { type LoadConnection, loadAxi } from "./loadCommands";
@@ -69,7 +70,6 @@ import { ownPlaceCommands } from "./ownPlace";
 import {
   AXI_KEY_HEADER,
   type AxiCallMessage,
-  type AxiChildMessage,
   type BrowserOp,
   type CaptainOp,
   type CaptainOpInput,
@@ -104,8 +104,9 @@ const NO_LEFT_BEHIND: TaskStopsAnswer = {
  * close revokes its key; the folder is emptied when the channel opens and
  * closes, so a run that was killed leaves no key behind for long.
  *
- * Each command runs in a process of its own (`./axiProcess.ts`), which the
- * host starts per request: the SDK it runs writes `process.exitCode`. Its
+ * Each command runs in a command process (`./axiProcess.ts`), alone while it
+ * runs: the SDK it runs writes `process.exitCode`. The process then waits for
+ * the next command, whichever task's (`./commandProcesses.ts`). The command's
  * table reaches the task's tool only through `call`, answered here against
  * the browser the task was granted - `TaskBrowsers`, with every guard it
  * keeps. The load wrapper's own claims, receipts and end-of-run peak
@@ -200,7 +201,7 @@ type OpAnswer =
 export type AxiChannelOptions = {
   /** A stale browser command must refuse even if the rest of its shell still has a key. */
   browserDisabled?: (taskId: string) => boolean;
-  /** Starts the process that runs one command: a utility process in the app, a fork in tests. */
+  /** Starts a command process: a utility process in the app, a fork in tests. */
   spawner: HostChildSpawner;
   /** The folder holding the launcher and its `infinitary-<tool>-axi` names (`resources/axi-bin`). */
   binDir: string;
@@ -371,7 +372,7 @@ function failed(message: string, code: string, exitCode = 1): Outcome {
 export class AxiChannel {
   private readonly grants = new Map<string, Grant>();
   private readonly byDigest = new Map<string, Grant>();
-  private readonly running = new Set<HostChildProcess>();
+  private readonly processes: CommandProcesses;
   /** Load claims, receipts and peak requests the host is answering itself, each ended by its grant's revoke or the quit. */
   private readonly hostAnswered = new Map<AbortController, Grant>();
   /** Each command process's stop, aborted when it ends without its own answer (`run`), its grant's revoke or the quit. */
@@ -384,7 +385,9 @@ export class AxiChannel {
     /** Where a shell reaches the channel: this Mac's loopback and the run's port. */
     readonly address: string,
     private readonly server: Server,
-  ) {}
+  ) {
+    this.processes = new CommandProcesses(options.spawner);
+  }
 
   static async open(options: AxiChannelOptions): Promise<AxiChannel> {
     const dir = options.keysDir;
@@ -571,8 +574,7 @@ export class AxiChannel {
   close(): void {
     if (this.closed) return;
     this.closed = true;
-    for (const child of this.running) child.kill();
-    this.running.clear();
+    this.processes.close();
     for (const controller of this.hostAnswered.keys()) controller.abort();
     this.hostAnswered.clear();
     for (const stop of this.commandStops.keys()) stop.abort();
@@ -710,7 +712,7 @@ export class AxiChannel {
   }
 
   /**
-   * Run one command in its own process, answering its calls for this task
+   * Run one command in a command process, answering its calls for this task
    * alone. Its stop aborts when it ends without its process's own answer:
    * the process exited or ran out its bound, `dropped` (its launcher went),
    * or its grant's revoke or the quit.
@@ -732,14 +734,6 @@ export class AxiChannel {
     // An operation that waits on another computer answers before this is stopped.
     const stopsAt = Date.now() + PROCESS_BOUND_MS;
     return new Promise((resolve) => {
-      let child: HostChildProcess;
-      try {
-        child = this.options.spawner.spawn();
-      } catch {
-        resolve(interruptedOutcome(command, `${HERE.This} could not start the command right now.`));
-        return;
-      }
-      this.running.add(child);
       const stop = new AbortController();
       this.commandStops.set(stop, grant);
       const drop = (): void => stop.abort();
@@ -750,44 +744,48 @@ export class AxiChannel {
         if (finished) return;
         finished = true;
         clearTimeout(bound);
-        this.running.delete(child);
         this.commandStops.delete(stop);
         dropped?.removeEventListener("abort", drop);
-        child.kill();
+        process?.end(answered);
         if (!answered) stop.abort();
         resolve(outcome);
       };
       const bound = setTimeout(() => finish(lateOutcome(command)), PROCESS_BOUND_MS);
       bound.unref?.();
-      child.onExit(() => finish(stoppedOutcome(command)));
-      child.onMessage((raw) => {
-        const message = raw as AxiChildMessage;
-        if (message?.type === "done") {
-          finish(
-            {
-              exitCode: Number.isInteger(message.exitCode) ? message.exitCode : 1,
-              stdout: String(message.stdout ?? ""),
+      let process: CommandRun | undefined;
+      try {
+        process = this.processes.start(
+          {
+            tool: command.tool,
+            argv: command.argv,
+            bin: command.bin,
+            cwd: command.cwd,
+            version: this.options.version,
+            ...(command.toolSpecs ? { toolSpecs: command.toolSpecs } : {}),
+            appToolWords: grant.appToolWords,
+          },
+          {
+            exit: () => finish(stoppedOutcome(command)),
+            message: (message) => {
+              if (message.type === "done") {
+                finish(
+                  {
+                    exitCode: Number.isInteger(message.exitCode) ? message.exitCode : 1,
+                    stdout: String(message.stdout ?? ""),
+                  },
+                  true,
+                );
+                return;
+              }
+              void this.call(grant, command, message, stopsAt, stop.signal).then((reply) => {
+                if (!finished) process?.reply(message.id, reply);
+              });
             },
-            true,
-          );
-          return;
-        }
-        if (message?.type === "call") {
-          void this.call(grant, command, message, stopsAt, stop.signal).then((reply) => {
-            if (!finished) child.postMessage({ type: "result", id: message.id, reply });
-          });
-        }
-      });
-      child.postMessage({
-        type: "run",
-        tool: command.tool,
-        argv: command.argv,
-        bin: command.bin,
-        cwd: command.cwd,
-        version: this.options.version,
-        ...(command.toolSpecs ? { toolSpecs: command.toolSpecs } : {}),
-        appToolWords: grant.appToolWords,
-      });
+          },
+        );
+      } catch {
+        finish(interruptedOutcome(command, `${HERE.This} could not start the command right now.`));
+      }
     });
   }
 
@@ -811,7 +809,7 @@ export class AxiChannel {
           this.call(
             grant,
             command,
-            { type: "call", id: 0, command: name, op, input },
+            { type: "call", run: 0, id: 0, command: name, op, input },
             stopsAt,
             controller.signal,
           ) as ReturnType<LoadConnection["call"]>,

@@ -206,7 +206,7 @@ export function unknownCommandAnswer<Context>(tool: TaskAxiCli<Context>, command
 }
 
 /**
- * Runs ONLY in a dedicated launcher process: axi-sdk-js sets process.exitCode.
+ * Runs ONLY in a command process, one at a time: axi-sdk-js sets process.exitCode.
  * The app process must never call this function. Help/version require no channel.
  * SDK updates are shadowed, and no hook installer or updater is ever called.
  */
