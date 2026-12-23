@@ -155,20 +155,22 @@ async function trashRealDir(
   return !after || after.isSymbolicLink() || !after.isDirectory();
 }
 
+export type SessionCleanupPending = "held" | "failed";
+
 /**
  * Removes a closed task's ephemeral session folders (`staged/`, legacy shared
  * staging folders, and `antigravity/`) without touching any `.jsonl`
  * transcripts, without following symbolic links, and without removing any
  * folder currently held by a live session of this process.
- * Answers a pending reason when a held folder was skipped or a real folder
- * could not be removed yet, or `null` when nothing remains to retry.
+ * Answers `"held"` when a live session held a folder, `"failed"` when a real
+ * directory could not be removed yet, or `null` when nothing remains to retry.
  */
 export async function removeClosedSessionFolders(
   taskFolder: string,
   trashDir: string,
   taskId: string,
   deleteInBackground: (dir: string) => void,
-): Promise<string | null> {
+): Promise<SessionCleanupPending | null> {
   const rootStat = await lstat(taskFolder).catch(() => undefined);
   if (!rootStat || rootStat.isSymbolicLink() || !rootStat.isDirectory()) return null;
   const sessionsDir = join(taskFolder, "sessions");
@@ -222,7 +224,7 @@ export async function removeClosedSessionFolders(
     }
   }
 
-  if (heldLeft) return "its writers have not stopped";
-  if (failedLeft) return "safe removal is uncertain";
+  if (heldLeft) return "held";
+  if (failedLeft) return "failed";
   return null;
 }

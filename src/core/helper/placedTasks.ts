@@ -352,7 +352,10 @@ export class PlacedTasks {
     );
     await Promise.all(deletes);
     if (result.status !== "pending" && sessionPending !== null) {
-      return { status: "pending", bytes: 0, reason: sessionPending };
+      // i18n-exempt: wire pending reason for inf:session:clean-temp, matching taskTemp.ts
+      const reason =
+        sessionPending === "held" ? "its writers have not stopped" : "safe removal is uncertain";
+      return { status: "pending", bytes: 0, reason };
     }
     if (result.status === "kept") return { status: "removed", bytes: result.bytes, kept: true };
     return result;
