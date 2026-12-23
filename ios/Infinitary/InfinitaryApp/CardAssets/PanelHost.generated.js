@@ -83713,6 +83713,1401 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Warning: this token reaches ${count} vaults. Limiting it to one dedicated vault is safer.`;
   }
+  function integrationsOutlookActionArchiveMail() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أرشفة رسالة`;
+      case "de":
+        return `Eine Mail archivieren`;
+      case "es":
+        return `Archivar un correo`;
+      case "fr":
+        return `Archiver un message`;
+      case "ja":
+        return `メールをアーカイブ`;
+      case "ko":
+        return `메일 보관`;
+      case "pt-BR":
+        return `Arquivar um e-mail`;
+      case "ru":
+        return `Архивировать письмо`;
+      case "vi":
+        return `Lưu trữ thư`;
+      case "zh-Hans":
+        return `归档邮件`;
+      case "zh-Hant":
+        return `封存郵件`;
+      case "en-XA":
+        return `[Åŕçĥîṽé á ɱéššáĝé ~~~~~~]`;
+      case "ar-XB":
+        return `‮Archive a message‬`;
+    }
+    return `Archive a message`;
+  }
+  function integrationsOutlookActionCategorizeMail() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعيين فئات رسالة`;
+      case "de":
+        return `Kategorien einer Mail festlegen`;
+      case "es":
+        return `Asignar categorías a un correo`;
+      case "fr":
+        return `Définir les catégories d’un message`;
+      case "ja":
+        return `メールの分類項目を設定`;
+      case "ko":
+        return `메일의 범주 설정`;
+      case "pt-BR":
+        return `Definir as categorias de um e-mail`;
+      case "ru":
+        return `Задать категории письма`;
+      case "vi":
+        return `Đặt danh mục cho thư`;
+      case "zh-Hans":
+        return `设置邮件的类别`;
+      case "zh-Hant":
+        return `設定郵件的類別`;
+      case "en-XA":
+        return `[Šéţ á ɱéššáĝé'š çáţéĝöŕîéš ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Set a message's categories‬`;
+    }
+    return `Set a message's categories`;
+  }
+  function integrationsOutlookActionClearCategories() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إزالة فئات رسالة`;
+      case "de":
+        return `Kategorien einer Mail entfernen`;
+      case "es":
+        return `Quitar las categorías de un correo`;
+      case "fr":
+        return `Effacer les catégories d’un message`;
+      case "ja":
+        return `メールの分類項目をすべて外す`;
+      case "ko":
+        return `메일의 범주 모두 지우기`;
+      case "pt-BR":
+        return `Remover as categorias de um e-mail`;
+      case "ru":
+        return `Убрать категории письма`;
+      case "vi":
+        return `Xóa danh mục của thư`;
+      case "zh-Hans":
+        return `清除邮件的类别`;
+      case "zh-Hant":
+        return `清除郵件的類別`;
+      case "en-XA":
+        return `[Çļéáŕ á ɱéššáĝé'š çáţéĝöŕîéš ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Clear a message's categories‬`;
+    }
+    return `Clear a message's categories`;
+  }
+  function integrationsOutlookActionClearFlag() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إزالة علامة المتابعة`;
+      case "de":
+        return `Eine Kennzeichnung entfernen`;
+      case "es":
+        return `Quitar la marca de seguimiento`;
+      case "fr":
+        return `Effacer un indicateur`;
+      case "ja":
+        return `フラグを外す`;
+      case "ko":
+        return `플래그 지우기`;
+      case "pt-BR":
+        return `Remover a sinalização`;
+      case "ru":
+        return `Снять флажок`;
+      case "vi":
+        return `Bỏ gắn cờ`;
+      case "zh-Hans":
+        return `清除标记`;
+      case "zh-Hant":
+        return `清除旗標`;
+      case "en-XA":
+        return `[Çļéáŕ á ƒļáĝ ~~~~]`;
+      case "ar-XB":
+        return `‮Clear a flag‬`;
+    }
+    return `Clear a flag`;
+  }
+  function integrationsOutlookActionCompleteFlag() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `وضع علامة مكتمل على المتابعة`;
+      case "de":
+        return `Eine Kennzeichnung als erledigt markieren`;
+      case "es":
+        return `Marcar el seguimiento como completado`;
+      case "fr":
+        return `Marquer un indicateur comme terminé`;
+      case "ja":
+        return `フラグを完了にする`;
+      case "ko":
+        return `플래그를 완료로 표시`;
+      case "pt-BR":
+        return `Marcar a sinalização como concluída`;
+      case "ru":
+        return `Отметить флажок выполненным`;
+      case "vi":
+        return `Đánh dấu cờ đã hoàn tất`;
+      case "zh-Hans":
+        return `将标记设为完成`;
+      case "zh-Hant":
+        return `將旗標標為完成`;
+      case "en-XA":
+        return `[Ṁáŕķ á ƒļáĝ çöɱþļéţé ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Mark a flag complete‬`;
+    }
+    return `Mark a flag complete`;
+  }
+  function integrationsOutlookActionCreateDraft() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حفظ مسودة جديدة`;
+      case "de":
+        return `Einen neuen Entwurf speichern`;
+      case "es":
+        return `Guardar un borrador nuevo`;
+      case "fr":
+        return `Enregistrer un nouveau brouillon`;
+      case "ja":
+        return `新しい下書きを保存`;
+      case "ko":
+        return `새 임시 보관 메일 저장`;
+      case "pt-BR":
+        return `Salvar um novo rascunho`;
+      case "ru":
+        return `Сохранить новый черновик`;
+      case "vi":
+        return `Lưu thư nháp mới`;
+      case "zh-Hans":
+        return `保存新草稿`;
+      case "zh-Hant":
+        return `儲存新草稿`;
+      case "en-XA":
+        return `[Šáṽé á ñéŵ ðŕáƒţ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Save a new draft‬`;
+    }
+    return `Save a new draft`;
+  }
+  function integrationsOutlookActionCreateFolder() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إنشاء مجلد بريد`;
+      case "de":
+        return `Einen Mailordner erstellen`;
+      case "es":
+        return `Crear una carpeta de correo`;
+      case "fr":
+        return `Créer un dossier de courrier`;
+      case "ja":
+        return `メールフォルダーを作成`;
+      case "ko":
+        return `메일 폴더 만들기`;
+      case "pt-BR":
+        return `Criar uma pasta de e-mail`;
+      case "ru":
+        return `Создать почтовую папку`;
+      case "vi":
+        return `Tạo thư mục thư`;
+      case "zh-Hans":
+        return `创建邮件文件夹`;
+      case "zh-Hant":
+        return `建立郵件資料夾`;
+      case "en-XA":
+        return `[Çŕéáţé á ɱáîļ ƒöļðéŕ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Create a mail folder‬`;
+    }
+    return `Create a mail folder`;
+  }
+  function integrationsOutlookActionCreateRule() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إنشاء قاعدة للبريد الوارد`;
+      case "de":
+        return `Eine Posteingangsregel erstellen`;
+      case "es":
+        return `Crear una regla de la bandeja de entrada`;
+      case "fr":
+        return `Créer une règle de boîte de réception`;
+      case "ja":
+        return `受信トレイのルールを作成`;
+      case "ko":
+        return `받은 편지함 규칙 만들기`;
+      case "pt-BR":
+        return `Criar uma regra da caixa de entrada`;
+      case "ru":
+        return `Создать правило входящих`;
+      case "vi":
+        return `Tạo quy tắc hộp thư đến`;
+      case "zh-Hans":
+        return `创建收件箱规则`;
+      case "zh-Hant":
+        return `建立收件匣規則`;
+      case "en-XA":
+        return `[Çŕéáţé áñ îñƀöẋ ŕûļé ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Create an inbox rule‬`;
+    }
+    return `Create an inbox rule`;
+  }
+  function integrationsOutlookActionDeleteMail() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نقل رسالة إلى العناصر المحذوفة`;
+      case "de":
+        return `Eine Mail in „Gelöschte Elemente“ verschieben`;
+      case "es":
+        return `Mover un correo a Elementos eliminados`;
+      case "fr":
+        return `Mettre un message dans Éléments supprimés`;
+      case "ja":
+        return `メールを削除済みアイテムに移動`;
+      case "ko":
+        return `메일을 지운 편지함으로 이동`;
+      case "pt-BR":
+        return `Mover um e-mail para Itens Excluídos`;
+      case "ru":
+        return `Переместить письмо в «Удаленные»`;
+      case "vi":
+        return `Chuyển thư vào Mục đã xóa`;
+      case "zh-Hans":
+        return `将邮件移到“已删除邮件”`;
+      case "zh-Hant":
+        return `將郵件移到「刪除的郵件」`;
+      case "en-XA":
+        return `[Ṁöṽé á ɱéššáĝé ţö Ðéļéţéð Îţéɱš ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Move a message to Deleted Items‬`;
+    }
+    return `Move a message to Deleted Items`;
+  }
+  function integrationsOutlookActionDeleteRule() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حذف قاعدة للبريد الوارد`;
+      case "de":
+        return `Eine Posteingangsregel löschen`;
+      case "es":
+        return `Eliminar una regla de la bandeja de entrada`;
+      case "fr":
+        return `Supprimer une règle de boîte de réception`;
+      case "ja":
+        return `受信トレイのルールを削除`;
+      case "ko":
+        return `받은 편지함 규칙 삭제`;
+      case "pt-BR":
+        return `Excluir uma regra da caixa de entrada`;
+      case "ru":
+        return `Удалить правило входящих`;
+      case "vi":
+        return `Xóa quy tắc hộp thư đến`;
+      case "zh-Hans":
+        return `删除收件箱规则`;
+      case "zh-Hant":
+        return `刪除收件匣規則`;
+      case "en-XA":
+        return `[Ðéļéţé áñ îñƀöẋ ŕûļé ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Delete an inbox rule‬`;
+    }
+    return `Delete an inbox rule`;
+  }
+  function integrationsOutlookActionDiscardDraft() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تجاهل مسودة`;
+      case "de":
+        return `Einen Entwurf verwerfen`;
+      case "es":
+        return `Descartar un borrador`;
+      case "fr":
+        return `Abandonner un brouillon`;
+      case "ja":
+        return `下書きを破棄`;
+      case "ko":
+        return `임시 보관 메일 버리기`;
+      case "pt-BR":
+        return `Descartar um rascunho`;
+      case "ru":
+        return `Удалить черновик`;
+      case "vi":
+        return `Bỏ thư nháp`;
+      case "zh-Hans":
+        return `舍弃草稿`;
+      case "zh-Hant":
+        return `捨棄草稿`;
+      case "en-XA":
+        return `[Ðîšçáŕð á ðŕáƒţ ~~~~~]`;
+      case "ar-XB":
+        return `‮Discard a draft‬`;
+    }
+    return `Discard a draft`;
+  }
+  function integrationsOutlookActionFindFreeTime() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إيجاد أوقات فارغة`;
+      case "de":
+        return `Freie Zeiten finden`;
+      case "es":
+        return `Encontrar horas libres`;
+      case "fr":
+        return `Trouver des plages libres`;
+      case "ja":
+        return `空き時間を探す`;
+      case "ko":
+        return `빈 시간 찾기`;
+      case "pt-BR":
+        return `Encontrar horários livres`;
+      case "ru":
+        return `Найти свободное время`;
+      case "vi":
+        return `Tìm thời gian rảnh`;
+      case "zh-Hans":
+        return `查找空闲时间`;
+      case "zh-Hant":
+        return `尋找空閒時間`;
+      case "en-XA":
+        return `[Ƒîñð ƒŕéé ţîɱé ~~~~~]`;
+      case "ar-XB":
+        return `‮Find free time‬`;
+    }
+    return `Find free time`;
+  }
+  function integrationsOutlookActionFlagMail() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تمييز رسالة بعلامة للمتابعة`;
+      case "de":
+        return `Eine Mail kennzeichnen`;
+      case "es":
+        return `Marcar un correo para seguimiento`;
+      case "fr":
+        return `Marquer un message d’un indicateur`;
+      case "ja":
+        return `メールにフラグを付ける`;
+      case "ko":
+        return `메일에 플래그 지정`;
+      case "pt-BR":
+        return `Sinalizar um e-mail`;
+      case "ru":
+        return `Поставить флажок на письмо`;
+      case "vi":
+        return `Gắn cờ thư`;
+      case "zh-Hans":
+        return `标记邮件`;
+      case "zh-Hant":
+        return `為郵件加上旗標`;
+      case "en-XA":
+        return `[Ƒļáĝ á ɱéššáĝé ~~~~~]`;
+      case "ar-XB":
+        return `‮Flag a message‬`;
+    }
+    return `Flag a message`;
+  }
+  function integrationsOutlookActionForwardDraft() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حفظ مسودة إعادة توجيه`;
+      case "de":
+        return `Einen Weiterleitungsentwurf speichern`;
+      case "es":
+        return `Guardar un borrador de reenvío`;
+      case "fr":
+        return `Enregistrer un brouillon de transfert`;
+      case "ja":
+        return `転送の下書きを保存`;
+      case "ko":
+        return `전달 초안 저장`;
+      case "pt-BR":
+        return `Salvar um rascunho de encaminhamento`;
+      case "ru":
+        return `Сохранить черновик пересылки`;
+      case "vi":
+        return `Lưu thư nháp chuyển tiếp`;
+      case "zh-Hans":
+        return `保存转发草稿`;
+      case "zh-Hant":
+        return `儲存轉寄草稿`;
+      case "en-XA":
+        return `[Šáṽé á ƒöŕŵáŕð ðŕáƒţ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Save a forward draft‬`;
+    }
+    return `Save a forward draft`;
+  }
+  function integrationsOutlookActionListAttachments() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سرد مرفقات رسالة`;
+      case "de":
+        return `Anhänge einer Mail auflisten`;
+      case "es":
+        return `Ver los adjuntos de un correo`;
+      case "fr":
+        return `Lister les pièces jointes d’un message`;
+      case "ja":
+        return `メールの添付ファイルを一覧表示`;
+      case "ko":
+        return `메일의 첨부 파일 목록 보기`;
+      case "pt-BR":
+        return `Listar os anexos de um e-mail`;
+      case "ru":
+        return `Показать вложения письма`;
+      case "vi":
+        return `Liệt kê tệp đính kèm của một thư`;
+      case "zh-Hans":
+        return `列出邮件的附件`;
+      case "zh-Hant":
+        return `列出郵件的附件`;
+      case "en-XA":
+        return `[Ļîšţ á ɱéššáĝé'š áţţáçĥɱéñţš ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮List a message's attachments‬`;
+    }
+    return `List a message's attachments`;
+  }
+  function integrationsOutlookActionListCalendars() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سرد التقاويم`;
+      case "de":
+        return `Kalender auflisten`;
+      case "es":
+        return `Ver los calendarios`;
+      case "fr":
+        return `Lister les calendriers`;
+      case "ja":
+        return `カレンダーを一覧表示`;
+      case "ko":
+        return `일정 목록 보기`;
+      case "pt-BR":
+        return `Listar as agendas`;
+      case "ru":
+        return `Показать календари`;
+      case "vi":
+        return `Liệt kê lịch`;
+      case "zh-Hans":
+        return `列出日历`;
+      case "zh-Hant":
+        return `列出行事曆`;
+      case "en-XA":
+        return `[Ļîšţ çáļéñðáŕš ~~~~~]`;
+      case "ar-XB":
+        return `‮List calendars‬`;
+    }
+    return `List calendars`;
+  }
+  function integrationsOutlookActionListCategories() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سرد الفئات`;
+      case "de":
+        return `Kategorien auflisten`;
+      case "es":
+        return `Ver las categorías`;
+      case "fr":
+        return `Lister les catégories`;
+      case "ja":
+        return `分類項目を一覧表示`;
+      case "ko":
+        return `범주 목록 보기`;
+      case "pt-BR":
+        return `Listar as categorias`;
+      case "ru":
+        return `Показать категории`;
+      case "vi":
+        return `Liệt kê danh mục`;
+      case "zh-Hans":
+        return `列出类别`;
+      case "zh-Hant":
+        return `列出類別`;
+      case "en-XA":
+        return `[Ļîšţ çáţéĝöŕîéš ~~~~~]`;
+      case "ar-XB":
+        return `‮List categories‬`;
+    }
+    return `List categories`;
+  }
+  function integrationsOutlookActionListDrafts() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سرد المسودات`;
+      case "de":
+        return `Entwürfe auflisten`;
+      case "es":
+        return `Ver los borradores`;
+      case "fr":
+        return `Lister les brouillons`;
+      case "ja":
+        return `下書きを一覧表示`;
+      case "ko":
+        return `임시 보관 메일 목록 보기`;
+      case "pt-BR":
+        return `Listar os rascunhos`;
+      case "ru":
+        return `Показать черновики`;
+      case "vi":
+        return `Liệt kê thư nháp`;
+      case "zh-Hans":
+        return `列出草稿`;
+      case "zh-Hant":
+        return `列出草稿`;
+      case "en-XA":
+        return `[Ļîšţ ðŕáƒţš ~~~~]`;
+      case "ar-XB":
+        return `‮List drafts‬`;
+    }
+    return `List drafts`;
+  }
+  function integrationsOutlookActionListEvents() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سرد الأحداث`;
+      case "de":
+        return `Termine auflisten`;
+      case "es":
+        return `Ver los eventos`;
+      case "fr":
+        return `Lister les événements`;
+      case "ja":
+        return `予定を一覧表示`;
+      case "ko":
+        return `이벤트 목록 보기`;
+      case "pt-BR":
+        return `Listar os eventos`;
+      case "ru":
+        return `Показать события`;
+      case "vi":
+        return `Liệt kê sự kiện`;
+      case "zh-Hans":
+        return `列出事件`;
+      case "zh-Hant":
+        return `列出事件`;
+      case "en-XA":
+        return `[Ļîšţ éṽéñţš ~~~~]`;
+      case "ar-XB":
+        return `‮List events‬`;
+    }
+    return `List events`;
+  }
+  function integrationsOutlookActionListFolders() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سرد مجلدات البريد`;
+      case "de":
+        return `Mailordner auflisten`;
+      case "es":
+        return `Ver las carpetas de correo`;
+      case "fr":
+        return `Lister les dossiers de courrier`;
+      case "ja":
+        return `メールフォルダーを一覧表示`;
+      case "ko":
+        return `메일 폴더 목록 보기`;
+      case "pt-BR":
+        return `Listar as pastas de e-mail`;
+      case "ru":
+        return `Показать почтовые папки`;
+      case "vi":
+        return `Liệt kê thư mục thư`;
+      case "zh-Hans":
+        return `列出邮件文件夹`;
+      case "zh-Hant":
+        return `列出郵件資料夾`;
+      case "en-XA":
+        return `[Ļîšţ ɱáîļ ƒöļðéŕš ~~~~~~]`;
+      case "ar-XB":
+        return `‮List mail folders‬`;
+    }
+    return `List mail folders`;
+  }
+  function integrationsOutlookActionListMail() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سرد الرسائل في مجلد`;
+      case "de":
+        return `Mails in einem Ordner auflisten`;
+      case "es":
+        return `Ver los correos de una carpeta`;
+      case "fr":
+        return `Lister le courrier d’un dossier`;
+      case "ja":
+        return `フォルダーのメールを一覧表示`;
+      case "ko":
+        return `폴더의 메일 목록 보기`;
+      case "pt-BR":
+        return `Listar os e-mails de uma pasta`;
+      case "ru":
+        return `Показать письма в папке`;
+      case "vi":
+        return `Liệt kê thư trong một thư mục`;
+      case "zh-Hans":
+        return `列出文件夹中的邮件`;
+      case "zh-Hant":
+        return `列出資料夾中的郵件`;
+      case "en-XA":
+        return `[Ļîšţ ɱáîļ îñ á ƒöļðéŕ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮List mail in a folder‬`;
+    }
+    return `List mail in a folder`;
+  }
+  function integrationsOutlookActionListRules() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سرد قواعد البريد الوارد`;
+      case "de":
+        return `Posteingangsregeln auflisten`;
+      case "es":
+        return `Ver las reglas de la bandeja de entrada`;
+      case "fr":
+        return `Lister les règles de la boîte de réception`;
+      case "ja":
+        return `受信トレイのルールを一覧表示`;
+      case "ko":
+        return `받은 편지함 규칙 목록 보기`;
+      case "pt-BR":
+        return `Listar as regras da caixa de entrada`;
+      case "ru":
+        return `Показать правила входящих`;
+      case "vi":
+        return `Liệt kê quy tắc hộp thư đến`;
+      case "zh-Hans":
+        return `列出收件箱规则`;
+      case "zh-Hant":
+        return `列出收件匣規則`;
+      case "en-XA":
+        return `[Ļîšţ îñƀöẋ ŕûļéš ~~~~~~]`;
+      case "ar-XB":
+        return `‮List inbox rules‬`;
+    }
+    return `List inbox rules`;
+  }
+  function integrationsOutlookActionMarkRead() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `وضع علامة مقروءة على رسالة`;
+      case "de":
+        return `Eine Mail als gelesen markieren`;
+      case "es":
+        return `Marcar un correo como leído`;
+      case "fr":
+        return `Marquer un message comme lu`;
+      case "ja":
+        return `メールを開封済みにする`;
+      case "ko":
+        return `메일을 읽음으로 표시`;
+      case "pt-BR":
+        return `Marcar um e-mail como lido`;
+      case "ru":
+        return `Отметить письмо прочитанным`;
+      case "vi":
+        return `Đánh dấu thư đã đọc`;
+      case "zh-Hans":
+        return `将邮件标为已读`;
+      case "zh-Hant":
+        return `將郵件標為已讀`;
+      case "en-XA":
+        return `[Ṁáŕķ á ɱéššáĝé ŕéáð ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Mark a message read‬`;
+    }
+    return `Mark a message read`;
+  }
+  function integrationsOutlookActionMarkUnread() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `وضع علامة غير مقروءة على رسالة`;
+      case "de":
+        return `Eine Mail als ungelesen markieren`;
+      case "es":
+        return `Marcar un correo como no leído`;
+      case "fr":
+        return `Marquer un message comme non lu`;
+      case "ja":
+        return `メールを未読にする`;
+      case "ko":
+        return `메일을 읽지 않음으로 표시`;
+      case "pt-BR":
+        return `Marcar um e-mail como não lido`;
+      case "ru":
+        return `Отметить письмо непрочитанным`;
+      case "vi":
+        return `Đánh dấu thư chưa đọc`;
+      case "zh-Hans":
+        return `将邮件标为未读`;
+      case "zh-Hant":
+        return `將郵件標為未讀`;
+      case "en-XA":
+        return `[Ṁáŕķ á ɱéššáĝé ûñŕéáð ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Mark a message unread‬`;
+    }
+    return `Mark a message unread`;
+  }
+  function integrationsOutlookActionMoveMail() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نقل رسالة إلى مجلد`;
+      case "de":
+        return `Eine Mail in einen Ordner verschieben`;
+      case "es":
+        return `Mover un correo a una carpeta`;
+      case "fr":
+        return `Déplacer un message vers un dossier`;
+      case "ja":
+        return `メールをフォルダーに移動`;
+      case "ko":
+        return `메일을 폴더로 이동`;
+      case "pt-BR":
+        return `Mover um e-mail para uma pasta`;
+      case "ru":
+        return `Переместить письмо в папку`;
+      case "vi":
+        return `Chuyển thư vào một thư mục`;
+      case "zh-Hans":
+        return `将邮件移到文件夹`;
+      case "zh-Hant":
+        return `將郵件移到資料夾`;
+      case "en-XA":
+        return `[Ṁöṽé á ɱéššáĝé ţö á ƒöļðéŕ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Move a message to a folder‬`;
+    }
+    return `Move a message to a folder`;
+  }
+  function integrationsOutlookActionReadAutoReply() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة الرد التلقائي`;
+      case "de":
+        return `Automatische Antwort lesen`;
+      case "es":
+        return `Leer la respuesta automática`;
+      case "fr":
+        return `Lire la réponse automatique`;
+      case "ja":
+        return `自動応答を読む`;
+      case "ko":
+        return `자동 회신 읽기`;
+      case "pt-BR":
+        return `Ler a resposta automática`;
+      case "ru":
+        return `Прочитать автоответ`;
+      case "vi":
+        return `Đọc trả lời tự động`;
+      case "zh-Hans":
+        return `读取自动回复`;
+      case "zh-Hant":
+        return `讀取自動回覆`;
+      case "en-XA":
+        return `[Ŕéáð ţĥé áûţöɱáţîç ŕéþļý ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Read the automatic reply‬`;
+    }
+    return `Read the automatic reply`;
+  }
+  function integrationsOutlookActionReadContact() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة جهة اتصال`;
+      case "de":
+        return `Einen Kontakt lesen`;
+      case "es":
+        return `Leer un contacto`;
+      case "fr":
+        return `Lire un contact`;
+      case "ja":
+        return `連絡先を 1 件読む`;
+      case "ko":
+        return `연락처 하나 읽기`;
+      case "pt-BR":
+        return `Ler um contato`;
+      case "ru":
+        return `Прочитать контакт`;
+      case "vi":
+        return `Đọc một liên hệ`;
+      case "zh-Hans":
+        return `读取一位联系人`;
+      case "zh-Hant":
+        return `讀取一位連絡人`;
+      case "en-XA":
+        return `[Ŕéáð á çöñţáçţ ~~~~~]`;
+      case "ar-XB":
+        return `‮Read a contact‬`;
+    }
+    return `Read a contact`;
+  }
+  function integrationsOutlookActionReadEvent() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة حدث`;
+      case "de":
+        return `Einen Termin lesen`;
+      case "es":
+        return `Leer un evento`;
+      case "fr":
+        return `Lire un événement`;
+      case "ja":
+        return `予定を 1 件読む`;
+      case "ko":
+        return `이벤트 하나 읽기`;
+      case "pt-BR":
+        return `Ler um evento`;
+      case "ru":
+        return `Прочитать событие`;
+      case "vi":
+        return `Đọc một sự kiện`;
+      case "zh-Hans":
+        return `读取一个事件`;
+      case "zh-Hant":
+        return `讀取一個事件`;
+      case "en-XA":
+        return `[Ŕéáð áñ éṽéñţ ~~~~~]`;
+      case "ar-XB":
+        return `‮Read an event‬`;
+    }
+    return `Read an event`;
+  }
+  function integrationsOutlookActionReadLanguageAndTimeZone() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة اللغة والمنطقة الزمنية`;
+      case "de":
+        return `Sprache und Zeitzone lesen`;
+      case "es":
+        return `Leer el idioma y la zona horaria`;
+      case "fr":
+        return `Lire la langue et le fuseau horaire`;
+      case "ja":
+        return `言語とタイムゾーンを読む`;
+      case "ko":
+        return `언어 및 시간대 읽기`;
+      case "pt-BR":
+        return `Ler o idioma e o fuso horário`;
+      case "ru":
+        return `Прочитать язык и часовой пояс`;
+      case "vi":
+        return `Đọc ngôn ngữ và múi giờ`;
+      case "zh-Hans":
+        return `读取语言和时区`;
+      case "zh-Hant":
+        return `讀取語言和時區`;
+      case "en-XA":
+        return `[Ŕéáð ļáñĝûáĝé áñð ţîɱé žöñé ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Read language and time zone‬`;
+    }
+    return `Read language and time zone`;
+  }
+  function integrationsOutlookActionReadMail() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة رسالة`;
+      case "de":
+        return `Eine Mail lesen`;
+      case "es":
+        return `Leer un correo`;
+      case "fr":
+        return `Lire un message`;
+      case "ja":
+        return `メールを 1 通読む`;
+      case "ko":
+        return `메일 한 통 읽기`;
+      case "pt-BR":
+        return `Ler um e-mail`;
+      case "ru":
+        return `Прочитать письмо`;
+      case "vi":
+        return `Đọc một thư`;
+      case "zh-Hans":
+        return `读取一封邮件`;
+      case "zh-Hant":
+        return `讀取一封郵件`;
+      case "en-XA":
+        return `[Ŕéáð á ɱéššáĝé ~~~~~]`;
+      case "ar-XB":
+        return `‮Read a message‬`;
+    }
+    return `Read a message`;
+  }
+  function integrationsOutlookActionReadProfile() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة ملفك الشخصي`;
+      case "de":
+        return `Dein Profil lesen`;
+      case "es":
+        return `Leer tu perfil`;
+      case "fr":
+        return `Lire votre profil`;
+      case "ja":
+        return `自分のプロフィールを読む`;
+      case "ko":
+        return `내 프로필 읽기`;
+      case "pt-BR":
+        return `Ler seu perfil`;
+      case "ru":
+        return `Прочитать ваш профиль`;
+      case "vi":
+        return `Đọc hồ sơ của bạn`;
+      case "zh-Hans":
+        return `读取你的个人资料`;
+      case "zh-Hant":
+        return `讀取你的個人檔案`;
+      case "en-XA":
+        return `[Ŕéáð ýöûŕ þŕöƒîļé ~~~~~~]`;
+      case "ar-XB":
+        return `‮Read your profile‬`;
+    }
+    return `Read your profile`;
+  }
+  function integrationsOutlookActionReadThread() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة محادثة كاملة`;
+      case "de":
+        return `Eine ganze Unterhaltung lesen`;
+      case "es":
+        return `Leer una conversación completa`;
+      case "fr":
+        return `Lire une conversation entière`;
+      case "ja":
+        return `スレッド全体を読む`;
+      case "ko":
+        return `대화 전체 읽기`;
+      case "pt-BR":
+        return `Ler uma conversa inteira`;
+      case "ru":
+        return `Прочитать всю переписку`;
+      case "vi":
+        return `Đọc cả cuộc trò chuyện`;
+      case "zh-Hans":
+        return `读取整个会话`;
+      case "zh-Hant":
+        return `讀取整個對話`;
+      case "en-XA":
+        return `[Ŕéáð á ŵĥöļé çöñṽéŕšáţîöñ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Read a whole conversation‬`;
+    }
+    return `Read a whole conversation`;
+  }
+  function integrationsOutlookActionReadWorkingHours() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة ساعات العمل`;
+      case "de":
+        return `Arbeitszeiten lesen`;
+      case "es":
+        return `Leer el horario laboral`;
+      case "fr":
+        return `Lire les heures de travail`;
+      case "ja":
+        return `稼働時間を読む`;
+      case "ko":
+        return `근무 시간 읽기`;
+      case "pt-BR":
+        return `Ler o horário de trabalho`;
+      case "ru":
+        return `Прочитать рабочие часы`;
+      case "vi":
+        return `Đọc giờ làm việc`;
+      case "zh-Hans":
+        return `读取工作时间`;
+      case "zh-Hant":
+        return `讀取工作時間`;
+      case "en-XA":
+        return `[Ŕéáð ŵöŕķîñĝ ĥöûŕš ~~~~~~]`;
+      case "ar-XB":
+        return `‮Read working hours‬`;
+    }
+    return `Read working hours`;
+  }
+  function integrationsOutlookActionRenameFolder() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إعادة تسمية مجلد بريد`;
+      case "de":
+        return `Einen Mailordner umbenennen`;
+      case "es":
+        return `Cambiar el nombre de una carpeta de correo`;
+      case "fr":
+        return `Renommer un dossier de courrier`;
+      case "ja":
+        return `メールフォルダーの名前を変更`;
+      case "ko":
+        return `메일 폴더 이름 바꾸기`;
+      case "pt-BR":
+        return `Renomear uma pasta de e-mail`;
+      case "ru":
+        return `Переименовать почтовую папку`;
+      case "vi":
+        return `Đổi tên thư mục thư`;
+      case "zh-Hans":
+        return `重命名邮件文件夹`;
+      case "zh-Hant":
+        return `重新命名郵件資料夾`;
+      case "en-XA":
+        return `[Ŕéñáɱé á ɱáîļ ƒöļðéŕ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Rename a mail folder‬`;
+    }
+    return `Rename a mail folder`;
+  }
+  function integrationsOutlookActionReplyAllDraft() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حفظ مسودة رد على الجميع`;
+      case "de":
+        return `Einen Entwurf an alle speichern`;
+      case "es":
+        return `Guardar un borrador para responder a todos`;
+      case "fr":
+        return `Enregistrer un brouillon de réponse à tous`;
+      case "ja":
+        return `全員への返信の下書きを保存`;
+      case "ko":
+        return `전체 회신 초안 저장`;
+      case "pt-BR":
+        return `Salvar um rascunho de resposta a todos`;
+      case "ru":
+        return `Сохранить черновик ответа всем`;
+      case "vi":
+        return `Lưu thư nháp trả lời tất cả`;
+      case "zh-Hans":
+        return `保存全部答复草稿`;
+      case "zh-Hant":
+        return `儲存全部回覆草稿`;
+      case "en-XA":
+        return `[Šáṽé á ŕéþļý-áļļ ðŕáƒţ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Save a reply-all draft‬`;
+    }
+    return `Save a reply-all draft`;
+  }
+  function integrationsOutlookActionReplyDraft() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حفظ مسودة رد`;
+      case "de":
+        return `Einen Antwortentwurf speichern`;
+      case "es":
+        return `Guardar un borrador de respuesta`;
+      case "fr":
+        return `Enregistrer un brouillon de réponse`;
+      case "ja":
+        return `返信の下書きを保存`;
+      case "ko":
+        return `회신 초안 저장`;
+      case "pt-BR":
+        return `Salvar um rascunho de resposta`;
+      case "ru":
+        return `Сохранить черновик ответа`;
+      case "vi":
+        return `Lưu thư nháp trả lời`;
+      case "zh-Hans":
+        return `保存答复草稿`;
+      case "zh-Hant":
+        return `儲存回覆草稿`;
+      case "en-XA":
+        return `[Šáṽé á ŕéþļý ðŕáƒţ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Save a reply draft‬`;
+    }
+    return `Save a reply draft`;
+  }
+  function integrationsOutlookActionSaveAttachment() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حفظ مرفق`;
+      case "de":
+        return `Einen Anhang speichern`;
+      case "es":
+        return `Guardar un adjunto`;
+      case "fr":
+        return `Enregistrer une pièce jointe`;
+      case "ja":
+        return `添付ファイルを保存`;
+      case "ko":
+        return `첨부 파일 저장`;
+      case "pt-BR":
+        return `Salvar um anexo`;
+      case "ru":
+        return `Сохранить вложение`;
+      case "vi":
+        return `Lưu một tệp đính kèm`;
+      case "zh-Hans":
+        return `保存附件`;
+      case "zh-Hant":
+        return `儲存附件`;
+      case "en-XA":
+        return `[Šáṽé áñ áţţáçĥɱéñţ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Save an attachment‬`;
+    }
+    return `Save an attachment`;
+  }
+  function integrationsOutlookActionSearchContacts() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `البحث في جهات الاتصال`;
+      case "de":
+        return `Kontakte durchsuchen`;
+      case "es":
+        return `Buscar contactos`;
+      case "fr":
+        return `Rechercher des contacts`;
+      case "ja":
+        return `連絡先を検索`;
+      case "ko":
+        return `연락처 검색`;
+      case "pt-BR":
+        return `Buscar contatos`;
+      case "ru":
+        return `Искать контакты`;
+      case "vi":
+        return `Tìm liên hệ`;
+      case "zh-Hans":
+        return `搜索联系人`;
+      case "zh-Hant":
+        return `搜尋連絡人`;
+      case "en-XA":
+        return `[Šéáŕçĥ çöñţáçţš ~~~~~]`;
+      case "ar-XB":
+        return `‮Search contacts‬`;
+    }
+    return `Search contacts`;
+  }
+  function integrationsOutlookActionSearchDirectory() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `البحث في دليل المؤسسة`;
+      case "de":
+        return `Das Verzeichnis der Organisation durchsuchen`;
+      case "es":
+        return `Buscar en el directorio de la organización`;
+      case "fr":
+        return `Rechercher dans l’annuaire de l’organisation`;
+      case "ja":
+        return `組織のディレクトリを検索`;
+      case "ko":
+        return `조직 디렉터리 검색`;
+      case "pt-BR":
+        return `Buscar no diretório da organização`;
+      case "ru":
+        return `Искать в каталоге организации`;
+      case "vi":
+        return `Tìm trong danh bạ của tổ chức`;
+      case "zh-Hans":
+        return `搜索组织目录`;
+      case "zh-Hant":
+        return `搜尋組織目錄`;
+      case "en-XA":
+        return `[Šéáŕçĥ ţĥé öŕĝáñîžáţîöñ'š ðîŕéçţöŕý ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Search the organization's directory‬`;
+    }
+    return `Search the organization's directory`;
+  }
+  function integrationsOutlookActionSearchMail() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `البحث في البريد`;
+      case "de":
+        return `Mails durchsuchen`;
+      case "es":
+        return `Buscar correos`;
+      case "fr":
+        return `Rechercher dans le courrier`;
+      case "ja":
+        return `メールを検索`;
+      case "ko":
+        return `메일 검색`;
+      case "pt-BR":
+        return `Buscar e-mails`;
+      case "ru":
+        return `Искать письма`;
+      case "vi":
+        return `Tìm thư`;
+      case "zh-Hans":
+        return `搜索邮件`;
+      case "zh-Hant":
+        return `搜尋郵件`;
+      case "en-XA":
+        return `[Šéáŕçĥ ɱáîļ ~~~~]`;
+      case "ar-XB":
+        return `‮Search mail‬`;
+    }
+    return `Search mail`;
+  }
+  function integrationsOutlookActionSearchPeople() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `البحث عن أشخاص تتعامل معهم`;
+      case "de":
+        return `Personen suchen, mit denen du arbeitest`;
+      case "es":
+        return `Buscar personas con las que trabajas`;
+      case "fr":
+        return `Rechercher les personnes avec qui vous travaillez`;
+      case "ja":
+        return `一緒に仕事をする人を検索`;
+      case "ko":
+        return `함께 일하는 사람 검색`;
+      case "pt-BR":
+        return `Buscar pessoas com quem você trabalha`;
+      case "ru":
+        return `Искать людей, с которыми вы работаете`;
+      case "vi":
+        return `Tìm người bạn làm việc cùng`;
+      case "zh-Hans":
+        return `搜索与你共事的人`;
+      case "zh-Hant":
+        return `搜尋與你共事的人`;
+      case "en-XA":
+        return `[Šéáŕçĥ þéöþļé ýöû ŵöŕķ ŵîţĥ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Search people you work with‬`;
+    }
+    return `Search people you work with`;
+  }
+  function integrationsOutlookActionSetAutoReply() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تشغيل الرد التلقائي`;
+      case "de":
+        return `Automatische Antwort einschalten`;
+      case "es":
+        return `Activar la respuesta automática`;
+      case "fr":
+        return `Activer la réponse automatique`;
+      case "ja":
+        return `自動応答をオンにする`;
+      case "ko":
+        return `자동 회신 켜기`;
+      case "pt-BR":
+        return `Ativar a resposta automática`;
+      case "ru":
+        return `Включить автоответ`;
+      case "vi":
+        return `Bật trả lời tự động`;
+      case "zh-Hans":
+        return `开启自动回复`;
+      case "zh-Hant":
+        return `開啟自動回覆`;
+      case "en-XA":
+        return `[Ţûŕñ öñ ţĥé áûţöɱáţîç ŕéþļý ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Turn on the automatic reply‬`;
+    }
+    return `Turn on the automatic reply`;
+  }
+  function integrationsOutlookActionTurnOffAutoReply() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إيقاف الرد التلقائي`;
+      case "de":
+        return `Automatische Antwort ausschalten`;
+      case "es":
+        return `Desactivar la respuesta automática`;
+      case "fr":
+        return `Désactiver la réponse automatique`;
+      case "ja":
+        return `自動応答をオフにする`;
+      case "ko":
+        return `자동 회신 끄기`;
+      case "pt-BR":
+        return `Desativar a resposta automática`;
+      case "ru":
+        return `Выключить автоответ`;
+      case "vi":
+        return `Tắt trả lời tự động`;
+      case "zh-Hans":
+        return `关闭自动回复`;
+      case "zh-Hant":
+        return `關閉自動回覆`;
+      case "en-XA":
+        return `[Ţûŕñ öƒƒ ţĥé áûţöɱáţîç ŕéþļý ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Turn off the automatic reply‬`;
+    }
+    return `Turn off the automatic reply`;
+  }
+  function integrationsOutlookActionUpdateDraft() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعديل مسودة`;
+      case "de":
+        return `Einen Entwurf bearbeiten`;
+      case "es":
+        return `Editar un borrador`;
+      case "fr":
+        return `Modifier un brouillon`;
+      case "ja":
+        return `下書きを編集`;
+      case "ko":
+        return `임시 보관 메일 편집`;
+      case "pt-BR":
+        return `Editar um rascunho`;
+      case "ru":
+        return `Изменить черновик`;
+      case "vi":
+        return `Sửa thư nháp`;
+      case "zh-Hans":
+        return `编辑草稿`;
+      case "zh-Hant":
+        return `編輯草稿`;
+      case "en-XA":
+        return `[Éðîţ á ðŕáƒţ ~~~~]`;
+      case "ar-XB":
+        return `‮Edit a draft‬`;
+    }
+    return `Edit a draft`;
+  }
+  function integrationsOutlookActionUpdateRule() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغيير قاعدة للبريد الوارد`;
+      case "de":
+        return `Eine Posteingangsregel ändern`;
+      case "es":
+        return `Cambiar una regla de la bandeja de entrada`;
+      case "fr":
+        return `Modifier une règle de boîte de réception`;
+      case "ja":
+        return `受信トレイのルールを変更`;
+      case "ko":
+        return `받은 편지함 규칙 변경`;
+      case "pt-BR":
+        return `Alterar uma regra da caixa de entrada`;
+      case "ru":
+        return `Изменить правило входящих`;
+      case "vi":
+        return `Thay đổi quy tắc hộp thư đến`;
+      case "zh-Hans":
+        return `更改收件箱规则`;
+      case "zh-Hant":
+        return `變更收件匣規則`;
+      case "en-XA":
+        return `[Çĥáñĝé áñ îñƀöẋ ŕûļé ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Change an inbox rule‬`;
+    }
+    return `Change an inbox rule`;
+  }
   function integrationsOutlookAreasEdit() {
     switch (currentLanguage()) {
       case "ar":
@@ -83774,6 +85169,192 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Saving clears earlier lasting approvals. An area you tick now asks Microsoft for its permissions when you sign in again.‬`;
     }
     return `Saving clears earlier lasting approvals. An area you tick now asks Microsoft for its permissions when you sign in again.`;
+  }
+  function integrationsOutlookGroupDrafts() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المسودات`;
+      case "de":
+        return `Entwürfe`;
+      case "es":
+        return `Borradores`;
+      case "fr":
+        return `Brouillons`;
+      case "ja":
+        return `下書き`;
+      case "ko":
+        return `임시 보관 메일`;
+      case "pt-BR":
+        return `Rascunhos`;
+      case "ru":
+        return `Черновики`;
+      case "vi":
+        return `Thư nháp`;
+      case "zh-Hans":
+        return `草稿`;
+      case "zh-Hant":
+        return `草稿`;
+      case "en-XA":
+        return `[Ðŕáƒţš ~~]`;
+      case "ar-XB":
+        return `‮Drafts‬`;
+    }
+    return `Drafts`;
+  }
+  function integrationsOutlookGroupPeople() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الأشخاص`;
+      case "de":
+        return `Personen`;
+      case "es":
+        return `Personas`;
+      case "fr":
+        return `Personnes`;
+      case "ja":
+        return `人物`;
+      case "ko":
+        return `사람`;
+      case "pt-BR":
+        return `Pessoas`;
+      case "ru":
+        return `Люди`;
+      case "vi":
+        return `Người`;
+      case "zh-Hans":
+        return `人员`;
+      case "zh-Hant":
+        return `人員`;
+      case "en-XA":
+        return `[Þéöþļé ~~]`;
+      case "ar-XB":
+        return `‮People‬`;
+    }
+    return `People`;
+  }
+  function integrationsOutlookGroupReadCalendar() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة التقويم`;
+      case "de":
+        return `Kalender lesen`;
+      case "es":
+        return `Leer calendario`;
+      case "fr":
+        return `Lire le calendrier`;
+      case "ja":
+        return `カレンダーを読む`;
+      case "ko":
+        return `일정 읽기`;
+      case "pt-BR":
+        return `Ler agenda`;
+      case "ru":
+        return `Чтение календаря`;
+      case "vi":
+        return `Đọc lịch`;
+      case "zh-Hans":
+        return `读取日历`;
+      case "zh-Hant":
+        return `讀取行事曆`;
+      case "en-XA":
+        return `[Ŕéáð çáļéñðáŕ ~~~~~]`;
+      case "ar-XB":
+        return `‮Read calendar‬`;
+    }
+    return `Read calendar`;
+  }
+  function integrationsOutlookGroupReadMail() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة البريد`;
+      case "de":
+        return `Mails lesen`;
+      case "es":
+        return `Leer correo`;
+      case "fr":
+        return `Lire le courrier`;
+      case "ja":
+        return `メールを読む`;
+      case "ko":
+        return `메일 읽기`;
+      case "pt-BR":
+        return `Ler e-mails`;
+      case "ru":
+        return `Чтение почты`;
+      case "vi":
+        return `Đọc thư`;
+      case "zh-Hans":
+        return `读取邮件`;
+      case "zh-Hant":
+        return `讀取郵件`;
+      case "en-XA":
+        return `[Ŕéáð ɱáîļ ~~~]`;
+      case "ar-XB":
+        return `‮Read mail‬`;
+    }
+    return `Read mail`;
+  }
+  function integrationsOutlookGroupSettingsAndRules() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الإعدادات والقواعد`;
+      case "de":
+        return `Einstellungen und Regeln`;
+      case "es":
+        return `Configuración y reglas`;
+      case "fr":
+        return `Paramètres et règles`;
+      case "ja":
+        return `設定とルール`;
+      case "ko":
+        return `설정 및 규칙`;
+      case "pt-BR":
+        return `Configurações e regras`;
+      case "ru":
+        return `Настройки и правила`;
+      case "vi":
+        return `Cài đặt và quy tắc`;
+      case "zh-Hans":
+        return `设置和规则`;
+      case "zh-Hant":
+        return `設定與規則`;
+      case "en-XA":
+        return `[Šéţţîñĝš áñð ŕûļéš ~~~~~~]`;
+      case "ar-XB":
+        return `‮Settings and rules‬`;
+    }
+    return `Settings and rules`;
+  }
+  function integrationsOutlookGroupTidyMail() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ترتيب البريد`;
+      case "de":
+        return `Mails ordnen`;
+      case "es":
+        return `Ordenar correo`;
+      case "fr":
+        return `Ranger le courrier`;
+      case "ja":
+        return `メールを整理`;
+      case "ko":
+        return `메일 정리`;
+      case "pt-BR":
+        return `Organizar e-mails`;
+      case "ru":
+        return `Упорядочивание почты`;
+      case "vi":
+        return `Sắp xếp thư`;
+      case "zh-Hans":
+        return `整理邮件`;
+      case "zh-Hant":
+        return `整理郵件`;
+      case "en-XA":
+        return `[Ţîðý ɱáîļ ~~~]`;
+      case "ar-XB":
+        return `‮Tidy mail‬`;
+    }
+    return `Tidy mail`;
   }
   function integrationsOutlookOfferBody(input2) {
     const name = input2.name;
@@ -228274,8 +229855,59 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsOnePasswordTokenPlaceholder,
     integrationsOnePasswordVaults,
     integrationsOnePasswordWarnMultiVault,
+    integrationsOutlookActionArchiveMail,
+    integrationsOutlookActionCategorizeMail,
+    integrationsOutlookActionClearCategories,
+    integrationsOutlookActionClearFlag,
+    integrationsOutlookActionCompleteFlag,
+    integrationsOutlookActionCreateDraft,
+    integrationsOutlookActionCreateFolder,
+    integrationsOutlookActionCreateRule,
+    integrationsOutlookActionDeleteMail,
+    integrationsOutlookActionDeleteRule,
+    integrationsOutlookActionDiscardDraft,
+    integrationsOutlookActionFindFreeTime,
+    integrationsOutlookActionFlagMail,
+    integrationsOutlookActionForwardDraft,
+    integrationsOutlookActionListAttachments,
+    integrationsOutlookActionListCalendars,
+    integrationsOutlookActionListCategories,
+    integrationsOutlookActionListDrafts,
+    integrationsOutlookActionListEvents,
+    integrationsOutlookActionListFolders,
+    integrationsOutlookActionListMail,
+    integrationsOutlookActionListRules,
+    integrationsOutlookActionMarkRead,
+    integrationsOutlookActionMarkUnread,
+    integrationsOutlookActionMoveMail,
+    integrationsOutlookActionReadAutoReply,
+    integrationsOutlookActionReadContact,
+    integrationsOutlookActionReadEvent,
+    integrationsOutlookActionReadLanguageAndTimeZone,
+    integrationsOutlookActionReadMail,
+    integrationsOutlookActionReadProfile,
+    integrationsOutlookActionReadThread,
+    integrationsOutlookActionReadWorkingHours,
+    integrationsOutlookActionRenameFolder,
+    integrationsOutlookActionReplyAllDraft,
+    integrationsOutlookActionReplyDraft,
+    integrationsOutlookActionSaveAttachment,
+    integrationsOutlookActionSearchContacts,
+    integrationsOutlookActionSearchDirectory,
+    integrationsOutlookActionSearchMail,
+    integrationsOutlookActionSearchPeople,
+    integrationsOutlookActionSetAutoReply,
+    integrationsOutlookActionTurnOffAutoReply,
+    integrationsOutlookActionUpdateDraft,
+    integrationsOutlookActionUpdateRule,
     integrationsOutlookAreasEdit,
     integrationsOutlookAreasHint,
+    integrationsOutlookGroupDrafts,
+    integrationsOutlookGroupPeople,
+    integrationsOutlookGroupReadCalendar,
+    integrationsOutlookGroupReadMail,
+    integrationsOutlookGroupSettingsAndRules,
+    integrationsOutlookGroupTidyMail,
     integrationsOutlookOfferBody,
     integrationsOutlookOfferOpen,
     integrationsOutlookRemovedNotice,
@@ -234797,8 +236429,59 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsOnePasswordTokenPlaceholder": [],
     "integrationsOnePasswordVaults": ["vaults"],
     "integrationsOnePasswordWarnMultiVault": ["count"],
+    "integrationsOutlookActionArchiveMail": [],
+    "integrationsOutlookActionCategorizeMail": [],
+    "integrationsOutlookActionClearCategories": [],
+    "integrationsOutlookActionClearFlag": [],
+    "integrationsOutlookActionCompleteFlag": [],
+    "integrationsOutlookActionCreateDraft": [],
+    "integrationsOutlookActionCreateFolder": [],
+    "integrationsOutlookActionCreateRule": [],
+    "integrationsOutlookActionDeleteMail": [],
+    "integrationsOutlookActionDeleteRule": [],
+    "integrationsOutlookActionDiscardDraft": [],
+    "integrationsOutlookActionFindFreeTime": [],
+    "integrationsOutlookActionFlagMail": [],
+    "integrationsOutlookActionForwardDraft": [],
+    "integrationsOutlookActionListAttachments": [],
+    "integrationsOutlookActionListCalendars": [],
+    "integrationsOutlookActionListCategories": [],
+    "integrationsOutlookActionListDrafts": [],
+    "integrationsOutlookActionListEvents": [],
+    "integrationsOutlookActionListFolders": [],
+    "integrationsOutlookActionListMail": [],
+    "integrationsOutlookActionListRules": [],
+    "integrationsOutlookActionMarkRead": [],
+    "integrationsOutlookActionMarkUnread": [],
+    "integrationsOutlookActionMoveMail": [],
+    "integrationsOutlookActionReadAutoReply": [],
+    "integrationsOutlookActionReadContact": [],
+    "integrationsOutlookActionReadEvent": [],
+    "integrationsOutlookActionReadLanguageAndTimeZone": [],
+    "integrationsOutlookActionReadMail": [],
+    "integrationsOutlookActionReadProfile": [],
+    "integrationsOutlookActionReadThread": [],
+    "integrationsOutlookActionReadWorkingHours": [],
+    "integrationsOutlookActionRenameFolder": [],
+    "integrationsOutlookActionReplyAllDraft": [],
+    "integrationsOutlookActionReplyDraft": [],
+    "integrationsOutlookActionSaveAttachment": [],
+    "integrationsOutlookActionSearchContacts": [],
+    "integrationsOutlookActionSearchDirectory": [],
+    "integrationsOutlookActionSearchMail": [],
+    "integrationsOutlookActionSearchPeople": [],
+    "integrationsOutlookActionSetAutoReply": [],
+    "integrationsOutlookActionTurnOffAutoReply": [],
+    "integrationsOutlookActionUpdateDraft": [],
+    "integrationsOutlookActionUpdateRule": [],
     "integrationsOutlookAreasEdit": [],
     "integrationsOutlookAreasHint": [],
+    "integrationsOutlookGroupDrafts": [],
+    "integrationsOutlookGroupPeople": [],
+    "integrationsOutlookGroupReadCalendar": [],
+    "integrationsOutlookGroupReadMail": [],
+    "integrationsOutlookGroupSettingsAndRules": [],
+    "integrationsOutlookGroupTidyMail": [],
     "integrationsOutlookOfferBody": ["name"],
     "integrationsOutlookOfferOpen": [],
     "integrationsOutlookRemovedNotice": ["name"],
