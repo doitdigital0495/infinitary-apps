@@ -17,6 +17,7 @@ export type GitRunOptions = {
  * runs that the sender of that line could not already end. bash, since `dash`
  * drops the environment variables whose names it cannot read.
  */
+// i18n-exempt: shell code, read by no person
 const GATE = 'read -r _ || exit 1; exec "$0" "$@"';
 const gateShell = (): string => (existsSync("/bin/bash") ? "/bin/bash" : "/bin/sh");
 
