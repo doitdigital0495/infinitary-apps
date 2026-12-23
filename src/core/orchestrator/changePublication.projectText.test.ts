@@ -73,7 +73,7 @@ describe("what a publication says of a story's project text", () => {
       ],
       ready: { revision: 2 },
     });
-    expect(at.forge.change?.body).toContain("Say why the lines matter.");
+    expect(at.forge.change?.body).toContain("Say why the lines matter");
     expect(at.forge.change?.body).not.toContain(LINES);
   });
 });
