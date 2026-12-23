@@ -333,7 +333,7 @@ A computer that runs work gives its crewmates the browser command as `infinitary
 It recovers saved conversations once, before any opens (`docs/helper.md`, "After the one-time move").
 
 `inf:session:clean-files` removes only a closed placed task's leftover files, after the home checks its retention age and live dependencies, and answers the removed names (`removedFiles`) and byte count (`bytes`).
-`inf:session:clean-temp` removes only a closed task's provisioned temporary folder (`docs/task-retention.md`, "A task's temporary folder"); a pending answer is not final and is asked again.
+`inf:session:clean-temp` removes a closed task's provisioned temporary folder and unheld ephemeral session folders (`sessions/staged/`, legacy shared staging folders, and `sessions/antigravity/`, keeping every `.jsonl` transcript and never following symlinks; `docs/task-retention.md`, "A task's temporary folder"); a pending answer is not final and is asked again.
 
 `inf:session:copy` may carry `refresh`, which has the computer refresh its app-owned session record from the live client's transcript before answering the first piece of a copy (`docs/helper.md`, "The record's copy").
 A placed `continuation_ended` may carry `interrupted` when shutdown or recovery ended the computer's work, and the home then uses its own interruption wording with that computer's name; an ordinary client failure keeps its own `error` and `cutOff`.

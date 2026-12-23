@@ -116,8 +116,9 @@ export const PLACED_EVENTS_MAX_PER_REQUEST = 512;
 
 /**
  * The most files one `inf:session:copy` order names in `from`; a computer
- * refuses an order that names more, so the home's copy names past it only
- * what that computer still holds (`RecordCopy`).
+ * refuses an order that names more. Staged skill folders are omitted from
+ * copies (`PlacedTasks.copy`, `RecordCopy`), and offsets of staged files from
+ * an older work computer fill only the remaining room within this limit.
  */
 export const SESSION_COPY_FROM_MAX = 1024;
 
@@ -1182,12 +1183,14 @@ export const workOrders = {
     }),
   },
   /**
-   * Removes only the task's provisioned temporary folder, after the
+   * Removes the task's provisioned temporary folder and unheld ephemeral
+   * session folders (`sessions/staged/`, legacy shared staging folders, and
+   * `sessions/antigravity/`, keeping `.jsonl` transcripts), after the
    * conversation is closed. Separate from the week-long leftover pass.
    * A pending answer is not final: the home asks again. With `keep`
-   * (`kept-files-there.md`) the folder moves into that computer's
-   * kept-files folder instead, answered as removed from the task's folder
-   * with `kept`.
+   * (`kept-files-there.md`) only the temporary folder moves into that
+   * computer's kept-files folder instead, answered as removed from the task's
+   * folder with `kept`; ephemeral session folders are still removed.
    */
   "inf:session:clean-temp": {
     effect: "change",

@@ -1,10 +1,19 @@
-import { chmodSync, existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { tableRowsReadSettled } from "../../../tests/helpers/tableRowsRead";
 import { appPathsFor } from "../paths";
+import { ANTIGRAVITY_FOLDER, claimAntigravityHome, STAGED_FOLDER } from "../session/stagingFolders";
 import { openInMemoryDatabase } from "../storage/db";
 import { seedTask } from "./seedTask";
 import { TaskService } from "./taskService";
@@ -190,5 +199,107 @@ describe("a closed task's temporary folder that a plain delete leaves behind", (
       "temporary files removed, 5 B",
       "temporary files left from before its move removed, 7 B",
     ]);
+  });
+});
+
+/**
+ * Goal (SCR-1779 parts 1 and 3): on task close, remove `sessions/staged/` and
+ * `sessions/antigravity/` without touching `.jsonl` transcripts, symlink
+ * targets, open tasks, reopened tasks, or live-held folders.
+ */
+describe("closed tasks' ephemeral session folders", () => {
+  it("removes sessions/staged and sessions/antigravity on close while keeping .jsonl, symlink targets, and open or reopened tasks intact", async () => {
+    const root = scratchDir("infinitary-task-temp-sessions-");
+    const paths = appPathsFor(root);
+    let now = 1_000;
+    const tasks = new TaskService({ db: openInMemoryDatabase(), now: () => now, strict: true });
+
+    const externalToken = join(root, "external-antigravity-oauth-token");
+    writeFileSync(externalToken, "real-token");
+
+    const plantSessions = (taskId: string) => {
+      const sessionsDir = join(paths.crewmatesDir, taskId, "sessions");
+      mkdirSync(join(sessionsDir, STAGED_FOLDER, "u1", "runbook-skills"), { recursive: true });
+      writeFileSync(join(sessionsDir, STAGED_FOLDER, "u1", "runbook-skills", "s.md"), "skill");
+      const agyCli = join(sessionsDir, ANTIGRAVITY_FOLDER, "antigravity-cli");
+      mkdirSync(agyCli, { recursive: true });
+      writeFileSync(join(agyCli, "conv.pb"), "cache");
+      symlinkSync(externalToken, join(agyCli, "antigravity-oauth-token"));
+      writeFileSync(join(sessionsDir, "transcript.jsonl"), '{"type":"message"}\n');
+      return sessionsDir;
+    };
+
+    seedTask(tasks, { id: "closed-task", title: "closed", status: "cancelled" });
+    const closedSessions = plantSessions("closed-task");
+
+    tasks.create({ id: "open-task", title: "open", prompt: "Work", repoId: null });
+    const openSessions = plantSessions("open-task");
+
+    seedTask(tasks, { id: "reopened-task", title: "reopened", status: "cancelled" });
+    const reopenedSessions = plantSessions("reopened-task");
+
+    const deletes: Promise<void>[] = [];
+    const temp = new TaskTempFiles({
+      paths,
+      tasks,
+      deleteInBackground: (dir) => deletes.push(rm(dir, { recursive: true, force: true })),
+      now: () => now,
+      leftoversSettled: async (taskId) => {
+        // Simulate a task being reopened before close-time cleanup deletes its session folders.
+        if (taskId === "reopened-task") {
+          tasks.starts.dispatch("reopened-task", {
+            workspace: { repoDir: "", worktreeDir: "", branch: "" },
+            accountId: null,
+            assignee: "crewmate",
+          });
+        }
+      },
+    });
+
+    await temp.sweep();
+    await Promise.all(deletes);
+
+    // Closed task: staged/ and antigravity/ removed; .jsonl and symlink target kept.
+    expect(existsSync(join(closedSessions, STAGED_FOLDER))).toBe(false);
+    expect(existsSync(join(closedSessions, ANTIGRAVITY_FOLDER))).toBe(false);
+    expect(readFileSync(join(closedSessions, "transcript.jsonl"), "utf8")).toBe(
+      '{"type":"message"}\n',
+    );
+    expect(readFileSync(externalToken, "utf8")).toBe("real-token");
+
+    // Open task: completely untouched.
+    expect(existsSync(join(openSessions, STAGED_FOLDER))).toBe(true);
+    expect(existsSync(join(openSessions, ANTIGRAVITY_FOLDER))).toBe(true);
+
+    // Reopened task: untouched while open, then cleaned when closed again.
+    expect(existsSync(join(reopenedSessions, STAGED_FOLDER))).toBe(true);
+    expect(existsSync(join(reopenedSessions, ANTIGRAVITY_FOLDER))).toBe(true);
+
+    now += 5_000;
+    tasks.close("reopened-task", { status: "done", reason: "answered", actor: "captain" });
+    const releaseAgy = claimAntigravityHome(join(reopenedSessions, ANTIGRAVITY_FOLDER));
+    const again = new TaskTempFiles({
+      paths,
+      tasks,
+      deleteInBackground: (dir) => deletes.push(rm(dir, { recursive: true, force: true })),
+      now: () => now,
+    });
+    try {
+      await again.sweep();
+      await Promise.all(deletes);
+      // Staged goes, but live-held Antigravity folder stays while held (and is NOT marked cleared).
+      expect(existsSync(join(reopenedSessions, STAGED_FOLDER))).toBe(false);
+      expect(existsSync(join(reopenedSessions, ANTIGRAVITY_FOLDER))).toBe(true);
+    } finally {
+      releaseAgy();
+    }
+    // Sweeping again with the SAME TaskTempFiles instance retries and removes the released folder.
+    await again.sweep();
+    await Promise.all(deletes);
+    expect(existsSync(join(reopenedSessions, ANTIGRAVITY_FOLDER))).toBe(false);
+    expect(readFileSync(join(reopenedSessions, "transcript.jsonl"), "utf8")).toBe(
+      '{"type":"message"}\n',
+    );
+    expect(readFileSync(externalToken, "utf8")).toBe("real-token");
   });
 });

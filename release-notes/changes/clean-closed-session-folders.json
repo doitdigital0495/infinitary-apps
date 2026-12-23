@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "clean-closed-session-folders",
+      "kind": "fix",
+      "area": "tasks",
+      "title": "Closed tasks clean up staged skill copies and Antigravity caches",
+      "body": "Each session now removes its staged skill copies when it ends, closed tasks remove leftover staged folders and Antigravity caches on the home computer and work computers while keeping every conversation transcript, and work computers no longer copy staged skill folders back to the home computer. Reopening a closed Antigravity task starts a fresh conversation cleanly while keeping its earlier transcript.",
+      "noPicture": "Cleanup happens in the background on disk; nothing in the window changes visually.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -1,7 +1,14 @@
-import { writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { RecordCopy } from "../placed/recordCopy";
+import {
+  ANTIGRAVITY_FOLDER,
+  claimAntigravityHome,
+  SHARED_STAGING,
+  STAGED_FOLDER,
+} from "../session/stagingFolders";
 import { PlacedTasks } from "./placedTasks";
 
 // The resource sample reads the open tasks from memory, not from every
@@ -148,5 +155,133 @@ describe("PlacedTasks open tasks, every order of events", () => {
     };
     extend([], new Set());
     expect(cases).toBe(416);
+  });
+});
+
+// Goal (SCR-1779 parts 2 and 3): stop copying staged folders from work
+// computers to home, and remove staged/ and antigravity/ on close there
+// without following symlinks or touching .jsonl transcripts.
+describe("PlacedTasks session copy and close-time session cleanup", () => {
+  it("never sends staged or legacy shared staging folders or symlinks in copy, and cleans staged and antigravity on removeOwnedTemp", async () => {
+    const root = scratchDir("placed-staged-copy-");
+    const tasks = new PlacedTasks(join(root, "work"));
+    const folders = tasks.ensure("a1b2c3d4");
+    const externalToken = join(root, "external-token");
+    writeFileSync(externalToken, "oauth-secret");
+
+    writeFileSync(join(folders.sessions, "s1.jsonl"), '{"type":"session"}\n');
+    mkdirSync(join(folders.sessions, STAGED_FOLDER, "u1", "runbook-skills"), { recursive: true });
+    writeFileSync(join(folders.sessions, STAGED_FOLDER, "u1", "runbook-skills", "a.md"), "skill");
+    for (const legacy of SHARED_STAGING) {
+      mkdirSync(join(folders.sessions, legacy), { recursive: true });
+      writeFileSync(join(folders.sessions, legacy, "old.md"), "legacy");
+    }
+    const agyCli = join(folders.sessions, ANTIGRAVITY_FOLDER, "antigravity-cli");
+    mkdirSync(agyCli, { recursive: true });
+    writeFileSync(join(agyCli, "conv.pb"), "cache");
+    symlinkSync(externalToken, join(agyCli, "antigravity-oauth-token"));
+    symlinkSync(externalToken, join(folders.sessions, "linked.jsonl"));
+
+    const copied = tasks.copy("a1b2c3d4", []);
+    const names = copied.files.map((file) => file.name);
+    expect(names).toContain("s1.jsonl");
+    expect(names.some((name) => name.startsWith(`${STAGED_FOLDER}/`))).toBe(false);
+    for (const legacy of SHARED_STAGING) {
+      expect(names.some((name) => name.startsWith(`${legacy}/`))).toBe(false);
+    }
+    expect(names).not.toContain("linked.jsonl");
+    expect(names.some((name) => name.endsWith("antigravity-oauth-token"))).toBe(false);
+
+    const releaseAgy = claimAntigravityHome(join(folders.sessions, ANTIGRAVITY_FOLDER));
+    try {
+      const heldResult = await tasks.removeOwnedTemp("a1b2c3d4");
+      expect(heldResult.status).toBe("pending");
+      expect(existsSync(join(folders.sessions, STAGED_FOLDER))).toBe(false);
+      expect(existsSync(join(folders.sessions, ANTIGRAVITY_FOLDER))).toBe(true);
+    } finally {
+      releaseAgy();
+    }
+
+    const doneResult = await tasks.removeOwnedTemp("a1b2c3d4");
+    expect(doneResult.status).not.toBe("pending");
+    expect(existsSync(join(folders.sessions, STAGED_FOLDER))).toBe(false);
+    for (const legacy of SHARED_STAGING) {
+      expect(existsSync(join(folders.sessions, legacy))).toBe(false);
+    }
+    expect(existsSync(join(folders.sessions, ANTIGRAVITY_FOLDER))).toBe(false);
+    expect(readFileSync(join(folders.sessions, "s1.jsonl"), "utf8")).toBe('{"type":"session"}\n');
+    expect(readFileSync(externalToken, "utf8")).toBe("oauth-secret");
+  });
+
+  it("RecordCopy remembers skipped staged offsets from an older work computer across orders and copies without writing them", async () => {
+    const homeDir = join(scratchDir("record-copy-older-worker-"), "sessions");
+    mkdirSync(homeDir, { recursive: true });
+    const receivedFrom: { name: string; offset: number }[][] = [];
+    const copy = new RecordCopy(
+      {
+        task: "a1b2c3d4",
+        deviceId: "worker-1",
+        devices: {
+          inReach: () => true,
+          version: () => ({ contract: "8.0.0" }),
+          ask: async (_device: string, _channel: string, args: unknown[]) => {
+            const [{ from }] = args as [{ from: { name: string; offset: number }[] }];
+            receivedFrom.push(from);
+            const hasStaged = from.some(
+              (entry) =>
+                entry.name === `${STAGED_FOLDER}/u1/runbook-skills/a.md` && entry.offset === 5,
+            );
+            if (!hasStaged) {
+              return {
+                files: [
+                  {
+                    name: `${STAGED_FOLDER}/u1/runbook-skills/a.md`,
+                    size: 5,
+                    offset: 0,
+                    data: Buffer.from("skill").toString("base64"),
+                  },
+                ],
+                more: true,
+              };
+            }
+            const hasTranscript = from.some(
+              (entry) => entry.name === "s1.jsonl" && entry.offset === 19,
+            );
+            return {
+              files: hasTranscript
+                ? []
+                : [
+                    {
+                      name: "s1.jsonl",
+                      size: 19,
+                      offset: 0,
+                      data: Buffer.from('{"type":"session"}\n').toString("base64"),
+                    },
+                  ],
+              more: false,
+            };
+          },
+        } as never,
+        now: () => 1_000,
+        log: () => {},
+        following: () => true,
+        callOpen: () => false,
+      },
+      homeDir,
+    );
+
+    await copy.copy();
+    await copy.copy();
+    expect(receivedFrom).toHaveLength(3);
+    expect(receivedFrom[1]).toContainEqual({
+      name: `${STAGED_FOLDER}/u1/runbook-skills/a.md`,
+      offset: 5,
+    });
+    expect(receivedFrom[2]).toContainEqual({
+      name: `${STAGED_FOLDER}/u1/runbook-skills/a.md`,
+      offset: 5,
+    });
+    expect(existsSync(join(homeDir, STAGED_FOLDER))).toBe(false);
+    expect(readFileSync(join(homeDir, "s1.jsonl"), "utf8")).toBe('{"type":"session"}\n');
   });
 });

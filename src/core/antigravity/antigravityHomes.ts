@@ -1,5 +1,6 @@
 import { chmod, mkdir } from "node:fs/promises";
 import { join } from "node:path";
+import { ANTIGRAVITY_FOLDER } from "../session/stagingFolders";
 
 /**
  * A crewmate's own folder for the program (`--gemini-dir`), beside its
@@ -14,7 +15,7 @@ import { join } from "node:path";
  * token file (symlink on POSIX, hard link on Windows) without copying it.
  */
 export async function antigravityCrewHome(recordDir: string): Promise<string> {
-  const home = join(recordDir, "antigravity");
+  const home = join(recordDir, ANTIGRAVITY_FOLDER);
   await mkdir(home, { recursive: true, mode: 0o700 });
   await chmod(home, 0o700);
   return home;

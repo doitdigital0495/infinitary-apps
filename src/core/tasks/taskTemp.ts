@@ -13,6 +13,7 @@ import { englishOf, said, saidLine, saidPart } from "@shared/i18n/said";
 import type { KeptFilesKeep } from "@shared/keptFiles";
 import type { AppPaths } from "../paths";
 import { access, chmod, constants, lstat, mkdir, readdir, readFile, rename, rm } from "../plainFs";
+import { removeClosedSessionFolders } from "../session/stagingFolders";
 import type { TaskRetentionFields } from "../storage/taskRecords";
 import { holdsMount, takeBackFolders } from "./containerFiles";
 import { type KeptWorkingFiles, keptTempNote } from "./keptWorkingFiles";
@@ -420,7 +421,20 @@ export class TaskTempFiles {
       if (!this.noteResult(record.id, closedAt, there, "last")) return false;
     }
     const here = await this.removeHere(record, closedAt);
+    // Re-check right before removing ephemeral session folders that the task
+    // is still closed under this close and was not reopened while waiting.
+    let sessionPending: "held" | "failed" | null = null;
+    const latest = this.options.tasks.get(record.id);
+    if (latest && TaskService.isClosed(latest) && latest.closedAt === closedAt) {
+      sessionPending = await removeClosedSessionFolders(
+        this.folderHere(record.id),
+        this.options.paths.worktreeTrashDir,
+        record.id,
+        this.options.deleteInBackground,
+      );
+    }
     if (!this.noteResult(record.id, closedAt, here, there ? "left" : "last")) return false;
+    if (sessionPending !== null) return false;
     // `absent` also answers for a folder without the app's marker, which the
     // week-long pass still has to take, on either computer.
     if (there?.status !== "absent" && !(await holdsTemp(this.folderHere(record.id))))

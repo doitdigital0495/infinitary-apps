@@ -22,7 +22,11 @@ import type {
   ThinkingLevel,
 } from "../session/session";
 import { ShellCalls } from "../session/shellCalls";
-import { claimStagingFolder, type StagingFolder } from "../session/stagingFolders";
+import {
+  claimAntigravityHome,
+  claimStagingFolder,
+  type StagingFolder,
+} from "../session/stagingFolders";
 import { CLAUDE_SEAT_TOOL_SERVER } from "../storage/sessionReader";
 import { ACP_AUTH_REQUIRED, AcpConnection, AcpError, AcpTimeout, isRecord } from "./acpConnection";
 import {
@@ -276,6 +280,7 @@ export class AntigravitySession implements ModelSession {
     | undefined;
   private loading = false;
   private staging: StagingFolder | undefined;
+  private releaseAntigravityHome: (() => void) | undefined;
   /** The runbook skills staged beside the record, by name and folder. */
   private runbookSkills: { name: string; dir: string }[] = [];
   private afterSettle: (() => void)[] = [];
@@ -464,11 +469,13 @@ export class AntigravitySession implements ModelSession {
     if (turn.kind === "running") this.finish(turn, { error: ANTIGRAVITY_WORDS.ended });
     const live = this.live;
     this.live = undefined;
-    this.staging?.release();
     this.shells.close();
     void (async () => {
       await this.attaching?.catch(() => undefined);
       await Promise.all([live?.acp.close(), this.live?.acp.close(), this.toolServer.stop()]);
+      await this.staging?.release();
+      this.releaseAntigravityHome?.();
+      this.releaseAntigravityHome = undefined;
       this.retirement.resolve();
     })();
   }
@@ -802,6 +809,7 @@ export class AntigravitySession implements ModelSession {
    */
   private async crewHome(): Promise<string> {
     const home = await antigravityCrewHome(this.recordDir);
+    this.releaseAntigravityHome ??= claimAntigravityHome(home);
     await writeCrewHooks(home, this.deps.platform ?? hostPlatform());
     return home;
   }

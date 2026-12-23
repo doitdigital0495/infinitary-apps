@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { chmodSync, cpSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { chmodSync, cpSync, existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, sep } from "node:path";
 import { Type } from "typebox";
 import { afterEach, expect, it, vi } from "vitest";
@@ -756,9 +756,11 @@ it("reads a placed Claude record's own files once per check however many calls i
       .toEqual({ ended: CALLS, requests: CALLS + 1 });
     await expect.poll(() => scheduled.size).toBe(1);
     await copyAndCheck();
-    expect(readdirSync(stagedDir, { recursive: true, encoding: "utf8" })).toContainEqual(
-      expect.stringMatching(/infinitary-design\/SKILL\.md$/),
-    );
+    const theirs = placedTaskFolders(join(world.computerDir, "tasks"), CREWMATE_TASK).sessions;
+    expect(
+      readdirSync(join(theirs, "staged"), { recursive: true, encoding: "utf8" }),
+    ).toContainEqual(expect.stringMatching(/infinitary-design\/SKILL\.md$/));
+    expect(existsSync(stagedDir)).toBe(false);
     expect(events).not.toContain("turn_end");
     // Nothing more happens there, so this copy's check is all the next one reads.
     await copyAndCheck();
@@ -901,9 +903,11 @@ async function homeReadsOverOneStep(calls: number) {
   try {
     await waitingAfter(calls);
     await copyAndCheck();
+    const theirs = placedTaskFolders(join(world.computerDir, "tasks"), CREWMATE_TASK).sessions;
     expect(
-      readdirSync(join(recordDir, "staged"), { recursive: true, encoding: "utf8" }),
+      readdirSync(join(theirs, "staged"), { recursive: true, encoding: "utf8" }),
     ).toContainEqual(expect.stringMatching(/infinitary-design\/SKILL\.md$/));
+    expect(existsSync(join(recordDir, "staged"))).toBe(false);
     // One more step, read from its first event to the check after its copy.
     reads = {};
     waiting.shift()?.();
@@ -941,14 +945,13 @@ it("reads the same from disk for a step of a placed Claude turn however many cal
   }
 });
 
-// INF-4224: the home walked every staged skill file of a record before each
-// copy of it, 97% of what a walk read, and dozens of walks in one turn of the
-// event loop stalled the app; a step's copy lists the staged folder once.
+// INF-4224 + SCR-1779: the home never copies or walks staged skill folders
+// from work computers, so a step's copy makes zero reads under record:staged.
 it("reads none of the record's staged skills for a step of a placed Claude turn", async () => {
   const step = await homeReadsOverOneStep(1);
-  expect(Object.entries(step.reads).filter(([read]) => read.endsWith(" record:staged"))).toEqual([
-    ["list record:staged", 1],
-  ]);
+  expect(Object.entries(step.reads).filter(([read]) => read.endsWith(" record:staged"))).toEqual(
+    [],
+  );
 });
 
 function filesOf(dir: string): Record<string, string> {
@@ -1068,17 +1071,23 @@ it("keeps a placed record's copy home up to date however many files the home's c
   try {
     await waitingAfter(1);
     await liveCopy();
-    const [current] = readdirSync(stagedDir);
-    if (!current) throw new Error("The first copy brought no staged skills home.");
-    // The staged skills of earlier sessions, which that computer removed as each later one staged its own.
+    expect(existsSync(stagedDir)).toBe(false);
+    // Legacy staged skills left on home from earlier versions past SESSION_COPY_FROM_MAX
+    // are ignored and never sent in `from` or copied back.
+    const [current] = readdirSync(join(theirs, "staged"));
+    if (!current) throw new Error("The work computer staged no skills.");
     while (Object.keys(filesOf(recordDir)).length <= SESSION_COPY_FROM_MAX)
-      cpSync(join(stagedDir, current), join(stagedDir, randomUUID()), { recursive: true });
+      cpSync(join(theirs, "staged", current), join(stagedDir, randomUUID()), { recursive: true });
     // The next step there, and its copy home.
     waiting.shift()?.();
     await waitingAfter(2);
     await liveCopy();
     expect(copies).not.toContain("refused");
-    expect(filesOf(recordDir)).toEqual(filesOf(theirs));
+    const nonStaged = (dir: string) =>
+      Object.fromEntries(
+        Object.entries(filesOf(dir)).filter(([name]) => !name.startsWith("staged/")),
+      );
+    expect(nonStaged(recordDir)).toEqual(nonStaged(theirs));
   } finally {
     for (const go of waiting.splice(0)) go();
     await session.abort();
@@ -1197,11 +1206,9 @@ it.skipIf(process.getuid?.() === 0)(
         })
         .toBe(true);
       // A file of the record there that computer cannot read, so it refuses each copy.
-      const skill = (
-        readdirSync(join(theirs, "staged"), { recursive: true, encoding: "utf8" }) as string[]
-      ).find((name) => name.endsWith("SKILL.md"));
-      if (!skill) throw new Error("The session staged no skills there.");
-      locked = join(theirs, "staged", skill);
+      const recordFile = readdirSync(theirs).find((name) => name.endsWith(".jsonl"));
+      if (!recordFile) throw new Error("The session wrote no transcript there.");
+      locked = join(theirs, recordFile);
       chmodSync(locked, 0o000);
       await expect
         .poll(() => {

@@ -1,5 +1,6 @@
 import {
   closeSync,
+  type Dirent,
   existsSync,
   fstatSync,
   mkdirSync,
@@ -12,7 +13,7 @@ import {
   statSync,
   writeFileSync,
 } from "node:fs";
-import { dirname, join, relative, sep } from "node:path";
+import { dirname, join } from "node:path";
 import {
   type CardMediaExtension,
   parseCardMediaFileName,
@@ -36,6 +37,7 @@ import { writePiece } from "../files/pieces";
 import { KeyedTurns } from "../keyedTurns";
 import { rm } from "../plainFs";
 import type { JobRowStore } from "../session/conversationRules";
+import { isStagedRecordPath, removeClosedSessionFolders } from "../session/stagingFolders";
 import { AppendLog } from "../storage/appendLog";
 import { receiveEvidenceFile } from "../tasks/evidenceFile";
 import { HANDOVER_IN_DIR_NAME } from "../tasks/handoverFiles";
@@ -327,22 +329,34 @@ export class PlacedTasks {
   }
 
   /**
-   * The home closed the task; only a provisioned temporary folder goes now,
-   * or with `keep` moves into this computer's kept-files folder instead.
+   * The home closed the task; only a provisioned temporary folder goes now
+   * (or with `keep` moves into this computer's kept-files folder instead),
+   * and unheld ephemeral session folders (`staged/`, `antigravity/`) are
+   * removed without touching `.jsonl` transcripts or following symlinks.
    */
   async removeOwnedTemp(
     task: string,
     keep?: KeptFilesKeep,
   ): Promise<WorkOrderResponse<"inf:session:clean-temp">> {
     const deletes: Promise<void>[] = [];
+    const root = this.folders(task).root;
     const result = await removeOwnedTempFolder(
-      this.folders(task).root,
+      root,
       this.trashDir,
       task,
       (dir) => deletes.push(rm(dir, { recursive: true, force: true })),
       keep ? (temp) => this.kept.keepTemp(task, temp, keep) : undefined,
     );
+    const sessionPending = await removeClosedSessionFolders(root, this.trashDir, task, (dir) =>
+      deletes.push(rm(dir, { recursive: true, force: true })),
+    );
     await Promise.all(deletes);
+    if (result.status !== "pending" && sessionPending !== null) {
+      // i18n-exempt: wire pending reason for inf:session:clean-temp, matching taskTemp.ts
+      const reason =
+        sessionPending === "held" ? "its writers have not stopped" : "safe removal is uncertain";
+      return { status: "pending", bytes: 0, reason };
+    }
     if (result.status === "kept") return { status: "removed", bytes: result.bytes, kept: true };
     return result;
   }
@@ -548,8 +562,9 @@ export class PlacedTasks {
 
   /**
    * The conversation's record, from where the home's copy of each file
-   * ends: every file under the task's `sessions` folder by its path there,
-   * at most `PLACED_COPY_CHUNK_BYTES` in all.
+   * ends: every regular file under the task's `sessions` folder by its path
+   * there, excluding staged skill copies and symlinks, at most
+   * `PLACED_COPY_CHUNK_BYTES` in all.
    */
   copy(
     task: string,
@@ -557,21 +572,7 @@ export class PlacedTasks {
   ): WorkOrderResponse<"inf:session:copy"> {
     const dir = this.folders(task).sessions;
     const offsets = new Map(from.map((entry) => [entry.name, entry.offset]));
-    let names: string[];
-    try {
-      names = (readdirSync(dir, { recursive: true, encoding: "utf8" }) as string[])
-        .filter((name) => {
-          try {
-            return statSync(join(dir, name)).isFile();
-          } catch {
-            return false;
-          }
-        })
-        .map((name) => relative(dir, join(dir, name)).split(sep).join("/"))
-        .sort();
-    } catch {
-      names = [];
-    }
+    const names = listSessionCopyFiles(dir);
     let budget = PLACED_COPY_CHUNK_BYTES;
     let more = false;
     const files: WorkOrderResponse<"inf:session:copy">["files"] = [];
@@ -723,4 +724,34 @@ export class PlacedTasks {
     if (!placedTaskIdSchema.safeParse(task).success) throw new Error(`No task is named ${task}.`);
     return task;
   }
+}
+
+/**
+ * Regular files under `sessions/`, sorted slash-separated, leaving out
+ * staged skill copies (`staged/` and legacy shared folders) and never
+ * following symbolic links.
+ */
+function listSessionCopyFiles(dir: string): string[] {
+  const names: string[] = [];
+  const walk = (folder: string, prefix: string) => {
+    let entries: Dirent[];
+    try {
+      entries = readdirSync(folder, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const entry of entries) {
+      if (entry.isSymbolicLink()) continue;
+      const name = prefix ? `${prefix}/${entry.name}` : entry.name;
+      if (prefix === "" && isStagedRecordPath(name)) continue;
+      const path = join(folder, entry.name);
+      if (entry.isDirectory()) {
+        walk(path, name);
+        continue;
+      }
+      if (entry.isFile()) names.push(name);
+    }
+  };
+  walk(dir, "");
+  return names.sort();
 }
