@@ -1,8 +1,13 @@
 import { join } from "node:path";
 import { type HomeConnection, startConnection } from "@core/connection/connection";
+import { claimLink } from "@core/devices/dial";
 import { JoinedHome } from "@core/devices/joinedHome";
 import { DevicePairing } from "@core/devices/pairing";
+import { WorkDevices } from "@core/placed/workDevices";
 import { describe, expect, it, vi } from "vitest";
+import { claimedPort } from "../../tests/helpers/claimedPort";
+import { connectClient } from "../../tests/helpers/connectionClient";
+import { ANOTHER_USER } from "../../tests/helpers/connectionHome";
 import {
   answerInOwnWords,
   OWN_READS,
@@ -35,6 +40,7 @@ describe("the window on the first mate's own computer", () => {
       readyMs?: number;
       door?: boolean;
       presence?: PresenceWatch;
+      port?: number;
     } = {},
   ) {
     const own = ownCore();
@@ -54,7 +60,7 @@ describe("the window on the first mate's own computer", () => {
           events: core.events,
           devices: pairing,
           localDoor: doorDir,
-          port: 0,
+          port: options.port ?? 0,
           onProblem: () => {},
         });
         return connection;
@@ -81,7 +87,7 @@ describe("the window on the first mate's own computer", () => {
       await made.dispose();
       pairing.dispose();
     });
-    return { shell: made, own, pushes, connection: () => connection };
+    return { shell: made, own, pushes, pairing, connection: () => connection };
   }
 
   /** A link that never reaches the door, and hands the test its options to play the first mate's part. */
@@ -230,6 +236,45 @@ describe("the window on the first mate's own computer", () => {
     });
     heard.options?.onCaughtUp?.("reload");
     expect(at.shell.thisMac()).toEqual({ role: "home", left: null, caughtUp: 1, linkBack: 2 });
+  });
+
+  // INA-539: a computer sends what it kept the moment it is welcomed, and sends nothing more
+  // for a task whose events the home refused until it connects again or gets an order for it.
+  it("hears a computer that runs work in reach before that computer's first request, while the window still opens", async () => {
+    const { link, heard } = standInLink();
+    const port = await claimedPort();
+    const at = homeShell({ link, readyMs: 30_000, port });
+    const devices = new WorkDevices();
+    at.own.attach.mockImplementation((connection) =>
+      vi.fn(devices.attach(connection as HomeConnection)),
+    );
+    let computerId = "";
+    const reachWhenAsked: boolean[] = [];
+    at.own.dispatch.mockImplementation(async (channel) => {
+      if (channel === "inf:work:events") reachWhenAsked.push(devices.inReach(computerId));
+      return { through: 1, kept: 0 };
+    });
+    const starting = at.shell.start();
+    await expect.poll(() => heard.options !== null).toBe(true);
+    const invited = at.pairing.invite({ kind: "work", at: `127.0.0.1:${port}` });
+    await at.connection()?.settled();
+    const grant = await claimLink(invited.link, {
+      kind: "work",
+      name: "Mac mini",
+      user: ANOTHER_USER,
+    });
+    computerId = grant.deviceId;
+    const computer = await connectClient(grant, { answer: () => [] });
+    await computer.invoke("inf:work:events", [
+      { task: "t-footer", events: [{ seq: 1, event: { type: "background_work_changed" } }] },
+    ] as never);
+    heard.welcomed = true;
+    heard.options?.onCaughtUp?.("reload");
+    await starting;
+    expect(reachWhenAsked).toEqual([true]);
+    expect(devices.inReach(computerId)).toBe(true);
+    expect(at.own.attach).toHaveBeenCalledTimes(1);
+    await computer.close();
   });
 
   // INF-7038's approved plan, Part 2, with the captain's answers: the phone stays quiet while

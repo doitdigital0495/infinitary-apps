@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "id": "idle-task-catches-up-after-restart",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "An idle task on another computer catches up after Infinitary reopens",
+      "body": "When Infinitary closed and opened again on your first mate's computer, an idle task on another computer could stay marked as catching up although that computer was connected, and your messages to it waited. It now catches up as soon as its computer is back in reach, and takes your messages.",
+      "noPicture": "No view looks different: a task that stayed marked as catching up now loses that mark.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

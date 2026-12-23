@@ -210,7 +210,8 @@ In the core it reaches them through `WorkDevices` (`src/core/placed/workDevices.
 Asked of anything else, or of a device whose connection goes before it answers, the request is refused as out of reach (`DeviceOutOfReachError`) and never asked again by the connection; the asker asks again under the same order id once the device is back.
 `onWorkDevice` hears each such device come into reach and go.
 `onViewDevice` hears each view come into reach, once welcomed, and go once its last connection goes; `WorkDevices` holds which are connected for Settings -> Devices (`docs/devices.md`).
-The shell attaches the connection only once its window opened, so a computer or view that reconnected while the home started was welcomed before `WorkDevices` listened: `welcomedNow` answers what those listeners and `onWorkVersion` were told and still holds, and the attach hears it once, each version before its contact, as a welcome tells them.
+The shell attaches the connection in the same step that starts it, before its window opens (`src/main/shellHome.ts`): a computer sends the events it kept the moment it is welcomed, and once the home refuses them as out of reach it sends nothing more for that task until it connects again or gets an order for it.
+An attach that comes after a welcome misses nothing: `welcomedNow` answers what those listeners and `onWorkVersion` were told and still holds, and the attach hears it once, each version before its contact, as a welcome tells them.
 A computer that runs work asks its work requests again after a drop under the same call id, which its home answers from what it kept; a view never asks again.
 
 Every core channel of the contract (`src/shared/ipc.ts`, with its groups of channels in `src/shared/channels/`) declares its `reach`, and the type of the contract refuses one that does not.

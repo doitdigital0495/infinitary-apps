@@ -71,6 +71,11 @@ export class ShellHome {
     });
     if (this.host.shutdownSignal?.aborted) core.beginDispose?.();
     const connection = this.options.startConnection(core);
+    // The core reaches the computers that run work through it (docs/helper.md).
+    // Attached before anything is awaited: a computer sends what it kept the
+    // moment it is welcomed, and once refused as out of reach it sends nothing
+    // more for that task until it connects again or gets an order for it.
+    const unreach = core.services.workDevices.attach(connection);
     // This computer's window is a view of its first mate like any other
     // (docs/view.md): its requests and pushes go over the connection,
     // through the local door, once the door is open.
@@ -127,9 +132,6 @@ export class ShellHome {
       direct?.();
       direct = null;
     };
-    // The core reaches the computers that run work through it (docs/helper.md),
-    // each one the connection welcomed while the window opened included.
-    const unreach = core.services.workDevices.attach(connection);
     const stopSsh = followHomeNetwork(core.services);
     // The first mate in this program hears whether someone is at this
     // computer from its own reading, and tells it when the captain acts on a phone.
