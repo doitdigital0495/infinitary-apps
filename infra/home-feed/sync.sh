@@ -17,7 +17,7 @@
 set -euo pipefail
 umask 022
 
-REPO=${HOME_FEED_REPO:-doitdigital0495/infinitary-apps}
+REPO=${HOME_FEED_REPO:-doitdigital0495/miko-crew}
 BASE=${HOME_FEED_BASE:-$HOME/infinitary-fork}
 API=${HOME_FEED_API:-https://api.github.com}
 # Asset URLs are built from the tag and asset name, never read from the API

@@ -78,6 +78,9 @@ describe("fork-actions allowlist and apply planner", () => {
     expect(() =>
       assertSafeTargetRepo({ full_name: "example-user/infinitary-apps", private: false }),
     ).not.toThrow();
+    expect(() =>
+      assertSafeTargetRepo({ full_name: "doitdigital0495/miko-crew", private: false }),
+    ).not.toThrow();
   });
 
   it("plans disables for non-allowlisted active workflows and enables for allowlisted disabled ones", () => {
