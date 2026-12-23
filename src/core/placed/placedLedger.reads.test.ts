@@ -7,9 +7,8 @@ import { type CallLine, PlacedLedger } from "./placedLedger";
 
 /**
  * How much of a task's kept answers one read takes at its first callback,
- * after a restart and after retention rewrote them. That callback runs on the
- * main thread, where the whole file as one string froze the app and could run
- * it out of memory for a long task (INA-545).
+ * after a restart and after retention rewrote them. For a long task the whole
+ * file as one string could run the app out of memory (INA-545).
  */
 vi.mock("node:fs", { spy: true });
 
