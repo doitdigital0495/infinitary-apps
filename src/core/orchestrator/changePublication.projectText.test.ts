@@ -59,12 +59,15 @@ describe("what a publication says of a story's project text", () => {
 
   // INA-612's review: a dropped "Closes" line read as gone while the merge would still act on it.
   it("names the earlier lines a story without any leaves standing", async () => {
-    const at = await published((story) => [
-      story,
-      { ...story, revision: 2, projectText: LINES },
-      { ...story, revision: 3 },
-    ]);
-    await at.service.publication.open(TASK, { title, presentation: 2 });
+    const at = await published((story) => [story, { ...story, revision: 2, projectText: LINES }]);
+    expect(await at.service.publication.open(TASK, { title, presentation: 2 })).toContain(
+      "Its description now shows presentation 2.",
+    );
+    // Only the newest prepared revision publishes, so the third waits for the second.
+    at.tasks.delivery.updateChangePresentation(TASK, (record) => {
+      if (!record) throw new Error("Expected the published story's record");
+      return { ...record, revisions: [...record.revisions, { ...at.story, revision: 3 }] };
+    });
     const without = { title, presentation: 3 };
     const said = await at.service.publication.open(TASK, without);
     expect(said).toContain("Its description now shows presentation 3.");
