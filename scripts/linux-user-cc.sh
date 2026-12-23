@@ -17,17 +17,41 @@ if [ ! -e /usr/include/stdio.h ]; then
   exit 1
 fi
 
-wanted=$(apt-get -s -o Debug::NoLocking=1 install --no-install-recommends gcc | awk '/^Inst /{print $2}')
-# The compiler proper is often installed already, where a moved gcc does not look for it.
-proper=$(printf '%s\n' "$wanted" | sed -n 's/^gcc-\([0-9][0-9]*-.*linux-gnu\)$/cpp-\1/p')
+# Captured first, because a pipeline would hide apt's failure. Naming libc6 holds it at the installed
+# version: a newer libc on LD_LIBRARY_PATH would not match the computer's program loader.
+plan=$(LC_ALL=C apt-get -s --no-upgrade --no-remove -o Debug::NoLocking=1 \
+  install --no-install-recommends gcc libc6 libc6-dev)
+# A moved gcc looks for its parts only beside itself, so it needs those this computer already has too.
+wanted=$(printf '%s\n' "$plan" | awk '
+  $1 != "Inst" { next }
+  {
+    version = ""
+    for (i = 3; i <= NF && version == ""; i++) if ($i ~ /^\(/) version = substr($i, 2)
+    want[$2] = version
+  }
+  $2 ~ /^gcc-[0-9]+(-.*linux-gnu)?$/ {
+    split($2, part, "-")
+    want["cpp-" part[2]] = version
+    want["libgcc-" part[2] "-dev"] = version
+    if (part[3] != "") want["cpp-" substr($2, 5)] = version
+  }
+  END { for (name in want) print name "=" want[name] }')
+if [ -z "$wanted" ]; then
+  echo "apt names no packages for gcc; only an administrator can repair this." >&2
+  exit 1
+fi
 
 mkdir -p "$bin" "$HOME/.local/share"
 work=$(mktemp -d "$HOME/.local/share/user-cc.XXXXXX")
-trap 'rm -rf "$work"' EXIT
+# Until cc is in place, a stopped or failed run takes the unpacked tree with it.
+trap 'rm -rf "$work"; [ -e "$bin/cc" ] || rm -rf "$root"' EXIT
+# dash skips the EXIT trap on a signal unless the signal is turned into an exit.
+trap 'exit 130' INT
+trap 'exit 143' TERM
 (
   cd "$work"
-  # shellcheck disable=SC2086 # one package name per word
-  apt-get download $wanted $proper
+  # shellcheck disable=SC2086 # one package per word
+  apt-get --no-allow-unauthenticated download $wanted
   for package in ./*.deb; do dpkg-deb -x "$package" root; done
 )
 rm -rf "$root"
