@@ -5797,6 +5797,7 @@
 "settingsImageGenerationSaveFailed" = "The Image generation list could not be saved. Try again.";
 "settingsIntegrationsActionFind" = "Find an action";
 "settingsIntegrationsActionNoMatch" = "No action matches \"%1$@\".";
+"settingsIntegrationsActionOn" = "%1$@ on";
 "settingsIntegrationsActionsLabel" = "%1$@ actions";
 "settingsIntegrationsAs" = "as %1$@";
 "settingsIntegrationsAskerLine" = "%1$@ asks: Infinitary does not ask; %1$@ asks before reading or changing what others own or see.";
@@ -5809,6 +5810,10 @@
 "settingsIntegrationsConnectionsTitle" = "Connections";
 "settingsIntegrationsCopying" = "Copying...";
 "settingsIntegrationsData" = "Data";
+"settingsIntegrationsEffectChanges" = "changes";
+"settingsIntegrationsEffectReads" = "reads";
+"settingsIntegrationsEffectSends" = "sends";
+"settingsIntegrationsEventTells" = "tells";
 "settingsIntegrationsGroupChange" = "Change";
 "settingsIntegrationsGroupChoice" = "Rule for every action in %1$@";
 "settingsIntegrationsGroupMixed" = "Per action";

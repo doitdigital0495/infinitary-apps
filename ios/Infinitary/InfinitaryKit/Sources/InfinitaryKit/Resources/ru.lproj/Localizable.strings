@@ -5797,6 +5797,7 @@
 "settingsImageGenerationSaveFailed" = "Не удалось сохранить список создания изображений. Попробуйте ещё раз.";
 "settingsIntegrationsActionFind" = "Найти действие";
 "settingsIntegrationsActionNoMatch" = "Ни одно действие не подходит под запрос «%1$@».";
+"settingsIntegrationsActionOn" = "Включить «%1$@»";
 "settingsIntegrationsActionsLabel" = "Действия %1$@";
 "settingsIntegrationsAs" = "как %1$@";
 "settingsIntegrationsAskerLine" = "%1$@ спрашивает: Infinitary не спрашивает; %1$@ спрашивает, прежде чем читать или изменять то, чем владеют или что видят другие.";
@@ -5809,6 +5810,10 @@
 "settingsIntegrationsConnectionsTitle" = "Подключения";
 "settingsIntegrationsCopying" = "Копирование…";
 "settingsIntegrationsData" = "Данные";
+"settingsIntegrationsEffectChanges" = "меняет";
+"settingsIntegrationsEffectReads" = "читает";
+"settingsIntegrationsEffectSends" = "отправляет";
+"settingsIntegrationsEventTells" = "сообщает";
 "settingsIntegrationsGroupChange" = "Изменение";
 "settingsIntegrationsGroupChoice" = "Правило для всех действий в группе «%1$@»";
 "settingsIntegrationsGroupMixed" = "По действиям";

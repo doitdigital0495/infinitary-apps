@@ -7496,6 +7496,7 @@
     </plurals>
     <string name="settingsIntegrationsActionFind">العثور على إجراء</string>
     <string name="settingsIntegrationsActionNoMatch">لا يطابق أي إجراء «%1$s».</string>
+    <string name="settingsIntegrationsActionOn">تشغيل «%1$s»</string>
     <string name="settingsIntegrationsActionsLabel">إجراءات %1$s</string>
     <string name="settingsIntegrationsAs">باسم %1$s</string>
     <string name="settingsIntegrationsAskerLine">يسأل %1$s: لا يسأل Infinitary؛ يسأل %1$s قبل قراءة ما يملكه الآخرون أو يرونه أو تغييره.</string>
@@ -7508,6 +7509,10 @@
     <string name="settingsIntegrationsConnectionsTitle">الاتصالات</string>
     <string name="settingsIntegrationsCopying">جارٍ النسخ...</string>
     <string name="settingsIntegrationsData">البيانات</string>
+    <string name="settingsIntegrationsEffectChanges">يغيّر</string>
+    <string name="settingsIntegrationsEffectReads">يقرأ</string>
+    <string name="settingsIntegrationsEffectSends">يرسل</string>
+    <string name="settingsIntegrationsEventTells">يُبلغ</string>
     <string name="settingsIntegrationsGroupChange">تغيير</string>
     <string name="settingsIntegrationsGroupChoice">القاعدة لكل إجراءات %1$s</string>
     <plurals name="settingsIntegrationsGroupLabel">

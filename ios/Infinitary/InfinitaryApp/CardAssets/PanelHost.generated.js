@@ -164920,6 +164920,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `No action matches "${query}".`;
   }
+  function settingsIntegrationsActionOn(input2) {
+    const action = input2.action;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تشغيل «${action}»`;
+      case "de":
+        return `„${action}“ einschalten`;
+      case "es":
+        return `Activar «${action}»`;
+      case "fr":
+        return `Activer « ${action} »`;
+      case "ja":
+        return `「${action}」をオンにする`;
+      case "ko":
+        return `“${action}” 켜기`;
+      case "pt-BR":
+        return `Ativar “${action}”`;
+      case "ru":
+        return `Включить «${action}»`;
+      case "vi":
+        return `Bật “${action}”`;
+      case "zh-Hans":
+        return `打开“${action}”`;
+      case "zh-Hant":
+        return `開啟「${action}」`;
+      case "en-XA":
+        return `[${action} öñ ~]`;
+      case "ar-XB":
+        return `${action}‮ on‬`;
+    }
+    return `${action} on`;
+  }
   function settingsIntegrationsActionsLabel(input2) {
     const name = input2.name;
     switch (currentLanguage()) {
@@ -165295,6 +165327,130 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Data‬`;
     }
     return `Data`;
+  }
+  function settingsIntegrationsEffectChanges() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يغيّر`;
+      case "de":
+        return `ändert`;
+      case "es":
+        return `cambia`;
+      case "fr":
+        return `modifie`;
+      case "ja":
+        return `変更`;
+      case "ko":
+        return `변경`;
+      case "pt-BR":
+        return `altera`;
+      case "ru":
+        return `меняет`;
+      case "vi":
+        return `thay đổi`;
+      case "zh-Hans":
+        return `更改`;
+      case "zh-Hant":
+        return `變更`;
+      case "en-XA":
+        return `[çĥáñĝéš ~~~]`;
+      case "ar-XB":
+        return `‮changes‬`;
+    }
+    return `changes`;
+  }
+  function settingsIntegrationsEffectReads() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يقرأ`;
+      case "de":
+        return `liest`;
+      case "es":
+        return `lee`;
+      case "fr":
+        return `lit`;
+      case "ja":
+        return `読み取り`;
+      case "ko":
+        return `읽기`;
+      case "pt-BR":
+        return `lê`;
+      case "ru":
+        return `читает`;
+      case "vi":
+        return `đọc`;
+      case "zh-Hans":
+        return `读取`;
+      case "zh-Hant":
+        return `讀取`;
+      case "en-XA":
+        return `[ŕéáðš ~~]`;
+      case "ar-XB":
+        return `‮reads‬`;
+    }
+    return `reads`;
+  }
+  function settingsIntegrationsEffectSends() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يرسل`;
+      case "de":
+        return `sendet`;
+      case "es":
+        return `envía`;
+      case "fr":
+        return `envoie`;
+      case "ja":
+        return `送信`;
+      case "ko":
+        return `보내기`;
+      case "pt-BR":
+        return `envia`;
+      case "ru":
+        return `отправляет`;
+      case "vi":
+        return `gửi`;
+      case "zh-Hans":
+        return `发送`;
+      case "zh-Hant":
+        return `傳送`;
+      case "en-XA":
+        return `[šéñðš ~~]`;
+      case "ar-XB":
+        return `‮sends‬`;
+    }
+    return `sends`;
+  }
+  function settingsIntegrationsEventTells() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يُبلغ`;
+      case "de":
+        return `meldet`;
+      case "es":
+        return `avisa`;
+      case "fr":
+        return `signale`;
+      case "ja":
+        return `通知`;
+      case "ko":
+        return `알림`;
+      case "pt-BR":
+        return `avisa`;
+      case "ru":
+        return `сообщает`;
+      case "vi":
+        return `báo`;
+      case "zh-Hans":
+        return `通知`;
+      case "zh-Hant":
+        return `通知`;
+      case "en-XA":
+        return `[ţéļļš ~~]`;
+      case "ar-XB":
+        return `‮tells‬`;
+    }
+    return `tells`;
   }
   function settingsIntegrationsGroupChange() {
     switch (currentLanguage()) {
@@ -239672,6 +239828,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsIntegrationsActionCount,
     settingsIntegrationsActionFind,
     settingsIntegrationsActionNoMatch,
+    settingsIntegrationsActionOn,
     settingsIntegrationsActionsLabel,
     settingsIntegrationsAs,
     settingsIntegrationsAskerLine,
@@ -239684,6 +239841,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsIntegrationsConnectionsTitle,
     settingsIntegrationsCopying,
     settingsIntegrationsData,
+    settingsIntegrationsEffectChanges,
+    settingsIntegrationsEffectReads,
+    settingsIntegrationsEffectSends,
+    settingsIntegrationsEventTells,
     settingsIntegrationsGroupChange,
     settingsIntegrationsGroupChoice,
     settingsIntegrationsGroupLabel,
@@ -246482,6 +246643,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsIntegrationsActionCount": ["count"],
     "settingsIntegrationsActionFind": [],
     "settingsIntegrationsActionNoMatch": ["query"],
+    "settingsIntegrationsActionOn": ["action"],
     "settingsIntegrationsActionsLabel": ["name"],
     "settingsIntegrationsAs": ["account"],
     "settingsIntegrationsAskerLine": ["asker"],
@@ -246494,6 +246656,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsIntegrationsConnectionsTitle": [],
     "settingsIntegrationsCopying": [],
     "settingsIntegrationsData": [],
+    "settingsIntegrationsEffectChanges": [],
+    "settingsIntegrationsEffectReads": [],
+    "settingsIntegrationsEffectSends": [],
+    "settingsIntegrationsEventTells": [],
     "settingsIntegrationsGroupChange": [],
     "settingsIntegrationsGroupChoice": ["group"],
     "settingsIntegrationsGroupLabel": ["count", "group"],

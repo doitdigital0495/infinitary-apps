@@ -6648,6 +6648,7 @@
     </plurals>
     <string name="settingsIntegrationsActionFind">Find an action</string>
     <string name="settingsIntegrationsActionNoMatch">No action matches \"%1$s\".</string>
+    <string name="settingsIntegrationsActionOn">%1$s on</string>
     <string name="settingsIntegrationsActionsLabel">%1$s actions</string>
     <string name="settingsIntegrationsAs">as %1$s</string>
     <string name="settingsIntegrationsAskerLine">%1$s asks: Infinitary does not ask; %1$s asks before reading or changing what others own or see.</string>
@@ -6660,6 +6661,10 @@
     <string name="settingsIntegrationsConnectionsTitle">Connections</string>
     <string name="settingsIntegrationsCopying">Copying...</string>
     <string name="settingsIntegrationsData">Data</string>
+    <string name="settingsIntegrationsEffectChanges">changes</string>
+    <string name="settingsIntegrationsEffectReads">reads</string>
+    <string name="settingsIntegrationsEffectSends">sends</string>
+    <string name="settingsIntegrationsEventTells">tells</string>
     <string name="settingsIntegrationsGroupChange">Change</string>
     <string name="settingsIntegrationsGroupChoice">Rule for every action in %1$s</string>
     <plurals name="settingsIntegrationsGroupLabel">

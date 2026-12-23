@@ -6436,6 +6436,7 @@
     </plurals>
     <string name="settingsIntegrationsActionFind">Tìm một thao tác</string>
     <string name="settingsIntegrationsActionNoMatch">Không có thao tác nào khớp với “%1$s”.</string>
+    <string name="settingsIntegrationsActionOn">Bật “%1$s”</string>
     <string name="settingsIntegrationsActionsLabel">Các thao tác của %1$s</string>
     <string name="settingsIntegrationsAs">dưới tên %1$s</string>
     <string name="settingsIntegrationsAskerLine">%1$s hỏi: Infinitary không hỏi; %1$s hỏi trước khi đọc hoặc thay đổi những gì người khác sở hữu hoặc nhìn thấy.</string>
@@ -6448,6 +6449,10 @@
     <string name="settingsIntegrationsConnectionsTitle">Kết nối</string>
     <string name="settingsIntegrationsCopying">Đang sao chép…</string>
     <string name="settingsIntegrationsData">Dữ liệu</string>
+    <string name="settingsIntegrationsEffectChanges">thay đổi</string>
+    <string name="settingsIntegrationsEffectReads">đọc</string>
+    <string name="settingsIntegrationsEffectSends">gửi</string>
+    <string name="settingsIntegrationsEventTells">báo</string>
     <string name="settingsIntegrationsGroupChange">Thay đổi</string>
     <string name="settingsIntegrationsGroupChoice">Quy tắc cho mọi thao tác trong %1$s</string>
     <plurals name="settingsIntegrationsGroupLabel">

@@ -6436,6 +6436,7 @@
     </plurals>
     <string name="settingsIntegrationsActionFind">尋找動作</string>
     <string name="settingsIntegrationsActionNoMatch">沒有與「%1$s」相符的動作。</string>
+    <string name="settingsIntegrationsActionOn">開啟「%1$s」</string>
     <string name="settingsIntegrationsActionsLabel">%1$s 的動作</string>
     <string name="settingsIntegrationsAs">以 %1$s 身分</string>
     <string name="settingsIntegrationsAskerLine">%1$s 詢問：Infinitary 不再詢問；在讀取或變更他人擁有或可見的內容之前，%1$s 會詢問你。</string>
@@ -6448,6 +6449,10 @@
     <string name="settingsIntegrationsConnectionsTitle">連線</string>
     <string name="settingsIntegrationsCopying">複製中…</string>
     <string name="settingsIntegrationsData">資料</string>
+    <string name="settingsIntegrationsEffectChanges">變更</string>
+    <string name="settingsIntegrationsEffectReads">讀取</string>
+    <string name="settingsIntegrationsEffectSends">傳送</string>
+    <string name="settingsIntegrationsEventTells">通知</string>
     <string name="settingsIntegrationsGroupChange">變更</string>
     <string name="settingsIntegrationsGroupChoice">%1$s 中所有動作的規則</string>
     <plurals name="settingsIntegrationsGroupLabel">

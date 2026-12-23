@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "id": "integration-tags-in-your-language",
+      "kind": "fix",
+      "title": "The tags beside each integration action follow your language",
+      "body": "In Settings, Integrations, the tag that says whether an action reads, changes or sends stayed in English whatever language you chose. It now shows in your language, and so does the tag on what a connection can tell.",
+      "area": "settings",
+      "picture": {
+        "dark": "integration-tags-in-your-language-dark.webp",
+        "light": "integration-tags-in-your-language-light.webp",
+        "alt": "Settings in German with an Outlook connection open: four actions carry the tag LIEST and five the tag ÄNDERT, each beside its rule and its switch."
+      },
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

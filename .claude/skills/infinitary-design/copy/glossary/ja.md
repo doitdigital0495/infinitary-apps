@@ -225,6 +225,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | System Settings (macOS) | システム設定 | macOS's own name. |
 | tag (a name a project gives one commit, such as v1.2.0) | タグ | Git's word, as Japanese developer tools say it; the sentence names commits or patterns, which keeps it apart from a task's tag. |
 | tag (a project's name for a kind of task) | タグ | The app's own word and the standard loanword in Japanese software; no plural form. 「タグを付ける」 for tagging a task, 「タグ別」 for By tag. |
+| tags on an integration's row (reads, changes, sends, tells) | 読み取り、変更、送信、通知 | The tag beside each action and event in Settings → Integrations; the help page names the same words. |
 | task | タスク | Standard in Japanese software. |
 | task board | タスクボード | The Tasks panel's board; 列 for its columns. |
 | task key | タスクキー | The letters tasks are numbered with, such as {key}-1, as Japanese project tools say. |

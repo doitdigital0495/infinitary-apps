@@ -6860,6 +6860,7 @@
     </plurals>
     <string name="settingsIntegrationsActionFind">Buscar una acción</string>
     <string name="settingsIntegrationsActionNoMatch">Ninguna acción coincide con «%1$s».</string>
+    <string name="settingsIntegrationsActionOn">Activar «%1$s»</string>
     <string name="settingsIntegrationsActionsLabel">Acciones de %1$s</string>
     <string name="settingsIntegrationsAs">como %1$s</string>
     <string name="settingsIntegrationsAskerLine">Pregunta %1$s: Infinitary no pregunta; %1$s pregunta antes de leer o cambiar lo que otros poseen o ven.</string>
@@ -6872,6 +6873,10 @@
     <string name="settingsIntegrationsConnectionsTitle">Conexiones</string>
     <string name="settingsIntegrationsCopying">Copiando...</string>
     <string name="settingsIntegrationsData">Datos</string>
+    <string name="settingsIntegrationsEffectChanges">cambia</string>
+    <string name="settingsIntegrationsEffectReads">lee</string>
+    <string name="settingsIntegrationsEffectSends">envía</string>
+    <string name="settingsIntegrationsEventTells">avisa</string>
     <string name="settingsIntegrationsGroupChange">Cambiar</string>
     <string name="settingsIntegrationsGroupChoice">Regla para todas las acciones de %1$s</string>
     <plurals name="settingsIntegrationsGroupLabel">

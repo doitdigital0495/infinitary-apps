@@ -1099,6 +1099,7 @@
   },
   "settingsIntegrationsActionFind": "尋找動作",
   "settingsIntegrationsActionNoMatch": "沒有與「{query}」相符的動作。",
+  "settingsIntegrationsActionOn": "開啟「{action}」",
   "settingsIntegrationsActionsLabel": "{name} 的動作",
   "settingsIntegrationsAs": "以 {account} 身分",
   "settingsIntegrationsAskerLine": "{asker} 詢問：Infinitary 不再詢問；在讀取或變更他人擁有或可見的內容之前，{asker} 會詢問你。",
@@ -1111,6 +1112,10 @@
   "settingsIntegrationsConnectionsTitle": "連線",
   "settingsIntegrationsCopying": "複製中…",
   "settingsIntegrationsData": "資料",
+  "settingsIntegrationsEffectChanges": "變更",
+  "settingsIntegrationsEffectReads": "讀取",
+  "settingsIntegrationsEffectSends": "傳送",
+  "settingsIntegrationsEventTells": "通知",
   "settingsIntegrationsGroupChange": "變更",
   "settingsIntegrationsGroupChoice": "{group} 中所有動作的規則",
   "settingsIntegrationsGroupLabel": {

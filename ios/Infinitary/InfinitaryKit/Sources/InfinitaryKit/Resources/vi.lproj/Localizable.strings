@@ -5797,6 +5797,7 @@
 "settingsImageGenerationSaveFailed" = "Không lưu được danh sách tạo hình ảnh. Hãy thử lại.";
 "settingsIntegrationsActionFind" = "Tìm một thao tác";
 "settingsIntegrationsActionNoMatch" = "Không có thao tác nào khớp với “%1$@”.";
+"settingsIntegrationsActionOn" = "Bật “%1$@”";
 "settingsIntegrationsActionsLabel" = "Các thao tác của %1$@";
 "settingsIntegrationsAs" = "dưới tên %1$@";
 "settingsIntegrationsAskerLine" = "%1$@ hỏi: Infinitary không hỏi; %1$@ hỏi trước khi đọc hoặc thay đổi những gì người khác sở hữu hoặc nhìn thấy.";
@@ -5809,6 +5810,10 @@
 "settingsIntegrationsConnectionsTitle" = "Kết nối";
 "settingsIntegrationsCopying" = "Đang sao chép…";
 "settingsIntegrationsData" = "Dữ liệu";
+"settingsIntegrationsEffectChanges" = "thay đổi";
+"settingsIntegrationsEffectReads" = "đọc";
+"settingsIntegrationsEffectSends" = "gửi";
+"settingsIntegrationsEventTells" = "báo";
 "settingsIntegrationsGroupChange" = "Thay đổi";
 "settingsIntegrationsGroupChoice" = "Quy tắc cho mọi thao tác trong %1$@";
 "settingsIntegrationsGroupMixed" = "Theo từng thao tác";

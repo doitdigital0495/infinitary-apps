@@ -5797,6 +5797,7 @@
 "settingsImageGenerationSaveFailed" = "無法儲存圖像生成清單。請再試一次。";
 "settingsIntegrationsActionFind" = "尋找動作";
 "settingsIntegrationsActionNoMatch" = "沒有與「%1$@」相符的動作。";
+"settingsIntegrationsActionOn" = "開啟「%1$@」";
 "settingsIntegrationsActionsLabel" = "%1$@ 的動作";
 "settingsIntegrationsAs" = "以 %1$@ 身分";
 "settingsIntegrationsAskerLine" = "%1$@ 詢問：Infinitary 不再詢問；在讀取或變更他人擁有或可見的內容之前，%1$@ 會詢問你。";
@@ -5809,6 +5810,10 @@
 "settingsIntegrationsConnectionsTitle" = "連線";
 "settingsIntegrationsCopying" = "複製中…";
 "settingsIntegrationsData" = "資料";
+"settingsIntegrationsEffectChanges" = "變更";
+"settingsIntegrationsEffectReads" = "讀取";
+"settingsIntegrationsEffectSends" = "傳送";
+"settingsIntegrationsEventTells" = "通知";
 "settingsIntegrationsGroupChange" = "變更";
 "settingsIntegrationsGroupChoice" = "%1$@ 中所有動作的規則";
 "settingsIntegrationsGroupMixed" = "依動作";

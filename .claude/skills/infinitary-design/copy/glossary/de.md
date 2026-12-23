@@ -217,6 +217,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | subscription | Abo | The short everyday word. |
 | tag (a name a project gives one commit, such as v1.2.0) | Tag | Git's own word, kept as in German developer tools; neuter, "das Tag". "Ein Tag erreicht" for work a tag holds. |
 | tag (a project's name for a kind of task) | Tag | The loanword the app's catalog already uses and German software commonly says; neuter ("das Tag", "ein Tag"), plural "Tags". Tagging a task is "taggen" ("getaggt"), and a task "trägt" its tags. |
+| tags on an integration's row (reads, changes, sends, tells) | liest, ändert, sendet, meldet | The tag beside each action and event in Settings → Integrations; the help page names the same words. |
 | task | Aufgabe | Feminine. |
 | task board | Aufgabenboard | "Board" alone for the board itself. |
 | task key (a project's task numbering, "INF") | Aufgabenkürzel, Kürzel | Kept apart from "Schlüssel", which is a key that unlocks something. |

@@ -5797,6 +5797,7 @@
 "settingsImageGenerationSaveFailed" = "이미지 생성 목록을 저장하지 못했어요. 다시 시도해 주세요.";
 "settingsIntegrationsActionFind" = "동작 찾기";
 "settingsIntegrationsActionNoMatch" = "“%1$@”와(과) 일치하는 동작이 없어요.";
+"settingsIntegrationsActionOn" = "“%1$@” 켜기";
 "settingsIntegrationsActionsLabel" = "%1$@ 동작";
 "settingsIntegrationsAs" = "%1$@ 계정으로";
 "settingsIntegrationsAskerLine" = "%1$@에서 물어봄: Infinitary는 묻지 않아요. 다른 사람이 소유하거나 볼 수 있는 것을 읽거나 바꾸기 전에는 %1$@에서 물어봐요.";
@@ -5809,6 +5810,10 @@
 "settingsIntegrationsConnectionsTitle" = "연결";
 "settingsIntegrationsCopying" = "복사 중...";
 "settingsIntegrationsData" = "데이터";
+"settingsIntegrationsEffectChanges" = "변경";
+"settingsIntegrationsEffectReads" = "읽기";
+"settingsIntegrationsEffectSends" = "보내기";
+"settingsIntegrationsEventTells" = "알림";
 "settingsIntegrationsGroupChange" = "변경";
 "settingsIntegrationsGroupChoice" = "%1$@의 모든 동작에 대한 규칙";
 "settingsIntegrationsGroupMixed" = "동작별";

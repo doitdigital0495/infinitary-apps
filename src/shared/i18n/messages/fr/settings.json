@@ -1141,6 +1141,7 @@
   },
   "settingsIntegrationsActionFind": "Trouver une action",
   "settingsIntegrationsActionNoMatch": "Aucune action ne correspond à « {query} ».",
+  "settingsIntegrationsActionOn": "Activer « {action} »",
   "settingsIntegrationsActionsLabel": "Actions de {name}",
   "settingsIntegrationsAs": "en tant que {account}",
   "settingsIntegrationsAskerLine": "{asker} demande : Infinitary ne demande pas ; {asker} demande avant de lire ou de modifier ce que d’autres possèdent ou voient.",
@@ -1153,6 +1154,10 @@
   "settingsIntegrationsConnectionsTitle": "Connexions",
   "settingsIntegrationsCopying": "Copie...",
   "settingsIntegrationsData": "Données",
+  "settingsIntegrationsEffectChanges": "modifie",
+  "settingsIntegrationsEffectReads": "lit",
+  "settingsIntegrationsEffectSends": "envoie",
+  "settingsIntegrationsEventTells": "signale",
   "settingsIntegrationsGroupChange": "Modifier",
   "settingsIntegrationsGroupChoice": "Règle pour toutes les actions de {group}",
   "settingsIntegrationsGroupLabel": {

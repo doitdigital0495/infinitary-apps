@@ -233,6 +233,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | subscription | اشتراك | |
 | tag (a name a project gives one commit, such as v1.2.0) | وسم | GitHub's Arabic word for Git's tag; the sentence names a pattern or the work it holds, which keeps it apart from a task's tag. |
 | tag (a project's name for a kind of task) | وسم | The word the catalog already uses ("الوسوم", "إضافة وسم"); masculine, plural "وسوم". A task carries one ("تحمله"), and tagging a task is "وضع وسم على مهمة". |
+| tags on an integration's row (reads, changes, sends, tells) | يقرأ، يغيّر، يرسل، يُبلغ | The tag beside each action and event in Settings → Integrations; the help page names the same words. |
 | take over (another computer's first mate) | التولّي | |
 | task | مهمة | Feminine, plural "مهام"; feed lines about a task agree in the feminine. |
 | task key (a project's task numbering, "INF") | رمز المهام | "رمزه" for a project's own; kept apart from "مفتاح", which unlocks something. |

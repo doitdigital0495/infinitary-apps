@@ -5797,6 +5797,7 @@
 "settingsImageGenerationSaveFailed" = "Não foi possível salvar a lista de geração de imagens. Tente de novo.";
 "settingsIntegrationsActionFind" = "Encontrar uma ação";
 "settingsIntegrationsActionNoMatch" = "Nenhuma ação corresponde a “%1$@”.";
+"settingsIntegrationsActionOn" = "Ativar “%1$@”";
 "settingsIntegrationsActionsLabel" = "Ações de %1$@";
 "settingsIntegrationsAs" = "como %1$@";
 "settingsIntegrationsAskerLine" = "%1$@ pergunta: o Infinitary não pergunta; o %1$@ pergunta antes de ler ou mudar o que outras pessoas possuem ou veem.";
@@ -5809,6 +5810,10 @@
 "settingsIntegrationsConnectionsTitle" = "Conexões";
 "settingsIntegrationsCopying" = "Copiando...";
 "settingsIntegrationsData" = "Dados";
+"settingsIntegrationsEffectChanges" = "altera";
+"settingsIntegrationsEffectReads" = "lê";
+"settingsIntegrationsEffectSends" = "envia";
+"settingsIntegrationsEventTells" = "avisa";
 "settingsIntegrationsGroupChange" = "Mudar";
 "settingsIntegrationsGroupChoice" = "Regra para todas as ações de %1$@";
 "settingsIntegrationsGroupMixed" = "Por ação";

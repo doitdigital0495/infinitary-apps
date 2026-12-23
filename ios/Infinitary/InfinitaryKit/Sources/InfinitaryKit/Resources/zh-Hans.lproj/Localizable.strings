@@ -5797,6 +5797,7 @@
 "settingsImageGenerationSaveFailed" = "无法保存图像生成列表。请重试。";
 "settingsIntegrationsActionFind" = "查找操作";
 "settingsIntegrationsActionNoMatch" = "没有与“%1$@”匹配的操作。";
+"settingsIntegrationsActionOn" = "打开“%1$@”";
 "settingsIntegrationsActionsLabel" = "%1$@ 的操作";
 "settingsIntegrationsAs" = "以 %1$@ 身份";
 "settingsIntegrationsAskerLine" = "%1$@ 询问：Infinitary 不再询问；在读取或更改他人拥有或可见的内容之前，%1$@ 会询问你。";
@@ -5809,6 +5810,10 @@
 "settingsIntegrationsConnectionsTitle" = "连接";
 "settingsIntegrationsCopying" = "正在复制...";
 "settingsIntegrationsData" = "数据";
+"settingsIntegrationsEffectChanges" = "更改";
+"settingsIntegrationsEffectReads" = "读取";
+"settingsIntegrationsEffectSends" = "发送";
+"settingsIntegrationsEventTells" = "通知";
 "settingsIntegrationsGroupChange" = "更改";
 "settingsIntegrationsGroupChoice" = "%1$@ 中所有操作的规则";
 "settingsIntegrationsGroupMixed" = "按操作";

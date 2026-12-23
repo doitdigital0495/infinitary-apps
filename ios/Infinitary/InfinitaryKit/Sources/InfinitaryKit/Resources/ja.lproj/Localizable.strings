@@ -5797,6 +5797,7 @@
 "settingsImageGenerationSaveFailed" = "画像生成のリストを保存できませんでした。もう一度お試しください。";
 "settingsIntegrationsActionFind" = "操作を探す";
 "settingsIntegrationsActionNoMatch" = "「%1$@」に一致する操作はありません。";
+"settingsIntegrationsActionOn" = "「%1$@」をオンにする";
 "settingsIntegrationsActionsLabel" = "%1$@ の操作";
 "settingsIntegrationsAs" = "%1$@ として";
 "settingsIntegrationsAskerLine" = "%1$@ が確認：Infinitary は確認しません。ほかの人が所有する、または見られるものを読む前や変更する前に %1$@ が確認します。";
@@ -5809,6 +5810,10 @@
 "settingsIntegrationsConnectionsTitle" = "接続";
 "settingsIntegrationsCopying" = "コピー中...";
 "settingsIntegrationsData" = "データ";
+"settingsIntegrationsEffectChanges" = "変更";
+"settingsIntegrationsEffectReads" = "読み取り";
+"settingsIntegrationsEffectSends" = "送信";
+"settingsIntegrationsEventTells" = "通知";
 "settingsIntegrationsGroupChange" = "変更";
 "settingsIntegrationsGroupChoice" = "%1$@ のすべての操作のルール";
 "settingsIntegrationsGroupMixed" = "操作ごと";

@@ -911,7 +911,9 @@ export const INTEGRATIONS_MCP_WORDS = {
   connected: "connected",
   remove: "Remove",
   /** An event's badge, beside the actions' "reads" and "changes". */
-  events: "tells",
+  get events() {
+    return m.settingsIntegrationsEventTells();
+  },
 } as const;
 
 /**
@@ -987,9 +989,15 @@ export const INBOX_WORDS = {
 } as const;
 
 export const INTEGRATION_EFFECT_WORDS: Record<IntegrationEffect, string> = {
-  reads: "reads",
-  changes: "changes",
-  sends: "sends",
+  get reads() {
+    return m.settingsIntegrationsEffectReads();
+  },
+  get changes() {
+    return m.settingsIntegrationsEffectChanges();
+  },
+  get sends() {
+    return m.settingsIntegrationsEffectSends();
+  },
 };
 
 export const INTEGRATION_RULE_WORDS: Record<IntegrationRule, string> = {
