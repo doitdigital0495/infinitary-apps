@@ -575,7 +575,9 @@ function recipientsPayload(addresses: readonly string[]): unknown[] {
  * The MAPI properties behind In-Reply-To and References. Graph refuses both
  * names in `internetMessageHeaders`, which takes only `x-` headers.
  */
+// i18n-exempt: a Graph property id
 const IN_REPLY_TO_PROPERTY = "String 0x1042";
+// i18n-exempt: a Graph property id
 const REFERENCES_PROPERTY = "String 0x1039";
 
 /** The chain a reply names: the earlier messages, then the one it answers, last and once. */
@@ -617,6 +619,7 @@ async function replyHeadersOf(
       graph.timeoutMs,
     );
     const text = source.toString("latin1");
+    // i18n-exempt: a mail header's name
     const named = sourceHeader(text, "References").split(/\s+/);
     return sourceHeader(text, "In-Reply-To") === references.at(-1) &&
       references.every((id) => named.includes(id))
