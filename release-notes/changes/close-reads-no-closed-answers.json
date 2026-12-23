@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "close-reads-no-closed-answers",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "Closing a follow-up task no longer freezes or stops the app",
+      "body": "When a task linked to an earlier, closed task from another computer was closed, the app read that earlier task's whole saved history of answers. For a long task this froze the app for a moment and could stop it when memory was short. It now leaves that history unread.",
+      "noPicture": "No screen changes: closing a task simply no longer stalls.",
+      "noDocsSite": "A fix to how the app loads saved data; no documented behavior changes.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
