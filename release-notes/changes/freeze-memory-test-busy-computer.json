@@ -1,0 +1,8 @@
+{
+  "exclusions": [
+    {
+      "id": "freeze-memory-test-busy-computer",
+      "reason": "Stops the freeze recorder's memory test failing only because the computer running it is busy, and reports the tally thread running out of heap as itself. Test only; no shipped behavior changed."
+    }
+  ]
+}

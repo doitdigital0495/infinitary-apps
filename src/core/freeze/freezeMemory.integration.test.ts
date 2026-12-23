@@ -48,8 +48,8 @@ beforeAll(async () => {
 /** Runs `source` on `path` in a Node process whose every heap is `HEAP_MB`, and answers how it ended. */
 async function runSmall(name: string, source: string, path: string): Promise<string> {
   const entry = join(dir, `${name}.mjs`);
-  // A recorder thread that runs out of heap dies alone, and the app survives it
-  // by saying nothing: its process would then wait for a file that never comes.
+  // The tally's thread dies alone when it runs out of heap, and the app survives
+  // it by saying nothing: its process would then wait for a file that never comes.
   writeFileSync(
     entry,
     `process.on("worker", (worker) => worker.on("error", (error) => {
