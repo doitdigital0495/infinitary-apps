@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "policy-changes-apply-without-a-watch",
+      "kind": "fix",
+      "area": "settings",
+      "title": "Your organization's policy changes apply within seconds on a busy Linux computer",
+      "body": "On a Linux computer where other programs use all the file watchers, a change to your organization's policy could take half a minute to apply. It now applies within a few seconds.",
+      "noPicture": "No screen changes: the same settings update sooner.",
+      "noDocsSite": "The policy pages already say a change applies without a restart.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

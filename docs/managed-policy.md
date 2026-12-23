@@ -265,6 +265,7 @@ Certificate errors are refused whatever the policy says: no key opens a website 
 
 `createManagedPolicy` (`src/core/policy/managedPolicy.ts`) reads every source before it answers, and the home's `createServices` awaits it before it builds the services that start a browser or a listener; a computer that runs work's `startHelper` awaits it before it opens its connection to the home.
 Its owner then watches each source's folder and reads them again every 30 seconds, since the registry has no watch and a folder made later is only watched once a read finds it.
+While a folder that is there cannot be watched, as on a Linux computer with no inotify watcher instances or watches left, the owner reads every 2 seconds instead and tries the watch again at each read.
 A change is applied at once, whichever way it goes: turning a key off and turning it back on both take effect without a restart.
 
 ## On every computer
