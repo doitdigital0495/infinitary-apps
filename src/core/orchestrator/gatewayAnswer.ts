@@ -15,17 +15,28 @@ import type { ForgeApi, ForgeApiResponse } from "../forge/api";
 const CREDENTIAL_QUERY = new Set(["token", "access_token"]);
 
 /**
- * Field names GitHub uses for a credential in an answer's body. A private
- * repository's answer carries `temp_clone_token`, which clones it (INF-652).
- * An empty one, as a public repository's answer has, holds nothing and stays.
+ * Field names a host uses for a credential in an answer's body, and the note
+ * that says it was left out. A private GitHub repository's answer carries
+ * `temp_clone_token`, which clones it (INF-652), and a GitLab project's or
+ * group's `runners_token`, which adds a runner to it. An empty one, as a
+ * public repository's answer has, holds nothing and stays.
  */
-const CREDENTIAL_FIELDS = new Set(["temp_clone_token"]);
+const CREDENTIAL_FIELDS = new Map<string, () => string>([
+  ["temp_clone_token", () => CLONE_TOKEN_NOTE],
+  ["runners_token", () => RUNNER_TOKEN_NOTE],
+]);
 
 // i18n-exempt: a note in the gateway answer served to the crewmate
 export const DOWNLOAD_TOKEN_NOTE = "Download tokens were removed from links.";
 
 // i18n-exempt: a note in the gateway answer served to the crewmate
 export const CLONE_TOKEN_NOTE = "Temporary clone tokens were removed.";
+
+// i18n-exempt: a note in the gateway answer served to the crewmate
+export const RUNNER_TOKEN_NOTE = "Runner registration tokens were removed.";
+
+/** What was left out of an answer, for its note. */
+type Removed = { links: boolean; fields: Set<string> };
 
 /**
  * Status, ids and the bounded answer; a next page only as a path a read may
@@ -57,7 +68,7 @@ export function rendered(
       body = response.body;
     }
   } else body = null;
-  const removed = { links: false, fields: false };
+  const removed: Removed = { links: false, fields: new Set() };
   let cleaned = stripCredentials(body, removed);
   let unmatched: string[] = [];
   if (fields && response.status < 300) {
@@ -77,7 +88,9 @@ export function rendered(
     // i18n-exempt: a note in the gateway answer served to the crewmate
     response.status === 429 ? "The hourly allowance is spent; retry later." : undefined,
     removed.links ? DOWNLOAD_TOKEN_NOTE : undefined,
-    removed.fields ? CLONE_TOKEN_NOTE : undefined,
+    ...[...CREDENTIAL_FIELDS].map(([field, note]) =>
+      removed.fields.has(field) ? note() : undefined,
+    ),
     // i18n-exempt: a note in the gateway answer served to the crewmate
     unmatched.length > 0 ? `Nothing in the answer matched ${unmatched.join(", ")}.` : undefined,
   ].filter((note) => note !== undefined);
@@ -104,7 +117,7 @@ export function rendered(
  * link only when the whole string is one, so file content that mentions a
  * token is left as GitHub returned it.
  */
-function stripCredentials(value: unknown, removed: { links: boolean; fields: boolean }): unknown {
+function stripCredentials(value: unknown, removed: Removed): unknown {
   if (typeof value === "string") {
     const stripped = stripCredentialQuery(value);
     if (stripped === null) return value;
@@ -117,7 +130,7 @@ function stripCredentials(value: unknown, removed: { links: boolean; fields: boo
     return Object.fromEntries(
       Object.entries(value).flatMap(([key, item]) => {
         if (CREDENTIAL_FIELDS.has(key) && typeof item === "string" && item !== "") {
-          removed.fields = true;
+          removed.fields.add(key);
           return [];
         }
         return [[key, stripCredentials(item, removed)]];

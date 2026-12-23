@@ -60,6 +60,11 @@ export function parseDataCenterApiRequest(
     // i18n-exempt: served to the crewmate in the gateway's answer
     refuse(`Give a REST path such as /rest/api/latest/... ${SCOPE}`);
   }
+  if (write && segments.some((segment) => segment.includes(";"))) {
+    // The server drops what follows a `;` before it matches a path, so `merge;x` is its `merge`.
+    // i18n-exempt: served to the crewmate in the gateway's answer
+    refuse("The path of a write holds a semicolon. Write it as %3B.");
+  }
   const [, module = "", version = "", root = "", owner = "", repos = "", slug = "", ...under] =
     segments;
   const inRepository =

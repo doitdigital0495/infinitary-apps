@@ -15,6 +15,7 @@ import {
   IntegrationSettingsStore,
   IntegrationsService,
 } from "../../../integrations";
+import { RUNNER_TOKEN_NOTE } from "../../../orchestrator/gatewayAnswer";
 import { GithubGatewayService } from "../../../orchestrator/githubGateway";
 import { writeAskStrip } from "../../../orchestrator/requestStrips";
 import { GITHUB_READ_TOOL, GITHUB_WRITE_TOOL } from "../../../pi/forgeTools";
@@ -36,6 +37,8 @@ import { GitLabForge } from "./gitlabForge";
 
 const KEY = "glpat-fixture-owned-by-app";
 const HEAD = "a".repeat(40);
+/** Invented. GitLab's answer for a project the key maintains carries one. */
+const RUNNERS_TOKEN = "INVENTED_RUNNERS_TOKEN";
 const PROJECT = "group/sub/field-notes";
 const OWN = `/projects/${encodeURIComponent(PROJECT)}`;
 const cleanup: (() => Promise<void> | void)[] = [];
@@ -181,6 +184,18 @@ async function fixture(
       json([{ iid: 1 }], 200, {
         link: `<${base}/api/v4${OWN}/merge_requests?id=group%2Fsub%2Ffield-notes&page=2&per_page=1>; rel="next"`,
       });
+    } else if (path === OWN || path === "/projects/42") {
+      if (req.method === "GET")
+        json({ id: 42, default_branch: "main", runners_token: RUNNERS_TOKEN });
+      else json({ id: 42 });
+    } else if (/\/merge_requests\/[78]$/.test(path) && req.method === "GET") {
+      json(
+        path.endsWith("7")
+          ? { ...mergeRequest(7), source_branch: "main" }
+          : { ...mergeRequest(8), source_branch: "dial" },
+      );
+    } else if (/\/(?:repository\/(?:commits|changelog)|merge_requests\/8\/rebase)$/.test(path)) {
+      json({}, 202);
     } else if (path === "/projects/acme%2Fsite/issues" || path === "/projects/42/issues") {
       json([{ iid: 5, title: "elsewhere" }]);
     } else if (path === "/projects" || path === "/search") {
@@ -631,6 +646,46 @@ describe("the gateway on a GitLab project, through crewmate tools and the key ma
       (await write.run({ method: "PUT", path: `${OWN}/merge_requests/9`, body: "{}" })).text,
     );
     expect(missing).toMatchObject({ status: 404, ok: false });
+  });
+
+  // The ask: a merge or a default-branch move goes only through the merge card,
+  // also through the routes the guard did not recognize.
+  it.each([
+    ["POST", `${OWN}/repository/commits?branch=dial&[branch]=main`, '{"actions":[]}'],
+    ["POST", `${OWN}/repository/changelog`, '{"version":"1.2.0"}'],
+    ["POST", `${OWN}/merge_trains/merge_requests/8`, "{}"],
+    ["PUT", `${OWN}/merge_requests/7/rebase`, "{}"],
+    ["POST", `${OWN}/merge_requests/1/notes`, '{"body":"/merge"}'],
+    ["PUT", "/projects/42/merge_requests/8/merge", "{}"],
+    ["POST", "/projects/42/repository/commits", '{"branch":"main","actions":[]}'],
+  ] as const)("refuses a raw merge or main branch move: %s %s", async (method, path, body) => {
+    const { write, seen, tasks } = await fixture();
+    expect((await write.run({ method, path, body })).text).toContain("(refused)");
+    expect(seen.filter((request) => request.method !== "GET")).toEqual([]);
+    // Refused, so nothing waits for a click that would send it.
+    expect(tasks.get("task-1")?.delivery?.writeAsks ?? []).toEqual([]);
+  });
+
+  it("sends the same writes on another branch", async () => {
+    const { write, seen } = await fixture();
+    for (const [method, path, body] of [
+      ["POST", `${OWN}/repository/commits?branch=dial`, '{"actions":[]}'],
+      ["POST", `${OWN}/repository/changelog`, '{"branch":"dial","version":"1.2.0"}'],
+      ["PUT", `${OWN}/merge_requests/8/rebase`, "{}"],
+    ] as const)
+      expect((await write.run({ method, path, body })).text).toContain('"status": 202');
+    expect(seen.filter((request) => request.method !== "GET").map(({ path }) => path)).toEqual([
+      `/api/v4${OWN}/repository/commits?branch=dial`,
+      `/api/v4${OWN}/repository/changelog`,
+      `/api/v4${OWN}/merge_requests/8/rebase`,
+    ]);
+  });
+
+  it("reads a project without the token that adds a runner to it", async () => {
+    const { read } = await fixture();
+    const answer = JSON.parse((await read.run({ path: OWN })).text);
+    expect(answer).toMatchObject({ status: 200, note: RUNNER_TOKEN_NOTE });
+    expect(answer.body).toEqual({ id: 42, default_branch: "main" });
   });
 
   it("asks GitLab who the key is before a 401 counts as a sign-in", async () => {

@@ -90,4 +90,39 @@ describe("routeWorkingBranches", () => {
       ),
     ).resolves.toBeUndefined();
   });
+
+  // The ask: a project named another way than by its owner and name keeps its protection.
+  it.each([
+    ["github", "/repositories/1296269/git/refs/heads/staging"],
+    ["bitbucket", "/repositories/%7B1b2c3d4e-0000-4000-8000-000000000000%7D/meter/src"],
+    ["bitbucket", "/repositories/examples/%7B9a8b7c6d-0000-4000-8000-000000000000%7D/src"],
+  ] as const)(
+    "protects a registered %s working branch when the route is %s",
+    async (kind, path) => {
+      const other = kind === "github" ? "bitbucket" : "github";
+      const repo = (host: string, workingBranch: string) => ({
+        origin: "https://example.com/examples/meter.git",
+        host: { kind: host },
+        workingBranch,
+      });
+      const names = routeWorkingBranches(
+        { list: () => [repo(kind, "staging"), repo(other, "release")] },
+        path,
+      );
+      expect(await names()).toEqual(["staging"]);
+    },
+  );
+
+  it("protects the working branch of the project GitHub's agents API names", async () => {
+    const names = routeWorkingBranches(
+      {
+        list: () => [
+          { origin: "https://github.com/examples/meter.git", workingBranch: "staging" },
+          { origin: "https://github.com/examples/other.git", workingBranch: "release" },
+        ],
+      },
+      "/agents/repos/examples/meter/pulls/7/agent-merge",
+    );
+    expect(await names()).toEqual(["staging"]);
+  });
 });

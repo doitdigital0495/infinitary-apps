@@ -44,7 +44,7 @@ import {
   rawApiKind,
 } from "../forge/api";
 import { guardApiWrite } from "../forge/apiWriteGuard";
-import { defaultBranchAt } from "../forge/routeDefaultBranch";
+import { defaultBranchAt, projectAt } from "../forge/routeDefaultBranch";
 import { IntegrationOutcomeUnknown } from "../integrations";
 import type { StandingDirections } from "../knowledge/directions";
 import { ANSWER_WHOLE_MAX_CHARACTERS } from "../session/answerFiles";
@@ -445,15 +445,7 @@ export class GithubGatewayService {
         );
         if (!route.write)
           throw new ForgeError("refused", "A change sends POST, PATCH, PUT or DELETE only.");
-        const kind = apiDialectAt(forge.kind, forge.host);
-        if (kind)
-          await guardApiWrite(
-            kind,
-            route,
-            parsed,
-            () => defaultBranchAt(api, kind, route.path),
-            routeWorkingBranches(this.options.repos, route.path, this.options.tasks),
-          );
+        await this.guardMerges({ api, forge, via: "account" }, route, parsed);
         const response = await this.send(
           calls,
           api,
@@ -603,19 +595,7 @@ export class GithubGatewayService {
           );
         if (reader && !route.own) throw new ForgeError("refused", READER_WRITE_REFUSAL);
         // Merges and default-branch moves keep the merge card, asked or not (piece 1).
-        const kind = apiDialectAt(forge.kind, forge.host);
-        if ((route.own || target.via === "account") && kind) {
-          await guardApiWrite(
-            kind,
-            route,
-            parsed,
-            () =>
-              integrationAllowed && target.integration
-                ? defaultBranchAt(api, kind, route.path)
-                : forge.defaultBranch(),
-            routeWorkingBranches(this.options.repos, route.path, this.options.tasks),
-          );
-        }
+        await this.guardMerges(target, route, parsed);
         this.guardPresentationWrite(taskId, forge, route, parsed);
         const keep =
           integrationAllowed && target.integration && !reader
@@ -670,16 +650,7 @@ export class GithubGatewayService {
     }
     const located = this.locateFile(taskId, input.file ?? "");
     const route = this.releaseRoute(api, input.path, located.filename, forge);
-    const kind = apiDialectAt(forge.kind, forge.host);
-    if ((route.own || target.via === "account") && kind) {
-      await guardApiWrite(
-        kind,
-        route,
-        undefined,
-        () => forge.defaultBranch(),
-        routeWorkingBranches(this.options.repos, route.path, this.options.tasks),
-      );
-    }
+    await this.guardMerges(target, route, undefined);
     const allowed = integrationAllowed && target.integration === true;
     const keep = allowed ? undefined : this.askReason(taskId, route, target);
     if (keep)
@@ -852,17 +823,11 @@ export class GithubGatewayService {
       }
       if (!route.write) throw new ForgeError("refused", "only a write is asked for.");
       const { forge } = target;
-      const kind = apiDialectAt(forge.kind, forge.host);
-      if ((route.own || target.via === "account") && kind) {
-        const body = ask.body === undefined ? undefined : JSON.parse(ask.body);
-        await guardApiWrite(
-          kind,
-          route,
-          body,
-          () => forge.defaultBranch(),
-          routeWorkingBranches(this.options.repos, route.path, this.options.tasks),
-        );
-      }
+      await this.guardMerges(
+        target,
+        route,
+        ask.body === undefined ? undefined : JSON.parse(ask.body),
+      );
       this.guardPresentationWrite(
         taskId,
         forge,
@@ -953,6 +918,34 @@ export class GithubGatewayService {
         "refused",
         `Update this task's description through its saved story with ${appTool("open_change")}; raw writes cannot replace its evidence region. To change only the words around the story, pass around to ${appTool("open_change")}.`,
       );
+  }
+
+  /**
+   * Refuse a merge or a move of a protected branch, before the write is kept
+   * or sent (docs/forge.md, "The gateway"). A write that names another project
+   * stays the captain's click; one that names its project by id is judged
+   * here, since that project may be the task's own.
+   */
+  private async guardMerges(
+    { api, forge, via }: Pick<Target, "api" | "forge" | "via">,
+    route: ApiRoute,
+    body: unknown,
+  ): Promise<void> {
+    const kind = apiDialectAt(forge.kind, forge.host);
+    if (!kind) return;
+    const own = via === "project" && route.own;
+    if (via === "project" && !own && !namesProjectById(kind, route.path)) return;
+    await guardApiWrite(
+      kind,
+      route,
+      body,
+      () => (own ? forge.defaultBranch() : defaultBranchAt(api, kind, route.path)),
+      routeWorkingBranches(this.options.repos, route.path, this.options.tasks),
+      async (below) => {
+        const answer = await api.call("GET", `${projectAt(kind, route.path)}/${below}`);
+        return answer.status < 300 ? JSON.parse(answer.body) : undefined;
+      },
+    );
   }
 
   /**
@@ -1642,6 +1635,21 @@ function isDispatch(forge: Forge, rest: string): boolean {
   return forge.kind === "github" && /^actions\/workflows\/[^/]+\/dispatches$/.test(rest);
 }
 
+/**
+ * Whether a path names its project another way than the task's own is named:
+ * by an id, or through GitHub's agents API.
+ */
+function namesProjectById(kind: ApiDialect, path: string): boolean {
+  let plain = path.split("?")[0] ?? "";
+  try {
+    plain = decodeURIComponent(plain);
+  } catch {}
+  return (
+    KIND_REST[kind].numberedProject?.path.test(plain) === true ||
+    (kind === "github" && /^\/agents\/repos\//i.test(plain))
+  );
+}
+
 function isPipelineStart(forge: Forge, rest: string): boolean {
   const kind = apiDialectAt(forge.kind, forge.host);
   return kind !== undefined && KIND_REST[kind].startsPipeline === rest.replace(/\/+$/, "");
@@ -1673,6 +1681,11 @@ const KIND_REST: Record<
     // GitHub's issues route is an alias for a pull request's description.
     description: { path: /^(?:pulls|issues)\/(\d+)$/, method: "PATCH", fields: ["body"] },
     retryNamesRun: false,
+    numberedProject: {
+      path: /^\/repositories\/\d+(?:\/|$)/i,
+      // i18n-exempt: served to the crewmate in the kept ask's answer
+      hint: "name it as /repos/{owner}/{repo} instead",
+    },
     commentWrite:
       /^(?:issues\/\d+\/comments|pulls\/\d+\/comments(?:\/\d+\/replies)?|pulls\/\d+\/reviews)$/,
   },
@@ -1701,7 +1714,7 @@ const KIND_REST: Record<
     retryNamesRun: false,
     commentWrite: /^pullrequests\/\d+\/comments$/,
     numberedProject: {
-      path: /^\/repositories\/(?:%7B|\{)/i,
+      path: /^\/repositories\/(?:[^/]+\/)?(?:%7B|\{)/i,
       // i18n-exempt: served to the crewmate in the kept ask's answer
       hint: "name it by its workspace and repository slugs instead of an id in braces",
     },
