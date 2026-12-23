@@ -3,6 +3,7 @@ import { existsSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { createServer, type Server, type Socket } from "node:net";
 import { join } from "node:path";
 import { buffer, text } from "node:stream/consumers";
+import { serialize } from "node:v8";
 import { gunzipSync } from "node:zlib";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { buildTestGitGate, bundleGitStarter } from "../../../tests/helpers/gitStarterBundle";
@@ -125,6 +126,30 @@ async function leftBehind() {
 it("gives git the caller's environment and returns its output", async () => {
   const env = { ...hostEnv(), GIT_CONFIG_PARAMETERS: "'inf.probe=held'" };
   await expect(run(["config", "--get", "inf.probe"], { env })).resolves.toBe("held\n");
+});
+
+// The goal keeps git's environment through the helper. Windows' check of Git's
+// version passes `process.env` itself, which Electron refuses to send.
+it("sends the starter the app's own environment object, which Electron cannot copy", async () => {
+  installGitStarter(
+    {
+      spawn: () => {
+        const child = spawner.spawn();
+        return {
+          ...child,
+          // Electron's utility process serializes a message as `serialize` does; a test's fork does not.
+          postMessage: (message) => {
+            serialize(message);
+            child.postMessage(message);
+          },
+        };
+      },
+    },
+    gate,
+  );
+  await expect(
+    runGitProcess("git", ["--version"], { env: process.env, maxBuffer: 1024 * 1024 }),
+  ).resolves.toMatch(/^git version /);
 });
 
 it("hands the program behind the gate the environment a direct start gives it", async () => {

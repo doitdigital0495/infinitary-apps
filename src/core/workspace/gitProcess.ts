@@ -236,6 +236,8 @@ class GitStarter {
         args,
         streamed: sink !== undefined,
         ...options,
+        // A copy: Electron refuses to send `process.env` itself, which a caller may pass.
+        env: { ...options.env },
         ...deadline,
         ...(this.gate && hostPlatform() !== "win32" ? { gate: this.gate } : {}),
       });
