@@ -8,7 +8,7 @@ import { TOKEN as ACME_TOKEN, clickUpStandIn, FIELD_STAGE, TASK } from "../helpe
 import { scratchDir } from "../helpers/scratchDirs";
 import { leaveSettings } from "./handoverCards";
 import { openActionGroups } from "./integrationActions";
-import { resizeWindow } from "./layout";
+import { atRest, resizeWindow } from "./layout";
 import { SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { heroShot, windowShot } from "./pictures";
 import { promptInput } from "./prompt";
@@ -145,6 +145,7 @@ test("ClickUp connects from the keyboard with one token, one row per workspace, 
     const actions = tab.locator('[data-integration-actions="clickup-42"]');
     await expect(actions.locator("[data-integration-group]")).toHaveCount(GROUPS.length);
     if (evidenceDir) {
+      await atRest(tab.locator('[data-integration-toggle="clickup-42"] svg'));
       await windowShot(page, join(evidenceDir, "clickup-groups-closed.png"));
       await heroShot(app, page, {
         region: actions,
@@ -165,7 +166,7 @@ test("ClickUp connects from the keyboard with one token, one row per workspace, 
     ).toEqual(GROUPS);
     if (evidenceDir) {
       await tab
-        .locator('[data-integration-toggle="clickup-42"]')
+        .locator('[data-integration-row="clickup-42"]')
         .evaluate((row) => row.scrollIntoView({ block: "start" }));
       await windowShot(page, join(evidenceDir, "clickup-groups-open.png"));
     }
