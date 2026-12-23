@@ -435,7 +435,7 @@ describe("a put-off choice the app keeps (Not until…)", () => {
     h.tasks.close(h.settings.id, { status: "done", reason: "merged", actor: "captain" });
     await h.tick();
     expect(h.supervisor.cards.snapshot().some((card) => card.taskId === h.taskId)).toBe(false);
-    expect(h.cardStore.listPutOff()).toEqual([]);
+    expect(h.cardStore.listPutOffRefs()).toEqual([]);
   });
 
   it("lets go of a put-off on a card with no task once the row its click left open closes", async () => {

@@ -104,7 +104,7 @@ describe("put-off projection reads (INA-574 Part 1)", () => {
         );
       }
 
-      // 3 put-off cards matching INA-574's live 9006 workload, including a >20 KB HTML body.
+      // 4 put-off cards covering all four kinds (close, date, event, word), including a >20 KB HTML body.
       const largeBody = `<p>${"x".repeat(21_203)}</p>`;
       const putOffSpecs = [
         {
@@ -124,6 +124,12 @@ describe("put-off projection reads (INA-574 Part 1)", () => {
           taskId: activeTasks[2]!.id,
           body: "<p>Wait for word.</p>",
           until: { kind: "word" as const },
+        },
+        {
+          id: "card-putoff-event",
+          taskId: activeTasks[3]!.id,
+          body: "<p>Wait for email.</p>",
+          until: { kind: "event" as const, integration: "gmail", event: "message" },
         },
       ];
       for (const spec of putOffSpecs) {
@@ -152,7 +158,7 @@ describe("put-off projection reads (INA-574 Part 1)", () => {
       // Unresolved card with put_off_json and resolved card with malformed put_off_json must be ignored.
       cardStore.upsert({
         id: "card-unresolved-putoff",
-        taskId: activeTasks[3]!.id,
+        taskId: activeTasks[4]!.id,
         author: "crewmate",
         priority: 0,
         title: "Still open",
@@ -166,11 +172,11 @@ describe("put-off projection reads (INA-574 Part 1)", () => {
         action: "later",
         until: { kind: "word" },
         at: now + 1,
-        task: activeTasks[3]!.id,
+        task: activeTasks[4]!.id,
       });
       cardStore.upsert({
         id: "card-corrupt-putoff",
-        taskId: activeTasks[4]!.id,
+        taskId: activeTasks[5]!.id,
         author: "crewmate",
         priority: 0,
         title: "Corrupt",
@@ -203,14 +209,16 @@ describe("put-off projection reads (INA-574 Part 1)", () => {
       const elapsedMs = performance.now() - startedAt;
 
       const putOffQueries = queries.filter((sql) => sql.includes("put_off_json"));
+      const projectionSafeParseCalls = safeParseSpy.mock.calls.length;
+      const projectionOwnMovedAtCalls = ownMovedSpy.mock.calls.length;
       expect(putOffQueries).toEqual([
         "SELECT id, put_off_json FROM cards WHERE put_off_json IS NOT NULL AND resolved_at IS NOT NULL ORDER BY created_at",
       ]);
       expect(queries.some((sql) => /SELECT \* FROM cards/i.test(sql))).toBe(false);
-      expect(safeParseSpy).toHaveBeenCalledTimes(0);
-      // Only the 3 tasks that actually hold put-off cards query ownMovedAt, once each.
-      expect(ownMovedSpy).toHaveBeenCalledTimes(3);
-      expect(onTasksCount).toBe(3);
+      expect(projectionSafeParseCalls).toBe(0);
+      // Only the 4 tasks that actually hold put-off cards query ownMovedAt, once each.
+      expect(projectionOwnMovedAtCalls).toBe(4);
+      expect(onTasksCount).toBe(4);
 
       expect(results.get(activeTasks[0]!.id)).toEqual({ state: "idle", reason: "dependency" });
       expect(results.get(activeTasks[1]!.id)).toEqual({
@@ -223,8 +231,14 @@ describe("put-off projection reads (INA-574 Part 1)", () => {
         reason: "captain",
         putOff: "word",
       });
-      expect(results.get(activeTasks[3]!.id)).toEqual({ state: "unknown", reason: "unobserved" });
+      expect(results.get(activeTasks[3]!.id)).toEqual({
+        state: "idle",
+        reason: "inactive",
+        putOff: "event",
+        outside: "gmail",
+      });
       expect(results.get(activeTasks[4]!.id)).toEqual({ state: "unknown", reason: "unobserved" });
+      expect(results.get(activeTasks[5]!.id)).toEqual({ state: "unknown", reason: "unobserved" });
 
       // Full Card loading stays intact for callers that actually need bodies (forTask).
       safeParseSpy.mockClear();
@@ -239,8 +253,8 @@ describe("put-off projection reads (INA-574 Part 1)", () => {
           activeTasks: activeTasks.length,
           putOffCards: putOffSpecs.length,
           putOffQueries: putOffQueries.length,
-          cardSchemaSafeParseCalls: 0,
-          ownMovedAtCalls: ownMovedSpy.mock.calls.length,
+          cardSchemaSafeParseCalls: projectionSafeParseCalls,
+          ownMovedAtCalls: projectionOwnMovedAtCalls,
           elapsedMs: Number(elapsedMs.toFixed(3)),
         }),
       );
@@ -251,29 +265,36 @@ describe("put-off projection reads (INA-574 Part 1)", () => {
     }
   });
 
-  it("invalidates the cached projection snapshot on keepPutOff, noteRowsOut, resolve, reopen, deleteForTask, and task close", () => {
+  it("invalidates the cached projection snapshot on keep, raiseCard, noteRowsOut, resolve, reopen, deleteForTask, and task close", () => {
     const db = freshDatabase();
     let now = 1_700_000_000_000;
     const tasks = new TaskService({ db, strict: true, now: () => now });
     const cardStore = new CardStore(db);
     const inbox = new InboxStore(db, { now: () => now });
-    const putOffs = new PutOffs({ now: () => now, tasks, cardStore, raise: () => {} });
+    const raised: string[] = [];
+    const putOffs = new PutOffs({
+      now: () => now,
+      tasks,
+      cardStore,
+      raise: (card) => raised.push(card.id),
+    });
 
     try {
       const taskA = seedTask(tasks, { id: "task-a", title: "Task A", status: "idle" });
       const taskB = seedTask(tasks, { id: "task-b", title: "Task B", status: "idle" });
-      cardStore.upsert({
+      const cardA = {
         id: "card-a",
         taskId: taskA.id,
-        author: "crewmate",
+        author: "crewmate" as const,
         priority: 0,
         title: "Card A",
         meta: "crewmate",
         body: "<p>A</p>",
         actions: [],
-        status: "ready",
+        status: "ready" as const,
         createdAt: now,
-      });
+      };
+      cardStore.upsert(cardA);
       cardStore.upsert({
         id: "card-b",
         taskId: taskB.id,
@@ -290,18 +311,21 @@ describe("put-off projection reads (INA-574 Part 1)", () => {
       tasks.readProjection(() => {
         expect(putOffs.postureOf(taskA.id)).toBeUndefined();
 
-        // Resolving a card that already carries put_off_json invalidates the snapshot.
-        cardStore.keepPutOff("card-a", {
-          action: "later",
-          until: { kind: "word" },
-          at: now,
-          task: taskA.id,
-        });
+        // PutOffs.keep and cardStore.resolve invalidate an active projection snapshot.
+        putOffs.keep(cardA, "later", { kind: "word" });
         expect(putOffs.postureOf(taskA.id)).toBeUndefined();
         cardStore.resolve("card-a", "later");
         expect(putOffs.postureOf(taskA.id)).toEqual({ kind: "word" });
 
+        // PutOffs.raiseCard clears the put-off and invalidates an active projection snapshot.
+        expect(putOffs.raiseCard("card-a")).toBe(true);
+        expect(raised).toEqual(["card-a"]);
+        expect(putOffs.postureOf(taskA.id)).toBeUndefined();
+        expect(putOffs.onTasks()).toEqual([]);
+
         // noteRowsOut marks moved and invalidates the snapshot immediately.
+        putOffs.keep(cardA, "later", { kind: "word" });
+        expect(putOffs.postureOf(taskA.id)).toEqual({ kind: "word" });
         now += 1_000;
         inbox.enqueue(taskA.id, "Go on.");
         const rows = inbox.pending(taskA.id, now);
@@ -324,21 +348,18 @@ describe("put-off projection reads (INA-574 Part 1)", () => {
         expect(putOffs.postureOf(taskB.id)).toEqual({ kind: "date" });
         cardStore.deleteForTask(taskB.id);
         expect(putOffs.postureOf(taskB.id)).toBeUndefined();
-      });
 
-      // Closing a task lets go of its put-off without calling cardSchema.safeParse.
-      cardStore.resolve("card-a", "later");
-      cardStore.keepPutOff("card-a", {
-        action: "later",
-        until: { kind: "word" },
-        at: now,
-        task: taskA.id,
+        // Closing a task inside a projection lets go of its put-off with zero cardSchema parses.
+        cardStore.resolve("card-a", "later");
+        putOffs.keep(cardA, "later", { kind: "word" });
+        expect(putOffs.postureOf(taskA.id)).toEqual({ kind: "word" });
+        const safeParseSpy = vi.spyOn(cardSchema, "safeParse");
+        tasks.close(taskA.id, { status: "done", reason: "merged", actor: "captain" });
+        expect(safeParseSpy).toHaveBeenCalledTimes(0);
+        expect(putOffs.postureOf(taskA.id)).toBeUndefined();
+        expect(putOffs.onTasks()).toEqual([]);
+        safeParseSpy.mockRestore();
       });
-      const safeParseSpy = vi.spyOn(cardSchema, "safeParse");
-      tasks.close(taskA.id, { status: "done", reason: "merged", actor: "captain" });
-      expect(safeParseSpy).toHaveBeenCalledTimes(0);
-      expect(putOffs.onTasks()).toEqual([]);
-      safeParseSpy.mockRestore();
     } finally {
       db.close();
     }

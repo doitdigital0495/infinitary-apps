@@ -81,14 +81,6 @@ export function putOffRule(until: PutOffUntil, now: number): ScheduleSpec | unde
 /** The rule's prompt, which Automation lists it by. */
 const ruleWords = (card: Card) => `Show the card "${cutText(card.title, 80)}" again`;
 
-/**
- * The put-offs the host keeps (INF-3846 piece 3, docs/card-authoring.md
- * "Not until"): a choice its author offered with `until`, which the captain
- * clicked. The card closes like any choice and its author hears it; the
- * host keeps the put-off on the card's row and makes an Automation rule
- * that raises the same card again when its moment comes, so the moment is
- * whatever Automation can wait for and nothing here is a sweep of its own.
- */
 const EMPTY_REFS: readonly PutOffRef[] = [];
 
 type PutOffSnapshot = {
@@ -97,6 +89,14 @@ type PutOffSnapshot = {
   holding: Map<string, readonly PutOffRef[]>;
 };
 
+/**
+ * The put-offs the host keeps (INF-3846 piece 3, docs/card-authoring.md
+ * "Not until"): a choice its author offered with `until`, which the captain
+ * clicked. The card closes like any choice and its author hears it; the
+ * host keeps the put-off on the card's row and makes an Automation rule
+ * that raises the same card again when its moment comes, so the moment is
+ * whatever Automation can wait for and nothing here is a sweep of its own.
+ */
 export class PutOffs {
   private rules: PutOffRules | undefined;
   private readonly snapshotFact = Symbol("put-off refs");

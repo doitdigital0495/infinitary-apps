@@ -466,26 +466,6 @@ export class CardStore {
     });
   }
 
-  /** Every closed card with a kept put-off, oldest first, as `PutOffs` reads them by task. */
-  listPutOff(): { card: Card; putOff: KeptPutOff }[] {
-    const rows = prepared(
-      this.db,
-      "SELECT * FROM cards WHERE put_off_json IS NOT NULL ORDER BY created_at",
-    ).all() as Row[];
-    return rows.flatMap((row) => {
-      if (row.resolved_at === null) return [];
-      const card = fromRow(row);
-      let putOff: KeptPutOff | undefined;
-      try {
-        const parsed = keptPutOffSchema.safeParse(JSON.parse(row.put_off_json ?? "null"));
-        putOff = parsed.success ? parsed.data : undefined;
-      } catch {
-        putOff = undefined;
-      }
-      return card && putOff ? [{ card, putOff }] : [];
-    });
-  }
-
   /** The resolved cards the stack still draws, ended, restored on boot. */
   listEnded(): { card: Card; ended: CardEnded }[] {
     const rows = this.db
