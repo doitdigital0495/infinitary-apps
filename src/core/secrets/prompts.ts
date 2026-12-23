@@ -77,6 +77,8 @@ export class SecretPrompts {
       meta: (taskId && this.host.taskTitle(taskId)) || FIRSTMATE_CARD_META,
       ...(taskId ? { answeredBy: "crewmate" as const, taskId } : {}),
       actions: [],
+      // The pressed card just left: without this another card takes its place while the prompt is open.
+      holdsPlace: true,
     });
   }
 }

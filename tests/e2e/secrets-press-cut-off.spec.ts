@@ -8,7 +8,7 @@ import { resizeWindow } from "./layout";
 import { heroShot, windowShot } from "./pictures";
 import { askAgainAfterCutOff, CUT_OFF_GOAL, endings } from "./scenarios/askAgainAfterCutOff";
 import type { SecretsJourneyGlobal } from "./secretsHarness";
-import { noteDone, showCard, shownCard, stageAtRest } from "./stack";
+import { noteDone, showCard, shownCard, stageAtRest, stagePrepared } from "./stack";
 import { pressKey } from "./windowKeys";
 import {
   ask,
@@ -97,6 +97,7 @@ test("an Allow the home's stop cut off says nothing ran, and the crewmate asks a
   );
   const waiting = shownCard(first.page, SECRET_APPROVAL_CARD_WORDS.waitingTitle(computer));
   await expect(waiting).toBeVisible();
+  await stagePrepared(first.page);
   if (evidence) await windowShot(first.page, join(evidence, "after-allow-waiting.png"));
   const provider = first.mockProvider;
   if (!provider) throw new Error("The stand-in provider did not start.");

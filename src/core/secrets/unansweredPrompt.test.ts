@@ -142,6 +142,7 @@ async function home() {
       secrets: started.secrets,
       there,
       useCard,
+      waitingCard: () => [...stack.values()].find((c) => c.title === WAITING),
       ask: async (id: string, shell = "/bin/sh") =>
         (
           await there.inject({
@@ -195,6 +196,8 @@ describe("a system password prompt an Allow opened", () => {
     h.app.press(SECRETS_WORDS.always);
     await h.os.shown(1);
     expect(h.titles()).toEqual([WAITING]);
+    // Marked to come forward: otherwise it arrives behind whichever card took the pressed one's place.
+    expect(h.app.waitingCard()?.holdsPlace).toBe(true);
     h.os.password(1);
     await until(async () => expect(await h.app.state(request)).toBe("completed"));
     expect(h.titles()).toEqual([]);
