@@ -86,7 +86,7 @@ import { OUTLOOK_SPLITS, outlookFile } from "./outlookActions";
 import { OutlookBridge, type OutlookPendingSignIn } from "./outlookBridge";
 import { addClient, exchangeForm, ownAppOf } from "./ownApp";
 import { findProgram } from "./program";
-import { RENTMAN_ABOUT, rentmanRoute } from "./rentman";
+import { RENTMAN_ABOUT, RENTMAN_SPLITS, rentmanRoute } from "./rentman";
 import {
   isAddress,
   type McpRuns,
@@ -1185,6 +1185,7 @@ export function mcpIntegration(
         isRentman,
       ),
       ...(isOutlook ? { splits: OUTLOOK_SPLITS } : {}),
+      ...(isRentman ? { splits: RENTMAN_SPLITS } : {}),
       ...(about ? { about } : {}),
       ...eventsOf(server, isSlack),
       ...(signIns.some((entry) => entry.id === server.id) ||
@@ -1572,7 +1573,7 @@ export function mcpIntegration(
           ),
         };
       }
-      // Rentman's four actions pick the tool by `resource`; its tools' own action names are not offered.
+      // Rentman's actions pick the tool by `resource`; its tools' own action names are not offered.
       const routed = isRentmanAddress(server.runs.trim())
         ? rentmanRoute(server, action, input)
         : undefined;

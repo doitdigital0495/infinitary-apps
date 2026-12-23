@@ -1,7 +1,7 @@
 /**
  * Rentman through Rentman's own MCP server (docs/integrations.md, "Rentman"):
- * the binding knows the server by its address and shows four actions in place
- * of the server's tools, whose every call mixes reads and writes.
+ * the binding knows the server by its address and shows actions of its
+ * own in place of the server's tools, whose every call mixes reads and writes.
  */
 
 /** Rentman's MCP server, which the pick connects and the binding knows by this address. */

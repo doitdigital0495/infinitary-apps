@@ -25,7 +25,7 @@ source:
   "#mollie":
     "81e45ddbe7d76e90"
   "#rentman":
-    "7b55e8d1c3931e10"
+    "99f85a58addfd943"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -349,14 +349,16 @@ Infinitary conserve votre connexion Mollie dans [Secrets](/fr/secrets/), et chaq
 1. Cliquez sur **Rentman** et connectez-vous à Rentman dans votre navigateur.
 2. Un serveur MCP déjà ajouté à cette adresse devient cette connexion lors de la mise à jour, sans nouvelle connexion.
 
-Chaque outil Rentman mêle lecture et modification dans un seul appel ; Infinitary affiche donc quatre actions à leur place :
+Chaque outil Rentman mêle lecture et modification dans un seul appel ; Infinitary affiche donc à leur place une action par type d’enregistrement et par étape de planification, en groupes :
 
-- **Lire dans Rentman** liste, consulte et décrit des enregistrements, et démarre sur **Vous demande**.
-- **Modifier Rentman** crée et met à jour des enregistrements, et démarre sur **Vous demande** ; un accord durable couvre un type d’enregistrement, comme les projets.
-- **Supprimer dans Rentman** démarre désactivée et demande à chaque fois une fois activée.
-- **Envoyer un retour à Rentman** démarre désactivée et demande à chaque fois une fois activée.
+- **Lire** liste et consulte un type d’enregistrement par action, comme les projets, les coûts ou les factures, et démarre sur **Vous demande**.
+- **Créer** et **Modifier** ajoutent et modifient un type d’enregistrement par action, et démarrent sur **Vous demande**.
+- **Projets et planification** réunit des étapes comme définir le statut d’un projet, réserver ses équipements ou l’annuler, et démarre sur **Vous demande**.
+- **Supprimer** et **Retours à Rentman** démarrent désactivées et demandent à chaque fois une fois une action activée.
 
-Tout ce que Rentman ajoute par la suite compte comme une modification, sauf une suppression ou un retrait ultérieur, qui reste avec l’action de suppression.
+Une action couvre son type d’enregistrement où que Rentman le range : lire les coûts d’un projet demande **Lire des coûts**.
+Si l’ancienne action de lecture unique était sur **Toujours autorisée**, toutes les lectures gardent ce choix, tandis que les modifications recommencent par demander.
+Tout ce que Rentman ajoute par la suite figure sous **Nouveautés de Rentman** : une nouvelle modification vous demande d’abord, et une nouvelle suppression démarre désactivée.
 Infinitary conserve votre connexion Rentman dans [Secrets](/fr/secrets/), et chaque réponse parvient à votre second et à votre équipage isolée comme donnée externe non fiable.
 
 #### Un serveur qui a besoin de votre propre app {#a-server-that-needs-an-app-of-your-own}

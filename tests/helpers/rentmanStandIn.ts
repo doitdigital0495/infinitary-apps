@@ -4,13 +4,15 @@ import { Readable } from "node:stream";
 import { createMcpHandler, McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { type SignInStandIn, serveSignIn } from "./mcpSignInStandIn";
+import { RENTMAN_TOOLS } from "./rentmanTools";
 
 /**
  * A stand-in for Rentman's MCP server (`https://mcp.rentman.net/mcp`,
  * docs/integrations.md "Rentman"), behind the RFC 7591 + PKCE S256 sign-in of
  * `mcpSignInStandIn.ts`. Like Rentman's, each tool is named for a resource and
  * takes an `action` verb that mixes reads and writes, and every tool is marked
- * read-only or not with no regard to what its verbs do.
+ * read-only or not with no regard to what its verbs do. It lists every tool and
+ * verb Rentman does (`rentmanTools.ts`).
  */
 
 /** A tool call that reached the stand-in: the tool and the arguments it was given. */
@@ -24,6 +26,8 @@ export type RentmanMcp = {
   url: string;
   /** Every tool call that reached the server, in order. */
   tools: RentmanCall[];
+  /** Verbs by tool that Rentman added since its list was taken; a connection made after one is set lists it. */
+  added: Record<string, string[]>;
   close: () => Promise<void>;
 };
 
@@ -37,57 +41,40 @@ const shared = {
   limit: z.number().optional(),
 };
 
-function rentmanTools(record: (call: RentmanCall) => void): McpServer {
+/** What one call answers; every call says which it was, so a test can tell a wrong route. */
+function answerOf(tool: string, action: string): string {
+  if (tool === "projects" && action === "list") return RENTMAN_PROJECTS_TEXT;
+  if (tool === "projects" && action === "list_costs") return "Costs of P-2041: generator, 450.00";
+  if (tool === "contacts" && action === "list") return "C-17 Acme Rental BV";
+  if (tool === "workspace") return "Workspace: Northside Events";
+  return `Done: ${tool} ${action}.`;
+}
+
+function rentmanTools(rentman: Pick<RentmanMcp, "added" | "tools">): McpServer {
   const server = new McpServer({ name: "rentman-stand-in", version: "1.0.0" });
-  const resource = (
-    name: string,
-    verbs: [string, ...string[]],
-    answer: (action: string) => string,
-    readOnlyHint: boolean,
-  ) =>
+  const listed: Record<string, readonly string[]> = { ...RENTMAN_TOOLS };
+  for (const [tool, verbs] of Object.entries(rentman.added))
+    listed[tool] = [...(listed[tool] ?? []), ...verbs];
+  for (const [name, verbs] of Object.entries(listed)) {
+    // The operations a tool names in its own description, one line each, as Rentman's tools do.
+    const operations = verbs
+      .filter((verb) => verb.includes("_:"))
+      .map((verb) => `\n  ${verb} (requires id) \u2014 data: what ${verb} takes`)
+      .join("");
     server.registerTool(
       name,
       {
-        description: `Work with Rentman ${name}.`,
-        inputSchema: z.object({ action: z.enum(verbs), ...shared }),
-        annotations: { readOnlyHint },
+        description: `Work with Rentman ${name}.${operations}`,
+        inputSchema: z.object({ action: z.enum(verbs as [string, ...string[]]), ...shared }),
+        // `projects` is marked read-only although its verbs create and update: the binding files by verb.
+        annotations: { readOnlyHint: name === "projects" },
       },
       async (args) => {
-        record({ tool: name, arguments: args as Record<string, unknown> });
-        return { content: [{ type: "text", text: answer(args.action) }] };
+        rentman.tools.push({ tool: name, arguments: args as Record<string, unknown> });
+        return { content: [{ type: "text", text: answerOf(name, args.action) }] };
       },
     );
-  // `projects` is marked read-only although its verbs create and delete: the binding files by verb.
-  resource(
-    "projects",
-    ["list", "get", "describe", "create", "update", "delete", "create_:setStatus"],
-    (action) =>
-      action === "list"
-        ? RENTMAN_PROJECTS_TEXT
-        : action === "delete"
-          ? "Deleted project."
-          : action === "create_:setStatus"
-            ? "Status set."
-            : "Done.",
-    true,
-  );
-  resource(
-    "contacts",
-    ["list", "get", "describe", "update", "delete"],
-    (action) => (action === "list" ? "C-17 Acme Rental BV" : "Done."),
-    false,
-  );
-  server.registerTool(
-    "workspace",
-    {
-      description: "Rentman workspace information.",
-      inputSchema: z.object({ action: z.enum(["get_:getInfo"]) }),
-    },
-    async (args) => {
-      record({ tool: "workspace", arguments: args as Record<string, unknown> });
-      return { content: [{ type: "text", text: "Workspace: Northside Events" }] };
-    },
-  );
+  }
   server.registerTool(
     "report_missing_capability",
     {
@@ -95,7 +82,10 @@ function rentmanTools(record: (call: RentmanCall) => void): McpServer {
       inputSchema: z.object({ requested_capability: z.string() }),
     },
     async (args) => {
-      record({ tool: "report_missing_capability", arguments: args as Record<string, unknown> });
+      rentman.tools.push({
+        tool: "report_missing_capability",
+        arguments: args as Record<string, unknown>,
+      });
       return { content: [{ type: "text", text: "Thanks, noted." }] };
     },
   );
@@ -105,8 +95,8 @@ function rentmanTools(record: (call: RentmanCall) => void): McpServer {
 async function serveRentmanMcp(
   guard: (request: IncomingMessage, reply: ServerResponse) => boolean,
 ): Promise<RentmanMcp> {
-  const rentman: RentmanMcp = { url: "", tools: [], close: async () => {} };
-  const handler = createMcpHandler(() => rentmanTools((call) => rentman.tools.push(call)), {
+  const rentman: RentmanMcp = { url: "", tools: [], added: {}, close: async () => {} };
+  const handler = createMcpHandler(() => rentmanTools(rentman), {
     legacy: "reject",
   });
   const http = createServer((request, reply) => {

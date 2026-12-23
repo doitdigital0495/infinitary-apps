@@ -133,7 +133,7 @@ export const looseInput = z.record(z.string(), z.unknown());
  * and Mollie's address (`./mollie.ts`), where the binding's own table says
  * what each does and non-read or unknown Mollie tools start switched off,
  * and Outlook's built-in connector, which lists its own table of actions. At Rentman's address (`./rentman.ts`) the tools
- * give way to four actions that file each call by its verb.
+ * give way to an action per record type and per thing done to it.
  */
 export function actionsOf(
   server: McpSavedServer,

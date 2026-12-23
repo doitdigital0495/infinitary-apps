@@ -308,14 +308,16 @@ Infinitary keeps your Mollie sign-in in [Secrets](/secrets/), and every answer r
 1. Press **Rentman** and sign in to Rentman in your browser.
 2. A Rentman server you already added at that address becomes this connection when you update, with no new sign-in.
 
-Each Rentman tool mixes reading and changing in one call, so Infinitary shows four actions in their place:
+Each Rentman tool mixes reading and changing in one call, so Infinitary shows an action for each kind of record and each planning step in their place, in groups:
 
-- **Read from Rentman** lists, looks up and describes records, and starts at **Asks you**.
-- **Change Rentman** creates and updates records, and starts at **Asks you**; a lasting yes covers one kind of record, such as projects.
-- **Delete in Rentman** starts switched off and asks every time once you turn it on.
-- **Send feedback to Rentman** starts switched off and asks every time once you turn it on.
+- **Read** lists and looks up one kind of record per action, such as projects, costs or invoices, and starts at **Asks you**.
+- **Create** and **Update** add and change one kind of record per action, and start at **Asks you**.
+- **Projects and planning** holds steps such as setting a project's status, reserving its equipment or canceling it, and starts at **Asks you**.
+- **Delete** and **Feedback to Rentman** start switched off, and ask every time once you turn one on.
 
-Anything Rentman adds later counts as a change, except a later delete or removal, which stays with the delete action.
+An action covers its kind of record wherever Rentman keeps it: reading a project's costs needs **Read costs**.
+If you had set the earlier single read action to **Always allowed**, every read keeps that choice, while changes start by asking again.
+Anything Rentman adds later is under **New in Rentman**: a new change asks you first, and a new delete starts switched off.
 Infinitary keeps your Rentman sign-in in [Secrets](/secrets/), and every answer reaches your first mate and your crew fenced as untrusted data from outside.
 
 #### A server that needs an app of your own

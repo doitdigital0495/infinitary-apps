@@ -1060,18 +1060,20 @@ test("Mollie connects read-only from its chip with pinned read scopes and non-re
 });
 
 /*
- * Scenario (plan-native-clickup-eboekhouden-rentman, part rentman-builtin):
+ * Scenario (the approved plan INA-426, part rentman-actions):
  * - Journey: the Rentman chip beside MCP server, pressed with Enter, signs in
- *   in the browser and connects https://mcp.rentman.net/mcp; the row shows
- *   four effect actions in place of Rentman's tools, with delete and feedback
- *   off; the first mate reads projects through `read`, and the answer is fenced.
+ *   in the browser and connects https://mcp.rentman.net/mcp; the row shows 186
+ *   named actions in six closed groups in place of Rentman's tools, with every
+ *   delete and feedback off, and a search finds what touches costs; with Read
+ *   projects always allowed, the first mate's call under the old name `read`
+ *   reads projects, and the answer is fenced.
  * - Data: the stand-in Rentman (`tests/helpers/rentmanStandIn.ts`), reached in
  *   Rentman's address's place through `INFINITARY_RENTMAN_URL`. Its `projects`
  *   tool is marked read-only although its verbs write.
- * - Completion signal: the row's actions and rules, the hidden chip, and the
+ * - Completion signal: the row's groups and rules, the hidden chip, and the
  *   stand-in's record of the one call that reached it.
  */
-test("Rentman connects from its chip with four effect actions, and a read arrives fenced", async () => {
+test("Rentman connects from its chip with its named actions in groups, and a read under the old name arrives fenced", async () => {
   const userDataDir = scratchDir("infinitary-rentman-");
   const rentman = await serveRentman();
   const seen = { results: [] as string[] };
@@ -1109,19 +1111,39 @@ test("Rentman connects from its chip with four effect actions, and a read arrive
       );
     });
 
-    await test.step("the row connects at Rentman's address and shows four actions, deletes and feedback off", async () => {
+    await test.step("the row connects at Rentman's address and shows 186 actions in closed groups, deletes and feedback off", async () => {
       const row = tab.locator('[data-integration-row="mcp-rentman"]');
       await expect(row).toContainText(INTEGRATIONS_MCP_WORDS.connected, { timeout: 30_000 });
       await expect(tab.locator(`[data-integration-mcp-pick="${RENTMAN_NAME}"]`)).toHaveCount(0);
       const view = await page.evaluate(() => window.infinitary.integrations.list());
       const rentmanRow = view.integrations.find((entry) => entry.id === "mcp-rentman");
       expect(rentmanRow?.runs).toBe(RENTMAN_MCP_ADDRESS);
-      expect(rentmanRow?.actions.map((a) => [a.name, a.effect, a.enabled, a.rule])).toEqual([
-        ["read", "reads", true, "ask"],
-        ["change", "changes", true, "ask"],
-        ["remove", "changes", false, "never"],
-        ["report", "sends", false, "never"],
+      const actions = rentmanRow?.actions ?? [];
+      const inGroup = (id: string) => actions.filter((action) => action.group?.id === id);
+      expect(
+        ["read", "create", "update", "project_operations", "delete", "report"].map((id) => [
+          id,
+          inGroup(id).length,
+          [...new Set(inGroup(id).map((action) => action.rule))],
+        ]),
+      ).toEqual([
+        ["read", 74, ["ask"]],
+        ["create", 34, ["ask"]],
+        ["update", 31, ["ask"]],
+        ["project_operations", 22, ["ask"]],
+        ["delete", 24, ["never"]],
+        ["report", 1, ["never"]],
       ]);
+      expect(actions).toHaveLength(186);
+      const list = tab.locator('[data-integration-actions="mcp-rentman"]');
+      await expect(list.locator("[data-integration-group]")).toHaveCount(6);
+      await expect(list.locator("[data-integration-action]")).toHaveCount(0);
+      const find = list.locator("[data-integration-actions-find]");
+      await find.fill("costs");
+      await expect(list.locator('[data-integration-action="read_costs"]')).toBeVisible();
+      await expect(list.locator('[data-integration-action="read_projects"]')).toHaveCount(0);
+      await pressKey(find, "Escape");
+      await expect(list.locator("[data-integration-group]")).toHaveCount(6);
       const written = ["mcp.json", "mcp-sign-ins.json"]
         .map((file) => readFileSync(join(userDataDir, "integrations", file), "utf8"))
         .join("\n");
@@ -1129,14 +1151,24 @@ test("Rentman connects from its chip with four effect actions, and a read arrive
         expect(written).not.toContain(secret);
       const evidenceDir = process.env.INFINITARY_TASK_EVIDENCE_DIR;
       if (evidenceDir) {
-        await row.scrollIntoViewIfNeeded();
-        await heroShot(app, page, { region: row, name: "rentman-connector" });
-        await regionShot(row.locator("xpath=.."), join(evidenceDir, "rentman-row-after.png"));
+        const open = row.locator("xpath=..");
+        await find.evaluate((field) => field.blur());
+        await resizeWindow(app, page, { width: 1020, height: 840 });
+        await open.scrollIntoViewIfNeeded();
+        await page.mouse.move(0, 0);
+        await heroShot(app, page, {
+          region: open,
+          anchors: [tab.getByText(m.settingsIntegrationsConnectionsLead())],
+          name: "rentman-named-actions",
+        });
+        await regionShot(open, join(evidenceDir, "rentman-row-after.png"));
       }
     });
 
     await test.step("a read through the first mate returns Rentman data fenced as mcp-data", async () => {
-      await page.evaluate(() => window.infinitary.integrations.rule("mcp-rentman", "read", true));
+      await page.evaluate(() =>
+        window.infinitary.integrations.rule("mcp-rentman", "read_projects", true),
+      );
       await leaveSettings(page);
       await askFirstmate(page, RENTMAN_READ_MARKER);
       await expect.poll(() => seen.results.length, { timeout: 30_000 }).toBeGreaterThan(0);
