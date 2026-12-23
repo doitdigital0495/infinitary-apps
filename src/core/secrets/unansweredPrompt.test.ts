@@ -7,7 +7,6 @@
 import { chmodSync, existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { readFile, realpath, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { setTimeout as sleep } from "node:timers/promises";
 import type { Card } from "@shared/cards";
 import { SECRET_APPROVAL_CARD_WORDS, SECRETS_WORDS } from "@shared/secrets";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -23,14 +22,13 @@ const MIN = 60_000;
 const HOME_NAME = "Study PC";
 const WAITING = SECRET_APPROVAL_CARD_WORDS.waitingTitle(HOME_NAME);
 type Raised = Omit<Card, "author" | "priority" | "status" | "createdAt">;
-const finish: (() => void)[] = [];
+const finish: (() => Promise<void>)[] = [];
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
 });
 afterEach(async () => {
-  for (const end of finish.splice(0)) end();
-  await sleep(200);
+  for (const end of finish.splice(0)) await end();
   vi.useRealTimers();
 });
 
@@ -73,8 +71,9 @@ exit 0
       },
       { timeout: 10_000 },
     );
-  finish.push(() => {
+  finish.push(async () => {
     for (let n = 1; n < 5; n += 1) password(n);
+    await until(() => expect([1, 2, 3, 4].filter(open)).toEqual([]));
   });
   return { programs: { pkcheck, pkaction }, password, open, shown };
 }
@@ -143,13 +142,13 @@ async function home() {
       secrets: started.secrets,
       there,
       useCard,
-      ask: async (id: string) =>
+      ask: async (id: string, shell = "/bin/sh") =>
         (
           await there.inject({
             id,
             reason: `Check ${id}`,
             cwd,
-            argv: ["/bin/sh", join(cwd, "live.sh")],
+            argv: [shell, join(cwd, "live.sh")],
             env: { KEY: "stand-in" },
           })
         ).request,
@@ -202,6 +201,16 @@ describe("a system password prompt an Allow opened", () => {
     expect(await h.ran()).toBe(1);
   });
 
+  it("does not leave the request silently waiting 10 minutes after Always allow", async () => {
+    const h = await home();
+    const request = await h.app.ask("a");
+    h.app.press(SECRETS_WORDS.always);
+    await h.os.shown(1);
+    await vi.advanceTimersByTimeAsync(10 * MIN);
+    await until(() => expect(h.titles().length).toBeGreaterThan(0));
+    expect(await h.app.state(request)).toBe("waiting");
+  });
+
   it("ends at 300 seconds and brings the card back, with nothing approved", async () => {
     const h = await home();
     const request = await h.app.ask("a");
@@ -236,7 +245,9 @@ describe("a system password prompt an Allow opened", () => {
   it("stays for the other use when one of a shared card's uses is cancelled", async () => {
     const h = await home();
     const first = await h.app.ask("a");
-    const second = await h.app.ask("b");
+    // Another program joins the first's card; the same program would replace its row.
+    const second = await h.app.ask("b", "/bin/bash");
+    expect(h.app.useCard()?.body).toContain("Check a");
     h.app.press();
     await h.os.shown(1);
     await h.app.there.cancel(first);
