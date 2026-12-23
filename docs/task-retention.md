@@ -249,6 +249,7 @@ Its answer says how many conversations changed, how many are cleaned once their 
 
 A file from outside saved into a task's hand-over folder, such as a Gmail attachment (`save_attachment`, [Integrations](integrations.md#google)), goes on the same clock: `OutsideReads` keeps its kept name, kind and time per task, and the pass that replaces that task's words removes each due file, or the delete removes it at once.
 On a computer that runs work the pass names the due files in `inf:session:delete-outside`'s `files`, and that computer removes them first, whatever its conversation is doing; the originals a moved task left on the first mate's computer go in the same pass.
+Their names stay in `OutsideReads` until that computer has answered the order: a pass that could not ask it, such as while an open of the conversation there is unanswered, keeps them for a later one.
 The task's close removes the folder sooner.
 Words a crewmate read inside such a file are not fenced, so no pass finds them; Google's notice says so.
 

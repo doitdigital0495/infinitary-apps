@@ -405,6 +405,34 @@ describe("words from outside in saved conversations", () => {
     expect(w.reads.filesOf("task-3")).toEqual([]);
   });
 
+  // INA-522: "its name stays in the record until that computer has really deleted it", also while
+  // the task's conversation there is being opened and nothing can be asked of that computer.
+  it("keep a due attachment listed while its task's computer could not be asked, and drop it once that computer answers, working or not", async () => {
+    const w = await world();
+    seedTask(w.tasks, {
+      id: "task-3",
+      title: "File the invoice there",
+      status: "running",
+      deviceId: "875ece86-3e09-4c54-a108-15fafad9b31b",
+    });
+    const there = (await w.crewSaves("task-3", randomBytes(1_024))).split("/").at(-1);
+    const listed = () => w.reads.filesOf("task-3").map((entry) => entry.file);
+    w.placed.answers.push("unasked", "unasked", "waiting");
+
+    // The captain's delete meets the open: the conversation is counted as one that follows.
+    expect(await w.saved.deleteNow()).toEqual({ conversations: 0, waiting: 1 });
+    expect(listed()).toEqual([there]);
+    w.clock.now += 60_000;
+    await w.saved.sweep();
+    expect(listed()).toEqual([there]);
+
+    // Asked, that computer removes the file first, then answers that its crewmate is working.
+    w.clock.now += 60_000;
+    await w.saved.sweep();
+    expect(w.placed.calls.at(-1)).toEqual({ task: "task-3", files: [there] });
+    expect(listed()).toEqual([]);
+  });
+
   it("wait for a crewmate still working, and clean its conversation once it pauses", async () => {
     const w = await world();
     w.append(w.piFile, w.piTurn("call-1", await w.crewReads("task-1")));

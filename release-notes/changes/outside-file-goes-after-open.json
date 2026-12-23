@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "outside-file-goes-after-open",
+      "kind": "fix",
+      "title": "A file from outside no longer stays behind on another computer",
+      "body": "A file a task saved from outside, such as a mail attachment, could stay on another computer when its 30 days ended, or you deleted it, just as the task's conversation was opening there. The app now deletes it there shortly after the conversation has opened.",
+      "area": "tasks",
+      "noPicture": "Only when a file on another computer is deleted changes; no view looks different.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ]
+}
