@@ -5322,6 +5322,12 @@
     <string name="secretsBringNote">Infinitary exécute la commande ou lit le fichier lui-même et ne garde que ce que vous cochez. Aucune valeur n’est affichée ici.</string>
     <string name="secretsBringPicks">Cochez chaque secret à importer</string>
     <string name="secretsBringReplaces">Déjà dans Secrets, version %1$s. Cochez pour le remplacer.</string>
+    <plurals name="secretsCutOffBody">
+        <item quantity="one">Rien n’a été exécuté, et cette demande ne peut plus démarrer.</item>
+        <item quantity="many">Rien n’a été exécuté, et ces %1$s de demandes ne peuvent plus démarrer.</item>
+        <item quantity="other">Rien n’a été exécuté, et ces %1$s demandes ne peuvent plus démarrer.</item>
+    </plurals>
+    <string name="secretsCutOffTitle">Infinitary s’est fermé avant que ce que vous avez autorisé puisse démarrer</string>
     <string name="secretsDeny">Pas maintenant</string>
     <string name="secretsDevicesNeedsWindowsHello">%1$s a besoin de Windows Hello pour pouvoir approuver. Sur %1$s, configurez un code PIN, une empreinte ou la reconnaissance faciale dans Paramètres Windows, Comptes, Options de connexion.</string>
     <string name="secretsEnrollConfirmHere">Le système vous demandera de confirmer.</string>
@@ -5396,6 +5402,9 @@
     <string name="secretsMoveWaitingBody">Vos Secrets sont arrivés avec votre second, scellés pour que seul cet ordinateur puisse les ouvrir. Son trousseau était verrouillé ou occupé, ils ne sont donc pas encore ouverts. Déverrouillez-le sur cet ordinateur, puis appuyez sur Réessayer.</string>
     <string name="secretsMoveWaitingRetry">Réessayer</string>
     <string name="secretsMoveWaitingTitle">Vos Secrets attendent le trousseau de cet ordinateur</string>
+    <string name="secretsNotStartedAskAgain">L’équipage peut redemander.</string>
+    <string name="secretsNotStartedBody">Le programme sur %1$s n’a pas reçu ses secrets, donc rien n’a été exécuté.</string>
+    <string name="secretsNotStartedTitle">Un programme que vous avez autorisé ne peut plus démarrer</string>
     <string name="secretsPcCode">Ce PC affiche le code %1$s.</string>
     <string name="secretsPcNoHello">Ce PC ne peut pas approuver l’utilisation des secrets tant que Windows Hello n’y est pas configuré. Configurez un code PIN, une empreinte ou la reconnaissance faciale dans Paramètres Windows, Comptes, Options de connexion, ou autorisez cette utilisation sur %1$s.</string>
     <string name="secretsPcNotConfirmed">Rien n’a été autorisé. Windows Hello ne vous a pas confirmé.</string>

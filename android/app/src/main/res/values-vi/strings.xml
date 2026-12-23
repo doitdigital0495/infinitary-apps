@@ -4954,6 +4954,10 @@
     <string name="secretsBringNote">Infinitary tự chạy lệnh hoặc đọc tệp và chỉ lưu giữ những mục bạn đánh dấu. Không có giá trị nào được hiển thị ở đây.</string>
     <string name="secretsBringPicks">Đánh dấu từng bí mật muốn lấy</string>
     <string name="secretsBringReplaces">Đã có trong Bí mật, phiên bản %1$s. Đánh dấu để thay thế.</string>
+    <plurals name="secretsCutOffBody">
+        <item quantity="other">Không có gì chạy, và %1$s yêu cầu này không thể bắt đầu nữa.</item>
+    </plurals>
+    <string name="secretsCutOffTitle">Infinitary đã đóng trước khi chương trình bạn cho phép kịp bắt đầu</string>
     <string name="secretsDeny">Để sau</string>
     <string name="secretsDevicesNeedsWindowsHello">%1$s cần Windows Hello thì mới duyệt được. Trên %1$s, hãy thiết lập mã PIN, vân tay hoặc khuôn mặt trong Cài đặt Windows, Tài khoản, Tùy chọn đăng nhập.</string>
     <string name="secretsEnrollConfirmHere">Hệ thống sẽ yêu cầu bạn xác nhận.</string>
@@ -5024,6 +5028,9 @@
     <string name="secretsMoveWaitingBody">Bí mật của bạn đã chuyển sang cùng thuyền phó, được niêm phong để chỉ máy tính này mới mở được. Chuỗi khóa của máy đang bị khóa hoặc bận nên chúng chưa được mở. Hãy mở khóa trên máy tính này rồi nhấn Thử lại.</string>
     <string name="secretsMoveWaitingRetry">Thử lại</string>
     <string name="secretsMoveWaitingTitle">Bí mật của bạn đang chờ chuỗi khóa của máy tính này</string>
+    <string name="secretsNotStartedAskAgain">Thủy thủ đoàn có thể hỏi lại.</string>
+    <string name="secretsNotStartedBody">Chương trình trên %1$s không nhận được bí mật của mình, nên không có gì chạy.</string>
+    <string name="secretsNotStartedTitle">Một chương trình bạn đã cho phép không thể bắt đầu nữa</string>
     <string name="secretsPcCode">Máy tính này hiện mã %1$s.</string>
     <string name="secretsPcNoHello">Máy tính này chưa thể duyệt việc dùng bí mật cho đến khi Windows Hello được thiết lập trên nó. Hãy thiết lập mã PIN, vân tay hoặc khuôn mặt trong Cài đặt Windows, Tài khoản, Tùy chọn đăng nhập, hoặc cho phép lần dùng này trên %1$s.</string>
     <string name="secretsPcNotConfirmed">Không có gì được cho phép. Windows Hello không xác nhận được bạn.</string>

@@ -10,6 +10,8 @@ import {
   SECRET_ASK_CARD_WORDS,
   SECRET_COPY_SECONDS,
   SECRET_COPY_WORDS,
+  SECRET_CUT_OFF_CARD,
+  SECRET_NOT_STARTED_CARD,
   SECRET_QUESTION_WORDS,
   SECRET_USE_CARD,
   SECRETS_CREW_OFF_WORDS,
@@ -32,6 +34,7 @@ import {
   type SecretsView,
   type SecretUseAnswer,
   secretProgramName,
+  secretRowReading,
   secretsCrewOff,
 } from "@shared/secrets";
 import type {
@@ -45,7 +48,7 @@ import { askingView, askingViewLists } from "../askedFromAView";
 import type { HostSecretsRecovery } from "../host";
 import { hostPlatform } from "../platform";
 import { withoutKept } from "./answersForUse";
-import { checkedFacts, secretAllowsWhere } from "./approvalCard";
+import { checkedFacts, secretAllowsWhere, secretNotStartedBody } from "./approvalCard";
 import { approvalCode, type ChallengeNonce, type RemoteDecision } from "./approvals";
 import { type HiddenEntryInput, SecretAppServices } from "./appServices";
 import type { SecretAskAnswer, SecretAskEnded, SecretAskInput } from "./asks";
@@ -73,6 +76,7 @@ import {
   unlockWithoutPrompt,
 } from "./keyringFromAWindow";
 import type { LinkedSecretSource, LinkedSecretTarget } from "./linkedSource";
+import { SecretPresses } from "./presses";
 import type { ProtectedSecrets, ProtectedSecretsOptions, RecoveryRestore } from "./protected";
 import { receiptView } from "./receiptView";
 import { newReference } from "./references";
@@ -100,6 +104,10 @@ import { cardGroupOf, UseCards } from "./useCards";
 /** Why a use card leaves when its last row stopped waiting, as a window reads it. */
 const NO_LONGER_WAITING = "This Secrets request is no longer waiting.";
 
+/** Whether the person allowed this very use, here or from a device; a saved rule or a task's allowance is no press. */
+const allowedByPerson = (item: HistoryItem): boolean =>
+  item.approval === "local" || item.approval === "remote";
+
 export type SecretsSettingsOptions = {
   /** Waited on before a secret is used, which cannot be taken back (docs/devices.md). */
   beforeUse?: () => Promise<void>;
@@ -116,7 +124,10 @@ export type SecretsSettingsOptions = {
   clipboard?: SecretClipboard;
   /** How this app was installed, which Settings names as the way out when it cannot confirm the person. */
   install?: SecretsInstall;
-  raise: (card: Omit<Card, "author" | "priority" | "status" | "createdAt">) => void;
+  raise: (
+    card: Omit<Card, "author" | "priority" | "status" | "createdAt">,
+    options?: { note?: boolean },
+  ) => void;
   openCard?: (id: string) => Pick<Card, "actions"> | undefined;
   withdraw: (id: string, reason: string) => void;
   changed: () => void;
@@ -135,6 +146,8 @@ export type SecretsSettingsOptions = {
   taskTitle?: (task: string) => string | undefined;
   /** Where the asks waiting for the captain are kept across a restart (`SecretAskBook`); none keeps them in memory. */
   asksFile?: string;
+  /** Where the uses an Allow is being answered for are marked (`SecretPresses`); none keeps no mark past this process. */
+  pressesFile?: string;
   /**
    * An ask ended (docs/secrets.md, "Asking to keep a secret"): its asker, a
    * task or the first mate (null), hears once through its inbox, never a value.
@@ -216,6 +229,7 @@ export class SecretsSettings {
   private readonly requesters = new UseRequesters();
   /** Each card choice still running, by its card's group. */
   private readonly deciding = new Map<string, Promise<void>>();
+  private readonly presses: SecretPresses;
   private readonly now: () => number;
   /** Each window's status line, by `askingWindow`: a line said to one window never shows in another. */
   private readonly said = new Map<string, string>();
@@ -242,6 +256,7 @@ export class SecretsSettings {
 
   constructor(private readonly options: SecretsSettingsOptions) {
     this.now = options.now ?? Date.now;
+    this.presses = new SecretPresses(options.pressesFile);
     // Every published change invalidates older async snapshots, including ones
     // that kept the same owner (for example an explicit history deletion).
     this.options = {
@@ -444,9 +459,11 @@ export class SecretsSettings {
       for (const source of this.linkedSources.values())
         opened.protected.registerLinkedSource(source);
       this.owner = opened;
+      this.usesElsewhere.opened(opened.protected.restored());
       const open = (task: string) => this.options.taskOpen?.(task) !== false;
       for (const { task, receipt } of cutOffTasks(opened.protected.cutOff(), open))
         this.options.settled?.(task, receipt, true);
+      await this.tellCutOffPresses(opened, open);
       await this.appServices.sweepUnnamed(opened);
       await this.rejoinLinksOf(opened);
       return this.owner;
@@ -455,14 +472,104 @@ export class SecretsSettings {
     }
   }
 
+  /**
+   * Allows Infinitary closed on before their uses started, confirmed or not:
+   * each card closed at the press, so one note says nothing ran and the uses
+   * cannot start any more (docs/secrets.md, "An allowed use that never
+   * started"). A device's Allow leaves no mark, only its approval in the
+   * journal. The marks wait for a store that is locked now. A use that had
+   * started ended `unknown` and gets no such note.
+   */
+  private async tellCutOffPresses(owner: Owner, open: (task: string) => boolean): Promise<void> {
+    if (owner.protected.availability !== "available") return;
+    const pressed = this.presses.cutOff();
+    const cut = new Set(owner.protected.cutOff().map(({ receipt }) => receipt.request));
+    if (pressed.length === 0 && cut.size === 0) return;
+    const uses = owner.protected
+      .history()
+      .filter(
+        (item) =>
+          item.reconciled &&
+          item.state === "invalidated" &&
+          (pressed.includes(item.request) || (cut.has(item.request) && allowedByPerson(item))),
+      );
+    if (uses.length > 0) {
+      const words = SECRET_APPROVAL_CARD_WORDS;
+      const told = uses.every((item) => {
+        const task = intentTask(item.intent);
+        return task !== undefined && open(task);
+      });
+      await this.noteNotStarted(owner, uses, SECRET_CUT_OFF_CARD, words.cutOffTitle, [
+        words.cutOffBody(uses.length),
+        ...(told ? [words.notStartedAskAgain] : []),
+      ]);
+    }
+    this.presses.told();
+  }
+
+  /**
+   * An allowed use on a computer that runs work ended before its program
+   * began, such as when that computer never collected its secrets: its card
+   * closed at the press, so a note says it can no longer start
+   * (docs/secrets.md, "An allowed use that never started"). `unknown` may
+   * have run, so it never gets one.
+   */
+  private async tellNotStarted(receipt: UseReceipt, told: boolean): Promise<void> {
+    const { request, state } = receipt;
+    const owner = this.owner;
+    if (!owner || (state !== "unavailable" && state !== "invalidated" && state !== "cancelled"))
+      return;
+    const pressed = this.presses.has(request);
+    const item = owner.protected.history().find((one) => one.request === request);
+    if (!item?.computer || !(pressed || allowedByPerson(item))) return;
+    const words = SECRET_APPROVAL_CARD_WORDS;
+    await this.noteNotStarted(
+      owner,
+      [item],
+      SECRET_NOT_STARTED_CARD,
+      words.notStartedTitle,
+      state === "invalidated"
+        ? [words.changed]
+        : [words.notStartedBody(item.computer), ...(told ? [words.notStartedAskAgain] : [])],
+    );
+  }
+
+  /** One note on allowed uses that can no longer start, naming each use. */
+  private async noteNotStarted(
+    owner: Owner,
+    uses: readonly HistoryItem[],
+    card: string,
+    title: string,
+    says: readonly string[],
+  ): Promise<void> {
+    const identities = await savedIdentities(owner);
+    const tasks = uses.map((item) => intentTask(item.intent));
+    const taskId = tasks.every((task) => task === tasks[0]) ? tasks[0] : undefined;
+    this.options.raise(
+      {
+        id: `${card}${uses[0]?.request}`,
+        title,
+        body: secretNotStartedBody(says.join(" "), uses, identities),
+        meta: (taskId && this.options.taskTitle?.(taskId)) ?? FIRSTMATE_CARD_META,
+        ...(taskId ? { answeredBy: "crewmate" as const, taskId } : {}),
+        actions: [],
+      },
+      { note: true },
+    );
+  }
+
   private receiptChanged(receipt: UseReceipt): void {
     this.usesElsewhere.handoffs.wake(receipt.request);
     if (receipt.state !== "waiting" && receipt.state !== "executing") {
       this.withdrawUseCard(receipt);
       this.appServices.ending.get(receipt.request)?.(receipt);
-      for (const task of this.requesters.ended(receipt.request)) {
+      const tasks = this.requesters.ended(receipt.request);
+      for (const task of tasks) {
         this.options.settled?.(task, { ...receipt, state: receipt.state });
       }
+      const told =
+        tasks.length > 0 && tasks.every((task) => this.options.taskOpen?.(task) !== false);
+      void this.tellNotStarted(receipt, told);
     }
     this.options.changed();
   }
@@ -1402,9 +1509,20 @@ export class SecretsSettings {
     if (this.questions.get(askingWindow())?.group === offer.group)
       this.questions.delete(askingWindow());
     this.message = null;
-    const running = offer.run(proof, answers).catch(() => {
-      this.message = SECRETS_WORDS.unavailable;
-    });
+    // An Allow closes its card before the person confirms it, so its uses are
+    // marked until the answer is done, which can be when the program ends: a
+    // close before they start is told at the next start.
+    const allows =
+      offer.kind && offer.kind !== "deny"
+        ? this.useCards
+            .on(`card-secrets-${offer.group}`)
+            .filter((request) => secretRowReading(answers, request) !== "unticked")
+        : [];
+    const running = this.presses
+      .during(allows, () => offer.run(proof, answers))
+      .catch(() => {
+        this.message = SECRETS_WORDS.unavailable;
+      });
     this.deciding.set(offer.group, running);
     try {
       await running;
@@ -1475,8 +1593,9 @@ export class SecretsSettings {
     context: { task: string; computer: UseComputer },
     request: string,
     call: string,
+    inReach?: () => boolean,
   ): Promise<PlacedSecretTakeAnswer> {
-    return this.usesElsewhere.take(context, request, call);
+    return this.usesElsewhere.take(context, request, call, inReach);
   }
 
   elsewhereGone(context: { task: string; computer: string }): void {

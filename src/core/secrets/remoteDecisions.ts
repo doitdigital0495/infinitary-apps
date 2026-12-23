@@ -167,8 +167,8 @@ export class SecretRemoteDecisions {
    * row is checked again first; one whose facts changed ends `invalidated`
    * and the rest keep waiting, since one signature allows its whole list or
    * none of it. Then the signature spends every row's
-   * challenge at once, the rows start in the signed order, each awaited only
-   * until its program begins, and the rows read unticked are refused.
+   * challenge at once, the signed rows start together (`approveRows`), and the
+   * rows read unticked are refused.
    */
   private async decideRows(
     owner: Owner,
@@ -209,10 +209,12 @@ export class SecretRemoteDecisions {
       );
       if (!proofs) return;
       allowed = true;
-      for (const [i, request] of signed.entries())
-        await owner.requests.approve(request, proofs[i], "launched");
+      const launched = owner.requests.approveRows(
+        signed.map((request, i) => ({ request, proof: proofs[i] })),
+      );
       for (const request of input.refused)
         if (owner.requests.status(request)?.state === "waiting") await owner.requests.deny(request);
+      await launched;
     });
     if (!answered) return { state: "waiting" };
     const states = signed.map((one) => owner.requests.status(one)?.state ?? "unavailable");

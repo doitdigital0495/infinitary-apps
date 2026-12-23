@@ -4399,6 +4399,7 @@
 "secretsBringNote" = "Infinitary runs the command or reads the file itself and keeps only what you tick. No value is shown here.";
 "secretsBringPicks" = "Tick each secret to bring";
 "secretsBringReplaces" = "Already in Secrets, version %1$@. Tick to replace it.";
+"secretsCutOffTitle" = "Infinitary closed before what you allowed could start";
 "secretsDeny" = "Not now";
 "secretsDevicesNeedsWindowsHello" = "%1$@ needs Windows Hello before it can approve. On %1$@, set up a PIN, fingerprint or face in Windows Settings, Accounts, Sign-in options.";
 "secretsEnrollConfirmHere" = "The system will ask you to confirm.";
@@ -4463,6 +4464,9 @@
 "secretsMoveWaitingBody" = "Your Secrets came with your first mate, sealed so only this computer can open them. Its keychain was locked or busy, so they are not open yet. Unlock it on this computer, then press Try again.";
 "secretsMoveWaitingRetry" = "Try again";
 "secretsMoveWaitingTitle" = "Your Secrets wait for this computer's keychain";
+"secretsNotStartedAskAgain" = "The crew can ask again.";
+"secretsNotStartedBody" = "The program on %1$@ did not get its secrets, so nothing ran.";
+"secretsNotStartedTitle" = "A program you allowed can no longer start";
 "secretsPcCode" = "This PC shows the code %1$@.";
 "secretsPcNoHello" = "This PC cannot approve Secrets uses until Windows Hello is set up on it. Set up a PIN, fingerprint or face in Windows Settings, Accounts, Sign-in options, or allow this use on %1$@.";
 "secretsPcNotConfirmed" = "Nothing was allowed. Windows Hello did not confirm you.";

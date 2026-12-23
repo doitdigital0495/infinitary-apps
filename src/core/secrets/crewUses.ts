@@ -206,7 +206,7 @@ export class CrewUses {
     return this.offerUse(
       ready,
       request,
-      input,
+      { ...input, asked: use.asked },
       entries,
       recipient,
       {},
@@ -269,7 +269,7 @@ export class CrewUses {
   private async offerUse(
     ready: Ready,
     request: string,
-    input: Injection,
+    input: Injection & Pick<ElsewhereUse, "asked">,
     entries: VaultEntry[],
     recipient: PreparedRecipient,
     base: NodeJS.ProcessEnv,
@@ -343,8 +343,8 @@ export class CrewUses {
       await ready.journal.append({
         kind: "requested",
         request,
-        intent: input.id,
-        inputDigest: inputDigest(input),
+        intent: input.asked?.intent ?? input.id,
+        inputDigest: input.asked?.inputDigest ?? inputDigest(input),
         digest,
         secrets: refs,
         program: recipient.facts.executable.path,

@@ -74,8 +74,24 @@ export function taskIntent(task: string, id: string): string {
   return JSON.stringify([task, id]);
 }
 
+/** A run's intent on a computer that runs work, so it never answers one asked here. */
+export function placedIntent(place: { task: string; computer: string }, id: string): string {
+  return taskIntent(place.task, `${place.computer}\u0000${id}`);
+}
+
+/** The task and computer a `placedIntent` names, or undefined for any other intent. */
+export function intentPlace(intent: string): { task: string; computer: string } | undefined {
+  const named = parsedIntent(intent);
+  const end = named?.id.indexOf("\u0000") ?? -1;
+  return named && end > 0 ? { task: named.task, computer: named.id.slice(0, end) } : undefined;
+}
+
 /** The task a crewmate's intent names (`taskIntent`), or undefined for any other intent. */
 export function intentTask(intent: string): string | undefined {
+  return parsedIntent(intent)?.task;
+}
+
+function parsedIntent(intent: string): { task: string; id: string } | undefined {
   try {
     const parsed: unknown = JSON.parse(intent);
     return Array.isArray(parsed) &&
@@ -83,7 +99,7 @@ export function intentTask(intent: string): string | undefined {
       typeof parsed[0] === "string" &&
       parsed[0] !== "" &&
       typeof parsed[1] === "string"
-      ? parsed[0]
+      ? { task: parsed[0], id: parsed[1] }
       : undefined;
   } catch {
     return undefined;

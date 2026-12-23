@@ -2947,6 +2947,22 @@
       <string>Add %1$ld secrets?</string>
     </dict>
   </dict>
+  <key>secretsCutOffBody</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Nothing ran, and this request can no longer start.</string>
+      <key>other</key>
+      <string>Nothing ran, and these %1$ld requests can no longer start.</string>
+    </dict>
+  </dict>
   <key>secretsMacConfirmRows</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

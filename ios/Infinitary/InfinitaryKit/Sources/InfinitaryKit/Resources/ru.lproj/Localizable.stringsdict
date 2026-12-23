@@ -3683,6 +3683,26 @@
       <string>Добавить %1$ld секрета?</string>
     </dict>
   </dict>
+  <key>secretsCutOffBody</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Ничего не запущено, и %1$ld запрос больше не может начаться.</string>
+      <key>few</key>
+      <string>Ничего не запущено, и %1$ld запроса больше не могут начаться.</string>
+      <key>many</key>
+      <string>Ничего не запущено, и %1$ld запросов больше не могут начаться.</string>
+      <key>other</key>
+      <string>Ничего не запущено, и %1$ld запроса больше не могут начаться.</string>
+    </dict>
+  </dict>
   <key>secretsMacConfirmRows</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

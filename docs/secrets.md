@@ -513,7 +513,7 @@ The card belongs to its task while one task asked every row, and to no task othe
 A press answers exactly the rows its drawing listed (`answersForRows` in `answersForRows.ts`).
 A use that joins, a use that leaves and a revised row draw the card again with new passes, so a press on an older drawing spends nothing, and `CardActions` refuses it as `action-changed` and brings the current card forward.
 Only this time, Allow for each task and Always allow check every ticked row first (`SecretRequests.recheck`), then ask the system once for every ticked row still waiting (`ProtectedSecrets.confirmUses`, one `LocalApprovals.confirmEach`): each row gets its own proof bound to its own digest, or to its digest and task for Allow for each task, each spent once inside its own 300-second window, and each row keeps every fact its one-use card binds.
-The rows then start oldest first, each awaited only until its program begins, so a long first run never holds a later row's proof past its window; every row the press read unticked ends `denied`, which its crewmate hears.
+The ticked rows then start together (`SecretRequests.approveRows`): every proof is spent at once, oldest first, so neither a long run nor a computer that has not yet collected its secrets holds a later row or outlasts its confirmation; every row the press read unticked ends `denied`, which its crewmate hears.
 A press that ticks no row is refused (`nothing-ticked`) and the card stays; a box read as anything but ticked or unticked runs nothing.
 A row a window sends no reading of, as from a window that draws no box, counts as ticked, as on an integration card.
 Allow for each task grants each ticked row its own task's allowance ("Allow for this task"); Always allow saves one Allow per run and secret for the ticked rows in one authority revision under the same confirmation, once every ticked row has started.
@@ -733,16 +733,19 @@ It binds the recipient there, where the program runs, in a private folder of tha
 The home answers through `SecretsSettings.elsewhere`, served by `SecretUsesElsewhere` (`elsewhere.ts`), for the task and computer the work route names, never the request's words.
 `ProtectedSecrets.prepareElsewhere` makes the same checks, journal lines, card, saved decisions and history as a use here, and the card and history name the computer ("On computer", `computer` on a history use).
 A run inside the task's working copy there has two keys (`elsewhereOperations`): its project key first, which Always allow saves and which follows the project to every computer ("A decision that follows the project"), and the computer-bound key second, so a decision saved before keeps matching.
-Any other run has only the computer-bound key, the digest of the computer and the bound facts, so a decision saved for it never covers the same program on another computer, and its intent is named by computer too.
+Any other run has only the computer-bound key, the digest of the computer and the bound facts, so a decision saved for it never covers the same program on another computer, and its intent names the task and that computer (`placedIntent`), in the journal too, so a restarted home knows whose use it ended.
 Once the use starts, the home's last authorization check hands its values to `SecretHandoffs`, and the computer takes them once with `inf:work:secret-take`: the take checks the saved decisions again at that moment, answers the values once, and answers `taken` to any other call after that.
 The work route asks a call cut off by a dropped connection again under the same call id, so that one call receives the same values again until the use ends or its lifetime passes.
+A call still waiting at the home after the connection it came on closed takes nothing, even once that computer is back on a new one, since its answer would reach nobody and a use whose values count as taken never ends as uncollected; the same call, asked again once that computer is back, takes them within the request's lifetime.
+The home learns of a connection that died without closing at its next missed heartbeat, so an Allow before that still marks the values taken, and the use ends once the home hears from that computer again.
 That computer checks its bound files again, starts the program with the values in its environment from its private copies, fills the value buffers with zeros, and reports the exit code or signal with `ended`.
 A change before the start ends the use `invalidated`, values never taken within the request's lifetime end it `unavailable`, and a start that failed or was lost after the take ends it `unknown`.
 A program keeps running when its task closes, and a report of how it ended counts only until the home hears that its conversation there is gone, so a program that outlives its task almost always records `unknown`; once the home hears that computer closed the task's conversation for good, or that computer restarted, a use whose values were taken and that has not reported ends `unknown`, one started but not taken ends `unavailable`, one still waiting is cancelled, and a take still waiting from before answers `unavailable`.
 The values cross only the authenticated work route, as base64 strings that JavaScript cannot fill with zeros, and the ledger of work requests keeps neither channel.
 The home must be in reach to start a new use: a take that cannot reach the home starts nothing, and the home ends the use when no take arrives.
 That computer keeps each task's receipts in the task's folder (`secret-receipts.json`, written by `PlacedTasks`, never a value), so its command lists them after it starts again.
-`status` asks the home first, which still answers a use whose conversation there closed or restarted while the home runs; when the home no longer knows it as that task's there, such as after the home started again, the command answers the kept receipt, read as the journal reads a restart (a use still waiting is `invalidated`, one executing is `unknown`), unless this process still follows its program.
+`status` asks the home first, which still answers a use whose conversation there closed or restarted while the home runs, and one its journal held as the home started again; a take that computer asks again after such a restart answers the same ending, so the program never starts and the computer keeps `invalidated`.
+When the home does not know the use as that task's there, the command answers the kept receipt, read as the journal reads a restart (a use still waiting is `invalidated`, one executing is `unknown`), unless this process still follows its program.
 
 Allow for this task reaches a run there too (INF-10598's plan, part 1, for the outside request #532), when that computer lists `secret-task-yes-elsewhere`: the work route marks it (`UseComputer.inPlace`, set by `usesForComputer` in `crewToolHooks.ts` from that computer's listed changes, never from the request), and only then does the card offer the button.
 The press is the same as one for a run here: this computer's own window, its fresh confirmation (`confirmTaskUse`), and an allowance that also binds that computer's device id.
@@ -762,6 +765,7 @@ At the next start, a use consumed with no recorded end is `unknown`, because its
 The app opens Secrets once as it starts (`SecretsSettings.resumeUses`), as the Settings page does, which reads custody without any dialog; the uses that opening ended (`UseJournal.cutOff`) are told to their tasks then, each once, rather than at the task's next Secrets read.
 A Settings refresh reads the journal history once and uses that snapshot to supply details for restored receipts.
 Where custody is locked at start, they are told when it next opens.
+A use on a computer that runs work that a build before this rule journaled names no task, so its restart is told to nobody.
 The same intent ID then answers its earlier receipt instead of running again, so a restart never replays a use.
 Private folders a previous process left are removed at start.
 Truncating the journal's last lines is not detected.
@@ -771,6 +775,20 @@ It writes the result to `history.jsonl.folding`, syncs it and renames it over th
 A fold that cannot be written leaves the journal as it was and is not tried again until the journal next opens, while uses go on being journaled.
 A counted use no longer answers its intent ID after a restart, and none needs to: an app service names each use with a new ID.
 A `counted` line names no request, so a build that predates it reads past it and lists only the whole uses; the counts come back when a build with them opens the journal again.
+
+### An allowed use that never started
+
+A card closes at the press, so an allowed use that can no longer start says so on a note of its own, which names the use's secrets, program, computer and reason and stays until the person presses Got it.
+Nothing asks again on its own: the note adds that the crew can ask again when every asking task is still open, since each hears the ending, one on a computer out of reach once it is back; its new request comes on a card with new passes.
+
+A use on a computer that runs work gets the note "A program you allowed can no longer start" when it ends `unavailable`, `invalidated` or `cancelled` before its program began (`tellNotStarted`), such as when that computer collects nothing for 300 seconds.
+Only a use the person allowed gets it: one the journal holds as approved here or by a device, or one whose press is still being answered; a run a saved decision or a task's allowance covered had no card to close.
+A use that ended `unknown` gets none, because its program may have run.
+
+The uses an Allow pressed on this computer answers are marked in `<userData>/secret-presses.json` from the press until its answer is done (`SecretPresses`, request ids only, never a value), which for Only this time and Allow for this task on a one-use card is when the program ends.
+When Infinitary closes meanwhile, the next opening puts up one note, "Infinitary closed before what you allowed could start" (`tellCutOffPresses`), for each marked use, and each use its journal holds as approved, that this restart ended `invalidated`.
+A use that ended before the restart is not on it, and one that had started ends `unknown`, which the note never claims ran nothing.
+A use nobody pressed ends with no note, since its card comes down as the restart's other cards do.
 
 ## Trusted approvals
 
@@ -814,7 +832,7 @@ The home lists the format in `formats` on its approvals answer, and `infinitary-
 The home allows it only while that pass is still the card's current Only this time, or Allow for this task for a task yes, which every row must offer, so a press on a drawing that a later row joined allows nothing, as a press on the home does; the device reads the waiting rows after the press, and a row with no box in the press would otherwise count as ticked.
 It also needs the signed and unticked requests together to name exactly the rows still waiting on that card, each once; it rechecks every signed row (`SecretRequests.recheck`), then `RemoteApprovals.consumeRows` checks every nonce, the expiry and the signature and spends every listed nonce at once or none.
 Each signed use then gets its own proof, bound to its request and digest and spent once inside its own 300-second window, as Only this time (`RemoteApprovals.spend`) or, for a task yes, only as the grant of that use's task allowance (`RemoteApprovals.spendTask`); a use outside the list, a changed list, a reused signature or a signature of the other kind allows nothing.
-The rows start oldest first as a press on the card starts them, and every unticked row ends `denied`.
+The rows start together as a press on the card starts them, and every unticked row ends `denied`.
 InfinitaryKit's `Fixtures/secrets-rows.json` holds three real home challenges the phone signed once, which `approvals.test.ts` checks with the home's verifier, and `approvals.rows.test.ts` runs every signed list and every sent list of up to three uses through the real `RemoteApprovals`.
 
 A paired view reaches this through three channels, answered in `SecretsSettings` by `SecretRemoteDecisions` (`remoteDecisions.ts`), except `inf:secrets:enroll`, which `SecretEnrollments` (`enrollments.ts`) answers with `inf:secrets:enroll-confirm`, and signs a bring that hands kept keys to its program through a fourth, `inf:secrets:bring` ("Bringing secrets from another tool"):

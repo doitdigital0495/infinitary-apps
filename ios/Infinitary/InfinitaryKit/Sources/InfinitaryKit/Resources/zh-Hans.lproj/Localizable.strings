@@ -4399,6 +4399,7 @@
 "secretsBringNote" = "Infinitary 会自己运行命令或读取文件，只保存你勾选的内容。这里不会显示任何值。";
 "secretsBringPicks" = "勾选要导入的每项机密";
 "secretsBringReplaces" = "已在机密中，版本 %1$@。勾选即可替换。";
+"secretsCutOffTitle" = "Infinitary 在你允许的程序开始前关闭了";
 "secretsDeny" = "暂不";
 "secretsDevicesNeedsWindowsHello" = "%1$@ 需要先设置 Windows Hello 才能批准。请在 %1$@ 的 Windows 设置、帐户、登录选项中设置 PIN、指纹或人脸。";
 "secretsEnrollConfirmHere" = "系统会请你确认。";
@@ -4463,6 +4464,9 @@
 "secretsMoveWaitingBody" = "你的机密随大副一起到达，已密封，只有这台电脑能打开。它的钥匙串当时已锁定或正忙，所以还没有打开。请在这台电脑上解锁，然后按“重试”。";
 "secretsMoveWaitingRetry" = "重试";
 "secretsMoveWaitingTitle" = "你的机密正在等待这台电脑的钥匙串";
+"secretsNotStartedAskAgain" = "船员可以再次请求。";
+"secretsNotStartedBody" = "%1$@ 上的程序没有收到所需机密，因此没有运行任何内容。";
+"secretsNotStartedTitle" = "你允许的一个程序已无法再开始";
 "secretsPcCode" = "这台电脑显示的代码是 %1$@。";
 "secretsPcNoHello" = "在这台电脑上设置 Windows Hello 之前，它无法批准机密使用。请在 Windows 设置、帐户、登录选项中设置 PIN、指纹或人脸，或在 %1$@ 上允许这次使用。";
 "secretsPcNotConfirmed" = "没有允许任何内容。Windows Hello 未能确认你本人。";

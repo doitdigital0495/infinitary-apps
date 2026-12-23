@@ -95,6 +95,13 @@ export type UseComputer = { id: string; label: string; inPlace?: true };
  */
 export type ElsewhereUse = {
   id: string;
+  /**
+   * How the journal names it, set by `injectElsewhere`: the intent that names
+   * its task and computer, and the digest of what was asked, so a restarted
+   * home knows whose use it ended and answers the same intent with its
+   * receipt. Absent for a bring, which names its own.
+   */
+  asked?: { intent: string; inputDigest: string };
   reason: string;
   facts: RecipientFacts;
   computer: UseComputer;
@@ -365,6 +372,7 @@ export class SecretRequests {
         }),
       )
       .digest("hex");
+    copied.asked = { intent, inputDigest: digest };
     return this.submit(
       intent,
       digest,
@@ -568,6 +576,16 @@ export class SecretRequests {
     return this.paused
       ? Promise.resolve(this.status(request))
       : this.track(this.approveNow(request, proof, until, onStarted));
+  }
+
+  /**
+   * One press's allowed rows, in the card's order: every proof is spent
+   * before anything is awaited, so no row's start, such as one whose computer
+   * is slow to collect its values, holds a later row past its confirmation.
+   * Answers once every row's effect began or ended.
+   */
+  async approveRows(rows: readonly { request: string; proof: unknown }[]): Promise<void> {
+    await Promise.all(rows.map(({ request, proof }) => this.approve(request, proof, "launched")));
   }
 
   private async approveNow(

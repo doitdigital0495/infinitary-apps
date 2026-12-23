@@ -5322,6 +5322,12 @@
     <string name="secretsBringNote">O Infinitary executa o comando ou lê o arquivo por conta própria e guarda só o que você marcar. Nenhum valor aparece aqui.</string>
     <string name="secretsBringPicks">Marque cada segredo que deseja trazer</string>
     <string name="secretsBringReplaces">Já está em Segredos, versão %1$s. Marque para substituí-lo.</string>
+    <plurals name="secretsCutOffBody">
+        <item quantity="one">Nada foi executado, e este pedido não pode mais começar.</item>
+        <item quantity="many">Nada foi executado, e estes %1$s de pedidos não podem mais começar.</item>
+        <item quantity="other">Nada foi executado, e estes %1$s pedidos não podem mais começar.</item>
+    </plurals>
+    <string name="secretsCutOffTitle">O Infinitary fechou antes que o que você permitiu pudesse começar</string>
     <string name="secretsDeny">Agora não</string>
     <string name="secretsDevicesNeedsWindowsHello">%1$s precisa do Windows Hello para poder aprovar. Em %1$s, configure um PIN, uma digital ou o reconhecimento facial em Configurações do Windows, Contas, Opções de entrada.</string>
     <string name="secretsEnrollConfirmHere">O sistema vai pedir que você confirme.</string>
@@ -5396,6 +5402,9 @@
     <string name="secretsMoveWaitingBody">Seus Segredos chegaram com seu imediato, selados para que só este computador possa abri-los. O chaveiro dele estava bloqueado ou ocupado, então eles ainda não foram abertos. Desbloqueie-o neste computador e toque em Tentar de novo.</string>
     <string name="secretsMoveWaitingRetry">Tentar de novo</string>
     <string name="secretsMoveWaitingTitle">Seus Segredos esperam o chaveiro deste computador</string>
+    <string name="secretsNotStartedAskAgain">A tripulação pode pedir de novo.</string>
+    <string name="secretsNotStartedBody">O programa em %1$s não recebeu seus segredos, então nada foi executado.</string>
+    <string name="secretsNotStartedTitle">Um programa que você permitiu não pode mais começar</string>
     <string name="secretsPcCode">Este PC mostra o código %1$s.</string>
     <string name="secretsPcNoHello">Este PC não pode aprovar usos de segredos até que o Windows Hello esteja configurado nele. Configure um PIN, uma digital ou o reconhecimento facial em Configurações do Windows, Contas, Opções de entrada, ou permita este uso em %1$s.</string>
     <string name="secretsPcNotConfirmed">Nada foi permitido. O Windows Hello não confirmou que é você.</string>

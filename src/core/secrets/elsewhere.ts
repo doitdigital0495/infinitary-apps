@@ -4,10 +4,10 @@ import type {
   PlacedSecretUseInput,
 } from "@shared/workSecrets";
 import { secretAllowsWhere } from "./approvalCard";
-import { SecretHandoffs } from "./handoffs";
+import { SecretHandoffs, type TakeAnswer } from "./handoffs";
 import type { ProtectedSecrets } from "./protected";
 import type { RecipientFacts } from "./recipient";
-import { taskIntent, type UseRequesters } from "./requesters";
+import { intentPlace, placedIntent, type UseRequesters } from "./requesters";
 import {
   oneOperation,
   SECRET_REQUEST_LIFETIME_MS,
@@ -56,8 +56,23 @@ export class SecretUsesElsewhere {
    * restart answers the use's durable receipt. Process-local, as `elsewhereOf` is.
    */
   private readonly formerlyOf = new Map<string, { computer: string; task: string }>();
+  /**
+   * Uses the journal held as Secrets opened, all ended: a home that closed
+   * while one waited or ran still answers its computer how it ended, for a
+   * status or a take that computer kept asking.
+   */
+  private readonly endedBefore = new Map<string, { computer: string; task: string }>();
 
   constructor(private readonly host: ElsewhereHost) {}
+
+  /** Secrets opened: which of the journal's uses ran on a computer that runs work (`placedIntent`). */
+  opened(restored: readonly { intent: string; receipt: UseReceipt }[]): void {
+    for (const { intent, receipt } of restored) {
+      const place = intentPlace(intent);
+      if (place && !this.elsewhereOf.has(receipt.request))
+        this.endedBefore.set(receipt.request, place);
+    }
+  }
 
   /**
    * A task's Secrets on a computer that runs work (docs/secrets.md, "On a
@@ -109,7 +124,10 @@ export class SecretUsesElsewhere {
       case "inject": {
         if (!owner) return { receipt: { request: input.id, state: "unavailable" } };
         // The computer names the intent too, so a run there never answers one asked here.
-        const intent = taskIntent(context.task, `${context.computer.id}\u0000${input.id}`);
+        const intent = placedIntent(
+          { task: context.task, computer: context.computer.id },
+          input.id,
+        );
         const handed = await owner.requests.injectElsewhere(
           intent,
           {
@@ -149,7 +167,7 @@ export class SecretUsesElsewhere {
         };
       }
       case "status": {
-        const before = this.formerlyOf.get(input.request);
+        const before = this.formerlyOf.get(input.request) ?? this.endedBefore.get(input.request);
         const was = before?.computer === context.computer.id && before.task === context.task;
         return {
           receipt:
@@ -173,22 +191,33 @@ export class SecretUsesElsewhere {
    * That computer's take of an approved use's values: once, after the home's
    * last authorization check and that use's start, or the state it reached
    * without them. It waits while the use waits for approval, at most until
-   * the use's own lifetime ends.
+   * the use's own lifetime ends. A call still waiting here once its own
+   * connection is gone (`inReach`) takes nothing, even with that computer
+   * back on another: its answer would reach nobody, and a use marked taken
+   * never ends as uncollected. That computer asks again under the same call
+   * id once it is back.
    */
   async take(
     context: { task: string; computer: UseComputer },
     request: string,
     call: string,
+    inReach: () => boolean = () => true,
   ): Promise<PlacedSecretTakeAnswer> {
     const owner = await this.host.ready();
     if (!owner) return { state: "unavailable" };
     for (;;) {
       // Checked at each wake: a take its computer forgot, gone with its conversation, takes nothing.
       const placed = this.elsewhereOf.get(request);
-      if (placed?.computer !== context.computer.id || placed.task !== context.task)
-        return { state: "unavailable" };
+      if (placed?.computer !== context.computer.id || placed.task !== context.task) {
+        const before = placed ? undefined : this.endedBefore.get(request);
+        const ended =
+          before?.computer === context.computer.id && before.task === context.task
+            ? owner.requests.status(request)
+            : undefined;
+        return { state: ended?.state ?? "unavailable" };
+      }
       // The work route asks a cut-off call again under its own id: that call receives the same values.
-      const given = this.handoffs.take(request, call);
+      const given: TakeAnswer = inReach() ? this.handoffs.take(request, call) : { none: "wait" };
       if ("values" in given) return given;
       if (given.none === "taken") return { state: "taken" };
       if (given.none === "changed") return { state: "invalidated" };

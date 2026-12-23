@@ -4582,6 +4582,8 @@ secretsBringCannotTooLarge
 secretsBringNote		
 secretsBringPicks		
 secretsBringReplaces	version	
+secretsCutOffBody	count	count
+secretsCutOffTitle		
 secretsDeny		
 secretsDevicesNeedsWindowsHello	name	
 secretsEnrollConfirmHere		
@@ -4648,6 +4650,9 @@ secretsMoveReplaceReason
 secretsMoveWaitingBody		
 secretsMoveWaitingRetry		
 secretsMoveWaitingTitle		
+secretsNotStartedAskAgain		
+secretsNotStartedBody	computer	
+secretsNotStartedTitle		
 secretsPcCode	code	
 secretsPcNoHello	home	
 secretsPcNotConfirmed		

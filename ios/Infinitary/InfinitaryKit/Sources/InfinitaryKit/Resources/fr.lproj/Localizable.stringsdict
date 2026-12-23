@@ -3315,6 +3315,24 @@
       <string>Ajouter %1$ld secrets ?</string>
     </dict>
   </dict>
+  <key>secretsCutOffBody</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Rien n’a été exécuté, et cette demande ne peut plus démarrer.</string>
+      <key>many</key>
+      <string>Rien n’a été exécuté, et ces %1$ld de demandes ne peuvent plus démarrer.</string>
+      <key>other</key>
+      <string>Rien n’a été exécuté, et ces %1$ld demandes ne peuvent plus démarrer.</string>
+    </dict>
+  </dict>
   <key>secretsMacConfirmRows</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

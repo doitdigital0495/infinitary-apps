@@ -117820,6 +117820,147 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Already in Secrets, version ${version2}. Tick to replace it.`;
   }
+  function secretsCutOffBody(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `لم يُشغَّل أي شيء، ولم يعد بالإمكان بدء ${count} طلب.`;
+          case "one":
+            return `لم يُشغَّل أي شيء، ولم يعد بالإمكان بدء هذا الطلب.`;
+          case "two":
+            return `لم يُشغَّل أي شيء، ولم يعد بالإمكان بدء هذين الطلبين.`;
+          case "few":
+            return `لم يُشغَّل أي شيء، ولم يعد بالإمكان بدء هذه الطلبات (${count}).`;
+          case "many":
+            return `لم يُشغَّل أي شيء، ولم يعد بالإمكان بدء هذه الطلبات (${count}).`;
+          default:
+            return `لم يُشغَّل أي شيء، ولم يعد بالإمكان بدء هذه الطلبات (${count}).`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Es lief nichts, und diese Anfrage kann nicht mehr starten.`;
+          default:
+            return `Es lief nichts, und diese ${count} Anfragen können nicht mehr starten.`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `No se ejecutó nada y esta solicitud ya no puede empezar.`;
+          case "many":
+            return `No se ejecutó nada y estas ${count} de solicitudes ya no pueden empezar.`;
+          default:
+            return `No se ejecutó nada y estas ${count} solicitudes ya no pueden empezar.`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Rien n’a été exécuté, et cette demande ne peut plus démarrer.`;
+          case "many":
+            return `Rien n’a été exécuté, et ces ${count} de demandes ne peuvent plus démarrer.`;
+          default:
+            return `Rien n’a été exécuté, et ces ${count} demandes ne peuvent plus démarrer.`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `何も実行されておらず、${count} 件のリクエストはもう開始できません。`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `아무것도 실행하지 않았고, 요청 ${count}개는 더 이상 시작할 수 없어요.`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Nada foi executado, e este pedido não pode mais começar.`;
+          case "many":
+            return `Nada foi executado, e estes ${count} de pedidos não podem mais começar.`;
+          default:
+            return `Nada foi executado, e estes ${count} pedidos não podem mais começar.`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Ничего не запущено, и ${count} запрос больше не может начаться.`;
+          case "few":
+            return `Ничего не запущено, и ${count} запроса больше не могут начаться.`;
+          case "many":
+            return `Ничего не запущено, и ${count} запросов больше не могут начаться.`;
+          default:
+            return `Ничего не запущено, и ${count} запроса больше не могут начаться.`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `Không có gì chạy, và ${count} yêu cầu này không thể bắt đầu nữa.`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `没有运行任何内容，这 ${count} 个请求已无法再开始。`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `沒有執行任何內容，這 ${count} 個請求已無法再開始。`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[Ñöţĥîñĝ ŕáñ, áñð ţĥîš ŕéǫûéšţ çáñ ñö ļöñĝéŕ šţáŕţ. ~~~~~~~~~~~~~~~~~]`;
+          default:
+            return `[Ñöţĥîñĝ ŕáñ, áñð ţĥéšé ${count} ŕéǫûéšţš çáñ ñö ļöñĝéŕ šţáŕţ. ~~~~~~~~~~~~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `‮Nothing ran, and this request can no longer start.‬`;
+          default:
+            return `‮Nothing ran, and these ‬${count}‮ requests can no longer start.‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `Nothing ran, and this request can no longer start.`;
+      default:
+        return `Nothing ran, and these ${count} requests can no longer start.`;
+    }
+  }
+  function secretsCutOffTitle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أُغلق Infinitary قبل أن يبدأ ما سمحت به`;
+      case "de":
+        return `Infinitary wurde geschlossen, bevor das Erlaubte starten konnte`;
+      case "es":
+        return `Infinitary se cerró antes de que pudiera empezar lo que permitiste`;
+      case "fr":
+        return `Infinitary s’est fermé avant que ce que vous avez autorisé puisse démarrer`;
+      case "ja":
+        return `許可したプログラムが始まる前に Infinitary が終了しました`;
+      case "ko":
+        return `허용한 프로그램이 시작되기 전에 Infinitary가 종료됐어요`;
+      case "pt-BR":
+        return `O Infinitary fechou antes que o que você permitiu pudesse começar`;
+      case "ru":
+        return `Infinitary закрылся до запуска того, что вы разрешили`;
+      case "vi":
+        return `Infinitary đã đóng trước khi chương trình bạn cho phép kịp bắt đầu`;
+      case "zh-Hans":
+        return `Infinitary 在你允许的程序开始前关闭了`;
+      case "zh-Hant":
+        return `Infinitary 在你允許的程式開始前關閉了`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý çļöšéð ƀéƒöŕé ŵĥáţ ýöû áļļöŵéð çöûļð šţáŕţ ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary closed before what you allowed could start‬`;
+    }
+    return `Infinitary closed before what you allowed could start`;
+  }
   function secretsDeny() {
     switch (currentLanguage()) {
       case "ar":
@@ -120057,6 +120198,100 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Your Secrets wait for this computer's keychain‬`;
     }
     return `Your Secrets wait for this computer's keychain`;
+  }
+  function secretsNotStartedAskAgain() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يمكن للطاقم أن يطلب مرة أخرى.`;
+      case "de":
+        return `Die Crew kann erneut fragen.`;
+      case "es":
+        return `La tripulación puede volver a pedirlo.`;
+      case "fr":
+        return `L’équipage peut redemander.`;
+      case "ja":
+        return `乗組員はもう一度依頼できます。`;
+      case "ko":
+        return `선원이 다시 요청할 수 있어요.`;
+      case "pt-BR":
+        return `A tripulação pode pedir de novo.`;
+      case "ru":
+        return `Экипаж может запросить снова.`;
+      case "vi":
+        return `Thủy thủ đoàn có thể hỏi lại.`;
+      case "zh-Hans":
+        return `船员可以再次请求。`;
+      case "zh-Hant":
+        return `船員可以再次請求。`;
+      case "en-XA":
+        return `[Ţĥé çŕéŵ çáñ ášķ áĝáîñ. ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The crew can ask again.‬`;
+    }
+    return `The crew can ask again.`;
+  }
+  function secretsNotStartedBody(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يحصل البرنامج على ${computer} على أسراره، لذلك لم يُشغَّل أي شيء.`;
+      case "de":
+        return `Das Programm auf ${computer} hat seine Geheimnisse nicht bekommen, deshalb lief nichts.`;
+      case "es":
+        return `El programa en ${computer} no recibió sus secretos, así que no se ejecutó nada.`;
+      case "fr":
+        return `Le programme sur ${computer} n’a pas reçu ses secrets, donc rien n’a été exécuté.`;
+      case "ja":
+        return `${computer} のプログラムにシークレットが届かなかったため、何も実行されませんでした。`;
+      case "ko":
+        return `${computer}의 프로그램이 비밀 정보를 받지 못해 아무것도 실행하지 않았어요.`;
+      case "pt-BR":
+        return `O programa em ${computer} não recebeu seus segredos, então nada foi executado.`;
+      case "ru":
+        return `Программа на компьютере ${computer} не получила свои секреты, поэтому ничего не запущено.`;
+      case "vi":
+        return `Chương trình trên ${computer} không nhận được bí mật của mình, nên không có gì chạy.`;
+      case "zh-Hans":
+        return `${computer} 上的程序没有收到所需机密，因此没有运行任何内容。`;
+      case "zh-Hant":
+        return `${computer} 上的程式沒有收到所需機密，因此沒有執行任何內容。`;
+      case "en-XA":
+        return `[Ţĥé þŕöĝŕáɱ öñ ${computer} ðîð ñöţ ĝéţ îţš šéçŕéţš, šö ñöţĥîñĝ ŕáñ. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The program on ‬${computer}‮ did not get its secrets, so nothing ran.‬`;
+    }
+    return `The program on ${computer} did not get its secrets, so nothing ran.`;
+  }
+  function secretsNotStartedTitle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يعد بالإمكان بدء برنامج سمحت به`;
+      case "de":
+        return `Ein von dir erlaubtes Programm kann nicht mehr starten`;
+      case "es":
+        return `Un programa que permitiste ya no puede empezar`;
+      case "fr":
+        return `Un programme que vous avez autorisé ne peut plus démarrer`;
+      case "ja":
+        return `許可したプログラムはもう開始できません`;
+      case "ko":
+        return `허용한 프로그램을 더 이상 시작할 수 없어요`;
+      case "pt-BR":
+        return `Um programa que você permitiu não pode mais começar`;
+      case "ru":
+        return `Разрешённая вами программа больше не может запуститься`;
+      case "vi":
+        return `Một chương trình bạn đã cho phép không thể bắt đầu nữa`;
+      case "zh-Hans":
+        return `你允许的一个程序已无法再开始`;
+      case "zh-Hant":
+        return `你允許的一個程式已無法再開始`;
+      case "en-XA":
+        return `[Å þŕöĝŕáɱ ýöû áļļöŵéð çáñ ñö ļöñĝéŕ šţáŕţ ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A program you allowed can no longer start‬`;
+    }
+    return `A program you allowed can no longer start`;
   }
   function secretsPcCode(input2) {
     const code = input2.code;
@@ -229120,6 +229355,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     secretsBringNote,
     secretsBringPicks,
     secretsBringReplaces,
+    secretsCutOffBody,
+    secretsCutOffTitle,
     secretsDeny,
     secretsDevicesNeedsWindowsHello,
     secretsEnrollConfirmHere,
@@ -229186,6 +229423,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     secretsMoveWaitingBody,
     secretsMoveWaitingRetry,
     secretsMoveWaitingTitle,
+    secretsNotStartedAskAgain,
+    secretsNotStartedBody,
+    secretsNotStartedTitle,
     secretsPcCode,
     secretsPcNoHello,
     secretsPcNotConfirmed,
@@ -235646,6 +235886,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secretsBringNote": [],
     "secretsBringPicks": [],
     "secretsBringReplaces": ["version"],
+    "secretsCutOffBody": ["count"],
+    "secretsCutOffTitle": [],
     "secretsDeny": [],
     "secretsDevicesNeedsWindowsHello": ["name"],
     "secretsEnrollConfirmHere": [],
@@ -235712,6 +235954,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secretsMoveWaitingBody": [],
     "secretsMoveWaitingRetry": [],
     "secretsMoveWaitingTitle": [],
+    "secretsNotStartedAskAgain": [],
+    "secretsNotStartedBody": ["computer"],
+    "secretsNotStartedTitle": [],
     "secretsPcCode": ["code"],
     "secretsPcNoHello": ["home"],
     "secretsPcNotConfirmed": [],

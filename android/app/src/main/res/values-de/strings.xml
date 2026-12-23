@@ -5138,6 +5138,11 @@
     <string name="secretsBringNote">Infinitary führt den Befehl selbst aus oder liest die Datei selbst und behält nur, was du anhakst. Hier wird kein Wert angezeigt.</string>
     <string name="secretsBringPicks">Hake jedes Geheimnis an, das übernommen werden soll</string>
     <string name="secretsBringReplaces">Schon in Geheimnisse, Version %1$s. Anhaken, um es zu ersetzen.</string>
+    <plurals name="secretsCutOffBody">
+        <item quantity="one">Es lief nichts, und diese Anfrage kann nicht mehr starten.</item>
+        <item quantity="other">Es lief nichts, und diese %1$s Anfragen können nicht mehr starten.</item>
+    </plurals>
+    <string name="secretsCutOffTitle">Infinitary wurde geschlossen, bevor das Erlaubte starten konnte</string>
     <string name="secretsDeny">Nicht jetzt</string>
     <string name="secretsDevicesNeedsWindowsHello">%1$s braucht Windows Hello, bevor er freigeben kann. Richte auf %1$s eine PIN, einen Fingerabdruck oder die Gesichtserkennung ein: Windows-Einstellungen, Konten, Anmeldeoptionen.</string>
     <string name="secretsEnrollConfirmHere">Das System bittet dich um eine Bestätigung.</string>
@@ -5210,6 +5215,9 @@
     <string name="secretsMoveWaitingBody">Deine Geheimnisse sind mit deinem ersten Offizier gekommen, so versiegelt, dass nur dieser Computer sie öffnen kann. Sein Schlüsselbund war gesperrt oder belegt, daher sind sie noch nicht geöffnet. Entsperre ihn auf diesem Computer und wähle dann „Erneut versuchen“.</string>
     <string name="secretsMoveWaitingRetry">Erneut versuchen</string>
     <string name="secretsMoveWaitingTitle">Deine Geheimnisse warten auf den Schlüsselbund dieses Computers</string>
+    <string name="secretsNotStartedAskAgain">Die Crew kann erneut fragen.</string>
+    <string name="secretsNotStartedBody">Das Programm auf %1$s hat seine Geheimnisse nicht bekommen, deshalb lief nichts.</string>
+    <string name="secretsNotStartedTitle">Ein von dir erlaubtes Programm kann nicht mehr starten</string>
     <string name="secretsPcCode">Dieser PC zeigt den Code %1$s.</string>
     <string name="secretsPcNoHello">Dieser PC kann erst Geheimnisse freigeben, wenn Windows Hello auf ihm eingerichtet ist. Richte eine PIN, einen Fingerabdruck oder die Gesichtserkennung unter Windows-Einstellungen, Konten, Anmeldeoptionen ein, oder erlaube diese Verwendung auf %1$s.</string>
     <string name="secretsPcNotConfirmed">Nichts wurde erlaubt. Windows Hello hat dich nicht bestätigt.</string>

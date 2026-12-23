@@ -330,6 +330,13 @@ Files written before read the same: an ask without it draws no "How to get it" p
 An older build reads a file holding `how` as unreadable, because its schema is strict, so no ask waits there and no card comes back after the restart, and its next ask rewrites the file without them; such an asker hears nothing more of that ask.
 The format revision therefore stays at 1.
 
+## An Allow being answered
+
+`<userData>/secret-presses.json` holds the request ids of the Secrets uses an Allow is being answered for, and is removed when none is (`docs/secrets.md`, "An allowed use that never started").
+A build without it never reads the file, so an Allow that build's close cuts off gets no note; a file this build cannot read counts as none.
+A file an older build leaves in place names uses the journal has ended, and at most puts up a note for one of them later.
+The format revision therefore stays at 1.
+
 ## Card pictures with a demo recording
 
 A card picture may carry an optional `demo` (docs/card-authoring.md, "Demo recordings"): the recording its poster stands for - its id, kind, size, length, byte size and SHA-256.

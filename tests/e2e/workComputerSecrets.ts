@@ -115,12 +115,8 @@ export async function homeAndComputer(scenarios: Scenario[]) {
       models: [{ provider: "grok", id: GROK, label: "Mock Grok", effectivePercentRemaining: 80 }],
     },
   );
-  const app = await launchSecrets({
-    userDataDir,
-    scenarios,
-    modelsJson: grokModels,
-    env: { INFINITARY_QUOTA_FIXTURE_DIR: quota },
-  });
+  const env = { INFINITARY_QUOTA_FIXTURE_DIR: quota };
+  const app = await launchSecrets({ userDataDir, scenarios, modelsJson: grokModels, env });
   apps.push(app);
   const port = app.mockProvider?.port;
   if (!port) throw new Error("The stand-in provider did not start.");
@@ -159,7 +155,33 @@ export async function homeAndComputer(scenarios: Scenario[]) {
   await expect
     .poll(() => started.run.state().contact, { timeout: FIRST_CONTACT_TIMEOUT_MS })
     .toBe("in-reach");
-  return { app, deviceId: joined.grant.deviceId, dataDir };
+  /**
+   * The home's process is killed, with no quit, and started again over the
+   * same data and custody, while the computer that runs work goes on.
+   */
+  const restartHome = async (): Promise<LaunchedApp> => {
+    const slots = await app.app.evaluate(() =>
+      [...(globalThis as SecretsJourneyGlobal).secretsJourney.custody.slots].map(
+        ([slot, bytes]) => [slot, bytes.toString("base64")] as const,
+      ),
+    );
+    const stopped = app.app.process();
+    const exited = new Promise((done) => stopped.once("exit", done));
+    stopped.kill("SIGKILL");
+    await exited;
+    const again = await launchSecrets({
+      userDataDir,
+      homeDir: app.homeDir,
+      ...(app.mockProvider ? { reuseMockProvider: app.mockProvider } : {}),
+      modelsJson: grokModels,
+      env,
+      leftCustody: new Map(slots.map(([slot, bytes]) => [slot, Buffer.from(bytes, "base64")])),
+    });
+    // Closed before the first launch, whose close also stops the stand-in provider.
+    apps.unshift(again);
+    return again;
+  };
+  return { app, deviceId: joined.grant.deviceId, dataDir, restartHome };
 }
 
 /** The home's Secrets view, as Settings reads it. */

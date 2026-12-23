@@ -4954,6 +4954,10 @@
     <string name="secretsBringNote">Infinitary が自分でコマンドを実行するかファイルを読み、チェックしたものだけを保管します。ここに値は表示されません。</string>
     <string name="secretsBringPicks">取り込むシークレットにチェックを入れてください</string>
     <string name="secretsBringReplaces">すでにシークレットにあります（バージョン %1$s）。置き換えるにはチェックを入れてください。</string>
+    <plurals name="secretsCutOffBody">
+        <item quantity="other">何も実行されておらず、%1$s 件のリクエストはもう開始できません。</item>
+    </plurals>
+    <string name="secretsCutOffTitle">許可したプログラムが始まる前に Infinitary が終了しました</string>
     <string name="secretsDeny">今はしない</string>
     <string name="secretsDevicesNeedsWindowsHello">%1$sで承認するには Windows Hello が必要です。%1$sの Windows の設定、アカウント、サインイン オプションで、PIN、指紋、または顔認証を設定してください。</string>
     <string name="secretsEnrollConfirmHere">システムが確認を求めます。</string>
@@ -5024,6 +5028,9 @@
     <string name="secretsMoveWaitingBody">シークレットは、このコンピューターだけが開けるように封をして一等航海士と一緒に届きました。キーチェーンがロック中か使用中だったため、まだ開いていません。このコンピューターでロックを解除してから「もう一度試す」を押してください。</string>
     <string name="secretsMoveWaitingRetry">もう一度試す</string>
     <string name="secretsMoveWaitingTitle">シークレットはこのコンピューターのキーチェーンを待っています</string>
+    <string name="secretsNotStartedAskAgain">乗組員はもう一度依頼できます。</string>
+    <string name="secretsNotStartedBody">%1$s のプログラムにシークレットが届かなかったため、何も実行されませんでした。</string>
+    <string name="secretsNotStartedTitle">許可したプログラムはもう開始できません</string>
     <string name="secretsPcCode">この PC にはコード %1$s が表示されています。</string>
     <string name="secretsPcNoHello">この PC で Windows Hello を設定するまで、シークレットの使用は承認できません。Windows の設定、アカウント、サインイン オプションで PIN、指紋、または顔認証を設定するか、%1$sでこの使用を許可してください。</string>
     <string name="secretsPcNotConfirmed">何も許可されませんでした。Windows Hello でご本人を確認できませんでした。</string>

@@ -6,6 +6,7 @@ import { SECRET_DEVICE_WORDS, SECRET_ROW_VALUE, secretRowField } from "@shared/s
 import { expect, vi } from "vitest";
 import { disposableCustody } from "../../../tests/helpers/disposableCustody";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { SecretUsesThere } from "../helper/secretUses";
 import { type RowsDecisionKind, rowsDecisionMessage } from "./approvals";
 import { ProtectedSecrets } from "./protected";
 import { SecretsSettings } from "./settings";
@@ -130,6 +131,36 @@ export const ask = (
     .commandFor({ task })
     // i18n-exempt: a test run's stand-in reason, never shown to a person
     .inject({ id, reason: `Upload ${id}`, cwd: w.cwd, argv, env: { KEY: ref } });
+
+/**
+ * A task's command on a computer that runs work. Its uses are asked and wait
+ * like any other; with `reachable: false` its take never arrives, as from a
+ * computer that went out of reach as it asked. `inReach` is what the home
+ * reads of its connection while a take that did arrive waits.
+ */
+export function commandElsewhere(
+  f: Fixture,
+  task: string,
+  options: { reachable: boolean; inReach?: () => boolean },
+) {
+  const context = {
+    task,
+    // i18n-exempt: a test computer's stand-in name, never shown to a person
+    computer: { id: `computer-of-${task}`, label: "Build Mac", inPlace: true as const },
+  };
+  return new SecretUsesThere({
+    home: {
+      list: async () => [],
+      use: (input) => f.settings.elsewhere(context, structuredClone(input)),
+      take: (request) =>
+        options.reachable
+          ? f.settings.take(context, request, `take-${request}`, options.inReach)
+          : new Promise(() => {}),
+    },
+    runsDir: scratchDir("secrets-shared-card-elsewhere-"),
+    environment: () => ({ PATH: "/usr/bin:/bin" }),
+  });
+}
 
 /** A click's reading of the boxes: each listed row ticked unless named in `unticked`. */
 export const boxes = (requests: readonly string[], unticked: readonly string[] = []): Answers =>

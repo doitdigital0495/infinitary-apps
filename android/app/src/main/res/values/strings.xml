@@ -5138,6 +5138,11 @@
     <string name="secretsBringNote">Infinitary runs the command or reads the file itself and keeps only what you tick. No value is shown here.</string>
     <string name="secretsBringPicks">Tick each secret to bring</string>
     <string name="secretsBringReplaces">Already in Secrets, version %1$s. Tick to replace it.</string>
+    <plurals name="secretsCutOffBody">
+        <item quantity="one">Nothing ran, and this request can no longer start.</item>
+        <item quantity="other">Nothing ran, and these %1$s requests can no longer start.</item>
+    </plurals>
+    <string name="secretsCutOffTitle">Infinitary closed before what you allowed could start</string>
     <string name="secretsDeny">Not now</string>
     <string name="secretsDevicesNeedsWindowsHello">%1$s needs Windows Hello before it can approve. On %1$s, set up a PIN, fingerprint or face in Windows Settings, Accounts, Sign-in options.</string>
     <string name="secretsEnrollConfirmHere">The system will ask you to confirm.</string>
@@ -5210,6 +5215,9 @@
     <string name="secretsMoveWaitingBody">Your Secrets came with your first mate, sealed so only this computer can open them. Its keychain was locked or busy, so they are not open yet. Unlock it on this computer, then press Try again.</string>
     <string name="secretsMoveWaitingRetry">Try again</string>
     <string name="secretsMoveWaitingTitle">Your Secrets wait for this computer\'s keychain</string>
+    <string name="secretsNotStartedAskAgain">The crew can ask again.</string>
+    <string name="secretsNotStartedBody">The program on %1$s did not get its secrets, so nothing ran.</string>
+    <string name="secretsNotStartedTitle">A program you allowed can no longer start</string>
     <string name="secretsPcCode">This PC shows the code %1$s.</string>
     <string name="secretsPcNoHello">This PC cannot approve Secrets uses until Windows Hello is set up on it. Set up a PIN, fingerprint or face in Windows Settings, Accounts, Sign-in options, or allow this use on %1$s.</string>
     <string name="secretsPcNotConfirmed">Nothing was allowed. Windows Hello did not confirm you.</string>

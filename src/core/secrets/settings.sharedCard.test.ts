@@ -9,6 +9,7 @@ import {
   ask,
   boxes,
   cardOfUse,
+  commandElsewhere,
   DEVICE,
   enrolled,
   fixture,
@@ -124,6 +125,39 @@ describe("crew secret uses that wait together share one card", () => {
       await f.ended(a.request);
       expect(await w.ran()).toEqual(["--a", "--b"]);
       expect(f.confirms()).toBe(1);
+    });
+
+  // Intent: a use asked from a computer that runs work starts whenever the
+  // person allows it. One press on a card of several programs held each later
+  // row until the computer of the row before it had collected its secret, for
+  // up to 300 seconds, so those rows started late or outlived the confirmation.
+  for (const label of [SECRETS_WORDS.once, SECRETS_WORDS.eachTask, SECRETS_WORDS.always])
+    it(`${label} starts and refuses the later rows while the oldest row's computer is out of reach`, async () => {
+      const f = fixture();
+      await f.put("release-key");
+      const w = await scriptFolder();
+      const run = (id: string) => ({
+        id,
+        reason: `Upload ${id}`,
+        cwd: w.cwd,
+        argv: ["/bin/sh", w.script, `--${id}`],
+        env: { KEY: "release-key" },
+      });
+      const away = await commandElsewhere(f, "task-a", { reachable: false }).inject(run("a"));
+      const there = await commandElsewhere(f, "task-b", { reachable: true }).inject(run("b"));
+      const here = await ask(f, w, "task-c", "c", ["/bin/sh", w.script, "--c"]);
+      const refused = await ask(f, w, "task-d", "d", ["/bin/sh", w.script, "--d"]);
+      const requests = [away, there, here, refused].map((one) => one.request);
+      const clicked = f.click(label, f.up()[0], boxes(requests, [refused.request]));
+      for (const one of [there, here, refused]) await f.ended(one.request);
+      expect(await w.ran()).toEqual(["--b", "--c"]);
+      expect(await f.state(refused.request)).toBe("denied");
+      expect(await f.state(away.request)).toBe("executing");
+      expect(f.confirms()).toBe(1);
+      // Its conversation there closes: nothing was collected, so it ends unsent.
+      f.settings.elsewhereGone({ task: "task-a", computer: "computer-of-task-a" });
+      await clicked;
+      expect(await f.state(away.request)).toBe("unavailable");
     });
 
   // The goal's "each use keeps every fact it binds": a row whose secret was
@@ -399,6 +433,30 @@ describe("an approving device answers a shared card with one signature", () => {
     ]);
     expect(f.heard).toContainEqual({ task: "task-7", state: "denied" });
     expect(f.up().filter((one) => one.id.startsWith("card-secrets-use-"))).toEqual([]);
+  });
+
+  // The same intent as the press on this computer: no signed row waits for
+  // another row's computer.
+  it("starts every signed row while the oldest row's computer is out of reach", async () => {
+    const f = fixture();
+    await f.put("release-key");
+    const w = await scriptFolder();
+    const key = await enrolled(f);
+    const away = await commandElsewhere(f, "task-a", { reachable: false }).inject({
+      id: "a",
+      reason: "Upload a",
+      cwd: w.cwd,
+      argv: ["/bin/sh", w.script, "--a"],
+      env: { KEY: "release-key" },
+    });
+    const here = await ask(f, w, "task-b", "b", ["/bin/sh", w.script, "--b"]);
+    const signed = await signRows(f, key, [away.request, here.request]);
+    const answered = f.settings.decideRemotely(signed.input(cardOfUse(f), []));
+    await f.ended(here.request);
+    expect(await w.ran()).toEqual(["--b"]);
+    expect(await f.state(away.request)).toBe("executing");
+    f.settings.elsewhereGone({ task: "task-a", computer: "computer-of-task-a" });
+    await answered;
   });
 
   // The reviewer's finding on part 2: a row that joined after the drawing the

@@ -4399,6 +4399,7 @@
 "secretsBringNote" = "Infinitary führt den Befehl selbst aus oder liest die Datei selbst und behält nur, was du anhakst. Hier wird kein Wert angezeigt.";
 "secretsBringPicks" = "Hake jedes Geheimnis an, das übernommen werden soll";
 "secretsBringReplaces" = "Schon in Geheimnisse, Version %1$@. Anhaken, um es zu ersetzen.";
+"secretsCutOffTitle" = "Infinitary wurde geschlossen, bevor das Erlaubte starten konnte";
 "secretsDeny" = "Nicht jetzt";
 "secretsDevicesNeedsWindowsHello" = "%1$@ braucht Windows Hello, bevor er freigeben kann. Richte auf %1$@ eine PIN, einen Fingerabdruck oder die Gesichtserkennung ein: Windows-Einstellungen, Konten, Anmeldeoptionen.";
 "secretsEnrollConfirmHere" = "Das System bittet dich um eine Bestätigung.";
@@ -4463,6 +4464,9 @@
 "secretsMoveWaitingBody" = "Deine Geheimnisse sind mit deinem ersten Offizier gekommen, so versiegelt, dass nur dieser Computer sie öffnen kann. Sein Schlüsselbund war gesperrt oder belegt, daher sind sie noch nicht geöffnet. Entsperre ihn auf diesem Computer und wähle dann „Erneut versuchen“.";
 "secretsMoveWaitingRetry" = "Erneut versuchen";
 "secretsMoveWaitingTitle" = "Deine Geheimnisse warten auf den Schlüsselbund dieses Computers";
+"secretsNotStartedAskAgain" = "Die Crew kann erneut fragen.";
+"secretsNotStartedBody" = "Das Programm auf %1$@ hat seine Geheimnisse nicht bekommen, deshalb lief nichts.";
+"secretsNotStartedTitle" = "Ein von dir erlaubtes Programm kann nicht mehr starten";
 "secretsPcCode" = "Dieser PC zeigt den Code %1$@.";
 "secretsPcNoHello" = "Dieser PC kann erst Geheimnisse freigeben, wenn Windows Hello auf ihm eingerichtet ist. Richte eine PIN, einen Fingerabdruck oder die Gesichtserkennung unter Windows-Einstellungen, Konten, Anmeldeoptionen ein, oder erlaube diese Verwendung auf %1$@.";
 "secretsPcNotConfirmed" = "Nichts wurde erlaubt. Windows Hello hat dich nicht bestätigt.";

@@ -4419,6 +4419,30 @@
       <string>هل تضيف %1$ld سر؟</string>
     </dict>
   </dict>
+  <key>secretsCutOffBody</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>لم يُشغَّل أي شيء، ولم يعد بالإمكان بدء %1$ld طلب.</string>
+      <key>one</key>
+      <string>لم يُشغَّل أي شيء، ولم يعد بالإمكان بدء هذا الطلب.</string>
+      <key>two</key>
+      <string>لم يُشغَّل أي شيء، ولم يعد بالإمكان بدء هذين الطلبين.</string>
+      <key>few</key>
+      <string>لم يُشغَّل أي شيء، ولم يعد بالإمكان بدء هذه الطلبات (%1$ld).</string>
+      <key>many</key>
+      <string>لم يُشغَّل أي شيء، ولم يعد بالإمكان بدء هذه الطلبات (%1$ld).</string>
+      <key>other</key>
+      <string>لم يُشغَّل أي شيء، ولم يعد بالإمكان بدء هذه الطلبات (%1$ld).</string>
+    </dict>
+  </dict>
   <key>secretsMacConfirmRows</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

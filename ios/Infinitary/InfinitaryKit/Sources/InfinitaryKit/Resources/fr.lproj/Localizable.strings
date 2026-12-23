@@ -4399,6 +4399,7 @@
 "secretsBringNote" = "Infinitary exécute la commande ou lit le fichier lui-même et ne garde que ce que vous cochez. Aucune valeur n’est affichée ici.";
 "secretsBringPicks" = "Cochez chaque secret à importer";
 "secretsBringReplaces" = "Déjà dans Secrets, version %1$@. Cochez pour le remplacer.";
+"secretsCutOffTitle" = "Infinitary s’est fermé avant que ce que vous avez autorisé puisse démarrer";
 "secretsDeny" = "Pas maintenant";
 "secretsDevicesNeedsWindowsHello" = "%1$@ a besoin de Windows Hello pour pouvoir approuver. Sur %1$@, configurez un code PIN, une empreinte ou la reconnaissance faciale dans Paramètres Windows, Comptes, Options de connexion.";
 "secretsEnrollConfirmHere" = "Le système vous demandera de confirmer.";
@@ -4463,6 +4464,9 @@
 "secretsMoveWaitingBody" = "Vos Secrets sont arrivés avec votre second, scellés pour que seul cet ordinateur puisse les ouvrir. Son trousseau était verrouillé ou occupé, ils ne sont donc pas encore ouverts. Déverrouillez-le sur cet ordinateur, puis appuyez sur Réessayer.";
 "secretsMoveWaitingRetry" = "Réessayer";
 "secretsMoveWaitingTitle" = "Vos Secrets attendent le trousseau de cet ordinateur";
+"secretsNotStartedAskAgain" = "L’équipage peut redemander.";
+"secretsNotStartedBody" = "Le programme sur %1$@ n’a pas reçu ses secrets, donc rien n’a été exécuté.";
+"secretsNotStartedTitle" = "Un programme que vous avez autorisé ne peut plus démarrer";
 "secretsPcCode" = "Ce PC affiche le code %1$@.";
 "secretsPcNoHello" = "Ce PC ne peut pas approuver l’utilisation des secrets tant que Windows Hello n’y est pas configuré. Configurez un code PIN, une empreinte ou la reconnaissance faciale dans Paramètres Windows, Comptes, Options de connexion, ou autorisez cette utilisation sur %1$@.";
 "secretsPcNotConfirmed" = "Rien n’a été autorisé. Windows Hello ne vous a pas confirmé.";
