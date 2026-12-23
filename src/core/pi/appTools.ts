@@ -390,7 +390,7 @@ export function createAppTools(delegate: AppToolsDelegate) {
           Type.String({
             minLength: 1,
             description:
-              "For a window's own setting (window true in app_state): the Mac, by name or id, that controls this one and whose window the captain means, usually the one captain_at names. Omit it for this computer.",
+              "As app_state's, for the window the captain means, usually the one captain_at names.",
           }),
         ),
       }),

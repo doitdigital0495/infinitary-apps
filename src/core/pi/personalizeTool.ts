@@ -373,8 +373,9 @@ export function createPersonalizeTool(delegate: PersonalizeDelegate) {
       "Remove a surface, only on the captain's own turn, with evidence of their words. remove hides an app panel and forgets its records, removes a personal panel from the workspace in one commit, or takes an added panel away. Saved data stays if another panel shares it. Name a surface by id from your-surfaces.",
     parameters: Type.Object({
       action: stringEnum(["remove"]),
-      evidence: Type.String({ description: "The captain's words that asked for this" }),
-      surface: Type.Optional(Type.String({ description: "A surface id from your-surfaces" })),
+      // What evidence and surface carry is said once, in the description above.
+      evidence: Type.String(),
+      surface: Type.Optional(Type.String()),
     }),
     run: async (params) => ({ text: await run(delegate, params as Params) }),
   });

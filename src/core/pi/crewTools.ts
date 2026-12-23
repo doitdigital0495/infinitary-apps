@@ -670,8 +670,8 @@ export function createCrewTools(delegate: CrewDelegate) {
       "the crewmate's results arrive later as [fm-op] messages, so end your turn.",
     ].join(" "),
     parameters: Type.Object({
-      title: Type.String({ description: "As create_task's title." }),
-      short_title: Type.Optional(Type.String({ description: "As create_task's short_title." })),
+      title: Type.String({ description: "As create_task's." }),
+      short_title: Type.Optional(Type.String({ description: "As create_task's." })),
       goal: Type.String({
         description:
           "One plain sentence: only the asked-for change. Preserve via constraints: “leave ... as it is”, not how it works now.",
@@ -702,7 +702,7 @@ export function createCrewTools(delegate: CrewDelegate) {
         }),
       ),
       priority: Type.Optional(
-        Type.Integer({ minimum: 0, maximum: 3, description: "As create_task's priority." }),
+        Type.Integer({ minimum: 0, maximum: 3, description: "As create_task's." }),
       ),
       shape: Type.Optional(
         Type.Object(
@@ -735,7 +735,7 @@ export function createCrewTools(delegate: CrewDelegate) {
           {},
           {
             additionalProperties: true,
-            description: "As create_task's placement_requirements.",
+            description: "As create_task's.",
           },
         ),
       ),

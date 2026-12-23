@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "first-mate-trim-tool-pointers",
+      "reason": "Internal, the first mate's own instructions: tool fields that point to another tool's field say so in fewer words, and seven repeats of a rule said elsewhere are removed, to bring the prompt back within its budget with no change to what a person sees or what the first mate does."
+    }
+  ]
+}
