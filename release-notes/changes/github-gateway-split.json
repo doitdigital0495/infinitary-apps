@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "exclude-github-gateway-split",
+      "reason": "A code move that splits the file behind the crewmate's project API tools; nothing a person sees or does changes."
+    }
+  ]
+}

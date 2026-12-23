@@ -15,6 +15,8 @@ export const SPLIT_FROM: Readonly<Record<string, string>> = {
   "src/core/integrations/signInWait.ts": "src/core/integrations/service.ts",
   "src/core/integrations/providers/mcp/mcpLink.ts":
     "src/core/integrations/providers/mcp/mcpIntegration.ts",
+  "src/core/orchestrator/gatewayAfterWrite.ts": "src/core/orchestrator/githubGateway.ts",
+  "src/core/orchestrator/gatewayHostPaths.ts": "src/core/orchestrator/githubGateway.ts",
   "src/core/orchestrator/hostMergeQueue.ts": "src/core/orchestrator/changeMerge.ts",
   "src/core/orchestrator/pullOutcomes.ts": "src/core/orchestrator/changeMerge.ts",
   "src/core/orchestrator/schedulerOptions.ts": "src/core/orchestrator/scheduler.ts",
