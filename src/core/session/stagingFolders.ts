@@ -127,16 +127,17 @@ export async function claimStagingFolder(recordDir: string): Promise<StagingFold
 /**
  * Moves a real directory into `trashDir` and deletes it in the background,
  * falling back to an in-place removal when rename fails. Never follows a
- * symlink at `target` or inside it.
+ * symlink at `target` or inside it. Answers whether the target is gone (or
+ * was absent / a symlink left alone); false when a real directory remains.
  */
 async function trashRealDir(
   target: string,
   trashDir: string,
   label: string,
   deleteInBackground: (dir: string) => void,
-): Promise<void> {
+): Promise<boolean> {
   const stat = await lstat(target).catch(() => undefined);
-  if (!stat || stat.isSymbolicLink() || !stat.isDirectory()) return;
+  if (!stat || stat.isSymbolicLink() || !stat.isDirectory()) return true;
   const aside = join(trashDir, `${label}-${randomUUID().slice(0, 8)}`);
   const moved = await mkdir(trashDir, { recursive: true })
     .catch(() => undefined)
@@ -147,9 +148,11 @@ async function trashRealDir(
     );
   if (moved) {
     deleteInBackground(aside);
-    return;
+    return true;
   }
   await rm(target, { recursive: true, force: true }).catch(() => {});
+  const after = await lstat(target).catch(() => undefined);
+  return !after || after.isSymbolicLink() || !after.isDirectory();
 }
 
 /**
@@ -157,41 +160,69 @@ async function trashRealDir(
  * staging folders, and `antigravity/`) without touching any `.jsonl`
  * transcripts, without following symbolic links, and without removing any
  * folder currently held by a live session of this process.
+ * Answers a pending reason when a held folder was skipped or a real folder
+ * could not be removed yet, or `null` when nothing remains to retry.
  */
 export async function removeClosedSessionFolders(
   taskFolder: string,
   trashDir: string,
   taskId: string,
   deleteInBackground: (dir: string) => void,
-): Promise<void> {
+): Promise<string | null> {
   const rootStat = await lstat(taskFolder).catch(() => undefined);
-  if (!rootStat || rootStat.isSymbolicLink() || !rootStat.isDirectory()) return;
+  if (!rootStat || rootStat.isSymbolicLink() || !rootStat.isDirectory()) return null;
   const sessionsDir = join(taskFolder, "sessions");
   const sessionsStat = await lstat(sessionsDir).catch(() => undefined);
-  if (!sessionsStat || sessionsStat.isSymbolicLink() || !sessionsStat.isDirectory()) return;
+  if (!sessionsStat || sessionsStat.isSymbolicLink() || !sessionsStat.isDirectory()) return null;
+
+  let heldLeft = false;
+  let failedLeft = false;
 
   const stagedRoot = join(sessionsDir, STAGED_FOLDER);
   const stagedStat = await lstat(stagedRoot).catch(() => undefined);
   if (stagedStat && !stagedStat.isSymbolicLink() && stagedStat.isDirectory()) {
     if (!hasHeldStagingIn(sessionsDir)) {
-      await trashRealDir(stagedRoot, trashDir, `${taskId}-staged`, deleteInBackground);
+      if (!(await trashRealDir(stagedRoot, trashDir, `${taskId}-staged`, deleteInBackground)))
+        failedLeft = true;
     } else {
       const names = await readdir(stagedRoot).catch(() => [] as string[]);
       for (const name of names) {
         const entry = join(stagedRoot, name);
-        if (!held.has(resolve(entry))) {
-          await trashRealDir(entry, trashDir, `${taskId}-staged`, deleteInBackground);
+        if (held.has(resolve(entry))) {
+          heldLeft = true;
+          continue;
         }
+        if (!(await trashRealDir(entry, trashDir, `${taskId}-staged`, deleteInBackground)))
+          failedLeft = true;
       }
     }
   }
 
   for (const name of SHARED_STAGING) {
-    await trashRealDir(join(sessionsDir, name), trashDir, `${taskId}-${name}`, deleteInBackground);
+    if (
+      !(await trashRealDir(
+        join(sessionsDir, name),
+        trashDir,
+        `${taskId}-${name}`,
+        deleteInBackground,
+      ))
+    )
+      failedLeft = true;
   }
 
   const antigravityDir = join(sessionsDir, ANTIGRAVITY_FOLDER);
-  if (!hasHeldAntigravityHome(antigravityDir)) {
-    await trashRealDir(antigravityDir, trashDir, `${taskId}-antigravity`, deleteInBackground);
+  const antigravityStat = await lstat(antigravityDir).catch(() => undefined);
+  if (antigravityStat && !antigravityStat.isSymbolicLink() && antigravityStat.isDirectory()) {
+    if (hasHeldAntigravityHome(antigravityDir)) {
+      heldLeft = true;
+    } else if (
+      !(await trashRealDir(antigravityDir, trashDir, `${taskId}-antigravity`, deleteInBackground))
+    ) {
+      failedLeft = true;
+    }
   }
+
+  if (heldLeft) return "its writers have not stopped";
+  if (failedLeft) return "safe removal is uncertain";
+  return null;
 }

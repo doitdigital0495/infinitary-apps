@@ -347,10 +347,13 @@ export class PlacedTasks {
       (dir) => deletes.push(rm(dir, { recursive: true, force: true })),
       keep ? (temp) => this.kept.keepTemp(task, temp, keep) : undefined,
     );
-    await removeClosedSessionFolders(root, this.trashDir, task, (dir) =>
+    const sessionPending = await removeClosedSessionFolders(root, this.trashDir, task, (dir) =>
       deletes.push(rm(dir, { recursive: true, force: true })),
     );
     await Promise.all(deletes);
+    if (result.status !== "pending" && sessionPending !== null) {
+      return { status: "pending", bytes: 0, reason: sessionPending };
+    }
     if (result.status === "kept") return { status: "removed", bytes: result.bytes, kept: true };
     return result;
   }

@@ -60,7 +60,8 @@ export class PlacedCloses {
   }
 
   /**
-   * Removes only the provisioned temporary folder on the computer that
+   * Removes the provisioned temporary folder and unheld ephemeral session
+   * folders (`sessions/staged/`, `sessions/antigravity/`) on the computer that
    * holds the task. An older computer, or one out of reach, is not reported
    * as cleaned; the caller retries. With `keep`, as above.
    */

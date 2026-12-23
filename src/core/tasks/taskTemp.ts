@@ -423,9 +423,10 @@ export class TaskTempFiles {
     const here = await this.removeHere(record, closedAt);
     // Re-check right before removing ephemeral session folders that the task
     // is still closed under this close and was not reopened while waiting.
+    let sessionPending: string | null = null;
     const latest = this.options.tasks.get(record.id);
     if (latest && TaskService.isClosed(latest) && latest.closedAt === closedAt) {
-      await removeClosedSessionFolders(
+      sessionPending = await removeClosedSessionFolders(
         this.folderHere(record.id),
         this.options.paths.worktreeTrashDir,
         record.id,
@@ -433,6 +434,7 @@ export class TaskTempFiles {
       );
     }
     if (!this.noteResult(record.id, closedAt, here, there ? "left" : "last")) return false;
+    if (sessionPending !== null) return false;
     // `absent` also answers for a folder without the app's marker, which the
     // week-long pass still has to take, on either computer.
     if (there?.status !== "absent" && !(await holdsTemp(this.folderHere(record.id))))

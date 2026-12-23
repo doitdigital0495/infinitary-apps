@@ -863,7 +863,7 @@ A home opens one for a task whose record names this computer (`task_execution.de
   Asked again for the prompt that started it, this Mac answers that turn's number and starts nothing.
 - **Closed** is for good: a closed conversation opens no more.
   A week after the task closes, the home asks `inf:session:clean-files` to remove its evidence and other leftovers here, unless live work holds them (`docs/task-retention.md`, "A closed task's leftover files").
-  When the task closes, the home asks `inf:session:clean-temp` to remove only the provisioned temporary folder, after this conversation is closed, and waits for the answer (`docs/task-retention.md`, "A task's temporary folder").
+  When the task closes, the home asks `inf:session:clean-temp` to remove the provisioned temporary folder and unheld ephemeral session folders (`sessions/staged/`, legacy shared staging folders, and `sessions/antigravity/`, keeping every `.jsonl` transcript), after this conversation is closed, and waits for the answer (`docs/task-retention.md`, "A task's temporary folder").
   A computer older than protocol 7.1 is not reported as cleaned.
   The conversation, card bodies and copies, and protocol state stay; an open conversation refuses cleanup.
 - **Words from outside.**

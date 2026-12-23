@@ -1105,32 +1105,42 @@ describe("an Antigravity crewmate", () => {
   });
 
   // Goal (SCR-1779 part 3): a closed Antigravity task loses sessions/antigravity/
-  // on close; reopening it starts a fresh conversation cleanly without error and
-  // keeps the earlier .jsonl transcript intact.
+  // on close; reopening it attempts session/resume, falls back cleanly to a fresh
+  // conversation when the store is gone, and keeps the earlier .jsonl transcript intact.
   it("starts cleanly on a reopened task after sessions/antigravity was removed on close", async () => {
     const run = setUp({
+      resume: true,
       turns: [[{ say: "First close." }], [{ say: "Fresh reopen." }]],
     });
     const first = await run.start();
     await first.prompt("Start work.");
     const firstId = first.sessionId;
+    const resumeToken = first.resume();
+    expect(resumeToken).toEqual({ backend: "antigravity", sessionId: firstId });
     const firstTranscript = join(run.recordDir, `${firstId}.jsonl`);
-    expect(existsSync(firstTranscript)).toBe(true);
+    const firstContent = readFileSync(firstTranscript, "utf8");
+    expect(firstContent.length).toBeGreaterThan(0);
     expect(existsSync(join(run.recordDir, "antigravity"))).toBe(true);
 
     open.splice(open.indexOf(first), 1);
     first.dispose();
     await first.closed();
 
-    // Simulate close-time cleanup removing sessions/antigravity/ while keeping .jsonl.
+    // Simulate close-time cleanup removing sessions/antigravity/ (so the program
+    // forgets the earlier conversation) while keeping the .jsonl transcript.
     rmSync(join(run.recordDir, "antigravity"), { recursive: true, force: true });
+    writeFileSync(join(run.recordDir, "..", "agy-log.jsonl"), "");
     expect(existsSync(join(run.recordDir, "antigravity"))).toBe(false);
 
-    const reopened = await run.start({ backend: "antigravity", sessionId: firstId });
+    const reopened = await run.start(resumeToken);
     await reopened.prompt("Continue after reopen.");
+    const methods = run.log().map((entry) => entry.method);
+    expect(methods).toContain("session/resume");
+    expect(methods).toContain("session/new");
     expect(reopened.sessionId).toBeTruthy();
+    expect(reopened.sessionId).not.toBe(firstId);
     expect(existsSync(join(run.recordDir, "antigravity"))).toBe(true);
-    expect(existsSync(firstTranscript)).toBe(true);
+    expect(readFileSync(firstTranscript, "utf8")).toBe(firstContent);
     expect(existsSync(join(run.recordDir, `${reopened.sessionId}.jsonl`))).toBe(true);
   });
 });

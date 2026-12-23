@@ -74,6 +74,12 @@ export class RecordCopy {
   private readonly calls = new Set<string>();
   private readonly results = new Set<string>();
   /**
+   * Offsets of staged skill files sent by an older work computer, kept for
+   * this `RecordCopy`'s life (keyed by record dir) so live copies never
+   * resend them while still writing zero staged bytes to disk.
+   */
+  private skippedStaged: { dir: string; offsets: Map<string, number> } | undefined;
+  /**
    * The last copy failed: live copies wait until a copy that is not live - a
    * turn's end, a reconnect or the session's release - brings the record
    * home, so a copy that computer refused is not asked again every second
@@ -171,7 +177,7 @@ export class RecordCopy {
     const run = this.copying.then(async () => {
       this.copiedAt = this.options.now();
       let refresh = speaksRecordRefresh(devices.version(deviceId)?.contract ?? "");
-      const skippedStaged = new Map<string, number>();
+      const skippedStaged = this.skippedFor(recordDir);
       try {
         let more = true;
         while (more) {
@@ -250,7 +256,7 @@ export class RecordCopy {
     const seen = new Set<string>();
     const run = this.copying.then(async () => {
       rmSync(staging, { recursive: true, force: true });
-      const skippedStaged = new Map<string, number>();
+      const skippedStaged = this.skippedFor(recordDir);
       try {
         let more = true;
         while (more) {
@@ -311,12 +317,20 @@ export class RecordCopy {
   private held(dir: string): HeldFile[] {
     return copiedFiles(dir);
   }
+
+  private skippedFor(dir: string): Map<string, number> {
+    if (this.skippedStaged?.dir !== dir) {
+      this.skippedStaged = { dir, offsets: new Map() };
+    }
+    return this.skippedStaged.offsets;
+  }
 }
 
 /**
- * Builds the `from` list for one `inf:session:copy` order within
- * `SESSION_COPY_FROM_MAX`, prioritizing the record's own files and filling
- * any remaining room with staged offsets an older work computer sent.
+ * Builds the `from` list for one `inf:session:copy` order: always includes
+ * every non-staged record file (so an oversized record is refused cleanly
+ * rather than dropping names), and fills any remaining room up to
+ * `SESSION_COPY_FROM_MAX` with staged offsets an older work computer sent.
  */
 function boundedFrom(
   held: readonly HeldFile[],
@@ -325,7 +339,7 @@ function boundedFrom(
 ): { name: string; offset: number }[] {
   const base = [...held, ...also];
   const room = Math.max(0, SESSION_COPY_FROM_MAX - base.length);
-  if (room === 0 || skippedStaged.size === 0) return base.slice(0, SESSION_COPY_FROM_MAX);
+  if (room === 0 || skippedStaged.size === 0) return base;
   const extra: { name: string; offset: number }[] = [];
   for (const [name, offset] of skippedStaged) {
     extra.push({ name, offset });

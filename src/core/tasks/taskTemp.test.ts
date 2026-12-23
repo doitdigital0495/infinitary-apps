@@ -287,12 +287,16 @@ describe("closed tasks' ephemeral session folders", () => {
     try {
       await again.sweep();
       await Promise.all(deletes);
-      // Staged goes, but live-held Antigravity folder stays while held.
+      // Staged goes, but live-held Antigravity folder stays while held (and is NOT marked cleared).
       expect(existsSync(join(reopenedSessions, STAGED_FOLDER))).toBe(false);
       expect(existsSync(join(reopenedSessions, ANTIGRAVITY_FOLDER))).toBe(true);
     } finally {
       releaseAgy();
     }
+    // Sweeping again with the SAME TaskTempFiles instance retries and removes the released folder.
+    await again.sweep();
+    await Promise.all(deletes);
+    expect(existsSync(join(reopenedSessions, ANTIGRAVITY_FOLDER))).toBe(false);
     expect(readFileSync(join(reopenedSessions, "transcript.jsonl"), "utf8")).toBe(
       '{"type":"message"}\n',
     );

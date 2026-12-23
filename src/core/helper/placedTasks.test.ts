@@ -3,7 +3,12 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { RecordCopy } from "../placed/recordCopy";
-import { ANTIGRAVITY_FOLDER, SHARED_STAGING, STAGED_FOLDER } from "../session/stagingFolders";
+import {
+  ANTIGRAVITY_FOLDER,
+  claimAntigravityHome,
+  SHARED_STAGING,
+  STAGED_FOLDER,
+} from "../session/stagingFolders";
 import { PlacedTasks } from "./placedTasks";
 
 // The resource sample reads the open tasks from memory, not from every
@@ -187,7 +192,18 @@ describe("PlacedTasks session copy and close-time session cleanup", () => {
     expect(names).not.toContain("linked.jsonl");
     expect(names.some((name) => name.endsWith("antigravity-oauth-token"))).toBe(false);
 
-    await tasks.removeOwnedTemp("a1b2c3d4");
+    const releaseAgy = claimAntigravityHome(join(folders.sessions, ANTIGRAVITY_FOLDER));
+    try {
+      const heldResult = await tasks.removeOwnedTemp("a1b2c3d4");
+      expect(heldResult.status).toBe("pending");
+      expect(existsSync(join(folders.sessions, STAGED_FOLDER))).toBe(false);
+      expect(existsSync(join(folders.sessions, ANTIGRAVITY_FOLDER))).toBe(true);
+    } finally {
+      releaseAgy();
+    }
+
+    const doneResult = await tasks.removeOwnedTemp("a1b2c3d4");
+    expect(doneResult.status).not.toBe("pending");
     expect(existsSync(join(folders.sessions, STAGED_FOLDER))).toBe(false);
     for (const legacy of SHARED_STAGING) {
       expect(existsSync(join(folders.sessions, legacy))).toBe(false);
@@ -197,10 +213,10 @@ describe("PlacedTasks session copy and close-time session cleanup", () => {
     expect(readFileSync(externalToken, "utf8")).toBe("oauth-secret");
   });
 
-  it("RecordCopy ignores staged files sent by an older work computer without writing them or looping", async () => {
+  it("RecordCopy remembers skipped staged offsets from an older work computer across orders and copies without writing them", async () => {
     const homeDir = join(scratchDir("record-copy-older-worker-"), "sessions");
     mkdirSync(homeDir, { recursive: true });
-    let calls = 0;
+    const receivedFrom: { name: string; offset: number }[][] = [];
     const copy = new RecordCopy(
       {
         task: "a1b2c3d4",
@@ -208,9 +224,14 @@ describe("PlacedTasks session copy and close-time session cleanup", () => {
         devices: {
           inReach: () => true,
           version: () => ({ contract: "8.0.0" }),
-          ask: async () => {
-            calls += 1;
-            if (calls === 1) {
+          ask: async (_device: string, _channel: string, args: unknown[]) => {
+            const [{ from }] = args as [{ from: { name: string; offset: number }[] }];
+            receivedFrom.push(from);
+            const hasStaged = from.some(
+              (entry) =>
+                entry.name === `${STAGED_FOLDER}/u1/runbook-skills/a.md` && entry.offset === 5,
+            );
+            if (!hasStaged) {
               return {
                 files: [
                   {
@@ -223,15 +244,20 @@ describe("PlacedTasks session copy and close-time session cleanup", () => {
                 more: true,
               };
             }
+            const hasTranscript = from.some(
+              (entry) => entry.name === "s1.jsonl" && entry.offset === 19,
+            );
             return {
-              files: [
-                {
-                  name: "s1.jsonl",
-                  size: 19,
-                  offset: 0,
-                  data: Buffer.from('{"type":"session"}\n').toString("base64"),
-                },
-              ],
+              files: hasTranscript
+                ? []
+                : [
+                    {
+                      name: "s1.jsonl",
+                      size: 19,
+                      offset: 0,
+                      data: Buffer.from('{"type":"session"}\n').toString("base64"),
+                    },
+                  ],
               more: false,
             };
           },
@@ -245,7 +271,16 @@ describe("PlacedTasks session copy and close-time session cleanup", () => {
     );
 
     await copy.copy();
-    expect(calls).toBe(2);
+    await copy.copy();
+    expect(receivedFrom).toHaveLength(3);
+    expect(receivedFrom[1]).toContainEqual({
+      name: `${STAGED_FOLDER}/u1/runbook-skills/a.md`,
+      offset: 5,
+    });
+    expect(receivedFrom[2]).toContainEqual({
+      name: `${STAGED_FOLDER}/u1/runbook-skills/a.md`,
+      offset: 5,
+    });
     expect(existsSync(join(homeDir, STAGED_FOLDER))).toBe(false);
     expect(readFileSync(join(homeDir, "s1.jsonl"), "utf8")).toBe('{"type":"session"}\n');
   });

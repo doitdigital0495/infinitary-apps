@@ -1198,7 +1198,7 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     return this.closes.removeClosedTaskFiles(record, keep);
   }
 
-  /** Removes only the provisioned temporary folder there (`PlacedCloses`). */
+  /** Removes the provisioned temporary folder and ephemeral session folders there (`PlacedCloses`). */
   removeClosedTaskTemp(
     record: TaskRetentionFields,
     keep?: KeptFilesKeep,
