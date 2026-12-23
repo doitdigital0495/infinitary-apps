@@ -53,6 +53,19 @@ const GITLAB = {
   kind: "gitlab",
 } as const;
 
+/** GitHub's own example of a tree on a base, which is sorted as commit_file but never screened. */
+const TREE = JSON.stringify({
+  base_tree: "9fb037999f264ba9a7fc6274d15fa3ae2ab98312",
+  tree: [
+    {
+      path: "file.rb",
+      mode: "100644",
+      type: "blob",
+      sha: "44b4fc6d56897b048c772eb4087f854f46256132",
+    },
+  ],
+});
+
 function fixture(stand?: InsideJobModels, on: { gitlab?: boolean } = {}) {
   const store = new IntegrationSettingsStore(scratchDir("infinitary-inside-job-"));
   const writes: string[] = [];
@@ -133,8 +146,9 @@ function fixture(stand?: InsideJobModels, on: { gitlab?: boolean } = {}) {
     path: string,
     reason: string,
     choice: "task" | "deny",
+    body?: string,
   ) => {
-    await write(taskId, method, path, reason);
+    await write(taskId, method, path, reason, body);
     const ask = [...kept.values()].at(-1)!;
     await service.sendAsk(taskId, ask.id, choice);
   };
@@ -276,12 +290,13 @@ describe("a request inside a job the captain allowed (INF-7339 piece 6)", () => 
       // move that can remove files.
       ["PUT", "/repos/octo-org/scratch/issues/1/lock"],
       ["PUT", "/repos/octo-org/scratch/contents/a?branch=main"],
-      ["POST", "/repos/octo-org/scratch/git/trees"],
       ["PATCH", "/repos/octo-org/scratch/git/refs/heads/main"],
       ["POST", "/repos/octo-org/scratch/statuses/abc"],
       ["POST", "/user/repos"],
     ] as const)
       await f.held("task-1", method, path);
+    // Named commit_file, which holds a yes: only the tree's own route stops it.
+    await f.held("task-1", "POST", "/repos/octo-org/scratch/git/trees", TREE);
     // A merge is no action's, however it is spelled, so not even a card offers it.
     const cards = f.presented.length;
     for (const path of ["pulls/1/merge", "pulls/1/m%65rge"])
@@ -416,6 +431,7 @@ describe("a request inside a job the captain allowed (INF-7339 piece 6)", () => 
       "/repos/octo/other/git/trees",
       "Write the total there too.",
       "deny",
+      TREE,
     );
     await f.held("task-1", "PUT", "/repos/octo-org/scratch/contents/a");
     expect(asked).toEqual([]);
