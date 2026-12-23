@@ -1680,6 +1680,8 @@ export class TaskMoves {
     const record = this.options.tasks.get(taskId);
     const move = record?.shape?.computer_move;
     if (!record || move?.phase !== "retiring" || this.clearingMoves.has(taskId)) return;
+    // Remove any home move pack left by a cut-off quit between commit and cleanup.
+    await rm(this.moveDir(taskId), { recursive: true, force: true }).catch(() => {});
     // Its old conversation stays until a new one opened where it runs now.
     if (move.restartFrom !== undefined || move.preparing) return;
     // A copy left on a computer out of reach stays there; its return keeps

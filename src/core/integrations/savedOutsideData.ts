@@ -404,24 +404,23 @@ export class SavedOutsideData {
           current.shape?.computer_move?.phase === "moving"
         )
           return "waiting";
-        if (this.holdsMoveCopy(current, dueSaved, handoverDir)) {
-          if (there === "changed" || there === "unchanged") {
-            if (!onlyLabel) this.heldMove.set(reader, this.moveHoldKey(current, dueSaved));
-            return "held";
-          }
-          return "waiting";
-        }
         if (there !== "gone") {
+          if (this.holdsMoveCopy(current, dueSaved, handoverDir)) {
+            if (there === "changed" || there === "unchanged") {
+              if (!onlyLabel) this.heldMove.set(reader, this.moveHoldKey(current, dueSaved));
+              return "held";
+            }
+            return "waiting";
+          }
           this.options.reads.removed(reader, dueSaved);
           return there;
         }
         // That computer is no longer on the list, so this Mac's copy is all that is left.
+      }
+      if (this.holdsMoveCopy(current, dueSaved, handoverDir)) {
+        holdKey = this.moveHoldKey(current, dueSaved);
       } else {
-        if (this.holdsMoveCopy(current, dueSaved, handoverDir)) {
-          holdKey = this.moveHoldKey(current, dueSaved);
-        } else {
-          this.options.reads.removed(reader, dueSaved);
-        }
+        this.options.reads.removed(reader, dueSaved);
       }
       files = conversationFiles(
         {
@@ -463,7 +462,7 @@ export class SavedOutsideData {
     const move = record.shape?.computer_move;
     if (moveHoldsAnotherCopy(move, this.options.computers?.())) return true;
     if (
-      move?.phase === "undoing" &&
+      (move?.phase === "undoing" || move?.phase === "retiring") &&
       hasMovePack(join(this.options.paths.crewmatesDir, record.id, "move"))
     )
       return true;
