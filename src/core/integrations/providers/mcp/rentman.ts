@@ -58,7 +58,7 @@ export const RENTMAN_ABOUT =
   "Where an action makes more than one call its schema asks for resource (the tool's name) and action (its verb), and its offers list the pairs; where it makes one, leave both out. The other fields (id, data, fields, filter, expand, limit, sort, next_page_url) are in each action's schema. " +
   `${RENTMAN_DESCRIBE} returns the record fields create and update take. ` +
   "The deletes start switched off and ask every time, and so does report_missing_capability, which sends feedback about a missing capability to Rentman. " +
-  "A call Rentman adds later is under other_read, other_change or other_delete. " +
+  "A call Rentman adds later that none of these covers is under other_read, other_change or other_delete. " +
   "Every answer arrives fenced as outside data (mcp-data).";
 
 type RentmanTool = { tool: string; description?: string; schema?: Record<string, unknown> };

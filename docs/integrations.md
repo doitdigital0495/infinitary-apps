@@ -522,8 +522,10 @@ Its `offers` list the pairs the server lists now and, for a named operation, the
 `offers` and the schema bind no yes, and the descriptions name nothing the server lists, so a tool Rentman changes keeps every yes.
 An action none of whose pairs the server lists is not shown.
 
-A pair the table does not hold is one Rentman added since, and shows under a last group, `other`, only while the server lists it.
-`other_read` takes a new resource's known reads.
+A pair the table does not hold is one Rentman added since.
+One that reads a record type with a `read_<records>` action files there, so `subprojects` with a new `list_costs` is `read_costs` and follows its Off, and `describe` of a new resource is `describe_record` (`rentmanActionOf`).
+Every other one shows under a last group, `other`, only while the server lists it.
+`other_read` takes the known read verbs on what is left, such as `list` and `get` on a new resource.
 `other_change` takes every other new verb, so a verb whose effect is not known asks: Allow for this task and Always allow here cover one pair, and the action's `consentId` marks the pairs it holds, so Always allowed ends when Rentman adds another.
 `other_delete` takes a verb that begins `delete` or `remove`, plain or after a named-operation prefix, and a new tool that takes a verb without listing which; it starts off, goes off again when Rentman adds another, and asks every time.
 

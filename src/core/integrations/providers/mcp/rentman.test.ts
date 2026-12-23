@@ -325,6 +325,26 @@ describe("Rentman's named actions", () => {
     expect(specsOf(allTools())).not.toHaveProperty("other_change");
   });
 
+  it.each([
+    ["read_costs", "subprojects", "list_costs"],
+    ["read_suppliers", "purchaseorders", "list_suppliers"],
+    ["read_costs", "shifts", "list_costs"],
+    ["describe_record", "shifts", "describe"],
+  ])("files a read Rentman adds later under %s when it is %s %s", (name, resource, action) => {
+    const added: McpSavedTool = {
+      ...savedTool("costs"),
+      tool: resource,
+      schema: { type: "object", properties: { action: { type: "string", enum: [action] } } },
+    };
+    const specs = specsOf([...allTools().filter((tool) => tool.tool !== resource), added]);
+    // Feedback takes no resource, so its input accepts any words.
+    const takers = Object.values(specs).filter(
+      (spec) =>
+        spec.name !== RENTMAN_REPORT_TOOL && spec.input.safeParse({ resource, action }).success,
+    );
+    expect(takers.map((spec) => spec.name)).toEqual([name]);
+  });
+
   it("leaves out the actions whose calls Rentman does not list", () => {
     const only = { ...savedTool("costs"), schema: { properties: { action: { enum: ["list"] } } } };
     expect(rentmanActions([only]).map((spec) => spec.name)).toEqual(["read_costs"]);
@@ -494,6 +514,25 @@ describe("Rentman row against a stand-in Rentman", () => {
     world.service.setRule(row.id, "read_costs", true);
     const read = await world.call(world.service, "read_costs", costs);
     expect(read.text).toContain("Costs of P-2041");
+  });
+
+  it("refuses a new way to list costs that Rentman adds later while read_costs is off, whatever other_read allows", async () => {
+    const world = await rentmanWorld();
+    world.rentman.notes.added = { subprojects: ["list_costs"], shifts: ["list"] };
+    await world.add();
+    const row = rowOf(world.service);
+    world.service.setRule(row.id, "other_read", true);
+    world.service.configure(row.id, { actions: { read_costs: false } });
+    const costs = { resource: "subprojects", action: "list_costs", id: 1 };
+    for (const name of ["read_costs", "read"])
+      expect((await world.call(world.service, name, costs)).refused, name).toBe("refused");
+    expect((await world.call(world.service, "other_read", costs)).refused).toBe("invalid");
+    expect(world.rentman.notes.tools).toEqual([]);
+    const shifts = await world.call(world.service, "other_read", {
+      resource: "shifts",
+      action: "list",
+    });
+    expect(shifts.text).toContain("Done: shifts list.");
   });
 
   it("keeps the sign-in of a row saved with four actions, carries its Always allowed read to every read, and starts every change by asking", async () => {

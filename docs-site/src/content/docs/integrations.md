@@ -317,7 +317,8 @@ Each Rentman tool mixes reading and changing in one call, so Infinitary shows an
 
 An action covers its kind of record wherever Rentman keeps it: reading a project's costs needs **Read costs**.
 If you had set the earlier single read action to **Always allowed**, every read keeps that choice, while changes start by asking again.
-Anything Rentman adds later is under **New in Rentman**: a new change asks you first, and a new delete starts switched off.
+If Rentman adds another way to read one of these kinds of record, the same read action covers it.
+Anything else it adds later is under **New in Rentman**: a new change asks you first, and a new delete starts switched off.
 Infinitary keeps your Rentman sign-in in [Secrets](/secrets/), and every answer reaches your first mate and your crew fenced as untrusted data from outside.
 
 #### A server that needs an app of your own

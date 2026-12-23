@@ -25,7 +25,7 @@ source:
   "#mollie":
     "81e45ddbe7d76e90"
   "#rentman":
-    "99f85a58addfd943"
+    "e27ca381b49d2e1f"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -358,7 +358,8 @@ Rentman의 각 도구는 한 번의 호출에 읽기와 변경이 섞여 있으�
 
 동작은 Rentman의 어디에 있든 해당 종류의 레코드에 적용됩니다. 프로젝트의 비용을 읽으려면 **비용 읽기**가 필요합니다.
 이전의 단일 읽기 동작을 **항상 허용됨**으로 두었다면 모든 읽기가 그 선택을 유지하고, 변경은 다시 확인부터 시작합니다.
-Rentman이 나중에 추가하는 것은 **Rentman의 새 기능**에 나타납니다. 새 변경은 먼저 확인하고, 새 삭제는 꺼진 상태로 시작합니다.
+Rentman이 이런 종류의 레코드를 읽는 다른 방법을 추가하면 같은 읽기 동작이 적용됩니다.
+Rentman이 나중에 추가하는 그 밖의 것은 **Rentman의 새 기능**에 나타납니다. 새 변경은 먼저 확인하고, 새 삭제는 꺼진 상태로 시작합니다.
 Infinitary는 Rentman 로그인을 [시크릿](/ko/secrets/)에 보관하며, 모든 응답은 신뢰할 수 없는 외부 데이터로 격리되어 일등항해사와 크루에게 전달됩니다.
 
 #### 직접 만든 앱이 필요한 서버 {#a-server-that-needs-an-app-of-your-own}

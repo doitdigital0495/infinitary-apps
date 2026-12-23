@@ -25,7 +25,7 @@ source:
   "#mollie":
     "81e45ddbe7d76e90"
   "#rentman":
-    "99f85a58addfd943"
+    "e27ca381b49d2e1f"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -358,7 +358,8 @@ Rentman 的每个工具在一次调用中同时包含读取和更改，因此 In
 
 无论 Rentman 把记录放在哪里，操作都适用于对应的那类记录：读取项目的费用需要**读取费用**。
 如果你之前把唯一的读取操作设为**始终允许**，所有读取都会保留这一选择，而更改会重新从询问开始。
-Rentman 日后新增的任何内容都在**Rentman 新增**下：新的更改会先询问你，新的删除默认关闭。
+如果 Rentman 新增读取这些记录的其他方式，仍由同一个读取操作管理。
+Rentman 日后新增的其他内容都在**Rentman 新增**下：新的更改会先询问你，新的删除默认关闭。
 Infinitary 会将你的 Rentman 登录凭据保存在[密钥](/zh-hans/secrets/)中，所有返回内容都会作为不可信的外部数据隔离后再交给大副和船员。
 
 #### 需要你自己的应用的服务器 {#a-server-that-needs-an-app-of-your-own}

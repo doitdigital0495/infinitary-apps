@@ -25,7 +25,7 @@ source:
   "#mollie":
     "81e45ddbe7d76e90"
   "#rentman":
-    "99f85a58addfd943"
+    "e27ca381b49d2e1f"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -358,7 +358,8 @@ Cada herramienta de Rentman mezcla lectura y cambios en una sola llamada, así q
 
 Una acción cubre su tipo de registro dondequiera que Rentman lo guarde: leer los costes de un proyecto requiere **Leer costes**.
 Si tenías la acción de lectura única anterior en **Siempre permitida**, todas las lecturas conservan esa elección, mientras que los cambios vuelven a preguntar.
-Todo lo que Rentman añada más adelante aparece en **Novedades de Rentman**: un cambio nuevo te pregunta primero y una eliminación nueva comienza desactivada.
+Si Rentman añade otra forma de leer uno de estos tipos de registro, la cubre la misma acción de lectura.
+Todo lo demás que añada más adelante aparece en **Novedades de Rentman**: un cambio nuevo te pregunta primero y una eliminación nueva comienza desactivada.
 Infinitary guarda tu inicio de sesión de Rentman en [Secretos](/es/secrets/), y cada respuesta llega a tu primer oficial y a tu tripulación cercada como datos externos no confiables.
 
 #### Un servidor que necesita una app propia {#a-server-that-needs-an-app-of-your-own}

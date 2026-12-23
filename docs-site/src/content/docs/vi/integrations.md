@@ -25,7 +25,7 @@ source:
   "#mollie":
     "81e45ddbe7d76e90"
   "#rentman":
-    "99f85a58addfd943"
+    "e27ca381b49d2e1f"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -358,7 +358,8 @@ Mỗi công cụ của Rentman trộn việc đọc và thay đổi trong một 
 
 Một hành động áp dụng cho loại bản ghi của nó dù Rentman lưu ở đâu: đọc chi phí của một dự án cần **Đọc chi phí**.
 Nếu trước đây bạn đặt hành động đọc duy nhất thành **Luôn cho phép**, mọi hành động đọc giữ lựa chọn đó, còn các thay đổi lại bắt đầu bằng việc hỏi.
-Mọi thứ Rentman thêm sau này nằm trong **Mới trong Rentman**: thay đổi mới hỏi bạn trước, còn thao tác xóa mới bắt đầu ở trạng thái tắt.
+Nếu Rentman thêm cách khác để đọc một trong các loại bản ghi này, chính hành động đọc đó sẽ áp dụng.
+Mọi thứ khác Rentman thêm sau này nằm trong **Mới trong Rentman**: thay đổi mới hỏi bạn trước, còn thao tác xóa mới bắt đầu ở trạng thái tắt.
 Infinitary lưu thông tin đăng nhập Rentman trong [Bí mật](/vi/secrets/), và mọi câu trả lời đều đến tay phó thuyền trưởng cùng thủy thủ đoàn trong vùng cách ly dữ liệu ngoài không tin cậy.
 
 #### Máy chủ cần một ứng dụng của riêng bạn {#a-server-that-needs-an-app-of-your-own}

@@ -25,7 +25,7 @@ source:
   "#mollie":
     "81e45ddbe7d76e90"
   "#rentman":
-    "99f85a58addfd943"
+    "e27ca381b49d2e1f"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -358,7 +358,8 @@ Chaque outil Rentman mêle lecture et modification dans un seul appel ; Infinita
 
 Une action couvre son type d’enregistrement où que Rentman le range : lire les coûts d’un projet demande **Lire des coûts**.
 Si l’ancienne action de lecture unique était sur **Toujours autorisée**, toutes les lectures gardent ce choix, tandis que les modifications recommencent par demander.
-Tout ce que Rentman ajoute par la suite figure sous **Nouveautés de Rentman** : une nouvelle modification vous demande d’abord, et une nouvelle suppression démarre désactivée.
+Si Rentman ajoute une autre façon de lire l’un de ces types d’enregistrement, la même action de lecture la couvre.
+Tout le reste qu’il ajoute par la suite figure sous **Nouveautés de Rentman** : une nouvelle modification vous demande d’abord, et une nouvelle suppression démarre désactivée.
 Infinitary conserve votre connexion Rentman dans [Secrets](/fr/secrets/), et chaque réponse parvient à votre second et à votre équipage isolée comme donnée externe non fiable.
 
 #### Un serveur qui a besoin de votre propre app {#a-server-that-needs-an-app-of-your-own}

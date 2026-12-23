@@ -211,7 +211,7 @@ const NAMED: Readonly<
   ],
 };
 
-/** An action named for the calls it makes: `pairs` are all of them, which no other action makes. */
+/** An action named for the calls it makes: `pairs` are those the table knows, which no other action makes. */
 export type RentmanNamedAction = {
   name: string;
   kind: RentmanKind;
@@ -297,9 +297,16 @@ export const RENTMAN_NAMED_ACTIONS: readonly RentmanNamedAction[] = [...byName.v
     a.name.localeCompare(b.name),
 );
 
-/** The action a known pair belongs to; undefined for one Rentman added since. */
+/**
+ * The action a pair belongs to: the table's, or for a read Rentman added since,
+ * the one that reads the record type it touches, so a new way to list costs
+ * stays under `read_costs` and its Off. Undefined for every other new pair.
+ */
 export function rentmanActionOf(resource: string, verb: string): RentmanNamedAction | undefined {
-  return byPair.get(pairKey(resource, verb));
+  const known = byPair.get(pairKey(resource, verb));
+  if (known) return known;
+  const { name, kind } = byRecord(resource, verb);
+  return kind === "read" ? byName.get(name) : undefined;
 }
 
 /** The verbs that read, whatever resource takes them. */

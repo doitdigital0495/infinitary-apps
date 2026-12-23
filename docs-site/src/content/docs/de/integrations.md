@@ -25,7 +25,7 @@ source:
   "#mollie":
     "81e45ddbe7d76e90"
   "#rentman":
-    "99f85a58addfd943"
+    "e27ca381b49d2e1f"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -358,7 +358,8 @@ Jedes Rentman-Tool mischt Lesen und Ändern in einem Aufruf, daher zeigt Infinit
 
 Eine Aktion gilt für ihre Art von Datensatz, egal wo Rentman sie führt: Die Kosten eines Projekts zu lesen braucht **Kosten lesen**.
 Stand die frühere einzelne Leseaktion auf **Immer erlaubt**, behält jedes Lesen diese Wahl; Änderungen fragen zunächst wieder.
-Alles, was Rentman später hinzufügt, steht unter **Neu in Rentman**: Eine neue Änderung fragt dich zuerst, ein neues Löschen startet ausgeschaltet.
+Fügt Rentman einen weiteren Weg hinzu, eine dieser Arten von Datensätzen zu lesen, gilt dafür dieselbe Leseaktion.
+Alles andere, was Rentman später hinzufügt, steht unter **Neu in Rentman**: Eine neue Änderung fragt dich zuerst, ein neues Löschen startet ausgeschaltet.
 Infinitary bewahrt deine Rentman-Anmeldung in [Secrets](/de/secrets/) auf, und jede Antwort erreicht deinen ersten Offizier und deine Crew eingezäunt als nicht vertrauenswürdige Daten von außen.
 
 #### Ein Server, der eine eigene App braucht {#a-server-that-needs-an-app-of-your-own}
