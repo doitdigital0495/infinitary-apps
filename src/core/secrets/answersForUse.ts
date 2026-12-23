@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { SECRET_APPROVAL_CARD_WORDS, SECRETS_WORDS, type SecretUseAnswer } from "@shared/secrets";
 import { runWords, type SecretAllowsWhere, type SecretAsk, secretApprovers } from "./approvalCard";
 import type { Rule } from "./authority";
+import type { SecretPrompting } from "./prompts";
 import type { ProtectedSecrets } from "./protected";
 import { SECRET_REQUEST_LIFETIME_MS, type SecretRequests } from "./requests";
 
@@ -22,6 +23,7 @@ export function answersForUse(context: {
   now: () => number;
   say: (message: string) => void;
   reoffer: (message: string) => Promise<void>;
+  prompting: SecretPrompting;
   offers: { where: SecretAllowsWhere; short: boolean; forTask: boolean };
 }): { label: string; run: () => Promise<void>; kind: SecretUseAnswer }[] {
   const { owner, request, refs, ask } = context;
@@ -60,12 +62,13 @@ export function answersForUse(context: {
   };
   const confirm = async (kind: "once" | "short" | "task") => {
     if (!(await waiting())) return;
-    const proof =
+    const proof = await context.prompting([request], (signal) =>
       kind === "short"
-        ? await owner.protected.confirmShortRead(request, digest, expires(), words.confirmRead)
+        ? owner.protected.confirmShortRead(request, digest, expires(), words.confirmRead, signal)
         : kind === "task"
-          ? await owner.protected.confirmTaskUse(request, digest, expires(), words.confirmTask)
-          : await owner.protected.confirmUse(request, digest, expires(), words.confirmOnce);
+          ? owner.protected.confirmTaskUse(request, digest, expires(), words.confirmTask, signal)
+          : owner.protected.confirmUse(request, digest, expires(), words.confirmOnce, signal),
+    );
     if (proof) await owner.requests.approve(request, proof);
     await stillWaiting();
   };
@@ -92,10 +95,13 @@ export function answersForUse(context: {
       devices: authority.devices,
     });
     if (!proposal) return;
-    const proofs = await owner.protected.confirmUseAndAuthority(
-      { request, digest, expires: expires() },
-      { digest: proposal.digest, expires: context.now() + SECRET_REQUEST_LIFETIME_MS },
-      words.confirmAlways,
+    const proofs = await context.prompting([request], (signal) =>
+      owner.protected.confirmUseAndAuthority(
+        { request, digest, expires: expires() },
+        { digest: proposal.digest, expires: context.now() + SECRET_REQUEST_LIFETIME_MS },
+        words.confirmAlways,
+        signal,
+      ),
     );
     if (!proofs) {
       await stillWaiting();

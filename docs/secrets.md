@@ -806,7 +806,13 @@ That process starts with the first reading and stays, finds the trusted programs
 When it cannot start, ends or does not answer, the main process takes that reading by the same rules, and the next reading starts a new one.
 A reading's command has ten seconds to answer.
 Everyone who asks while a reading is under way shares it, and its answer is kept for five seconds, whichever way it went (`READING_KEPT_MS`).
-A confirmation is never shared or kept: the main process asks polkit for each one, with no time limit while the person types, and one that does not confirm makes the next reading ask again, even where an earlier reading is still on its way.
+A confirmation is never shared or kept: the main process asks polkit for each one, without the readings' ten seconds, and one that does not confirm makes the next reading ask again, even where an earlier reading is still on its way.
+A prompt ends with its confirmation's window, 300 seconds at most, since a later password could approve nothing (`LocalApprovals`); ending `pkcheck` takes it off the system bus, and polkit withdraws the agent's dialog.
+The macOS and Windows adapters cannot close their dialog, so there the window's end only counts the answer as none.
+While a use card's answer waits on the prompt, a card says "Waiting for your password on" that computer (`SecretPrompts`).
+The prompt also ends once none of the card's uses it answers still waits, as after a cancel, and when Infinitary quits, which leaves the press marked for the note below; a process that is killed cannot end its prompt.
+A prompt that ends unconfirmed brings the use card back.
+An Allow that reaches the pass from another computer's window spends nothing and draws the card again.
 The trusted app card names the exact use; the native dialog uses the installed policy's fixed message because polkit refuses request details from an ordinary app process.
 The app does not acquire root privileges or grant itself action-owner authority to supply those details.
 The [Linux packages](linux-packages.md#secrets-confirmation) carry the polkit policy, whose active-session default is `auth_self`, with inactive and other sessions refused.

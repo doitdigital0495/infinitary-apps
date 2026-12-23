@@ -103,6 +103,7 @@ A line above the buttons says how far each one reaches.
 
 Each allow asks you to confirm first: on a Mac with Touch ID or your password, on Linux with your password, and on Windows with Windows Hello or your Windows password.
 Where Windows Hello is set up, Windows asks for your face, fingerprint or PIN in place of your password.
+While your computer waits for your password, a card says so. The prompt closes after at most 5 minutes; the request's card then comes back if the request is still waiting.
 What receives a secret can keep it.
 Allowing never approves a separate action, such as deploying or sending something.
 The crewmate hears when its program starts, so it carries on, and whether the run finished, never what it printed.

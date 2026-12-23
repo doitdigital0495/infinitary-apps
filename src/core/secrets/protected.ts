@@ -439,6 +439,7 @@ export class ProtectedSecrets implements SecretsBackend {
     digest: string,
     expires: number,
     reason: string,
+    signal?: AbortSignal,
   ): Promise<LocalProof | undefined> {
     if (this.described.get(request)?.forTask === undefined) return undefined;
     return this.ready?.local.confirm(
@@ -446,6 +447,7 @@ export class ProtectedSecrets implements SecretsBackend {
       this.taskUseDigest(request, digest),
       expires,
       reason,
+      signal,
     );
   }
 
@@ -465,6 +467,7 @@ export class ProtectedSecrets implements SecretsBackend {
     digest: string,
     expires: number,
     reason: string,
+    signal?: AbortSignal,
   ): Promise<LocalProof | undefined> {
     if (!this.brokered.get(request)?.description.shortReadEligible) return undefined;
     return this.ready?.local.confirm(
@@ -472,6 +475,7 @@ export class ProtectedSecrets implements SecretsBackend {
       this.shortReadDigest(digest),
       expires,
       reason,
+      signal,
     );
   }
 
@@ -541,8 +545,9 @@ export class ProtectedSecrets implements SecretsBackend {
     digest: string,
     expires: number,
     reason: string,
+    signal?: AbortSignal,
   ): Promise<LocalProof | undefined> {
-    return this.ready?.local.confirm(`use:${request}`, digest, expires, reason);
+    return this.ready?.local.confirm(`use:${request}`, digest, expires, reason, signal);
   }
 
   /**
@@ -554,6 +559,7 @@ export class ProtectedSecrets implements SecretsBackend {
     use: { request: string; digest: string; expires: number },
     authority: { digest: string; expires: number },
     reason: string,
+    signal?: AbortSignal,
   ): Promise<{ use: LocalProof; authority: LocalProof } | undefined> {
     const proofs = await this.ready?.local.confirmEach(
       [
@@ -561,6 +567,7 @@ export class ProtectedSecrets implements SecretsBackend {
         { subject: "authority", digest: authority.digest, expires: authority.expires },
       ],
       reason,
+      signal,
     );
     const [usable, saving] = proofs ?? [];
     return usable && saving ? { use: usable, authority: saving } : undefined;
@@ -581,6 +588,7 @@ export class ProtectedSecrets implements SecretsBackend {
     kind: "once" | "task",
     reason: string,
     authority?: { digest: string; expires: number },
+    signal?: AbortSignal,
   ): Promise<{ uses: LocalProof[]; authority?: LocalProof } | undefined> {
     if (uses.length === 0) return undefined;
     if (
@@ -596,6 +604,7 @@ export class ProtectedSecrets implements SecretsBackend {
     const proofs = await this.ready?.local.confirmEach(
       authority ? [...subjects, { subject: "authority", ...authority }] : subjects,
       reason,
+      signal,
     );
     if (!proofs) return undefined;
     return {

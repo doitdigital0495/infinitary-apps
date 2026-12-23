@@ -4966,6 +4966,8 @@ public enum PhoneMessages {
     public static func `secretsStopSharingBody`() -> String { PhoneWords.format("secretsStopSharingBody", []) }
     public static func `secretsStopSharingTitle`(`name`: String) -> String { PhoneWords.format("secretsStopSharingTitle", [`name`]) }
     public static func `secretsStoppedSharing`() -> String { PhoneWords.format("secretsStoppedSharing", []) }
+    public static func `secretsWaitingBody`(`computer`: String) -> String { PhoneWords.format("secretsWaitingBody", [`computer`]) }
+    public static func `secretsWaitingTitle`(`computer`: String) -> String { PhoneWords.format("secretsWaitingTitle", [`computer`]) }
     public static func `secretsWindowAdded`(`computer`: String, `secret`: String) -> String { PhoneWords.format("secretsWindowAdded", [`computer`, `secret`]) }
     public static func `secretsWindowApprover`(`computer`: String, `device`: String) -> String { PhoneWords.format("secretsWindowApprover", [`computer`, `device`]) }
     public static func `secretsWindowCancelled`(`computer`: String, `secret`: String) -> String { PhoneWords.format("secretsWindowCancelled", [`computer`, `secret`]) }
@@ -13098,6 +13100,8 @@ extension PhoneWords {
         "secretsStopSharingBody": [],
         "secretsStopSharingTitle": ["name"],
         "secretsStoppedSharing": [],
+        "secretsWaitingBody": ["computer"],
+        "secretsWaitingTitle": ["computer"],
         "secretsWindowAdded": ["computer", "secret"],
         "secretsWindowApprover": ["computer", "device"],
         "secretsWindowCancelled": ["computer", "secret"],

@@ -1352,6 +1352,8 @@ export const SECRET_APPROVAL_CARD_WORDS = {
   get unconfirmed() {
     return m.secretsApprovalUnconfirmed();
   },
+  waitingTitle: (computer: string) => m.secretsWaitingTitle({ computer }),
+  waitingBody: (computer: string) => m.secretsWaitingBody({ computer }),
   /** The note on Allows that Infinitary closed on before their programs started (`secretNotStartedBody`). */
   get cutOffTitle() {
     return m.secretsCutOffTitle();
@@ -1415,6 +1417,8 @@ export const SECRET_USE_CARD = "card-secrets-use-";
 export const SECRET_CUT_OFF_CARD = "card-secrets-cut-off-";
 /** The note on an allowed use that can no longer start, which stays up the same way. */
 export const SECRET_NOT_STARTED_CARD = "card-secrets-not-started-";
+/** The card that stands while the system prompt an Allow opened is unanswered. */
+export const SECRET_PROMPT_CARD = "card-secrets-prompt-";
 /** The id every code card for setting up an approving device starts with, then its device (`SecretEnrollments`). */
 export const SECRET_ENROLL_CARD = "card-secrets-enroll-";
 export const SECRET_ROW_VALUE = "allow";

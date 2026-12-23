@@ -16,6 +16,7 @@ import {
   secretAskOf,
   secretRowsBody,
 } from "./approvalCard";
+import type { SecretPrompting, SecretPrompts } from "./prompts";
 import type { ProtectedSecrets } from "./protected";
 import { receiptView } from "./receiptView";
 import type { UseRequesters } from "./requesters";
@@ -31,6 +32,7 @@ export type UseCardDrawingHost = {
   requesters: UseRequesters;
   useCards: UseCards;
   deciding: ReadonlyMap<string, Promise<void>>;
+  prompts: SecretPrompts;
   say: (line: string) => void;
   offer: (
     group: string,
@@ -126,6 +128,8 @@ export class SecretUseCardDrawing {
     const say = (message: string) => {
       this.host.say(message);
     };
+    const prompting: SecretPrompting = async (requests, confirm) =>
+      this.host.prompts.ask(requests, confirm, await owner.protected.canConfirm());
     const tasks = new Set(rows.map((one) => this.host.requesters.first(one)));
     const taskId = tasks.size === 1 ? [...tasks][0] : undefined;
     if (rows.length > 1) {
@@ -151,6 +155,7 @@ export class SecretUseCardDrawing {
         now: this.host.now,
         say,
         settle: (message) => this.host.settleCard(owner, card, rows, message),
+        prompting,
         offers,
       });
       this.host.offer(
@@ -188,6 +193,7 @@ export class SecretUseCardDrawing {
       now: this.host.now,
       say,
       reoffer: (message) => this.drawCard(owner, card, message),
+      prompting,
       offers: { where, short: use.shortReadEligible, forTask },
     });
     this.host.offer(

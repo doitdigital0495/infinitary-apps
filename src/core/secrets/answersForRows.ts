@@ -9,6 +9,7 @@ import {
 import { withoutKept } from "./answersForUse";
 import { runWords, type SecretAllowsWhere, type SecretAsk, secretApprovers } from "./approvalCard";
 import type { Rule } from "./authority";
+import type { SecretPrompting } from "./prompts";
 import type { ProtectedSecrets } from "./protected";
 import { SECRET_REQUEST_LIFETIME_MS, type SecretRequests } from "./requests";
 
@@ -32,6 +33,7 @@ export function answersForRows(context: {
   now: () => number;
   say: (message: string) => void;
   settle: (message?: string) => Promise<void>;
+  prompting: SecretPrompting;
   offers: { where: SecretAllowsWhere; forTask: boolean; always: boolean };
 }): {
   label: string;
@@ -136,17 +138,22 @@ export function answersForRows(context: {
         if (!proposal) return;
       }
       const count = ticked.length;
-      const proofs = await owner.protected.confirmUses(
-        ticked,
-        kind === "task" ? "task" : "once",
-        kind === "always"
-          ? SECRET_ROWS_WORDS.confirmAlways(count)
-          : kind === "task"
-            ? SECRET_ROWS_WORDS.confirmTask(count)
-            : SECRET_ROWS_WORDS.confirmOnce(count),
-        proposal
-          ? { digest: proposal.digest, expires: context.now() + SECRET_REQUEST_LIFETIME_MS }
-          : undefined,
+      const proofs = await context.prompting(
+        ticked.map(({ request }) => request),
+        (signal) =>
+          owner.protected.confirmUses(
+            ticked,
+            kind === "task" ? "task" : "once",
+            kind === "always"
+              ? SECRET_ROWS_WORDS.confirmAlways(count)
+              : kind === "task"
+                ? SECRET_ROWS_WORDS.confirmTask(count)
+                : SECRET_ROWS_WORDS.confirmOnce(count),
+            proposal
+              ? { digest: proposal.digest, expires: context.now() + SECRET_REQUEST_LIFETIME_MS }
+              : undefined,
+            signal,
+          ),
       );
       if (!proofs) {
         await stillWaiting();

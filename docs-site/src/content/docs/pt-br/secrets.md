@@ -140,6 +140,7 @@ Uma linha acima dos botões diz até onde vai cada um.
 
 Cada permissão pede que você confirme antes: no Mac com Touch ID ou sua senha, no Linux com sua senha, e no Windows com o Windows Hello ou sua senha do Windows.
 Onde o Windows Hello está configurado, o Windows pede seu rosto, sua digital ou seu PIN no lugar da sua senha.
+Enquanto o computador aguarda sua senha, um cartão avisa. O aviso do sistema se fecha em no máximo 5 minutos; se o pedido ainda estiver aguardando, o cartão dele volta.
 O que recebe um segredo pode guardá-lo.
 Permitir nunca aprova uma ação separada, como implantar ou enviar algo.
 O tripulante fica sabendo quando o programa começa, para seguir trabalhando, e se a execução terminou, nunca o que ela imprimiu.

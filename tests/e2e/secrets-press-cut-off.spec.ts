@@ -5,7 +5,7 @@ import { SECRET_APPROVAL_CARD_WORDS, SECRETS_WORDS } from "../../src/shared/secr
 import { scratchDir } from "../helpers/scratchDirs";
 import { cardBody } from "./frames";
 import { resizeWindow } from "./layout";
-import { heroShot } from "./pictures";
+import { heroShot, windowShot } from "./pictures";
 import { askAgainAfterCutOff, CUT_OFF_GOAL, endings } from "./scenarios/askAgainAfterCutOff";
 import type { SecretsJourneyGlobal } from "./secretsHarness";
 import { noteDone, showCard, shownCard, stageAtRest } from "./stack";
@@ -91,6 +91,13 @@ test("an Allow the home's stop cut off says nothing ran, and the crewmate asks a
       first.app.evaluate(() => (globalThis as SecretsJourneyGlobal).secretsJourney.confirmations),
     )
     .toBe(1);
+  // INA-549: the press took the card down; this one says where the password is awaited.
+  const computer = await first.app.evaluate(
+    () => (globalThis as SecretsJourneyGlobal).secretsJourney.core.services.ownComputerName,
+  );
+  const waiting = shownCard(first.page, SECRET_APPROVAL_CARD_WORDS.waitingTitle(computer));
+  await expect(waiting).toBeVisible();
+  if (evidence) await windowShot(first.page, join(evidence, "after-allow-waiting.png"));
   const provider = first.mockProvider;
   if (!provider) throw new Error("The stand-in provider did not start.");
   const before = provider.requestBodies().length;
@@ -99,6 +106,9 @@ test("an Allow the home's stop cut off says nothing ran, and the crewmate asks a
   await resizeWindow(again.app, again.page, { width: 1280, height: 860 });
   const cutOff = SECRET_APPROVAL_CARD_WORDS.cutOffTitle;
   await showCard(again.page, cutOff);
+  await expect(
+    shownCard(again.page, SECRET_APPROVAL_CARD_WORDS.waitingTitle(computer)),
+  ).toHaveCount(0);
   const note = shownCard(again.page, cutOff);
   const body = cardBody(again.page, cutOff);
   await expect(body.locator("p")).toHaveText(

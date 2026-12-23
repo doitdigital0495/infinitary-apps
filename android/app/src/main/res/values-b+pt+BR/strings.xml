@@ -5728,6 +5728,8 @@
     <string name="secretsStopSharingBody">O Infinitary deixará de compartilhar este item do 1Password com sua equipe. O item continua no 1Password.</string>
     <string name="secretsStopSharingTitle">Parar de compartilhar %1$s?</string>
     <string name="secretsStoppedSharing">Compartilhamento do 1Password interrompido.</string>
+    <string name="secretsWaitingBody">Responda ao aviso que o sistema abriu em %1$s. Ele se fecha em no máximo 5 minutos.</string>
+    <string name="secretsWaitingTitle">Aguardando sua senha em %1$s</string>
     <string name="secretsWindowAdded">%1$s adicionou %2$s a Segredos.</string>
     <string name="secretsWindowApprover">%1$s confirmou que %2$s aprova usos de Segredos.</string>
     <string name="secretsWindowCancelled">%1$s cancelou o pedido pendente de %2$s.</string>

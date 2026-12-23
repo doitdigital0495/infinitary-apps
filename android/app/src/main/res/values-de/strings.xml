@@ -5537,6 +5537,8 @@
     <string name="secretsStopSharingBody">Infinitary teilt diesen 1Password-Eintrag nicht mehr mit deiner Crew. Der Eintrag bleibt in 1Password.</string>
     <string name="secretsStopSharingTitle">Freigabe für %1$s beenden?</string>
     <string name="secretsStoppedSharing">Freigabe aus 1Password beendet.</string>
+    <string name="secretsWaitingBody">Beantworte die Abfrage, die dein System auf %1$s geöffnet hat. Sie schließt sich nach höchstens 5 Minuten.</string>
+    <string name="secretsWaitingTitle">Warten auf dein Passwort auf %1$s</string>
     <string name="secretsWindowAdded">%1$s hat %2$s zu Geheimnisse hinzugefügt.</string>
     <string name="secretsWindowApprover">%1$s hat bestätigt, dass %2$s Nutzungen von Geheimnisse freigibt.</string>
     <string name="secretsWindowCancelled">%1$s hat die wartende Anfrage für %2$s abgebrochen.</string>

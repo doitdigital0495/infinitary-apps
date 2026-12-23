@@ -4966,6 +4966,8 @@ object PhoneMessages {
     fun `secretsStopSharingBody`(): String = PhoneWords.format("secretsStopSharingBody", listOf())
     fun `secretsStopSharingTitle`(`name`: String): String = PhoneWords.format("secretsStopSharingTitle", listOf(`name`))
     fun `secretsStoppedSharing`(): String = PhoneWords.format("secretsStoppedSharing", listOf())
+    fun `secretsWaitingBody`(`computer`: String): String = PhoneWords.format("secretsWaitingBody", listOf(`computer`))
+    fun `secretsWaitingTitle`(`computer`: String): String = PhoneWords.format("secretsWaitingTitle", listOf(`computer`))
     fun `secretsWindowAdded`(`computer`: String, `secret`: String): String = PhoneWords.format("secretsWindowAdded", listOf(`computer`, `secret`))
     fun `secretsWindowApprover`(`computer`: String, `device`: String): String = PhoneWords.format("secretsWindowApprover", listOf(`computer`, `device`))
     fun `secretsWindowCancelled`(`computer`: String, `secret`: String): String = PhoneWords.format("secretsWindowCancelled", listOf(`computer`, `secret`))
