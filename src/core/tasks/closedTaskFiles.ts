@@ -9,6 +9,7 @@ export { APP_KEPT_PARTS } from "./taskLeftovers";
 import type { AppPaths } from "../paths";
 import type { TaskRetentionFields } from "../storage/taskRecords";
 import { TaskService } from "./taskService";
+import { holdsTemp, TEMP_DIR_NAME } from "./taskTemp";
 
 /**
  * A closed task's leftover files (docs/task-retention.md, "A closed task's
@@ -67,7 +68,7 @@ export type ClosedTaskFilesOptions = {
    */
   keep?: Pick<
     KeptWorkingFiles,
-    "keptUntil" | "holdsElsewhere" | "keepApart" | "keepThere" | "keptThere"
+    "keptUntil" | "holdsElsewhere" | "keepApart" | "keepThere" | "outsideGone"
   >;
 };
 
@@ -224,7 +225,7 @@ export class ClosedTaskFiles {
       }
       this.retry.add(record.id);
       try {
-        let keptThere: (() => void) | undefined;
+        let tempGone = true;
         if (record.deviceId) {
           if (!placed) continue;
           const keep =
@@ -234,7 +235,6 @@ export class ClosedTaskFiles {
           const result = await placed.remove(record, keep);
           const there = { deviceId: record.deviceId, closedAt: record.closedAt };
           if (keep) {
-            keptThere = () => this.options.keep?.keptThere(record.id, keep, result.keptFiles ?? []);
             this.noteKeptThere(
               record.id,
               keep,
@@ -244,10 +244,12 @@ export class ClosedTaskFiles {
             );
           }
           this.noteRemoved(record.id, result.removedFiles, result.bytes, there);
+          // Not named in the answer, the temporary folder there may still wait, such as one that holds a volume.
+          tempGone = [...result.removedFiles, ...(result.keptFiles ?? [])].includes(TEMP_DIR_NAME);
         }
         await this.remove(record);
-        // After the folder here, whose own copies of the files from outside the ledger still has to name.
-        keptThere?.();
+        if (tempGone && !(await holdsTemp(join(this.options.paths.crewmatesDir, record.id))))
+          this.options.keep?.outsideGone(record.id);
         this.cleared.add(key);
         this.retry.delete(record.id);
       } catch (caught) {

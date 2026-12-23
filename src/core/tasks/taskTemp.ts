@@ -118,6 +118,11 @@ export function provisionTaskTemp(taskFolder: string): void {
   writeFileSync(marker, TEMP_OWNERSHIP_TOKEN, { mode: 0o600, flag: "wx" });
 }
 
+/** Whether a task's folder still holds its temporary folder, whoever made it. */
+export async function holdsTemp(taskFolder: string): Promise<boolean> {
+  return (await lstat(join(taskFolder, TEMP_DIR_NAME)).catch(() => undefined)) !== undefined;
+}
+
 /** Bytes under a path. A link is counted as a link and never followed. */
 async function sizeOf(path: string): Promise<number> {
   const stat = await lstat(path).catch(() => undefined);
@@ -298,7 +303,7 @@ export type TaskTempFilesOptions = {
    * files from outside, which go at the close whatever the setting, and
    * only clean-temp reaches them there.
    */
-  keep?: Pick<KeptWorkingFiles, "keptUntil" | "keepTemp" | "keepThere" | "keptThere">;
+  keep?: Pick<KeptWorkingFiles, "keptUntil" | "keepTemp" | "keepThere" | "outsideGone">;
 };
 
 /** The folder where the task ended, or the one a task that moved left here. */
@@ -406,20 +411,20 @@ export class TaskTempFiles {
   /** False when a folder has to be tried again. */
   private async clear(record: TaskRetentionFields, closedAt: number): Promise<boolean> {
     const deviceId = record.deviceId;
-    if (!deviceId)
-      return this.noteResult(record.id, closedAt, await this.removeHere(record, closedAt), "last");
-    const keep = this.options.keepsThere?.(deviceId)
-      ? (this.options.keep?.keepThere(record.id, closedAt) ?? undefined)
-      : undefined;
-    // Both folders hold the files from outside the ledger names, since a move
-    // copies them: the other computer first, as keeping the folder here
-    // forgets them, and what it kept is told to the ledger only after.
-    const there = await this.removeThere(record, keep);
-    if (!this.noteResult(record.id, closedAt, there, "last")) return false;
+    let there: TempRemoval | undefined;
+    if (deviceId) {
+      const keep = this.options.keepsThere?.(deviceId)
+        ? (this.options.keep?.keepThere(record.id, closedAt) ?? undefined)
+        : undefined;
+      there = await this.removeThere(record, keep);
+      if (!this.noteResult(record.id, closedAt, there, "last")) return false;
+    }
     const here = await this.removeHere(record, closedAt);
-    if (!this.noteResult(record.id, closedAt, here, "left")) return false;
-    if (keep && there.status === "kept")
-      this.options.keep?.keptThere(record.id, keep, [TEMP_DIR_NAME]);
+    if (!this.noteResult(record.id, closedAt, here, there ? "left" : "last")) return false;
+    // `absent` also answers for a folder without the app's marker, which the
+    // week-long pass still has to take, on either computer.
+    if (there?.status !== "absent" && !(await holdsTemp(this.folderHere(record.id))))
+      this.options.keep?.outsideGone(record.id);
     return true;
   }
 
@@ -434,11 +439,15 @@ export class TaskTempFiles {
     return this.options.removePlaced(record, keep);
   }
 
+  private folderHere(taskId: string): string {
+    return join(this.options.paths.crewmatesDir, taskId);
+  }
+
   private removeHere(record: TaskRetentionFields, closedAt: number): Promise<TempRemoval> {
     const keep = this.options.keep;
     const keeping = keep && keep.keptUntil(closedAt) !== null;
     return removeOwnedTempFolder(
-      join(this.options.paths.crewmatesDir, record.id),
+      this.folderHere(record.id),
       this.options.paths.worktreeTrashDir,
       record.id,
       this.options.deleteInBackground,

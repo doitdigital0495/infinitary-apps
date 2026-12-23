@@ -142,13 +142,12 @@ export class KeptWorkingFiles {
   }
 
   /**
-   * A computer that runs work answered that it kept these parts of a task's
-   * folder under `keep`: when the temporary folder is among them, the files
-   * from outside it named went first, so the ledger forgets them.
+   * No temporary folder of the task is left on any computer, so the ledger
+   * forgets its files from outside. Told only then: a move copies them, and
+   * a folder kept later still needs their names to leave them out.
    */
-  keptThere(taskId: string, keep: KeptFilesKeep, kept: readonly string[]): void {
-    if (keep.outside && keep.outside.length > 0 && kept.includes(TEMP_DIR_NAME))
-      this.options.outside.removed(taskId, keep.outside);
+  outsideGone(taskId: string): void {
+    this.options.outside.removed(taskId, this.outsideOf(taskId));
   }
 
   /**
@@ -169,7 +168,6 @@ export class KeptWorkingFiles {
       names,
       this.keepOf(taskId, closedAt, outside),
     );
-    if (outside.length > 0) this.options.outside.removed(taskId, outside);
     return {
       keptFiles: kept.keptFiles,
       removedFiles: kept.removedFiles,
@@ -180,11 +178,7 @@ export class KeptWorkingFiles {
 
   /** A provisioned temporary folder at its task's close, moved apart here as `temp`. Answers whether it moved. */
   async keepTemp(taskId: string, closedAt: number, temp: string): Promise<boolean> {
-    const outside = this.outsideOf(taskId);
-    const moved = await this.store.keepTemp(taskId, temp, this.keepOf(taskId, closedAt, outside));
-    // Gone from the hand-over folder whether or not the rest moved.
-    if (outside.length > 0) this.options.outside.removed(taskId, outside);
-    return moved;
+    return this.store.keepTemp(taskId, temp, this.keepOf(taskId, closedAt, this.outsideOf(taskId)));
   }
 
   /**
