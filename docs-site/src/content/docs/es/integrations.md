@@ -21,7 +21,7 @@ source:
   "#slack":
     "ac4e0d07820e5b76"
   "#outlook":
-    "0a4f82c24e503b31"
+    "904ee658cd2f3de6"
   "#mollie":
     "81e45ddbe7d76e90"
   "#rentman":
@@ -319,7 +319,7 @@ Infinitary guarda tu inicio de sesión de Microsoft en [Secretos](/es/secrets/),
 Las acciones son:
 
 - **Leer correo:** ver el correo de una carpeta, buscar correo, leer un mensaje o una conversación completa, ver carpetas, borradores, adjuntos y categorías, y guardar un adjunto para que lo use un tripulante.
-- **Borradores, nunca enviados:** crear un borrador (con destinatarios permitidos), responder, responder a todos o reenviar como borrador, editar un borrador y descartarlo. Descartar mueve el borrador a Elementos eliminados; empieza desactivada y pregunta cada vez.
+- **Borradores, nunca enviados:** crear un borrador (con destinatarios permitidos), responder, responder a todos o reenviar como borrador, editar un borrador y descartarlo. Un correo que llegó a un buzón compartido también se puede responder con un borrador en tu propio buzón, vinculado al original. Descartar mueve el borrador a Elementos eliminados; empieza desactivada y pregunta cada vez.
 - **Ordenar correo:** mover correo (nunca a Elementos eliminados), archivarlo, marcarlo como leído o no leído, poner, completar o quitar una marca de seguimiento, poner o quitar categorías, y crear una carpeta o cambiarle el nombre. Mover un mensaje a Elementos eliminados es una acción aparte; empieza desactivada y pregunta cada vez.
 - **Personas:** leer tu perfil, buscar y leer tus contactos, y buscar a las personas con las que trabajas y en el directorio de tu organización.
 - **Leer calendario:** ver tus calendarios y eventos, leer un evento y encontrar horas libres.

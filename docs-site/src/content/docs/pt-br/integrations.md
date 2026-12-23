@@ -21,7 +21,7 @@ source:
   "#slack":
     "ac4e0d07820e5b76"
   "#outlook":
-    "0a4f82c24e503b31"
+    "904ee658cd2f3de6"
   "#mollie":
     "81e45ddbe7d76e90"
   "#rentman":
@@ -319,7 +319,7 @@ O Infinitary guarda seu login da Microsoft em [Segredos](/pt-br/secrets/), e seu
 As ações são:
 
 - **Ler e-mails:** listar os e-mails de uma pasta, buscar e-mails, ler uma mensagem ou uma conversa inteira, listar pastas, rascunhos, anexos e categorias, e salvar um anexo para um tripulante usar.
-- **Rascunhos, nunca enviados:** criar um rascunho (destinatários permitidos), responder, responder a todos ou encaminhar como rascunho, editar um rascunho e descartá-lo. Descartar move o rascunho para Itens excluídos; começa desativada e pergunta toda vez.
+- **Rascunhos, nunca enviados:** criar um rascunho (destinatários permitidos), responder, responder a todos ou encaminhar como rascunho, editar um rascunho e descartá-lo. Um e-mail que chegou a uma caixa compartilhada também pode ser respondido com um rascunho na sua própria caixa, vinculado ao original. Descartar move o rascunho para Itens excluídos; começa desativada e pergunta toda vez.
 - **Organizar e-mails:** mover e-mails (nunca para Itens excluídos), arquivar, marcar como lido ou não lido, colocar, concluir ou remover uma sinalização, definir ou remover categorias, e criar ou renomear uma pasta. Mover uma mensagem para Itens excluídos é uma ação à parte; começa desativada e pergunta toda vez.
 - **Pessoas:** ler seu perfil, buscar e ler seus contatos, e buscar as pessoas com quem você trabalha e o diretório da sua organização.
 - **Ler agenda:** listar suas agendas e seus eventos, ler um evento e encontrar horários livres.

@@ -21,7 +21,7 @@ source:
   "#slack":
     "ac4e0d07820e5b76"
   "#outlook":
-    "0a4f82c24e503b31"
+    "904ee658cd2f3de6"
   "#mollie":
     "81e45ddbe7d76e90"
   "#rentman":
@@ -319,7 +319,7 @@ Infinitary bewahrt deine Microsoft-Anmeldung in [Geheimnisse](/de/secrets/) auf,
 Die Aktionen sind:
 
 - **Mails lesen:** Mails eines Ordners auflisten, Mails durchsuchen, eine Nachricht oder eine ganze Unterhaltung lesen, Ordner, Entwürfe, Anhänge und Kategorien auflisten und einen Anhang speichern, damit ein Crewmitglied ihn nutzen kann.
-- **Entwürfe, nie gesendet:** einen Entwurf erstellen (Empfänger erlaubt), als Entwurf antworten, allen antworten oder weiterleiten, einen Entwurf bearbeiten und einen verwerfen. Verwerfen verschiebt den Entwurf in Gelöschte Elemente; es startet ausgeschaltet und fragt jedes Mal.
+- **Entwürfe, nie gesendet:** einen Entwurf erstellen (Empfänger erlaubt), als Entwurf antworten, allen antworten oder weiterleiten, einen Entwurf bearbeiten und einen verwerfen. Eine Mail, die in einem gemeinsamen Postfach angekommen ist, lässt sich auch mit einem Entwurf in deinem eigenen Postfach beantworten, der mit dem Original verknüpft ist. Verwerfen verschiebt den Entwurf in Gelöschte Elemente; es startet ausgeschaltet und fragt jedes Mal.
 - **Mails ordnen:** Mails verschieben (nie in Gelöschte Elemente), archivieren, als gelesen oder ungelesen markieren, eine Kennzeichnung setzen, als erledigt markieren oder entfernen, Kategorien festlegen oder entfernen und einen Ordner erstellen oder umbenennen. Eine Nachricht in Gelöschte Elemente zu verschieben ist eine eigene Aktion; sie startet ausgeschaltet und fragt jedes Mal.
 - **Personen:** dein Profil lesen, deine Kontakte durchsuchen und lesen und die Personen, mit denen du arbeitest, sowie das Verzeichnis deiner Organisation durchsuchen.
 - **Kalender lesen:** deine Kalender und Termine auflisten, einen Termin lesen und freie Zeiten finden.

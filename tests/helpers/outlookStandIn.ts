@@ -44,6 +44,8 @@ export type StandInMailMessage = {
   flag?: { flagStatus: string };
   categories?: string[];
   attachments?: StandInAttachment[];
+  /** MAPI properties saved with the message, by Graph id; a write's answer never returns them. */
+  properties?: Record<string, string>;
 };
 
 export type StandInFolder = {
@@ -140,6 +142,10 @@ export type OutlookStandIn = {
     dropNextDraft?: boolean;
     failNextDraftStatus?: number;
     oversizedNextRead?: boolean;
+    /** Save a draft without the MAPI property of this Graph id. */
+    dropDraftProperty?: string;
+    /** Answer reads of a message's source (`$value`) with this status. */
+    failSourceStatus?: number;
     /** When true, return an error on /authorize callback instead of a code. */
     declineAuthorize?: boolean;
   };
@@ -158,6 +164,33 @@ export const AGENDA_PDF = Buffer.concat([
   Buffer.from([0xe2, 0xe3, 0xcf, 0xd3, 0x00, 0xff, 0xfe]),
   Buffer.from("\n%%EOF\n"),
 ]);
+
+/**
+ * A message's source as `$value` answers it. In-Reply-To and References come
+ * from the MAPI properties behind them, as read from a draft on a real
+ * Microsoft 365 mailbox on 2026-11-21 (UCSLabs/mailcraft issue 1814).
+ */
+export function sourceOf(message: StandInMailMessage): string {
+  const properties = message.properties ?? {};
+  const list = (people: StandInMailMessage["toRecipients"] | undefined) =>
+    (people ?? []).map((entry) => entry.emailAddress.address).join(", ");
+  const inReplyTo = properties["String 0x1042"];
+  // Exchange folds a long header at its spaces.
+  const references = properties["String 0x1039"]?.replaceAll(" ", "\r\n ");
+  return [
+    `From: ${message.from.emailAddress.address}`,
+    `To: ${list(message.toRecipients)}`,
+    `Subject: ${message.subject}`,
+    ...(references ? [`References: ${references}`] : []),
+    ...(inReplyTo ? [`In-Reply-To: ${inReplyTo}`] : []),
+    "MIME-Version: 1.0",
+    `Content-Type: text/${message.body.contentType === "html" ? "html" : "plain"}; charset="utf-8"`,
+    "Content-Transfer-Encoding: base64",
+    "",
+    Buffer.from(message.body.content, "utf8").toString("base64"),
+    "",
+  ].join("\r\n");
+}
 
 const DEFAULT_WORK_TENANT = "11111111-2222-3333-4444-555555555555";
 const DEFAULT_CLIENT_ID = "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee";
@@ -780,7 +813,11 @@ export async function startOutlookStandIn(
             .length,
           totalItemCount: box.messages.filter((msg) => msg.folder === folder.key).length,
         });
-        const messageJson = ({ attachments: _apart, ...msg }: StandInMailMessage) => ({
+        const messageJson = ({
+          attachments: _apart,
+          properties: _unseen,
+          ...msg
+        }: StandInMailMessage) => ({
           webLink: `https://outlook.office365.com/owa/?ItemID=${encodeURIComponent(msg.id)}&exvsurl=1&viewmodel=ReadMessageItem`,
           ...msg,
           parentFolderId: folderBy(msg.folder)?.id ?? "",
@@ -1020,8 +1057,19 @@ export async function startOutlookStandIn(
             sendJson(res, status, { error: { code: "ServiceUnavailable" } });
             return;
           }
+          const headers = (payload.internetMessageHeaders ?? []) as { name?: string }[];
+          if (headers.some((header) => !/^x-/i.test(header.name ?? ""))) {
+            sendJson(res, 400, { error: { code: "InvalidInternetMessageHeader" } });
+            return;
+          }
           const bodyObj = (payload.body ?? {}) as { content?: unknown; contentType?: unknown };
+          const properties = (
+            (payload.singleValueExtendedProperties ?? []) as { id: string; value: string }[]
+          ).filter((property) => property.id !== faults.dropDraftProperty);
           const created = newDraft({
+            ...(properties.length > 0
+              ? { properties: Object.fromEntries(properties.map(({ id, value }) => [id, value])) }
+              : {}),
             subject: typeof payload.subject === "string" ? payload.subject : "",
             toRecipients: addresses(payload.toRecipients),
             ccRecipients: addresses(payload.ccRecipients),
@@ -1057,6 +1105,20 @@ export async function startOutlookStandIn(
             res.end(one.bytes ?? Buffer.alloc(0));
           } else {
             sendJson(res, 200, json(one));
+          }
+          return;
+        }
+        const sourceMatch = /^messages\/([^/]+)\/\$value$/.exec(rest);
+        if (method === "GET" && sourceMatch) {
+          const id = decodeURIComponent(sourceMatch[1] as string);
+          const found = box.messages.find((msg) => msg.id === id);
+          if (faults.failSourceStatus !== undefined) {
+            sendJson(res, faults.failSourceStatus, { error: { code: "Unavailable" } });
+          } else if (!found) {
+            notFound();
+          } else {
+            res.writeHead(200, { "content-type": "text/plain" });
+            res.end(sourceOf(found));
           }
           return;
         }

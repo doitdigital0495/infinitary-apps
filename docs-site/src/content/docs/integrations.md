@@ -278,7 +278,7 @@ Infinitary keeps your Microsoft sign-in in [Secrets](/secrets/), and your first 
 The actions are:
 
 - **Read mail:** list a folder's mail, search mail, read a message or a whole conversation, list folders, drafts, attachments and categories, and save an attachment for a crewmate to use.
-- **Drafts, never sent:** create a draft (recipients allowed), reply, reply to everyone or forward as a draft, edit a draft, and discard one. Discarding moves the draft to Deleted Items; it starts off and asks every time.
+- **Drafts, never sent:** create a draft (recipients allowed), reply, reply to everyone or forward as a draft, edit a draft, and discard one. A mail that arrived in a shared mailbox can also be answered with a draft in your own mailbox, linked to the original. Discarding moves the draft to Deleted Items; it starts off and asks every time.
 - **Tidy mail:** move mail (never into Deleted Items), archive it, mark it read or unread, set, complete or clear a flag, set or clear categories, and create or rename a folder. Moving a message to Deleted Items is its own action; it starts off and asks every time.
 - **People:** read your profile, search and read your contacts, and search the people you work with and your organization's directory.
 - **Read calendar:** list your calendars and events, read an event, and find free time.
