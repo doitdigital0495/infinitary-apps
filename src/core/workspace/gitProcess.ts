@@ -1,8 +1,7 @@
-import { randomUUID } from "node:crypto";
 import { PassThrough, type Readable } from "node:stream";
 import type { HostChildProcess, HostChildSpawner } from "../host";
+import { windowsJobs } from "../placed/windowsProcesses";
 import { hostPlatform } from "../platform";
-import { endGitRuns, GIT_RUN_ENV } from "./gitOrphans";
 import type { GitChildMessage, GitFailure, GitParentMessage } from "./gitProtocol";
 import { type GitRunOptions, type GitSink, startGit } from "./gitRun";
 
@@ -129,9 +128,6 @@ export const STARTER_GRACE_MS = 5_000;
 
 type Pending = {
   cmd: string;
-  /** What `GIT_RUN_ENV` holds in this run's processes. */
-  mark: string;
-  ownGroup: boolean;
   signal: AbortSignal | undefined;
   pid: number | undefined;
   sink: GitSink | undefined;
@@ -144,12 +140,16 @@ type Pending = {
 };
 
 /** One starter process and the runs it holds; a later process shares none of them. */
-type Child = { process: HostChildProcess; runs: Map<number, Pending> };
+type Child = {
+  process: HostChildProcess;
+  runs: Map<number, Pending>;
+  /** On Windows, the job the process leads; null where it could not be made. */
+  job?: { pid: number; started: string } | null;
+};
 
 class GitStarter {
   private child: Child | undefined;
   private nextId = 0;
-  private readonly name = randomUUID();
 
   constructor(private readonly spawner: HostChildSpawner) {}
 
@@ -164,7 +164,6 @@ class GitStarter {
       this.child ??= this.spawn();
       const child = this.child;
       const id = ++this.nextId;
-      const mark = `${this.name}.${id}`;
       const send = (message: GitParentMessage) => child.process.postMessage(message);
       const clocks: NodeJS.Timeout[] = [];
       const answerBy = (ms: number, overdue: boolean) =>
@@ -180,12 +179,9 @@ class GitStarter {
         args,
         streamed: sink !== undefined,
         ...options,
-        env: { ...options.env, [GIT_RUN_ENV]: mark },
       });
       child.runs.set(id, {
         cmd: [file, ...args].join(" "),
-        mark,
-        ownGroup: options.ownGroup,
         signal,
         pid: undefined,
         sink,
@@ -218,6 +214,8 @@ class GitStarter {
     if (!run) return;
     if (message.type === "started") {
       run.pid = message.pid;
+      this.own(child);
+      child.process.postMessage({ type: "go", id: message.id } satisfies GitParentMessage);
       return;
     }
     if (message.type === "chunk") {
@@ -234,7 +232,21 @@ class GitStarter {
     else run.reject(errorOf(message.error));
   }
 
-  /** A stuck process may hear no polite request, so it is killed; `ended` does the rest. */
+  /**
+   * Windows: every program a process in a job starts is in the job too, so
+   * the starter leads one before it is told to start its first git.
+   */
+  private own(child: Child): void {
+    if (child.job !== undefined || hostPlatform() !== "win32") return;
+    const { pid } = child.process;
+    const started = pid === undefined ? undefined : windowsJobs.lead(pid);
+    child.job = pid !== undefined && started ? { pid, started } : null;
+  }
+
+  /**
+   * A stuck process may hear no polite request, so it is killed, and its runs
+   * are settled now: its exit is not waited for.
+   */
   private stuck(child: Child, id: number, overdue: boolean): void {
     const run = child.runs.get(id);
     if (!run) return;
@@ -247,46 +259,39 @@ class GitStarter {
     } catch {
       // ESRCH: it has ended, and its exit is on the way.
     }
+    this.ended(child);
   }
 
   /**
    * A run in flight fails and is never started again, since git may already
    * have acted. Its git outlived the process that could stop it, so it is
-   * ended here, before the failure is told.
+   * ended here, before the failure is told: by its process group, or on
+   * Windows by the job.
    */
   private ended(child: Child): void {
     if (this.child === child) this.child = undefined;
     const runs = [...child.runs.values()];
     child.runs.clear();
+    // Only with a run in flight, so git's own detached upkeep outlives an idle end.
+    if (runs.length > 0 && child.job) windowsJobs.end(child.job.pid, child.job.started);
     for (const run of runs) {
       run.release();
       if (run.pid !== undefined) {
         try {
-          process.kill(run.ownGroup ? -run.pid : run.pid, "SIGTERM");
+          process.kill(-run.pid, "SIGTERM");
         } catch {
           // ESRCH: it has already ended.
         }
       }
+      const error = run.signal?.aborted
+        ? abortError(run.signal)
+        : Object.assign(new Error(`Command failed: ${run.cmd}\nThe process running git ended.`), {
+            code: null,
+            killed: run.overdue,
+            signal: run.overdue ? "SIGTERM" : null,
+          });
+      run.reject(Object.assign(error, { cmd: run.cmd, stdout: "", stderr: "", interrupted: true }));
     }
-    const told = () => {
-      for (const run of runs) {
-        const error = run.signal?.aborted
-          ? abortError(run.signal)
-          : Object.assign(new Error(`Command failed: ${run.cmd}\nThe process running git ended.`), {
-              code: null,
-              killed: run.overdue,
-              signal: run.overdue ? "SIGTERM" : null,
-            });
-        run.reject(
-          Object.assign(error, { cmd: run.cmd, stdout: "", stderr: "", interrupted: true }),
-        );
-      }
-    };
-    endGitRuns(new Set(runs.map((run) => run.mark)))
-      .catch((error) => {
-        console.warn(`[git] could not look for what its ended process left: ${String(error)}`);
-      })
-      .then(told);
   }
 }
 

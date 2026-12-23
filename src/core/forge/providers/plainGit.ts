@@ -1,7 +1,13 @@
 import { resolvedWorkBranch } from "@shared/workingBranch";
 import { git } from "../../workspace/git";
 import { isGitInterrupted } from "../../workspace/gitProcess";
-import { type Forge, type ForgeChange, ForgeError, type ForgeLocation } from "../forge";
+import {
+  type Forge,
+  type ForgeChange,
+  ForgeError,
+  type ForgeLocation,
+  ForgeWriteError,
+} from "../forge";
 
 /**
  * A plain Git host (`git`) (the captain's Q4 and Q5, 2026-09-24): a proposed change is the
@@ -82,6 +88,13 @@ export class PlainGitForge implements Forge {
   }
 
   async putIn(change: ForgeChange, headSha: string): Promise<undefined> {
+    const target = await this.beforeSending(() => this.targetFor(change, headSha));
+    await this.run(["push", "origin", `${headSha}:refs/heads/${target}`]);
+    return undefined;
+  }
+
+  /** The branch `headSha` goes into, once every read before the push has passed. */
+  private async targetFor(change: ForgeChange, headSha: string): Promise<string> {
     const current = await this.changeFor(change.branch);
     if (!current) {
       throw new ForgeError("not-found", `${change.branch} is no longer where the project lives`);
@@ -94,8 +107,17 @@ export class PlainGitForge implements Forge {
     }
     const target = await resolvedWorkBranch(this.workingBranch, () => this.defaultBranch());
     await this.assertWriteRoute();
-    await this.run(["push", "origin", `${headSha}:refs/heads/${target}`]);
-    return undefined;
+    return target;
+  }
+
+  /** A failure here left nothing sent, which a merge's record must know. */
+  private async beforeSending<T>(read: () => Promise<T>): Promise<T> {
+    try {
+      return await read();
+    } catch (caught) {
+      if (!(caught instanceof ForgeError)) throw caught;
+      throw new ForgeError(caught.failure, caught.message, true);
+    }
   }
 
   async close(change: ForgeChange): Promise<void> {
@@ -148,6 +170,13 @@ export class PlainGitForge implements Forge {
         timeoutMs: GIT_TIMEOUT_MS,
       });
     } catch (caught) {
+      // A push cut off on this computer may have arrived.
+      if (args[0] === "push" && isGitInterrupted(caught))
+        throw new ForgeWriteError(
+          "uncertain",
+          "transient",
+          "git was interrupted on this computer while sending; the push may or may not have arrived",
+        );
       throw gitFailure(caught);
     }
   }

@@ -133,8 +133,7 @@ export async function prepareWorkMode(args: readonly string[]): Promise<boolean>
  * On Windows, before anything writes the work folder (docs/helper.md, "On
  * Windows"): the folder takes an owner-only access list, as the app's own
  * data folder does (docs/windows-private-files.md), or the work mode says
- * why it cannot and ends; and the Git for Windows the window found or
- * installed runs its commands and git (src/core/windowsGit.ts).
+ * why it cannot and ends.
  */
 async function prepareOnWindows(): Promise<boolean> {
   const { place } = workContext();
@@ -151,12 +150,11 @@ async function prepareOnWindows(): Promise<boolean> {
     );
     return false;
   }
-  configureWindowsGit(await findWindowsGit(process.env));
   return true;
 }
 
 /** `mainDir` is where the main process's built entries are, the task command's among them. */
-export function runWorkMode(args: readonly string[], mainDir: string): void {
+export async function runWorkMode(args: readonly string[], mainDir: string): Promise<void> {
   // No Dock icon, no menu bar, never brought forward: macOS lists it as
   // background-only. macOS still lists it under the app's own identity, so
   // a click on the app that reaches it - one that runs the app a person
@@ -244,6 +242,13 @@ export function runWorkMode(args: readonly string[], mainDir: string): void {
 
   // The yes at this computer asks its person with a notification while the work runs here.
   const ask = askNotification({ isolated, packaged: app.isPackaged });
+  // On Windows, the Git for Windows the window found or installed runs the
+  // work's commands and git (src/core/windowsGit.ts). Its version is asked
+  // once Electron is ready, when the process that starts git can be made.
+  if (hostPlatform() === "win32") {
+    await app.whenReady();
+    configureWindowsGit(await findWindowsGit(process.env));
+  }
   void runCli(args, {
     version: app.getVersion(),
     ...(ask ? { notifications: { ask } } : {}),

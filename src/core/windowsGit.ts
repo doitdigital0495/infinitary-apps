@@ -1,6 +1,7 @@
 import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
 import { win32 } from "node:path";
+import { runGitProcess } from "./workspace/gitProcess";
 
 /**
  * The Git a Windows PC's app uses (docs/windows.md, "Git for Windows"): one
@@ -107,7 +108,14 @@ function realProbe(env: NodeJS.ProcessEnv): WindowsGitProbe {
     });
   return {
     exists: existsSync,
-    version: async (git) => (await run(git, ["--version"]))?.trim() || undefined,
+    version: async (git) => {
+      const answer = await runGitProcess(git, ["--version"], {
+        env,
+        maxBuffer: 1024 * 1024,
+        timeoutMs: 10_000,
+      }).catch(() => "");
+      return answer.trim() || undefined;
+    },
     onPath: async () =>
       ((await run("where", ["git"])) ?? "")
         .split(/\r?\n/)

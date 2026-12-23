@@ -14,6 +14,7 @@ export async function bundleGitStarter(): Promise<string> {
     configFile: false,
     logLevel: "silent",
     root,
+    resolve: { alias: { "@shared": resolve(root, "src/shared") } },
     ssr: { noExternal: true, target: "node" },
     build: {
       ssr: resolve(root, "src/core/workspace/gitStarterProcess.ts"),

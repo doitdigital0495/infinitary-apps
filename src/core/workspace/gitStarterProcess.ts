@@ -1,3 +1,4 @@
+import { hostPlatform } from "../platform";
 import type { GitChildMessage, GitFailure, GitParentMessage } from "./gitProtocol";
 import { type GitRun, startGit } from "./gitRun";
 
@@ -46,7 +47,9 @@ function parentPort(): Port {
 }
 
 const port = parentPort();
-const running = new Map<number, GitRun>();
+const running = new Map<number, Pick<GitRun, "stop">>();
+/** What lets each run the app has not yet said `go` to start its program. */
+const held = new Map<number, () => void>();
 /** A streamed run's `more`, until the app asks for the next chunk. */
 const waiting = new Map<number, () => void>();
 /** One for each abort: its run writes the command's output onto it. */
@@ -62,6 +65,11 @@ port.listen((message) => {
     waiting.get(message.id)?.();
     return;
   }
+  if (message.type === "go") {
+    held.get(message.id)?.();
+    held.delete(message.id);
+    return;
+  }
   if (message.type === "abort") {
     running.get(message.id)?.stop(new AbortedByApp());
     return;
@@ -69,6 +77,7 @@ port.listen((message) => {
   const { id, file, args, streamed } = message;
   const ended = () => {
     running.delete(id);
+    held.delete(id);
     waiting.delete(id);
   };
   const failed = (error: unknown): void => {
@@ -80,27 +89,44 @@ port.listen((message) => {
       error: failureOf(error),
     });
   };
-  let run: GitRun;
-  try {
-    run = startGit(
-      file,
-      args,
-      message,
-      streamed
-        ? (chunk, more) => {
-            waiting.set(id, more);
-            port.send({ type: "chunk", id, chunk });
-          }
-        : undefined,
-    );
-  } catch (error) {
-    failed(error);
+  const begin = (gated: boolean): GitRun | undefined => {
+    let run: GitRun;
+    try {
+      run = startGit(
+        file,
+        args,
+        message,
+        streamed
+          ? (chunk, more) => {
+              waiting.set(id, more);
+              port.send({ type: "chunk", id, chunk });
+            }
+          : undefined,
+        gated,
+      );
+    } catch (error) {
+      failed(error);
+      return undefined;
+    }
+    running.set(id, run);
+    run.done.then((stdout) => {
+      ended();
+      port.send({ type: "done", id, stdout });
+    }, failed);
+    return run;
+  };
+  if (hostPlatform() === "win32") {
+    // No program waits to be let go there: none starts until the app, which
+    // puts this process in a job first, says so.
+    running.set(id, {
+      stop: (why) => failed(Object.assign(why as Error, { cmd: [file, ...args].join(" ") })),
+    });
+    held.set(id, () => begin(false));
+    port.send({ type: "started", id, pid: undefined });
     return;
   }
-  running.set(id, run);
+  const run = begin(true);
+  if (!run) return;
+  held.set(id, run.go);
   port.send({ type: "started", id, pid: run.pid });
-  run.done.then((stdout) => {
-    ended();
-    port.send({ type: "done", id, stdout });
-  }, failed);
 });

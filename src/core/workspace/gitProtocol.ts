@@ -10,6 +10,8 @@ export type GitParentMessage =
       /** Stdout comes back in `chunk` messages, one for each `more`. */
       streamed: boolean;
     } & GitRunOptions)
+  /** The app can now end what this run starts: start it. */
+  | { type: "go"; id: number }
   | { type: "abort"; id: number }
   | { type: "more"; id: number };
 

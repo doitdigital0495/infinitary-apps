@@ -38,6 +38,7 @@ import { DEV_STARTER_SETTING, markStarted } from "@core/update/devStarter";
 import { createInstalledUpdateChecker } from "@core/update/updateChecker";
 import { crewWorkHeldThere } from "@core/update/updateHold";
 import { configureWindowsGit, findWindowsGit } from "@core/windowsGit";
+import { installGitStarter } from "@core/workspace/gitProcess";
 import { APP_IDENTITIES, OWN_IDENTITY, readSpellings } from "@shared/codeNames";
 import { settingFrom } from "@shared/envSettings";
 import { computerLanguagesArgument } from "@shared/fonts";
@@ -772,6 +773,12 @@ export async function startApp(
       // it opens (./windowsGitSetup.ts). A run has nobody to ask, and a run
       // from source keeps Pi's own lookup.
       if (hostPlatform() === "win32") {
+        // Git's version is asked from the process that starts git; the core
+        // installs its own once it starts.
+        installGitStarter(
+          // i18n-exempt: Electron utility process service name
+          createSetAsideProcessSpawner(join(mainDir, "gitStarterProcess.js"), "Infinitary Git"),
+        );
         const setup = await ensureWindowsGit(
           windowsGitDeps(process.env, app.getPath("temp"), async (words) => {
             if (windowless || !app.isPackaged) {

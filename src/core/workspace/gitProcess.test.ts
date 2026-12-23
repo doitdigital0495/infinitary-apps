@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer, type Server, type Socket } from "node:net";
 import { join } from "node:path";
 import { buffer, text } from "node:stream/consumers";
@@ -92,6 +92,10 @@ async function hangingGit(options: Partial<Parameters<typeof runGitProcess>[2]>)
 it("gives git the caller's environment and returns its output", async () => {
   const env = { ...hostEnv(), GIT_CONFIG_PARAMETERS: "'inf.probe=held'" };
   await expect(run(["config", "--get", "inf.probe"], { env })).resolves.toBe("held\n");
+  // A name no shell can read, which the wait before git must still hand on.
+  await expect(
+    run(["-c", "alias.shown=!env", "shown"], { env: { ...env, "inf.dotted": "kept" } }),
+  ).resolves.toContain("\ninf.dotted=kept\n");
 });
 
 it("starts every git from one process of its own, streamed ones included", async () => {
@@ -192,23 +196,30 @@ const INTERRUPTED = {
   message: expect.stringContaining("The process running git ended."),
 };
 
-it("fails a run whose starter ends, ends its git, and starts a new one for the next", async () => {
-  const hung = await hangingGit({ timeoutMs: 60_000 });
-  process.kill(starters[0] as number, "SIGKILL");
-  await expect(hung.failure).resolves.toMatchObject(INTERRUPTED);
-  await hung.closed;
-  await expect(run(["--version"])).resolves.toMatch(/^git version /);
-  expect(starters).toHaveLength(2);
-  expect(starters[1]).not.toBe(starters[0]);
-});
+it.each<[string, Partial<Parameters<typeof runGitProcess>[2]>]>([
+  ["a time limit", { timeoutMs: 60_000 }],
+  ["no limit", {}],
+])(
+  "fails a run with %s whose starter ends, ends its git, and starts a new one for the next",
+  async (_, options) => {
+    const hung = await hangingGit(options);
+    process.kill(starters[0] as number, "SIGKILL");
+    await expect(hung.failure).resolves.toMatchObject(INTERRUPTED);
+    await hung.closed;
+    await expect(run(["--version"])).resolves.toMatch(/^git version /);
+    expect(starters).toHaveLength(2);
+    expect(starters[1]).not.toBe(starters[0]);
+  },
+);
 
-// A Mac shows no environment of its own programs, Apple's git among them (`gitOrphans.ts`).
-const namesEveryProcess = process.platform === "linux";
-
-it.runIf(namesEveryProcess)(
-  "ends what git started when the starter ends before its process id is heard",
+// Windows holds a run back in the starter instead, which leaves no process to watch.
+it.skipIf(process.platform === "win32")(
+  "starts no git when the starter ends before the app has heard its process id",
   async () => {
-    // The starter dies between starting git and its report arriving.
+    let heard: (pid: number) => void = () => {};
+    const reported = new Promise<number>((resolve) => {
+      heard = resolve;
+    });
     installGitStarter({
       spawn: () => {
         const child = spawner.spawn();
@@ -216,17 +227,52 @@ it.runIf(namesEveryProcess)(
           ...child,
           onMessage: (listener) =>
             child.onMessage((message) => {
-              if ((message as { type: string }).type !== "started") listener(message);
+              const { type, pid } = message as { type: string; pid: number };
+              if (type === "started") heard(pid);
+              else listener(message);
             }),
         };
       },
     });
-    // No limit and no signal: git has no process group to end it by.
-    const hung = await hangingGit({});
+    const ran = join(scratchDir("infinitary-git-held-"), "ran");
+    const failure = failureOf(run(["-c", `alias.mark=!touch '${ran}'`, "mark"]));
+    const pid = await reported;
     process.kill(starters[0] as number, "SIGKILL");
-    await expect(hung.failure).resolves.toMatchObject(INTERRUPTED);
-    await hung.closed;
+    await expect(failure).resolves.toMatchObject(INTERRUPTED);
+    await vi.waitFor(() => expect(() => process.kill(pid, 0)).toThrow());
+    expect(existsSync(ran)).toBe(false);
   },
+);
+
+// Git can end while its output is still open: unread by a reader that left, or held by a helper.
+it.skipIf(process.platform === "win32")(
+  "ends a stopped stream whose git has ended, leaving the starter to the other runs",
+  async () => {
+    const report = join(scratchDir("infinitary-git-stream-"), "pids");
+    const args = ["-c", `alias.held=!sleep 60 & echo $PPID $! > '${report}'`, "held"];
+    const beside = new AbortController();
+    const other = await hangingGit({ signal: beside.signal });
+    const streamed = streamGitProcess("git", args, { env: hostEnv() });
+    const [git, helper] = await vi.waitFor(() => {
+      const pids = readFileSync(report, "utf8").trim().split(" ").map(Number);
+      expect(pids).toHaveLength(2);
+      return pids as [number, number];
+    });
+    try {
+      await vi.waitFor(() => expect(() => process.kill(git, 0)).toThrow());
+      const failure = streamed.done.catch((error: unknown) => error);
+      streamed.stop();
+      const stopped = await failure;
+      expect(stopped).toMatchObject({ name: "AbortError" });
+      expect(stopped).not.toHaveProperty("interrupted");
+      beside.abort();
+      await expect(other.failure).resolves.not.toHaveProperty("interrupted");
+      expect(starters).toHaveLength(1);
+    } finally {
+      process.kill(helper, "SIGKILL");
+    }
+  },
+  30_000,
 );
 
 it.each(["its time limit", "an abort"])(
@@ -250,3 +296,20 @@ it.each(["its time limit", "an abort"])(
     expect(starters).toHaveLength(2);
   },
 );
+
+it("fails a stuck run at its limit, without waiting for the starter to exit", async () => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  // A process that hears nothing and that no kill reaches.
+  installGitStarter({
+    spawn: () => ({
+      pid: undefined,
+      postMessage: () => {},
+      onMessage: () => {},
+      onExit: () => {},
+      kill: () => {},
+    }),
+  });
+  const failure = failureOf(run(["--version"], { timeoutMs: 1_000 }));
+  vi.advanceTimersByTime(1_000 + STARTER_GRACE_MS);
+  await expect(failure).resolves.toMatchObject({ killed: true, interrupted: true });
+});
