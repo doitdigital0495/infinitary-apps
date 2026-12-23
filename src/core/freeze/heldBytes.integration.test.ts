@@ -70,12 +70,13 @@ it("counts parsed transcript copies within 5% of the heap they hold", async () =
       }
     };
     const store = new SessionRecordStore(${JSON.stringify(records)});
+    const kept = [];
     await settle();
     const before = process.memoryUsage().heapUsed;
-    for (let copy = 0; copy < ${COPIES}; copy++) store.entries("copy-" + copy);
+    for (let copy = 0; copy < ${COPIES}; copy++) kept.push(store.entries("copy-" + copy));
     await settle();
     const real = process.memoryUsage().heapUsed - before;
-    console.log(JSON.stringify({ real, counted: await heldBytes(store.heldEntries()) }));`,
+    console.log(JSON.stringify({ real, counted: await heldBytes(kept) }));`,
   );
 
   const electron = createRequire(__filename)("electron") as unknown as string;

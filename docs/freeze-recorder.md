@@ -200,9 +200,9 @@ The reading names what fills the main thread's heap (INA-417): `caches` holds, f
 
 | Cache | What it holds |
 | --- | --- |
-| `firstmateTranscripts` | the first mate's Claude transcript copies, parsed |
-| `crewTranscripts` | every other record folder's Claude transcript copies, parsed |
-| `followedSessions` | the sessions the Crewmate tab follows |
+| `firstmateTranscripts` | the ids kept of the first mate's Claude transcript copies |
+| `crewTranscripts` | the ids kept of every other record folder's Claude transcript copies |
+| `followedSessions` | the sessions the Crewmate tab follows, without their tool output |
 | `builtTranscripts` | the Crewmate tab's built transcripts |
 | `observeSessions` | Observe's parsed sessions |
 | `piSessions` | the open Pi sessions' entries |
@@ -210,6 +210,7 @@ The reading names what fills the main thread's heap (INA-417): `caches` holds, f
 `boardRows` is the task board's row count alone, about 50 KB a row as measured for INA-417: walking its records would decode their fields.
 
 `bytes` is counted by walking the values (`src/core/freeze/heldBytes.ts`), never estimated from a file's size, with V8's sizes in Electron, and is within 5% of the heap they take.
+A transcript copy's figure leaves out where each kept line stands and the index by id, so it reads low; both are a few MB for the longest conversation.
 The walk gives the main thread back every 4 ms (`HELD_SLICE_MS`), and every other figure of the line is read before it starts.
 It reads only what is already in memory: it parses no session line and builds no board.
 

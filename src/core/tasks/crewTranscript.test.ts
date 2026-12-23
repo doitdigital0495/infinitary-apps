@@ -1,11 +1,13 @@
-import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import type { CrewLine } from "@shared/crewTranscript";
+import { CREW_RESULT_TEXT_MAX, type CrewLine } from "@shared/crewTranscript";
 import type { KnowledgeDirectionRow } from "@shared/knowledge";
 import { fenced } from "@shared/outsideData";
 import { servedTextBlocks } from "@shared/servedFrame";
 import { describe, expect, it } from "vitest";
 import { freshDatabase } from "../../../tests/helpers/database";
+import { liveHeap } from "../../../tests/helpers/liveHeap";
+import { longSession } from "../../../tests/helpers/longSession";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { encodeClaudeProjectDir } from "../claude/claudeTranscript";
 import { renderDirections } from "../knowledge/directions";
@@ -125,6 +127,33 @@ describe("the Crewmate tab's transcript", () => {
     expect(held.followedSessions).toHaveLength(1);
     expect(JSON.stringify(held.followedSessions)).toContain(BRIEF);
     expect(JSON.stringify(held.followedSessions)).not.toContain(TYPED);
+  });
+
+  // INA-484: sixteen crew sessions of 100 MB each took about 790 MB of the app's
+  // heap once read, tool output included, and the app stopped when its heap was full.
+  it("follows a long session without holding its tool output, and reads a result and its picture back whole", async () => {
+    const { dir, transcripts } = setup();
+    const file = join(dir, `${SESSION}.jsonl`);
+    // The recorded calls are cards and reports, whose blocks show no result: the same calls as reads.
+    writeFileSync(file, longSession(120).replace(/"name":"mcp__\w+"/g, '"name":"Read"'));
+    const before = await liveHeap();
+    const { lines } = transcripts.of(task(), [], false);
+    const held = (await liveHeap()) - before;
+    expect(held).toBeLessThan(statSync(file).size / 10);
+    const results = ofKind(lines, "tool").flatMap((line) => line.result ?? []);
+    const recorded = JSON.parse(readFileSync(file, "utf8").split("\n", 4)[3] as string);
+    const output = recorded.message.content[0].content[0].text as string;
+    const long = results.find((result) => result.ref.endsWith("#e-3-119:0"));
+    expect(long?.lines).toBe(output.trimEnd().split("\n").length);
+    const shown = recorded.message.content[0].content[1].source;
+    expect(transcripts.picture(task(), long?.pictures[0]?.ref ?? "")).toEqual({
+      mimeType: shown.media_type,
+      data: shown.data,
+    });
+    expect(transcripts.result(task(), long?.ref ?? "")).toEqual({
+      text: output.slice(0, CREW_RESULT_TEXT_MAX),
+      cut: output.trimEnd().length - CREW_RESULT_TEXT_MAX,
+    });
   });
 
   it("reads a Claude crewmate's session as its brief, words, calls with folded results, and blocks", () => {
@@ -267,7 +296,12 @@ describe("the Crewmate tab's transcript", () => {
     const { lines } = transcripts.of(task(), [], false);
     expect(kinds(lines)).toEqual(["brief", "said", "tool"]);
     expect(ofKind(lines, "tool")[0]).toMatchObject({ name: "read", target: "a.ts" });
-    expect(ofKind(lines, "tool")[0]?.result?.preview).toBe("export const a = 1;");
+    const result = ofKind(lines, "tool")[0]?.result;
+    expect(result?.preview).toBe("export const a = 1;");
+    expect(result && transcripts.result(task(), result.ref)).toEqual({
+      text: "export const a = 1;",
+      cut: 0,
+    });
   });
 
   it("tells who sent each line from the record, and keeps the captain's typed line queued until the session holds it", () => {

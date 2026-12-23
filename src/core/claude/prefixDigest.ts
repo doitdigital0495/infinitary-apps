@@ -102,8 +102,10 @@ export class PrefixDigest {
   }
 
   private add(entry: SessionRecordEntry): void {
+    // Serialized first: an entry that reads its line back can throw, and the hash must stay whole.
+    const json = JSON.stringify(entry);
     if (this.entries.length > 0) this.hash.update(",");
-    this.hash.update(JSON.stringify(entry));
+    this.hash.update(json);
     this.entries.push(entry);
   }
 }

@@ -9,6 +9,7 @@ import {
   statSync,
 } from "node:fs";
 import { join } from "node:path";
+import { linesHolding } from "./lineScan.ts";
 
 /**
  * The one reader of a rolling session's record (W1 S11; the session
@@ -309,6 +310,10 @@ export function claudeSessionEntries(lines: JsonRecord[], sidecar: JsonRecord[])
   return mapper.entries();
 }
 
+/** What a reader keeps of a tool result's entry, by far most of a long session's bytes. */
+type KeptResult = (entry: JsonRecord) => JsonRecord;
+const whole: KeptResult = (entry) => entry;
+
 /**
  * The mapping `claudeSessionEntries` makes, one client line at a time, so a
  * reader that follows a growing session (`SessionFollower`) maps only what
@@ -317,6 +322,7 @@ export function claudeSessionEntries(lines: JsonRecord[], sidecar: JsonRecord[])
  */
 class ClaudeSessionMapper {
   private readonly contracts: ReturnType<typeof sidecarContracts>;
+  private readonly keptResult: KeptResult;
   private readonly out: JsonRecord[] = [];
   private readonly toolNames = new Map<string, string>();
   private readonly assistants = new Map<string, JsonRecord>();
@@ -325,8 +331,9 @@ class ClaudeSessionMapper {
   private stamped: string | null = null;
   private stamps = 0;
 
-  constructor(sidecar: JsonRecord[]) {
+  constructor(sidecar: JsonRecord[], keptResult: KeptResult = whole) {
     this.contracts = sidecarContracts(sidecar);
+    this.keptResult = keptResult;
   }
 
   entries(): JsonRecord[] {
@@ -404,18 +411,20 @@ class ClaudeSessionMapper {
         return;
       }
       results.forEach((result, index) => {
-        this.out.push({
-          type: "message",
-          ...ids(entry),
-          id: `${String(entry.uuid ?? "")}:${index}`,
-          message: {
-            role: "toolResult",
-            toolCallId: result.toolUseId,
-            toolName: this.toolNames.get(result.toolUseId) ?? "",
-            content: result.content,
-            isError: result.isError,
-          },
-        });
+        this.out.push(
+          this.keptResult({
+            type: "message",
+            ...ids(entry),
+            id: `${String(entry.uuid ?? "")}:${index}`,
+            message: {
+              role: "toolResult",
+              toolCallId: result.toolUseId,
+              toolName: this.toolNames.get(result.toolUseId) ?? "",
+              content: result.content,
+              isError: result.isError,
+            },
+          }),
+        );
       });
       return;
     }
@@ -504,11 +513,13 @@ export class SessionFollower {
   private generation = 0;
 
   readonly path: string;
+  private readonly keptResult: KeptResult;
 
   // A field and an assignment, not a parameter property: the offline scripts
   // load this file through Node's type stripping, which has none.
-  constructor(path: string) {
+  constructor(path: string, keptResult: KeptResult = whole) {
     this.path = path;
+    this.keptResult = keptResult;
   }
 
   /**
@@ -528,7 +539,7 @@ export class SessionFollower {
     if (this.dialect === null) {
       this.dialect = sessionDialectAt(this.path);
       if (this.dialect === null) return { entries: [], generation: this.generation, file: null };
-      if (this.dialect === "claude") this.claude = new ClaudeSessionMapper([]);
+      if (this.dialect === "claude") this.claude = new ClaudeSessionMapper([], this.keptResult);
     }
     if (size > this.offset) {
       const appended = wholeLinesBetween(this.path, this.offset, size);
@@ -537,7 +548,7 @@ export class SessionFollower {
         this.generation = ++lastGeneration;
         for (const entry of parseLines(appended.text)) {
           if (this.claude) this.claude.push(entry);
-          else this.pi.push(entry);
+          else this.pi.push(isToolResult(entry) ? this.keptResult(entry) : entry);
         }
       }
     }
@@ -560,6 +571,32 @@ export class SessionFollower {
     this.pi = [];
     this.claude = null;
   }
+}
+
+/**
+ * The entry a session file holds under `id`, as a follower maps it, read from
+ * the file without parsing the lines that do not name it: for a reader whose
+ * follower kept only part of it. An entry without an id of its own has none here.
+ */
+export function sessionEntryAt(path: string, id: string): JsonRecord | undefined {
+  const claude = sessionDialectAt(path) === "claude";
+  // A Claude result is one block of a line: its id is the line's own and the block's place.
+  const own = claude ? id.slice(0, id.lastIndexOf(":")) : id;
+  for (const line of linesHolding(path, JSON.stringify(own))) {
+    const entry = parseLine(line);
+    if (!entry) continue;
+    const found = (claude ? claudeSessionEntries([entry], []) : [entry]).find(
+      (each) => each.id === id,
+    );
+    if (found) return found;
+  }
+  return undefined;
+}
+
+function isToolResult(entry: JsonRecord): boolean {
+  return (
+    entry.type === "message" && (entry.message as JsonRecord | undefined)?.role === "toolResult"
+  );
 }
 
 /** The whole lines between byte `from` and `to`; a torn last line waits for the next read. */

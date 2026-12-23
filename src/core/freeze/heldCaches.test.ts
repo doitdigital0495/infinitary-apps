@@ -35,9 +35,9 @@ describe("the memory reading's held caches", () => {
     const held = () => heldTranscriptCopies(stores.all(), firstmate);
     stores.of(crew);
     expect(held()).toEqual({ firstmateTranscripts: [], crewTranscripts: [] });
-    const entries = stores.of(crew).entries(SESSION);
+    const { entries } = stores.of(crew).index(SESSION);
     expect(held()).toEqual({ firstmateTranscripts: [], crewTranscripts: [entries] });
-    stores.of(firstmate).entries(SESSION);
+    stores.of(firstmate).index(SESSION);
     expect(held().firstmateTranscripts).toHaveLength(1);
   });
 
@@ -45,7 +45,7 @@ describe("the memory reading's held caches", () => {
     const dir = join(scratchDir("infinitary-held-unread-"), "sessions");
     record(dir);
     const stores = sessionRecordStores();
-    const lines = stores.of(dir).entries(SESSION).length;
+    const lines = stores.of(dir).index(SESSION).entries.length;
     writeFileSync(join(dir, `${SESSION}.jsonl`), TRANSCRIPT + TRANSCRIPT);
     expect(stores.of(dir).heldEntries()[0]).toHaveLength(lines);
   });
