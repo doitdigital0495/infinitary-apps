@@ -15,6 +15,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | A phone (the item under Devices) | Um celular |  |
 | a stronger model | um modelo mais forte | |
 | account | conta | |
+| administration (e-Boekhouden) | administração | One company's books, as e-Boekhouden calls them. |
 | administrative template (Windows) | modelo administrativo | Windows' own Brazilian word; the Group Policy editor's folder is “Modelos Administrativos”. |
 | agent plugins | plugins de agente | Only the plugins turned on in the person's coding agent; a panel stays "painel". |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | agente com IA | "agentes de IA" for AI agents in general. |
@@ -31,6 +32,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | automation | automação | The Settings section and each scheduled prompt in it; feminine ("criada pelo seu imediato"). |
 | backlog | backlog | Common in Brazilian software teams. |
 | batch | lote | "solicitação de pull em lote", "verificação em lote". |
+| booking (e-Boekhouden) | lançamento | A mutation in e-Boekhouden's API. |
 | borderless (a game's display mode) | sem bordas | As games name it in their display settings. |
 | branch | branch | GitHub's Portuguese docs keep "branch"; masculine ("o branch principal"). |
 | bring up to date | atualizar | Replaces rebase and conflict; "não foi possível atualizá-la". |
@@ -117,6 +119,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | Knowledge (the panel) | Conhecimento | The panel's name: "Abrir Conhecimento", "o Conhecimento". |
 | label (a name an automation carries to group it) | rótulo | The app's word for an automation's group name, shown in Settings → Automation and the Automation panel; kept apart from a task's tag. |
 | land, ship (avoided) | mesclar | |
+| ledger account (e-Boekhouden) | conta contábil | One account in the chart of accounts, never an invoice or a sign-in. |
 | level (a model's slot) | nível | "slot" is never said: "Níveis dos modelos", "seu modelo mais barato com nível". |
 | live validation | validação ao vivo | Trying the change for real; kept apart from the checks. |
 | log (a check's kept output) | o log | "Registro" already names the task's record. |

@@ -43,7 +43,7 @@ source:
   "#1password":
     "f8b40f091bfc5b65"
   "#e-boekhouden":
-    "4d577df58d2aa7ab"
+    "3c04d89a9258d568"
 title: Integrationen
 description: Verbinde GitHub, GitLab, Bitbucket, Google und MCP-Server, damit dein erster Offizier und deine Crew sie erreichen, und lege fest, was jede Integration ohne Rückfrage tun darf.
 ---
@@ -517,6 +517,6 @@ e-Boekhouden verbindet deine eigene e-Boekhouden-Administration über deren API,
 1. Wähle unter **Verbindungen** **e-Boekhouden**.
 2. Füge dein API-Token in das verdeckte Feld ein und wähle **e-Boekhouden verbinden**. Infinitary prüft es mit einer kleinen Leseanfrage und speichert es verborgen in Secrets.
 
-Dein Erster Offizier und die Crew können Datensätze lesen (fragt vorher nach), Relationen, Produkte, Sachkonten, Kostenstellen, Mitglieder, Mutationen und Rechnungen anlegen oder ändern (fragt vorher nach, die Daten werden vor dem Senden geprüft), eine Rechnung per E-Mail an einen Kunden senden (eigene Regel, fragt vorher nach) und Kostenstellen und Produkte löschen (aus, bis du es einschaltest; danach fragt jeder Aufruf nach). Eine Änderung ohne klare Antwort wird nie zweimal gesendet.
+Dein Erster Offizier und die Crew bekommen 45 Aktionen in acht Gruppen. Sie können die Administration lesen, dazu ihre Buchungen und Sachkonten, ihre Rechnungen sowie ihre Kunden, Lieferanten, Produkte und Mitglieder. Außerdem können sie jede der sieben Buchungsarten buchen, eine Rechnung erstellen, eine Rechnung per E-Mail an einen Kunden senden und Datensätze anlegen oder ändern. Jede Aktion fragt vorher nach, bis du etwas anderes wählst, für eine einzelne Aktion oder eine ganze Gruppe. Die Daten einer Änderung werden vor dem Senden geprüft. Das Erstellen einer Rechnung verschickt sie nie; das ist eine eigene Aktion mit eigener Regel. Das Löschen eines Produkts oder einer Kostenstelle ist aus, bis du es einschaltest; danach fragt jeder Aufruf nach. Eine Änderung ohne klare Antwort wird nie zweimal gesendet.
 
 Wähle im Menü der Zeile **Token ersetzen**, um das Token zu rotieren, oder **Abmelden und entfernen**, um es zu vergessen.

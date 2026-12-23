@@ -16,6 +16,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | a stronger model | نموذج أقوى | |
 | account | حساب | |
 | action (an integration action) | إجراء | Plural "إجراءات". |
+| administration (e-Boekhouden) | إدارة | One company's books, as e-Boekhouden calls them. |
 | administrative template (Windows) | قالب إداري | Windows' own Arabic word; the Group Policy editor's folder is «القوالب الإدارية». |
 | agent plugins | إضافات الوكلاء | Only the plugins turned on in the person's coding agent; a panel stays "لوحة". |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | وكيل مدعوم بالذكاء الاصطناعي | "وكلاء الذكاء الاصطناعي" for AI agents in general. |
@@ -41,6 +42,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | batch (your approved changes, combined) | الدفعة | As in "فحص الدفعة"; feminine, so a held batch is "معلّقة". |
 | batch / batch run | دفعة / تشغيل الدفعة | Matches "طلب سحب مجمّع" and "فحص الدفعة". |
 | board (task board) | لوح المهام | "لوح" kept apart from "لوحة" (panel). |
+| booking (e-Boekhouden) | قيد | A mutation in e-Boekhouden's API. |
 | borderless (a game's display mode) | بلا حدود | As games name it in their display settings. |
 | branch | فرع | "الفرع الرئيسي" for the main branch. |
 | bring up to date | تحديثه بآخر التغييرات | Said in place of rebase; neither rebase nor conflict is named as a term. |
@@ -131,6 +133,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | label (a name an automation carries to group it) | تسمية | The app's word for an automation's group name, shown in Settings → Automation and the Automation panel; kept apart from a task's tag. |
 | land, ship (never said) | دمج | |
 | Leave (a device) | مغادرة | "غادر {name}." in the feed. |
+| ledger account (e-Boekhouden) | حساب محاسبي | One account in the chart of accounts, never an invoice or a sign-in. |
 | level (premium / high / medium / low) | مستوى | Plural "مستويات"; "model slots" is "مستويات النماذج", never a word for slot. |
 | live validation | التحقق المباشر | Trying the change for real; kept apart from the checks. |
 | log (a check's kept output) | سجل التشغيل | Never "سجل" alone, which reads as the task's record ("سجل المهمة"). |

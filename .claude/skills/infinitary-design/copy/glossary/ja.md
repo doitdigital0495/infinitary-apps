@@ -17,6 +17,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | a stronger model | より強力なモデル | Replaces escalation. |
 | account | アカウント | Standard. |
 | address (of a computer) | アドレス | A computer's SSH address, and a browser page's address. |
+| administration (e-Boekhouden) | 管理単位 | One company's books, as e-Boekhouden calls them. |
 | administrative template (Windows) | 管理用テンプレート | Windows's own Japanese name in the Group Policy editor. |
 | agent plugins | エージェントプラグイン | Only the plugins turned on in the person's coding agent; a panel stays パネル. |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | AI エージェント | Plain loanword, with a half-width space after AI. |
@@ -35,6 +36,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | backlog | バックログ | Common in Japanese project tools. |
 | batch (your approved changes, combined) | 一括プルリクエスト | The batch is named by its pull request; バッチ is avoided as jargon. |
 | batched pull request | 一括プルリクエスト | Delivery where approved changes merge together in a batch. |
+| booking (e-Boekhouden) | 仕訳 | A mutation in e-Boekhouden's API. |
 | borderless (a game's display mode) | ボーダーレス | As games name it in their display settings. |
 | branch | ブランチ | GitHub Japanese docs. |
 | bring up to date | 最新の状態に更新 | Replaces rebase; 競合 (conflict) is avoided and the clash is said as 食い違い. |
@@ -129,6 +131,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | label (a name an automation carries to group it) | ラベル | The app's word for an automation's group name, shown in Settings → Automation and the Automation panel; kept apart from a task's tag. |
 | land / ship (avoided) | マージ | Never 反映 or 取り込み for a merge. |
 | Leave (a device) | 離脱 | At a computer that controls the first mate. |
+| ledger account (e-Boekhouden) | 勘定科目 | One account in the chart of accounts, never an invoice or a sign-in. |
 | level (a model's level; also "slot") | レベル | The Models board's Premium / High / Med / Low; "slot" and "slotted model" say the same thing. |
 | link (to add a device) | リンク | The one-time link that adds a computer or phone. |
 | live validation | 実地検証 | Trying the change for real; kept apart from チェック. |

@@ -9,6 +9,19 @@
 
 import type { JsonSchema } from "./jsonSchema";
 
+/**
+ * The operators a query name takes, by the format the description gives it: `filter-string`,
+ * `filter-int64`, `filter-date`, or none. e-Boekhouden documents no error for one it does not know,
+ * so a filter it may drop without a word is refused here and never read as an answer to it.
+ */
+export const EBOEKHOUDEN_FILTER_OPERATORS = {
+  text: ["eq", "not_eq", "like", "not_like"],
+  number: ["eq", "not_eq", "gt", "gte", "lt", "lte", "range"],
+  date: ["eq", "not_eq", "gt", "gte", "lt", "lte", "range"],
+  exact: [],
+} as const satisfies Record<string, readonly string[]>;
+export type EboekhoudenFilterKind = keyof typeof EBOEKHOUDEN_FILTER_OPERATORS;
+
 export type EboekhoudenResource = {
   /** The list route, or the only route of a resource with no id. */
   list: string;
@@ -16,77 +29,90 @@ export type EboekhoudenResource = {
   item?: string;
   /** Whether the list takes `limit` and `offset`. */
   paged: boolean;
-  /** The query names the list takes; a value may carry a filter, as `name[like]`. */
-  filters: readonly string[];
+  /** The query names the list takes, each with the operators it takes, as `name[like]`. */
+  filters: Readonly<Record<string, EboekhoudenFilterKind>>;
   /** Query names the route refuses to run without. */
   required?: readonly string[];
 };
 
 export const EBOEKHOUDEN_RESOURCES = {
-  administration: { list: "/v1/administration", paged: true, filters: [] },
-  linked_administration: { list: "/v1/administration/linked", paged: true, filters: [] },
+  administration: { list: "/v1/administration", paged: true, filters: {} },
+  linked_administration: { list: "/v1/administration/linked", paged: true, filters: {} },
   cost_center: {
     list: "/v1/costcenter",
     item: "/v1/costcenter/{id}",
     paged: true,
-    filters: ["parentId", "description"],
+    filters: { parentId: "text", description: "text" },
   },
-  email_template: { list: "/v1/emailtemplate", paged: true, filters: [] },
+  email_template: { list: "/v1/emailtemplate", paged: true, filters: {} },
   invoice: {
     list: "/v1/invoice",
     item: "/v1/invoice/{id}",
     paged: true,
-    filters: ["invoiceNumber", "relationId", "date"],
+    filters: { invoiceNumber: "text", relationId: "exact", date: "date" },
   },
   invoice_template: {
     list: "/v1/invoicetemplate",
     paged: true,
-    filters: ["name", "type", "active"],
+    filters: { name: "text", type: "exact", active: "exact" },
   },
   ledger: {
     list: "/v1/ledger",
     item: "/v1/ledger/{id}",
     paged: true,
-    filters: ["code", "category"],
+    filters: { code: "text", category: "text" },
   },
   ledger_balance: {
     list: "/v1/ledger/balances",
     item: "/v1/ledger/{id}/balance",
     paged: false,
-    filters: ["costCenterId", "from", "to"],
+    filters: { costCenterId: "exact", from: "exact", to: "exact" },
   },
   member: {
     list: "/v1/member",
     item: "/v1/member/{id}",
     paged: true,
-    filters: ["memberNumber", "name", "email", "city"],
+    filters: { memberNumber: "text", name: "text", email: "text", city: "text" },
   },
   mutation: {
     list: "/v1/mutation",
     item: "/v1/mutation/{id}",
     paged: true,
-    filters: ["type", "id", "description", "invoiceNumber", "date"],
+    filters: {
+      type: "exact",
+      id: "number",
+      description: "text",
+      invoiceNumber: "text",
+      date: "date",
+    },
   },
   outstanding_invoice: {
     list: "/v1/mutation/invoice/outstanding",
     paged: true,
-    filters: ["credDeb", "invoiceNumber"],
+    filters: { credDeb: "exact", invoiceNumber: "text" },
     required: ["credDeb"],
   },
   product: {
     list: "/v1/product",
     item: "/v1/product/{id}",
     paged: true,
-    filters: ["code", "groupCode"],
+    filters: { code: "text", groupCode: "text" },
   },
-  product_group: { list: "/v1/product/groups", paged: false, filters: [] },
+  product_group: { list: "/v1/product/groups", paged: false, filters: {} },
   relation: {
     list: "/v1/relation",
     item: "/v1/relation/{id}",
     paged: true,
-    filters: ["code", "type", "email", "name", "contact", "city"],
+    filters: {
+      code: "text",
+      type: "text",
+      email: "text",
+      name: "text",
+      contact: "text",
+      city: "text",
+    },
   },
-  unit: { list: "/v1/unit", paged: true, filters: ["singular", "plural"] },
+  unit: { list: "/v1/unit", paged: true, filters: { singular: "text", plural: "text" } },
 } as const satisfies Record<string, EboekhoudenResource>;
 
 export type EboekhoudenResourceName = keyof typeof EBOEKHOUDEN_RESOURCES;
@@ -117,6 +143,28 @@ export const EBOEKHOUDEN_WRITE_PATHS: Record<EboekhoudenWriteRecord, string> = {
   mutation: "/v1/mutation",
   invoice: "/v1/invoice",
 };
+
+/**
+ * What each mutation type is, in the API's own words (`typeName` on a booking), and the one action
+ * that books it (docs/integrations.md, "e-Boekhouden").
+ */
+// i18n-exempt: e-Boekhouden's own type names, served to the crew, which stay English
+export const EBOEKHOUDEN_MUTATION_TYPES = {
+  "1": { name: "Invoice received", action: "book_purchase_invoice" },
+  "2": { name: "Invoice sent", action: "book_sales_invoice" },
+  "3": { name: "Invoice payment received", action: "book_customer_payment" },
+  "4": { name: "Invoice payment sent", action: "book_supplier_payment" },
+  "5": { name: "Money received", action: "book_money_received" },
+  "6": { name: "Money sent", action: "book_money_sent" },
+  "7": { name: "General journal entry", action: "book_journal_entry" },
+} as const;
+export type EboekhoudenMutationType = keyof typeof EBOEKHOUDEN_MUTATION_TYPES;
+
+export function mutationType(value: unknown) {
+  return Object.hasOwn(EBOEKHOUDEN_MUTATION_TYPES, String(value))
+    ? EBOEKHOUDEN_MUTATION_TYPES[String(value) as EboekhoudenMutationType]
+    : undefined;
+}
 
 /** The two records a remove deletes. */
 export const EBOEKHOUDEN_REMOVE_RECORDS = ["cost_center", "product"] as const;

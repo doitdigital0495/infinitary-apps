@@ -78440,98 +78440,1214 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Connect ${name}`;
   }
-  function integrationsEboekhoudenActionChange() {
+  function integrationsEboekhoudenActionBookCustomerPayment() {
     switch (currentLanguage()) {
       case "ar":
-        return `إنشاء أو تغيير سجلات e-Boekhouden`;
+        return `تسجيل دفعة من عميل`;
       case "de":
-        return `e-Boekhouden-Datensätze anlegen oder ändern`;
+        return `Eine Zahlung von einem Kunden buchen`;
       case "es":
-        return `Crear o cambiar registros de e-Boekhouden`;
+        return `Contabilizar un pago de un cliente`;
       case "fr":
-        return `Créer ou modifier des enregistrements e-Boekhouden`;
+        return `Comptabiliser un paiement reçu d’un client`;
       case "ja":
-        return `e-Boekhouden のレコードを作成または変更`;
+        return `顧客からの入金を記帳`;
       case "ko":
-        return `e-Boekhouden 레코드 만들기 또는 변경`;
+        return `고객에게 받은 결제 기장`;
       case "pt-BR":
-        return `Criar ou alterar registros do e-Boekhouden`;
+        return `Lançar um pagamento de um cliente`;
       case "ru":
-        return `Создавать или менять записи e-Boekhouden`;
+        return `Провести платёж от клиента`;
       case "vi":
-        return `Tạo hoặc thay đổi bản ghi e-Boekhouden`;
+        return `Ghi sổ khoản khách hàng trả`;
       case "zh-Hans":
-        return `创建或更改 e-Boekhouden 记录`;
+        return `登记客户付款`;
       case "zh-Hant":
-        return `建立或變更 e-Boekhouden 記錄`;
+        return `登記客戶付款`;
       case "en-XA":
-        return `[Çŕéáţé öŕ çĥáñĝé é-Ɓöéķĥöûðéñ ŕéçöŕðš ~~~~~~~~~~~~~]`;
+        return `[Ɓööķ á þáýɱéñţ ƒŕöɱ á çûšţöɱéŕ ~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Create or change e-Boekhouden records‬`;
+        return `‮Book a payment from a customer‬`;
     }
-    return `Create or change e-Boekhouden records`;
+    return `Book a payment from a customer`;
   }
-  function integrationsEboekhoudenActionRead() {
+  function integrationsEboekhoudenActionBookJournalEntry() {
     switch (currentLanguage()) {
       case "ar":
-        return `قراءة محاسبة e-Boekhouden`;
+        return `تسجيل قيد يومية`;
       case "de":
-        return `e-Boekhouden-Buchhaltung lesen`;
+        return `Eine Journalbuchung erfassen`;
       case "es":
-        return `Leer la contabilidad de e-Boekhouden`;
+        return `Contabilizar un asiento de diario`;
       case "fr":
-        return `Lire la comptabilité e-Boekhouden`;
+        return `Comptabiliser une écriture de journal`;
       case "ja":
-        return `e-Boekhouden の帳簿を読み取る`;
+        return `振替仕訳を記帳`;
       case "ko":
-        return `e-Boekhouden 장부 읽기`;
+        return `일반 분개 기장`;
       case "pt-BR":
-        return `Ler a contabilidade do e-Boekhouden`;
+        return `Lançar um registro de diário`;
       case "ru":
-        return `Читать бухгалтерию e-Boekhouden`;
+        return `Провести запись в журнале`;
       case "vi":
-        return `Đọc sổ sách e-Boekhouden`;
+        return `Ghi sổ bút toán nhật ký`;
       case "zh-Hans":
-        return `读取 e-Boekhouden 账簿`;
+        return `登记日记账分录`;
       case "zh-Hant":
-        return `讀取 e-Boekhouden 帳簿`;
+        return `登記日記帳分錄`;
       case "en-XA":
-        return `[Ŕéáð é-Ɓöéķĥöûðéñ ƀööķķééþîñĝ ~~~~~~~~~~]`;
+        return `[Ɓööķ á ĵöûŕñáļ éñţŕý ~~~~~~~]`;
       case "ar-XB":
-        return `‮Read e-Boekhouden bookkeeping‬`;
+        return `‮Book a journal entry‬`;
     }
-    return `Read e-Boekhouden bookkeeping`;
+    return `Book a journal entry`;
   }
-  function integrationsEboekhoudenActionRemove() {
+  function integrationsEboekhoudenActionBookMoneyReceived() {
     switch (currentLanguage()) {
       case "ar":
-        return `حذف مراكز التكلفة والمنتجات`;
+        return `تسجيل أموال مستلمة`;
       case "de":
-        return `Kostenstellen und Produkte löschen`;
+        return `Geldeingang buchen`;
       case "es":
-        return `Eliminar centros de coste y productos`;
+        return `Contabilizar dinero recibido`;
       case "fr":
-        return `Supprimer des centres de coûts et des produits`;
+        return `Comptabiliser de l’argent reçu`;
       case "ja":
-        return `コストセンターと製品を削除`;
+        return `受け取ったお金を記帳`;
       case "ko":
-        return `원가 센터와 제품 삭제`;
+        return `받은 돈 기장`;
       case "pt-BR":
-        return `Excluir centros de custo e produtos`;
+        return `Lançar dinheiro recebido`;
       case "ru":
-        return `Удалять центры затрат и товары`;
+        return `Провести полученные деньги`;
       case "vi":
-        return `Xóa trung tâm chi phí và sản phẩm`;
+        return `Ghi sổ tiền nhận được`;
       case "zh-Hans":
-        return `删除成本中心和产品`;
+        return `登记收到的款项`;
       case "zh-Hant":
-        return `刪除成本中心與產品`;
+        return `登記收到的款項`;
       case "en-XA":
-        return `[Ðéļéţé çöšţ çéñţéŕš áñð þŕöðûçţš ~~~~~~~~~~~]`;
+        return `[Ɓööķ ɱöñéý ŕéçéîṽéð ~~~~~~~]`;
       case "ar-XB":
-        return `‮Delete cost centers and products‬`;
+        return `‮Book money received‬`;
     }
-    return `Delete cost centers and products`;
+    return `Book money received`;
+  }
+  function integrationsEboekhoudenActionBookMoneySent() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تسجيل أموال مصروفة`;
+      case "de":
+        return `Geldausgang buchen`;
+      case "es":
+        return `Contabilizar dinero gastado`;
+      case "fr":
+        return `Comptabiliser de l’argent dépensé`;
+      case "ja":
+        return `支払ったお金を記帳`;
+      case "ko":
+        return `쓴 돈 기장`;
+      case "pt-BR":
+        return `Lançar dinheiro gasto`;
+      case "ru":
+        return `Провести потраченные деньги`;
+      case "vi":
+        return `Ghi sổ tiền đã chi`;
+      case "zh-Hans":
+        return `登记支出的款项`;
+      case "zh-Hant":
+        return `登記支出的款項`;
+      case "en-XA":
+        return `[Ɓööķ ɱöñéý šþéñţ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Book money spent‬`;
+    }
+    return `Book money spent`;
+  }
+  function integrationsEboekhoudenActionBookPurchaseInvoice() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تسجيل فاتورة شراء`;
+      case "de":
+        return `Eine Eingangsrechnung buchen`;
+      case "es":
+        return `Contabilizar una factura de compra`;
+      case "fr":
+        return `Comptabiliser une facture d’achat`;
+      case "ja":
+        return `仕入請求書を記帳`;
+      case "ko":
+        return `매입 청구서 기장`;
+      case "pt-BR":
+        return `Lançar uma fatura de compra`;
+      case "ru":
+        return `Провести счёт поставщика`;
+      case "vi":
+        return `Ghi sổ hóa đơn mua hàng`;
+      case "zh-Hans":
+        return `登记采购发票`;
+      case "zh-Hant":
+        return `登記採購發票`;
+      case "en-XA":
+        return `[Ɓööķ á þûŕçĥášé îñṽöîçé ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Book a purchase invoice‬`;
+    }
+    return `Book a purchase invoice`;
+  }
+  function integrationsEboekhoudenActionBookSalesInvoice() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تسجيل فاتورة بيع`;
+      case "de":
+        return `Eine Ausgangsrechnung buchen`;
+      case "es":
+        return `Contabilizar una factura de venta`;
+      case "fr":
+        return `Comptabiliser une facture de vente`;
+      case "ja":
+        return `売上請求書を記帳`;
+      case "ko":
+        return `매출 청구서 기장`;
+      case "pt-BR":
+        return `Lançar uma fatura de venda`;
+      case "ru":
+        return `Провести счёт клиенту`;
+      case "vi":
+        return `Ghi sổ hóa đơn bán hàng`;
+      case "zh-Hans":
+        return `登记销售发票`;
+      case "zh-Hant":
+        return `登記銷售發票`;
+      case "en-XA":
+        return `[Ɓööķ á šáļéš îñṽöîçé ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Book a sales invoice‬`;
+    }
+    return `Book a sales invoice`;
+  }
+  function integrationsEboekhoudenActionBookSupplierPayment() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تسجيل دفعة إلى مورد`;
+      case "de":
+        return `Eine Zahlung an einen Lieferanten buchen`;
+      case "es":
+        return `Contabilizar un pago a un proveedor`;
+      case "fr":
+        return `Comptabiliser un paiement à un fournisseur`;
+      case "ja":
+        return `仕入先への支払いを記帳`;
+      case "ko":
+        return `공급업체에 보낸 결제 기장`;
+      case "pt-BR":
+        return `Lançar um pagamento a um fornecedor`;
+      case "ru":
+        return `Провести платёж поставщику`;
+      case "vi":
+        return `Ghi sổ khoản trả nhà cung cấp`;
+      case "zh-Hans":
+        return `登记向供应商的付款`;
+      case "zh-Hant":
+        return `登記向供應商的付款`;
+      case "en-XA":
+        return `[Ɓööķ á þáýɱéñţ ţö á šûþþļîéŕ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Book a payment to a supplier‬`;
+    }
+    return `Book a payment to a supplier`;
+  }
+  function integrationsEboekhoudenActionCreateCostCenter() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إضافة مركز تكلفة`;
+      case "de":
+        return `Eine Kostenstelle hinzufügen`;
+      case "es":
+        return `Añadir un centro de coste`;
+      case "fr":
+        return `Ajouter un centre de coûts`;
+      case "ja":
+        return `コストセンターを追加`;
+      case "ko":
+        return `원가 센터 추가`;
+      case "pt-BR":
+        return `Adicionar um centro de custo`;
+      case "ru":
+        return `Добавить центр затрат`;
+      case "vi":
+        return `Thêm trung tâm chi phí`;
+      case "zh-Hans":
+        return `添加成本中心`;
+      case "zh-Hant":
+        return `新增成本中心`;
+      case "en-XA":
+        return `[Åðð á çöšţ çéñţéŕ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Add a cost center‬`;
+    }
+    return `Add a cost center`;
+  }
+  function integrationsEboekhoudenActionCreateInvoice() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إنشاء فاتورة دون إرسالها`;
+      case "de":
+        return `Eine Rechnung erstellen, ohne sie zu senden`;
+      case "es":
+        return `Crear una factura sin enviarla`;
+      case "fr":
+        return `Créer une facture sans l’envoyer`;
+      case "ja":
+        return `請求書を送信せずに作成`;
+      case "ko":
+        return `보내지 않고 청구서 만들기`;
+      case "pt-BR":
+        return `Criar uma fatura sem enviá-la`;
+      case "ru":
+        return `Создать счёт без отправки`;
+      case "vi":
+        return `Tạo hóa đơn mà không gửi`;
+      case "zh-Hans":
+        return `创建发票但不发送`;
+      case "zh-Hant":
+        return `建立發票但不寄送`;
+      case "en-XA":
+        return `[Çŕéáţé áñ îñṽöîçé ŵîţĥöûţ šéñðîñĝ îţ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Create an invoice without sending it‬`;
+    }
+    return `Create an invoice without sending it`;
+  }
+  function integrationsEboekhoudenActionCreateLedger() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إضافة حساب محاسبي`;
+      case "de":
+        return `Ein Sachkonto hinzufügen`;
+      case "es":
+        return `Añadir una cuenta contable`;
+      case "fr":
+        return `Ajouter un compte comptable`;
+      case "ja":
+        return `勘定科目を追加`;
+      case "ko":
+        return `계정과목 추가`;
+      case "pt-BR":
+        return `Adicionar uma conta contábil`;
+      case "ru":
+        return `Добавить бухгалтерский счёт`;
+      case "vi":
+        return `Thêm tài khoản kế toán`;
+      case "zh-Hans":
+        return `添加会计科目`;
+      case "zh-Hant":
+        return `新增會計科目`;
+      case "en-XA":
+        return `[Åðð á ļéðĝéŕ áççöûñţ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Add a ledger account‬`;
+    }
+    return `Add a ledger account`;
+  }
+  function integrationsEboekhoudenActionCreateMember() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إضافة عضو`;
+      case "de":
+        return `Ein Mitglied hinzufügen`;
+      case "es":
+        return `Añadir un miembro`;
+      case "fr":
+        return `Ajouter un membre`;
+      case "ja":
+        return `会員を追加`;
+      case "ko":
+        return `회원 추가`;
+      case "pt-BR":
+        return `Adicionar um membro`;
+      case "ru":
+        return `Добавить участника`;
+      case "vi":
+        return `Thêm thành viên`;
+      case "zh-Hans":
+        return `添加会员`;
+      case "zh-Hant":
+        return `新增會員`;
+      case "en-XA":
+        return `[Åðð á ɱéɱƀéŕ ~~~~]`;
+      case "ar-XB":
+        return `‮Add a member‬`;
+    }
+    return `Add a member`;
+  }
+  function integrationsEboekhoudenActionCreateProduct() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إضافة منتج`;
+      case "de":
+        return `Ein Produkt hinzufügen`;
+      case "es":
+        return `Añadir un producto`;
+      case "fr":
+        return `Ajouter un produit`;
+      case "ja":
+        return `製品を追加`;
+      case "ko":
+        return `제품 추가`;
+      case "pt-BR":
+        return `Adicionar um produto`;
+      case "ru":
+        return `Добавить товар`;
+      case "vi":
+        return `Thêm sản phẩm`;
+      case "zh-Hans":
+        return `添加产品`;
+      case "zh-Hant":
+        return `新增產品`;
+      case "en-XA":
+        return `[Åðð á þŕöðûçţ ~~~~~]`;
+      case "ar-XB":
+        return `‮Add a product‬`;
+    }
+    return `Add a product`;
+  }
+  function integrationsEboekhoudenActionCreateRelation() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إضافة عميل أو مورد`;
+      case "de":
+        return `Einen Kunden oder Lieferanten hinzufügen`;
+      case "es":
+        return `Añadir un cliente o proveedor`;
+      case "fr":
+        return `Ajouter un client ou un fournisseur`;
+      case "ja":
+        return `顧客または仕入先を追加`;
+      case "ko":
+        return `고객 또는 공급업체 추가`;
+      case "pt-BR":
+        return `Adicionar um cliente ou fornecedor`;
+      case "ru":
+        return `Добавить клиента или поставщика`;
+      case "vi":
+        return `Thêm khách hàng hoặc nhà cung cấp`;
+      case "zh-Hans":
+        return `添加客户或供应商`;
+      case "zh-Hant":
+        return `新增客戶或供應商`;
+      case "en-XA":
+        return `[Åðð á çûšţöɱéŕ öŕ šûþþļîéŕ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Add a customer or supplier‬`;
+    }
+    return `Add a customer or supplier`;
+  }
+  function integrationsEboekhoudenActionDeleteCostCenter() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حذف مركز تكلفة`;
+      case "de":
+        return `Eine Kostenstelle löschen`;
+      case "es":
+        return `Eliminar un centro de coste`;
+      case "fr":
+        return `Supprimer un centre de coûts`;
+      case "ja":
+        return `コストセンターを削除`;
+      case "ko":
+        return `원가 센터 삭제`;
+      case "pt-BR":
+        return `Excluir um centro de custo`;
+      case "ru":
+        return `Удалить центр затрат`;
+      case "vi":
+        return `Xóa trung tâm chi phí`;
+      case "zh-Hans":
+        return `删除成本中心`;
+      case "zh-Hant":
+        return `刪除成本中心`;
+      case "en-XA":
+        return `[Ðéļéţé á çöšţ çéñţéŕ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Delete a cost center‬`;
+    }
+    return `Delete a cost center`;
+  }
+  function integrationsEboekhoudenActionDeleteProduct() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حذف منتج`;
+      case "de":
+        return `Ein Produkt löschen`;
+      case "es":
+        return `Eliminar un producto`;
+      case "fr":
+        return `Supprimer un produit`;
+      case "ja":
+        return `製品を削除`;
+      case "ko":
+        return `제품 삭제`;
+      case "pt-BR":
+        return `Excluir um produto`;
+      case "ru":
+        return `Удалить товар`;
+      case "vi":
+        return `Xóa sản phẩm`;
+      case "zh-Hans":
+        return `删除产品`;
+      case "zh-Hant":
+        return `刪除產品`;
+      case "en-XA":
+        return `[Ðéļéţé á þŕöðûçţ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Delete a product‬`;
+    }
+    return `Delete a product`;
+  }
+  function integrationsEboekhoudenActionGetBooking() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة قيد`;
+      case "de":
+        return `Eine Buchung lesen`;
+      case "es":
+        return `Leer un asiento`;
+      case "fr":
+        return `Lire une écriture`;
+      case "ja":
+        return `仕訳を読み取る`;
+      case "ko":
+        return `분개 읽기`;
+      case "pt-BR":
+        return `Ler um lançamento`;
+      case "ru":
+        return `Прочитать проводку`;
+      case "vi":
+        return `Đọc một bút toán`;
+      case "zh-Hans":
+        return `读取一笔记账分录`;
+      case "zh-Hant":
+        return `讀取一筆記帳分錄`;
+      case "en-XA":
+        return `[Ŕéáð á ƀööķîñĝ ~~~~~]`;
+      case "ar-XB":
+        return `‮Read a booking‬`;
+    }
+    return `Read a booking`;
+  }
+  function integrationsEboekhoudenActionGetCostCenter() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة مركز تكلفة`;
+      case "de":
+        return `Eine Kostenstelle lesen`;
+      case "es":
+        return `Leer un centro de coste`;
+      case "fr":
+        return `Lire un centre de coûts`;
+      case "ja":
+        return `コストセンターを読み取る`;
+      case "ko":
+        return `원가 센터 읽기`;
+      case "pt-BR":
+        return `Ler um centro de custo`;
+      case "ru":
+        return `Прочитать центр затрат`;
+      case "vi":
+        return `Đọc một trung tâm chi phí`;
+      case "zh-Hans":
+        return `读取一个成本中心`;
+      case "zh-Hant":
+        return `讀取一個成本中心`;
+      case "en-XA":
+        return `[Ŕéáð á çöšţ çéñţéŕ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Read a cost center‬`;
+    }
+    return `Read a cost center`;
+  }
+  function integrationsEboekhoudenActionGetInvoice() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة فاتورة بيع`;
+      case "de":
+        return `Eine Ausgangsrechnung lesen`;
+      case "es":
+        return `Leer una factura de venta`;
+      case "fr":
+        return `Lire une facture de vente`;
+      case "ja":
+        return `売上請求書を読み取る`;
+      case "ko":
+        return `매출 청구서 읽기`;
+      case "pt-BR":
+        return `Ler uma fatura de venda`;
+      case "ru":
+        return `Прочитать счёт клиенту`;
+      case "vi":
+        return `Đọc một hóa đơn bán hàng`;
+      case "zh-Hans":
+        return `读取一张销售发票`;
+      case "zh-Hant":
+        return `讀取一張銷售發票`;
+      case "en-XA":
+        return `[Ŕéáð á šáļéš îñṽöîçé ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Read a sales invoice‬`;
+    }
+    return `Read a sales invoice`;
+  }
+  function integrationsEboekhoudenActionGetLedger() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة حساب محاسبي`;
+      case "de":
+        return `Ein Sachkonto lesen`;
+      case "es":
+        return `Leer una cuenta contable`;
+      case "fr":
+        return `Lire un compte comptable`;
+      case "ja":
+        return `勘定科目を読み取る`;
+      case "ko":
+        return `계정과목 읽기`;
+      case "pt-BR":
+        return `Ler uma conta contábil`;
+      case "ru":
+        return `Прочитать бухгалтерский счёт`;
+      case "vi":
+        return `Đọc một tài khoản kế toán`;
+      case "zh-Hans":
+        return `读取一个会计科目`;
+      case "zh-Hant":
+        return `讀取一個會計科目`;
+      case "en-XA":
+        return `[Ŕéáð á ļéðĝéŕ áççöûñţ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Read a ledger account‬`;
+    }
+    return `Read a ledger account`;
+  }
+  function integrationsEboekhoudenActionGetLedgerBalance() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة رصيد حساب محاسبي واحد`;
+      case "de":
+        return `Den Saldo eines Sachkontos lesen`;
+      case "es":
+        return `Leer el saldo de una cuenta contable`;
+      case "fr":
+        return `Lire le solde d’un compte comptable`;
+      case "ja":
+        return `1 つの勘定科目の残高を読み取る`;
+      case "ko":
+        return `계정과목 하나의 잔액 읽기`;
+      case "pt-BR":
+        return `Ler o saldo de uma conta contábil`;
+      case "ru":
+        return `Прочитать остаток бухгалтерского счёта`;
+      case "vi":
+        return `Đọc số dư một tài khoản kế toán`;
+      case "zh-Hans":
+        return `读取一个会计科目的余额`;
+      case "zh-Hant":
+        return `讀取一個會計科目的餘額`;
+      case "en-XA":
+        return `[Ŕéáð öñé ļéðĝéŕ ƀáļáñçé ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Read one ledger balance‬`;
+    }
+    return `Read one ledger balance`;
+  }
+  function integrationsEboekhoudenActionGetMember() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة بيانات عضو`;
+      case "de":
+        return `Ein Mitglied lesen`;
+      case "es":
+        return `Leer un miembro`;
+      case "fr":
+        return `Lire un membre`;
+      case "ja":
+        return `会員を読み取る`;
+      case "ko":
+        return `회원 읽기`;
+      case "pt-BR":
+        return `Ler um membro`;
+      case "ru":
+        return `Прочитать данные участника`;
+      case "vi":
+        return `Đọc một thành viên`;
+      case "zh-Hans":
+        return `读取一个会员`;
+      case "zh-Hant":
+        return `讀取一個會員`;
+      case "en-XA":
+        return `[Ŕéáð á ɱéɱƀéŕ ~~~~~]`;
+      case "ar-XB":
+        return `‮Read a member‬`;
+    }
+    return `Read a member`;
+  }
+  function integrationsEboekhoudenActionGetProduct() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة منتج`;
+      case "de":
+        return `Ein Produkt lesen`;
+      case "es":
+        return `Leer un producto`;
+      case "fr":
+        return `Lire un produit`;
+      case "ja":
+        return `製品を読み取る`;
+      case "ko":
+        return `제품 읽기`;
+      case "pt-BR":
+        return `Ler um produto`;
+      case "ru":
+        return `Прочитать данные товара`;
+      case "vi":
+        return `Đọc một sản phẩm`;
+      case "zh-Hans":
+        return `读取一个产品`;
+      case "zh-Hant":
+        return `讀取一個產品`;
+      case "en-XA":
+        return `[Ŕéáð á þŕöðûçţ ~~~~~]`;
+      case "ar-XB":
+        return `‮Read a product‬`;
+    }
+    return `Read a product`;
+  }
+  function integrationsEboekhoudenActionGetRelation() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة بيانات عميل أو مورد`;
+      case "de":
+        return `Einen Kunden oder Lieferanten lesen`;
+      case "es":
+        return `Leer un cliente o proveedor`;
+      case "fr":
+        return `Lire un client ou un fournisseur`;
+      case "ja":
+        return `顧客または仕入先を読み取る`;
+      case "ko":
+        return `고객 또는 공급업체 읽기`;
+      case "pt-BR":
+        return `Ler um cliente ou fornecedor`;
+      case "ru":
+        return `Прочитать данные клиента или поставщика`;
+      case "vi":
+        return `Đọc một khách hàng hoặc nhà cung cấp`;
+      case "zh-Hans":
+        return `读取一个客户或供应商`;
+      case "zh-Hant":
+        return `讀取一個客戶或供應商`;
+      case "en-XA":
+        return `[Ŕéáð á çûšţöɱéŕ öŕ šûþþļîéŕ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Read a customer or supplier‬`;
+    }
+    return `Read a customer or supplier`;
+  }
+  function integrationsEboekhoudenActionListAdministrations() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض الإدارات`;
+      case "de":
+        return `Administrationen auflisten`;
+      case "es":
+        return `Listar administraciones`;
+      case "fr":
+        return `Lister les administrations`;
+      case "ja":
+        return `管理単位を一覧表示`;
+      case "ko":
+        return `관리 단위 목록 보기`;
+      case "pt-BR":
+        return `Listar administrações`;
+      case "ru":
+        return `Показать администрации`;
+      case "vi":
+        return `Liệt kê đơn vị`;
+      case "zh-Hans":
+        return `列出账套`;
+      case "zh-Hant":
+        return `列出帳套`;
+      case "en-XA":
+        return `[Ļîšţ áðɱîñîšţŕáţîöñš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮List administrations‬`;
+    }
+    return `List administrations`;
+  }
+  function integrationsEboekhoudenActionListBookings() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض القيود`;
+      case "de":
+        return `Buchungen auflisten`;
+      case "es":
+        return `Listar asientos`;
+      case "fr":
+        return `Lister les écritures`;
+      case "ja":
+        return `仕訳を一覧表示`;
+      case "ko":
+        return `분개 목록 보기`;
+      case "pt-BR":
+        return `Listar lançamentos`;
+      case "ru":
+        return `Показать проводки`;
+      case "vi":
+        return `Liệt kê bút toán`;
+      case "zh-Hans":
+        return `列出记账分录`;
+      case "zh-Hant":
+        return `列出記帳分錄`;
+      case "en-XA":
+        return `[Ļîšţ ƀööķîñĝš ~~~~~]`;
+      case "ar-XB":
+        return `‮List bookings‬`;
+    }
+    return `List bookings`;
+  }
+  function integrationsEboekhoudenActionListCostCenters() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض مراكز التكلفة`;
+      case "de":
+        return `Kostenstellen auflisten`;
+      case "es":
+        return `Listar centros de coste`;
+      case "fr":
+        return `Lister les centres de coûts`;
+      case "ja":
+        return `コストセンターを一覧表示`;
+      case "ko":
+        return `원가 센터 목록 보기`;
+      case "pt-BR":
+        return `Listar centros de custo`;
+      case "ru":
+        return `Показать центры затрат`;
+      case "vi":
+        return `Liệt kê trung tâm chi phí`;
+      case "zh-Hans":
+        return `列出成本中心`;
+      case "zh-Hant":
+        return `列出成本中心`;
+      case "en-XA":
+        return `[Ļîšţ çöšţ çéñţéŕš ~~~~~~]`;
+      case "ar-XB":
+        return `‮List cost centers‬`;
+    }
+    return `List cost centers`;
+  }
+  function integrationsEboekhoudenActionListEmailTemplates() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض قوالب البريد الإلكتروني`;
+      case "de":
+        return `E-Mail-Vorlagen auflisten`;
+      case "es":
+        return `Listar plantillas de correo`;
+      case "fr":
+        return `Lister les modèles d’e-mail`;
+      case "ja":
+        return `メールテンプレートを一覧表示`;
+      case "ko":
+        return `이메일 템플릿 목록 보기`;
+      case "pt-BR":
+        return `Listar modelos de e-mail`;
+      case "ru":
+        return `Показать шаблоны писем`;
+      case "vi":
+        return `Liệt kê mẫu email`;
+      case "zh-Hans":
+        return `列出电子邮件模板`;
+      case "zh-Hant":
+        return `列出電子郵件範本`;
+      case "en-XA":
+        return `[Ļîšţ éɱáîļ ţéɱþļáţéš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮List email templates‬`;
+    }
+    return `List email templates`;
+  }
+  function integrationsEboekhoudenActionListInvoiceTemplates() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض قوالب الفواتير`;
+      case "de":
+        return `Rechnungsvorlagen auflisten`;
+      case "es":
+        return `Listar plantillas de factura`;
+      case "fr":
+        return `Lister les modèles de facture`;
+      case "ja":
+        return `請求書テンプレートを一覧表示`;
+      case "ko":
+        return `청구서 템플릿 목록 보기`;
+      case "pt-BR":
+        return `Listar modelos de fatura`;
+      case "ru":
+        return `Показать шаблоны счетов`;
+      case "vi":
+        return `Liệt kê mẫu hóa đơn`;
+      case "zh-Hans":
+        return `列出发票模板`;
+      case "zh-Hant":
+        return `列出發票範本`;
+      case "en-XA":
+        return `[Ļîšţ îñṽöîçé ţéɱþļáţéš ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮List invoice templates‬`;
+    }
+    return `List invoice templates`;
+  }
+  function integrationsEboekhoudenActionListInvoices() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض فواتير البيع`;
+      case "de":
+        return `Ausgangsrechnungen auflisten`;
+      case "es":
+        return `Listar facturas de venta`;
+      case "fr":
+        return `Lister les factures de vente`;
+      case "ja":
+        return `売上請求書を一覧表示`;
+      case "ko":
+        return `매출 청구서 목록 보기`;
+      case "pt-BR":
+        return `Listar faturas de venda`;
+      case "ru":
+        return `Показать счета клиентам`;
+      case "vi":
+        return `Liệt kê hóa đơn bán hàng`;
+      case "zh-Hans":
+        return `列出销售发票`;
+      case "zh-Hant":
+        return `列出銷售發票`;
+      case "en-XA":
+        return `[Ļîšţ šáļéš îñṽöîçéš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮List sales invoices‬`;
+    }
+    return `List sales invoices`;
+  }
+  function integrationsEboekhoudenActionListLedgerBalances() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض أرصدة الحسابات المحاسبية`;
+      case "de":
+        return `Salden der Sachkonten auflisten`;
+      case "es":
+        return `Listar saldos de las cuentas contables`;
+      case "fr":
+        return `Lister les soldes des comptes comptables`;
+      case "ja":
+        return `勘定科目の残高を一覧表示`;
+      case "ko":
+        return `계정과목 잔액 목록 보기`;
+      case "pt-BR":
+        return `Listar saldos das contas contábeis`;
+      case "ru":
+        return `Показать остатки бухгалтерских счетов`;
+      case "vi":
+        return `Liệt kê số dư tài khoản kế toán`;
+      case "zh-Hans":
+        return `列出会计科目余额`;
+      case "zh-Hant":
+        return `列出會計科目餘額`;
+      case "en-XA":
+        return `[Ļîšţ ļéðĝéŕ ƀáļáñçéš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮List ledger balances‬`;
+    }
+    return `List ledger balances`;
+  }
+  function integrationsEboekhoudenActionListLedgers() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض الحسابات المحاسبية`;
+      case "de":
+        return `Sachkonten auflisten`;
+      case "es":
+        return `Listar cuentas contables`;
+      case "fr":
+        return `Lister les comptes comptables`;
+      case "ja":
+        return `勘定科目を一覧表示`;
+      case "ko":
+        return `계정과목 목록 보기`;
+      case "pt-BR":
+        return `Listar contas contábeis`;
+      case "ru":
+        return `Показать бухгалтерские счета`;
+      case "vi":
+        return `Liệt kê tài khoản kế toán`;
+      case "zh-Hans":
+        return `列出会计科目`;
+      case "zh-Hant":
+        return `列出會計科目`;
+      case "en-XA":
+        return `[Ļîšţ ļéðĝéŕ áççöûñţš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮List ledger accounts‬`;
+    }
+    return `List ledger accounts`;
+  }
+  function integrationsEboekhoudenActionListLinkedAdministrations() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض الإدارات المرتبطة`;
+      case "de":
+        return `Verknüpfte Administrationen auflisten`;
+      case "es":
+        return `Listar administraciones vinculadas`;
+      case "fr":
+        return `Lister les administrations liées`;
+      case "ja":
+        return `リンク済みの管理単位を一覧表示`;
+      case "ko":
+        return `연결된 관리 단위 목록 보기`;
+      case "pt-BR":
+        return `Listar administrações vinculadas`;
+      case "ru":
+        return `Показать связанные администрации`;
+      case "vi":
+        return `Liệt kê đơn vị được liên kết`;
+      case "zh-Hans":
+        return `列出已关联的账套`;
+      case "zh-Hant":
+        return `列出已連結的帳套`;
+      case "en-XA":
+        return `[Ļîšţ ļîñķéð áðɱîñîšţŕáţîöñš ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮List linked administrations‬`;
+    }
+    return `List linked administrations`;
+  }
+  function integrationsEboekhoudenActionListMembers() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض الأعضاء`;
+      case "de":
+        return `Mitglieder auflisten`;
+      case "es":
+        return `Listar miembros`;
+      case "fr":
+        return `Lister les membres`;
+      case "ja":
+        return `会員を一覧表示`;
+      case "ko":
+        return `회원 목록 보기`;
+      case "pt-BR":
+        return `Listar membros`;
+      case "ru":
+        return `Показать участников`;
+      case "vi":
+        return `Liệt kê thành viên`;
+      case "zh-Hans":
+        return `列出会员`;
+      case "zh-Hant":
+        return `列出會員`;
+      case "en-XA":
+        return `[Ļîšţ ɱéɱƀéŕš ~~~~]`;
+      case "ar-XB":
+        return `‮List members‬`;
+    }
+    return `List members`;
+  }
+  function integrationsEboekhoudenActionListProductGroups() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض مجموعات المنتجات`;
+      case "de":
+        return `Produktgruppen auflisten`;
+      case "es":
+        return `Listar grupos de productos`;
+      case "fr":
+        return `Lister les groupes de produits`;
+      case "ja":
+        return `製品グループを一覧表示`;
+      case "ko":
+        return `제품 그룹 목록 보기`;
+      case "pt-BR":
+        return `Listar grupos de produtos`;
+      case "ru":
+        return `Показать группы товаров`;
+      case "vi":
+        return `Liệt kê nhóm sản phẩm`;
+      case "zh-Hans":
+        return `列出产品组`;
+      case "zh-Hant":
+        return `列出產品群組`;
+      case "en-XA":
+        return `[Ļîšţ þŕöðûçţ ĝŕöûþš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮List product groups‬`;
+    }
+    return `List product groups`;
+  }
+  function integrationsEboekhoudenActionListProducts() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض المنتجات`;
+      case "de":
+        return `Produkte auflisten`;
+      case "es":
+        return `Listar productos`;
+      case "fr":
+        return `Lister les produits`;
+      case "ja":
+        return `製品を一覧表示`;
+      case "ko":
+        return `제품 목록 보기`;
+      case "pt-BR":
+        return `Listar produtos`;
+      case "ru":
+        return `Показать товары`;
+      case "vi":
+        return `Liệt kê sản phẩm`;
+      case "zh-Hans":
+        return `列出产品`;
+      case "zh-Hant":
+        return `列出產品`;
+      case "en-XA":
+        return `[Ļîšţ þŕöðûçţš ~~~~~]`;
+      case "ar-XB":
+        return `‮List products‬`;
+    }
+    return `List products`;
+  }
+  function integrationsEboekhoudenActionListRelations() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض العملاء والموردين`;
+      case "de":
+        return `Kunden und Lieferanten auflisten`;
+      case "es":
+        return `Listar clientes y proveedores`;
+      case "fr":
+        return `Lister les clients et fournisseurs`;
+      case "ja":
+        return `顧客と仕入先を一覧表示`;
+      case "ko":
+        return `고객 및 공급업체 목록 보기`;
+      case "pt-BR":
+        return `Listar clientes e fornecedores`;
+      case "ru":
+        return `Показать клиентов и поставщиков`;
+      case "vi":
+        return `Liệt kê khách hàng và nhà cung cấp`;
+      case "zh-Hans":
+        return `列出客户和供应商`;
+      case "zh-Hant":
+        return `列出客戶與供應商`;
+      case "en-XA":
+        return `[Ļîšţ çûšţöɱéŕš áñð šûþþļîéŕš ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮List customers and suppliers‬`;
+    }
+    return `List customers and suppliers`;
+  }
+  function integrationsEboekhoudenActionListUnits() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض وحدات القياس`;
+      case "de":
+        return `Maßeinheiten auflisten`;
+      case "es":
+        return `Listar unidades de medida`;
+      case "fr":
+        return `Lister les unités de mesure`;
+      case "ja":
+        return `計量単位を一覧表示`;
+      case "ko":
+        return `측정 단위 목록 보기`;
+      case "pt-BR":
+        return `Listar unidades de medida`;
+      case "ru":
+        return `Показать единицы измерения`;
+      case "vi":
+        return `Liệt kê đơn vị tính`;
+      case "zh-Hans":
+        return `列出计量单位`;
+      case "zh-Hant":
+        return `列出計量單位`;
+      case "en-XA":
+        return `[Ļîšţ ûñîţš öƒ ɱéášûŕé ~~~~~~~]`;
+      case "ar-XB":
+        return `‮List units of measure‬`;
+    }
+    return `List units of measure`;
+  }
+  function integrationsEboekhoudenActionListUnpaidPurchaseInvoices() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض فواتير الشراء غير المدفوعة`;
+      case "de":
+        return `Offene Eingangsrechnungen auflisten`;
+      case "es":
+        return `Listar facturas de compra sin pagar`;
+      case "fr":
+        return `Lister les factures d’achat impayées`;
+      case "ja":
+        return `未払いの仕入請求書を一覧表示`;
+      case "ko":
+        return `미지급 매입 청구서 목록 보기`;
+      case "pt-BR":
+        return `Listar faturas de compra em aberto`;
+      case "ru":
+        return `Показать неоплаченные счета поставщиков`;
+      case "vi":
+        return `Liệt kê hóa đơn mua hàng chưa trả`;
+      case "zh-Hans":
+        return `列出未付款的采购发票`;
+      case "zh-Hant":
+        return `列出未付款的採購發票`;
+      case "en-XA":
+        return `[Ļîšţ ûñþáîð þûŕçĥášé îñṽöîçéš ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮List unpaid purchase invoices‬`;
+    }
+    return `List unpaid purchase invoices`;
+  }
+  function integrationsEboekhoudenActionListUnpaidSalesInvoices() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض فواتير البيع غير المدفوعة`;
+      case "de":
+        return `Offene Ausgangsrechnungen auflisten`;
+      case "es":
+        return `Listar facturas de venta sin cobrar`;
+      case "fr":
+        return `Lister les factures de vente impayées`;
+      case "ja":
+        return `未入金の売上請求書を一覧表示`;
+      case "ko":
+        return `미수 매출 청구서 목록 보기`;
+      case "pt-BR":
+        return `Listar faturas de venda em aberto`;
+      case "ru":
+        return `Показать неоплаченные счета клиентам`;
+      case "vi":
+        return `Liệt kê hóa đơn bán hàng chưa thu`;
+      case "zh-Hans":
+        return `列出未收款的销售发票`;
+      case "zh-Hant":
+        return `列出未收款的銷售發票`;
+      case "en-XA":
+        return `[Ļîšţ ûñþáîð šáļéš îñṽöîçéš ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮List unpaid sales invoices‬`;
+    }
+    return `List unpaid sales invoices`;
   }
   function integrationsEboekhoudenActionSendInvoice() {
     switch (currentLanguage()) {
@@ -78563,6 +79679,161 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Email an invoice to a customer‬`;
     }
     return `Email an invoice to a customer`;
+  }
+  function integrationsEboekhoudenActionUpdateCostCenter() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغيير مركز تكلفة`;
+      case "de":
+        return `Eine Kostenstelle ändern`;
+      case "es":
+        return `Cambiar un centro de coste`;
+      case "fr":
+        return `Modifier un centre de coûts`;
+      case "ja":
+        return `コストセンターを変更`;
+      case "ko":
+        return `원가 센터 변경`;
+      case "pt-BR":
+        return `Alterar um centro de custo`;
+      case "ru":
+        return `Изменить центр затрат`;
+      case "vi":
+        return `Thay đổi trung tâm chi phí`;
+      case "zh-Hans":
+        return `更改成本中心`;
+      case "zh-Hant":
+        return `變更成本中心`;
+      case "en-XA":
+        return `[Çĥáñĝé á çöšţ çéñţéŕ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Change a cost center‬`;
+    }
+    return `Change a cost center`;
+  }
+  function integrationsEboekhoudenActionUpdateLedger() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغيير حساب محاسبي`;
+      case "de":
+        return `Ein Sachkonto ändern`;
+      case "es":
+        return `Cambiar una cuenta contable`;
+      case "fr":
+        return `Modifier un compte comptable`;
+      case "ja":
+        return `勘定科目を変更`;
+      case "ko":
+        return `계정과목 변경`;
+      case "pt-BR":
+        return `Alterar uma conta contábil`;
+      case "ru":
+        return `Изменить бухгалтерский счёт`;
+      case "vi":
+        return `Thay đổi tài khoản kế toán`;
+      case "zh-Hans":
+        return `更改会计科目`;
+      case "zh-Hant":
+        return `變更會計科目`;
+      case "en-XA":
+        return `[Çĥáñĝé á ļéðĝéŕ áççöûñţ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Change a ledger account‬`;
+    }
+    return `Change a ledger account`;
+  }
+  function integrationsEboekhoudenActionUpdateMember() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغيير عضو`;
+      case "de":
+        return `Ein Mitglied ändern`;
+      case "es":
+        return `Cambiar un miembro`;
+      case "fr":
+        return `Modifier un membre`;
+      case "ja":
+        return `会員を変更`;
+      case "ko":
+        return `회원 변경`;
+      case "pt-BR":
+        return `Alterar um membro`;
+      case "ru":
+        return `Изменить участника`;
+      case "vi":
+        return `Thay đổi thành viên`;
+      case "zh-Hans":
+        return `更改会员`;
+      case "zh-Hant":
+        return `變更會員`;
+      case "en-XA":
+        return `[Çĥáñĝé á ɱéɱƀéŕ ~~~~~]`;
+      case "ar-XB":
+        return `‮Change a member‬`;
+    }
+    return `Change a member`;
+  }
+  function integrationsEboekhoudenActionUpdateProduct() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغيير منتج`;
+      case "de":
+        return `Ein Produkt ändern`;
+      case "es":
+        return `Cambiar un producto`;
+      case "fr":
+        return `Modifier un produit`;
+      case "ja":
+        return `製品を変更`;
+      case "ko":
+        return `제품 변경`;
+      case "pt-BR":
+        return `Alterar um produto`;
+      case "ru":
+        return `Изменить товар`;
+      case "vi":
+        return `Thay đổi sản phẩm`;
+      case "zh-Hans":
+        return `更改产品`;
+      case "zh-Hant":
+        return `變更產品`;
+      case "en-XA":
+        return `[Çĥáñĝé á þŕöðûçţ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Change a product‬`;
+    }
+    return `Change a product`;
+  }
+  function integrationsEboekhoudenActionUpdateRelation() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغيير عميل أو مورد`;
+      case "de":
+        return `Einen Kunden oder Lieferanten ändern`;
+      case "es":
+        return `Cambiar un cliente o proveedor`;
+      case "fr":
+        return `Modifier un client ou un fournisseur`;
+      case "ja":
+        return `顧客または仕入先を変更`;
+      case "ko":
+        return `고객 또는 공급업체 변경`;
+      case "pt-BR":
+        return `Alterar um cliente ou fornecedor`;
+      case "ru":
+        return `Изменить клиента или поставщика`;
+      case "vi":
+        return `Thay đổi khách hàng hoặc nhà cung cấp`;
+      case "zh-Hans":
+        return `更改客户或供应商`;
+      case "zh-Hant":
+        return `變更客戶或供應商`;
+      case "en-XA":
+        return `[Çĥáñĝé á çûšţöɱéŕ öŕ šûþþļîéŕ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Change a customer or supplier‬`;
+    }
+    return `Change a customer or supplier`;
   }
   function integrationsEboekhoudenCancel() {
     switch (currentLanguage()) {
@@ -78873,6 +80144,254 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Could not reach e-Boekhouden. Try again in a moment.‬`;
     }
     return `Could not reach e-Boekhouden. Try again in a moment.`;
+  }
+  function integrationsEboekhoudenGroupAdministration() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة الإدارة`;
+      case "de":
+        return `Administration lesen`;
+      case "es":
+        return `Leer la administración`;
+      case "fr":
+        return `Lire l’administration`;
+      case "ja":
+        return `管理単位を読み取る`;
+      case "ko":
+        return `관리 단위 읽기`;
+      case "pt-BR":
+        return `Ler a administração`;
+      case "ru":
+        return `Чтение администрации`;
+      case "vi":
+        return `Đọc thông tin đơn vị`;
+      case "zh-Hans":
+        return `读取账套`;
+      case "zh-Hant":
+        return `讀取帳套`;
+      case "en-XA":
+        return `[Ŕéáð áðɱîñîšţŕáţîöñ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Read administration‬`;
+    }
+    return `Read administration`;
+  }
+  function integrationsEboekhoudenGroupBook() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التسجيل المحاسبي`;
+      case "de":
+        return `Buchen`;
+      case "es":
+        return `Contabilizar`;
+      case "fr":
+        return `Comptabiliser`;
+      case "ja":
+        return `記帳`;
+      case "ko":
+        return `기장`;
+      case "pt-BR":
+        return `Lançar`;
+      case "ru":
+        return `Проводки`;
+      case "vi":
+        return `Ghi sổ`;
+      case "zh-Hans":
+        return `记账`;
+      case "zh-Hant":
+        return `記帳`;
+      case "en-XA":
+        return `[Ɓööķ ~~]`;
+      case "ar-XB":
+        return `‮Book‬`;
+    }
+    return `Book`;
+  }
+  function integrationsEboekhoudenGroupBookings() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة القيود والحسابات المحاسبية`;
+      case "de":
+        return `Buchungen und Sachkonten lesen`;
+      case "es":
+        return `Leer asientos y cuentas contables`;
+      case "fr":
+        return `Lire les écritures et les comptes comptables`;
+      case "ja":
+        return `仕訳と勘定科目を読み取る`;
+      case "ko":
+        return `분개 및 계정과목 읽기`;
+      case "pt-BR":
+        return `Ler lançamentos e contas contábeis`;
+      case "ru":
+        return `Чтение проводок и бухгалтерских счетов`;
+      case "vi":
+        return `Đọc bút toán và tài khoản kế toán`;
+      case "zh-Hans":
+        return `读取记账分录和会计科目`;
+      case "zh-Hant":
+        return `讀取記帳分錄與會計科目`;
+      case "en-XA":
+        return `[Ŕéáð ƀööķîñĝš áñð ļéðĝéŕš ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Read bookings and ledgers‬`;
+    }
+    return `Read bookings and ledgers`;
+  }
+  function integrationsEboekhoudenGroupDelete() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الحذف`;
+      case "de":
+        return `Löschen`;
+      case "es":
+        return `Eliminar`;
+      case "fr":
+        return `Supprimer`;
+      case "ja":
+        return `削除`;
+      case "ko":
+        return `삭제`;
+      case "pt-BR":
+        return `Excluir`;
+      case "ru":
+        return `Удаление`;
+      case "vi":
+        return `Xóa`;
+      case "zh-Hans":
+        return `删除`;
+      case "zh-Hant":
+        return `刪除`;
+      case "en-XA":
+        return `[Ðéļéţé ~~]`;
+      case "ar-XB":
+        return `‮Delete‬`;
+    }
+    return `Delete`;
+  }
+  function integrationsEboekhoudenGroupInvoices() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة الفواتير`;
+      case "de":
+        return `Rechnungen lesen`;
+      case "es":
+        return `Leer facturas`;
+      case "fr":
+        return `Lire les factures`;
+      case "ja":
+        return `請求書を読み取る`;
+      case "ko":
+        return `청구서 읽기`;
+      case "pt-BR":
+        return `Ler faturas`;
+      case "ru":
+        return `Чтение счетов`;
+      case "vi":
+        return `Đọc hóa đơn`;
+      case "zh-Hans":
+        return `读取发票`;
+      case "zh-Hant":
+        return `讀取發票`;
+      case "en-XA":
+        return `[Ŕéáð îñṽöîçéš ~~~~~]`;
+      case "ar-XB":
+        return `‮Read invoices‬`;
+    }
+    return `Read invoices`;
+  }
+  function integrationsEboekhoudenGroupMakeInvoices() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إنشاء الفواتير وإرسالها`;
+      case "de":
+        return `Rechnungen erstellen und senden`;
+      case "es":
+        return `Crear y enviar facturas`;
+      case "fr":
+        return `Créer et envoyer des factures`;
+      case "ja":
+        return `請求書の作成と送信`;
+      case "ko":
+        return `청구서 만들기 및 보내기`;
+      case "pt-BR":
+        return `Criar e enviar faturas`;
+      case "ru":
+        return `Создание и отправка счетов`;
+      case "vi":
+        return `Tạo và gửi hóa đơn`;
+      case "zh-Hans":
+        return `创建和发送发票`;
+      case "zh-Hant":
+        return `建立與寄送發票`;
+      case "en-XA":
+        return `[Ṁáķé áñð šéñð îñṽöîçéš ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Make and send invoices‬`;
+    }
+    return `Make and send invoices`;
+  }
+  function integrationsEboekhoudenGroupRecords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغيير السجلات`;
+      case "de":
+        return `Datensätze ändern`;
+      case "es":
+        return `Cambiar registros`;
+      case "fr":
+        return `Modifier des enregistrements`;
+      case "ja":
+        return `レコードを変更`;
+      case "ko":
+        return `레코드 변경`;
+      case "pt-BR":
+        return `Alterar registros`;
+      case "ru":
+        return `Изменение записей`;
+      case "vi":
+        return `Thay đổi bản ghi`;
+      case "zh-Hans":
+        return `更改记录`;
+      case "zh-Hant":
+        return `變更記錄`;
+      case "en-XA":
+        return `[Çĥáñĝé ŕéçöŕðš ~~~~~]`;
+      case "ar-XB":
+        return `‮Change records‬`;
+    }
+    return `Change records`;
+  }
+  function integrationsEboekhoudenGroupRelations() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة العملاء والموردين والمنتجات والأعضاء`;
+      case "de":
+        return `Kunden, Lieferanten, Produkte und Mitglieder lesen`;
+      case "es":
+        return `Leer clientes, proveedores, productos y miembros`;
+      case "fr":
+        return `Lire les clients, fournisseurs, produits et membres`;
+      case "ja":
+        return `顧客、仕入先、製品、会員を読み取る`;
+      case "ko":
+        return `고객, 공급업체, 제품 및 회원 읽기`;
+      case "pt-BR":
+        return `Ler clientes, fornecedores, produtos e membros`;
+      case "ru":
+        return `Чтение клиентов, поставщиков, товаров и участников`;
+      case "vi":
+        return `Đọc khách hàng, nhà cung cấp, sản phẩm và thành viên`;
+      case "zh-Hans":
+        return `读取客户、供应商、产品和会员`;
+      case "zh-Hant":
+        return `讀取客戶、供應商、產品與會員`;
+      case "en-XA":
+        return `[Ŕéáð çûšţöɱéŕš, šûþþļîéŕš, þŕöðûçţš áñð ɱéɱƀéŕš ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Read customers, suppliers, products and members‬`;
+    }
+    return `Read customers, suppliers, products and members`;
   }
   function integrationsEboekhoudenReplace() {
     switch (currentLanguage()) {
@@ -232059,10 +233578,51 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsConnectOfferNotNow,
     integrationsConnectOfferOpen,
     integrationsConnectOfferTitle,
-    integrationsEboekhoudenActionChange,
-    integrationsEboekhoudenActionRead,
-    integrationsEboekhoudenActionRemove,
+    integrationsEboekhoudenActionBookCustomerPayment,
+    integrationsEboekhoudenActionBookJournalEntry,
+    integrationsEboekhoudenActionBookMoneyReceived,
+    integrationsEboekhoudenActionBookMoneySent,
+    integrationsEboekhoudenActionBookPurchaseInvoice,
+    integrationsEboekhoudenActionBookSalesInvoice,
+    integrationsEboekhoudenActionBookSupplierPayment,
+    integrationsEboekhoudenActionCreateCostCenter,
+    integrationsEboekhoudenActionCreateInvoice,
+    integrationsEboekhoudenActionCreateLedger,
+    integrationsEboekhoudenActionCreateMember,
+    integrationsEboekhoudenActionCreateProduct,
+    integrationsEboekhoudenActionCreateRelation,
+    integrationsEboekhoudenActionDeleteCostCenter,
+    integrationsEboekhoudenActionDeleteProduct,
+    integrationsEboekhoudenActionGetBooking,
+    integrationsEboekhoudenActionGetCostCenter,
+    integrationsEboekhoudenActionGetInvoice,
+    integrationsEboekhoudenActionGetLedger,
+    integrationsEboekhoudenActionGetLedgerBalance,
+    integrationsEboekhoudenActionGetMember,
+    integrationsEboekhoudenActionGetProduct,
+    integrationsEboekhoudenActionGetRelation,
+    integrationsEboekhoudenActionListAdministrations,
+    integrationsEboekhoudenActionListBookings,
+    integrationsEboekhoudenActionListCostCenters,
+    integrationsEboekhoudenActionListEmailTemplates,
+    integrationsEboekhoudenActionListInvoiceTemplates,
+    integrationsEboekhoudenActionListInvoices,
+    integrationsEboekhoudenActionListLedgerBalances,
+    integrationsEboekhoudenActionListLedgers,
+    integrationsEboekhoudenActionListLinkedAdministrations,
+    integrationsEboekhoudenActionListMembers,
+    integrationsEboekhoudenActionListProductGroups,
+    integrationsEboekhoudenActionListProducts,
+    integrationsEboekhoudenActionListRelations,
+    integrationsEboekhoudenActionListUnits,
+    integrationsEboekhoudenActionListUnpaidPurchaseInvoices,
+    integrationsEboekhoudenActionListUnpaidSalesInvoices,
     integrationsEboekhoudenActionSendInvoice,
+    integrationsEboekhoudenActionUpdateCostCenter,
+    integrationsEboekhoudenActionUpdateLedger,
+    integrationsEboekhoudenActionUpdateMember,
+    integrationsEboekhoudenActionUpdateProduct,
+    integrationsEboekhoudenActionUpdateRelation,
     integrationsEboekhoudenCancel,
     integrationsEboekhoudenChip,
     integrationsEboekhoudenConnect,
@@ -232073,6 +233633,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsEboekhoudenErrorSecretsLocked,
     integrationsEboekhoudenErrorTokenEmpty,
     integrationsEboekhoudenErrorUnreachable,
+    integrationsEboekhoudenGroupAdministration,
+    integrationsEboekhoudenGroupBook,
+    integrationsEboekhoudenGroupBookings,
+    integrationsEboekhoudenGroupDelete,
+    integrationsEboekhoudenGroupInvoices,
+    integrationsEboekhoudenGroupMakeInvoices,
+    integrationsEboekhoudenGroupRecords,
+    integrationsEboekhoudenGroupRelations,
     integrationsEboekhoudenReplace,
     integrationsEboekhoudenSaveToken,
     integrationsEboekhoudenToken,
@@ -238714,10 +240282,51 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsConnectOfferNotNow": [],
     "integrationsConnectOfferOpen": ["name"],
     "integrationsConnectOfferTitle": ["name"],
-    "integrationsEboekhoudenActionChange": [],
-    "integrationsEboekhoudenActionRead": [],
-    "integrationsEboekhoudenActionRemove": [],
+    "integrationsEboekhoudenActionBookCustomerPayment": [],
+    "integrationsEboekhoudenActionBookJournalEntry": [],
+    "integrationsEboekhoudenActionBookMoneyReceived": [],
+    "integrationsEboekhoudenActionBookMoneySent": [],
+    "integrationsEboekhoudenActionBookPurchaseInvoice": [],
+    "integrationsEboekhoudenActionBookSalesInvoice": [],
+    "integrationsEboekhoudenActionBookSupplierPayment": [],
+    "integrationsEboekhoudenActionCreateCostCenter": [],
+    "integrationsEboekhoudenActionCreateInvoice": [],
+    "integrationsEboekhoudenActionCreateLedger": [],
+    "integrationsEboekhoudenActionCreateMember": [],
+    "integrationsEboekhoudenActionCreateProduct": [],
+    "integrationsEboekhoudenActionCreateRelation": [],
+    "integrationsEboekhoudenActionDeleteCostCenter": [],
+    "integrationsEboekhoudenActionDeleteProduct": [],
+    "integrationsEboekhoudenActionGetBooking": [],
+    "integrationsEboekhoudenActionGetCostCenter": [],
+    "integrationsEboekhoudenActionGetInvoice": [],
+    "integrationsEboekhoudenActionGetLedger": [],
+    "integrationsEboekhoudenActionGetLedgerBalance": [],
+    "integrationsEboekhoudenActionGetMember": [],
+    "integrationsEboekhoudenActionGetProduct": [],
+    "integrationsEboekhoudenActionGetRelation": [],
+    "integrationsEboekhoudenActionListAdministrations": [],
+    "integrationsEboekhoudenActionListBookings": [],
+    "integrationsEboekhoudenActionListCostCenters": [],
+    "integrationsEboekhoudenActionListEmailTemplates": [],
+    "integrationsEboekhoudenActionListInvoiceTemplates": [],
+    "integrationsEboekhoudenActionListInvoices": [],
+    "integrationsEboekhoudenActionListLedgerBalances": [],
+    "integrationsEboekhoudenActionListLedgers": [],
+    "integrationsEboekhoudenActionListLinkedAdministrations": [],
+    "integrationsEboekhoudenActionListMembers": [],
+    "integrationsEboekhoudenActionListProductGroups": [],
+    "integrationsEboekhoudenActionListProducts": [],
+    "integrationsEboekhoudenActionListRelations": [],
+    "integrationsEboekhoudenActionListUnits": [],
+    "integrationsEboekhoudenActionListUnpaidPurchaseInvoices": [],
+    "integrationsEboekhoudenActionListUnpaidSalesInvoices": [],
     "integrationsEboekhoudenActionSendInvoice": [],
+    "integrationsEboekhoudenActionUpdateCostCenter": [],
+    "integrationsEboekhoudenActionUpdateLedger": [],
+    "integrationsEboekhoudenActionUpdateMember": [],
+    "integrationsEboekhoudenActionUpdateProduct": [],
+    "integrationsEboekhoudenActionUpdateRelation": [],
     "integrationsEboekhoudenCancel": [],
     "integrationsEboekhoudenChip": [],
     "integrationsEboekhoudenConnect": [],
@@ -238728,6 +240337,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsEboekhoudenErrorSecretsLocked": [],
     "integrationsEboekhoudenErrorTokenEmpty": [],
     "integrationsEboekhoudenErrorUnreachable": [],
+    "integrationsEboekhoudenGroupAdministration": [],
+    "integrationsEboekhoudenGroupBook": [],
+    "integrationsEboekhoudenGroupBookings": [],
+    "integrationsEboekhoudenGroupDelete": [],
+    "integrationsEboekhoudenGroupInvoices": [],
+    "integrationsEboekhoudenGroupMakeInvoices": [],
+    "integrationsEboekhoudenGroupRecords": [],
+    "integrationsEboekhoudenGroupRelations": [],
     "integrationsEboekhoudenReplace": [],
     "integrationsEboekhoudenSaveToken": [],
     "integrationsEboekhoudenToken": [],

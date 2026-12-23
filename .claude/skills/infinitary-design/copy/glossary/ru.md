@@ -19,6 +19,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | a stronger model | более сильная модель | |
 | account | аккаунт | The everyday word, as Google and most services say it. |
 | action (an integration action) | действие | |
+| administration (e-Boekhouden) | администрация | One company's books, as e-Boekhouden calls them. |
 | administrative template (Windows) | административный шаблон | Windows' own Russian word; the Group Policy editor's folder is «Административные шаблоны». |
 | agent plugins | плагины агента | Only the plugins turned on in the person's coding agent; a panel stays "панель". |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | агент на базе ИИ | "ИИ-агенты" for AI agents in general. |
@@ -45,6 +46,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | batched pull request | пакетный пул-реквест | |
 | Blast radius (a change's risk) | Охват | |
 | board column | столбец | "Колонка" already names the rail. |
+| booking (e-Boekhouden) | проводка | A mutation in e-Boekhouden's API. |
 | borderless (a game's display mode) | без рамки | As games name it in their display settings. |
 | branch | ветка | Feminine; "main branch" is "основная ветка". |
 | brief (a crewmate's) | постановка задачи | Kept apart from "задание", a job. |
@@ -141,6 +143,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | Knowledge (panel) | Знания | "Открыть Знания" |
 | label (a name an automation carries to group it) | метка | The app's word for an automation's group name, shown in Settings → Automation and the Automation panel; kept apart from a task's tag. |
 | Leave (a device) | Покинуть | A line says what happened without a past-tense gender: "{name} больше нет среди ваших устройств". |
+| ledger account (e-Boekhouden) | бухгалтерский счёт | One account in the chart of accounts, never an invoice or a sign-in. |
 | let go (an update given up) | прервано | "Обновление прервано", "обновление прервётся". |
 | level (premium / high / medium / low) | уровень | Settings → Models places; "model slots" is "уровни моделей", never "слоты". |
 | live validation | проверка вживую | Trying the change for real; kept apart from "проверки". |

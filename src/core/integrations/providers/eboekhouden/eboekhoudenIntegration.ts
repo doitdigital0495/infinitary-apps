@@ -14,24 +14,24 @@ import {
   IntegrationOutcomeUnknown,
 } from "../../binding";
 import type { IntegrationKeys } from "../../secrets";
-import {
-  changeRequest,
-  type EboekhoudenChangeInput,
-  type EboekhoudenReadInput,
-  type EboekhoudenRemoveInput,
-  type EboekhoudenSendInvoiceInput,
-  eboekhoudenActions,
-  eboekhoudenFieldGuide,
-  readRequest,
-  removeRequest,
-} from "./actions";
+import { eboekhoudenActions, readNamed, writeNamed } from "./actions";
 import {
   EBOEKHOUDEN_BROKER,
   type EboekhoudenBrokerResponse,
   eboekhoudenSecretBroker,
 } from "./broker";
-import { EBOEKHOUDEN_WRITE_PATHS } from "./openapi";
+import { eboekhoudenSplits } from "./oldNames";
+import {
+  itemsOf,
+  type Ledger,
+  MAX_PAGE,
+  type ReadMore,
+  type Row,
+  runRead,
+  UnreadableAnswer,
+} from "./reads";
 import { type EboekhoudenRecord, EboekhoudenStore } from "./store";
+import { writeRequest } from "./writes";
 
 /**
  * e-Boekhouden as an Integrations kind (docs/integrations.md, "e-Boekhouden"): one row per
@@ -44,6 +44,8 @@ const KEY_LABEL = "e-Boekhouden API token";
 /** The longest part of an answer the crew reads; a larger one asks for a page. */
 const ANSWER_LIMIT = 400_000;
 const ID_BASE = "eboekhouden";
+/** How long the ledgers' names serve bookings and balances before they are read again. */
+const LEDGERS_KEPT_MS = 5 * 60 * 1000;
 
 export type EboekhoudenIntegrationOptions = {
   root: string;
@@ -67,6 +69,13 @@ export type EboekhoudenIntegrationBinding = IntegrationBinding & {
     replace?: string,
   ): Promise<{ id: string }>;
 };
+
+/** A read that ended without an answer, carrying what the crew reads. */
+class ReadRefused extends Error {
+  constructor(readonly answer: IntegrationAnswer) {
+    super(answer.text);
+  }
+}
 
 function refusal(text: string): IntegrationAnswer {
   return { text, refused: "refused" };
@@ -118,7 +127,9 @@ export function eboekhoudenIntegration(
     }),
   );
   const actions = eboekhoudenActions();
-  const about = eboekhoudenFieldGuide();
+  const splits = eboekhoudenSplits();
+  /** Each token's ledgers, in memory only and gone with the token (`LEDGERS_KEPT_MS`). */
+  const ledgersKept = new Map<string, { at: number; ledgers: readonly Ledger[] }>();
   /** Rows being connected or removed, so two windows never change the rows together. */
   let lock: Promise<unknown> = Promise.resolve();
   const exclusive = <T>(run: () => Promise<T>): Promise<T> => {
@@ -248,6 +259,7 @@ export function eboekhoudenIntegration(
         // The old token's session ends where it began, then the old entry goes.
         await use(target.keyRef, { end: true }, "End the e-Boekhouden session of the old token");
         await options.keys.forgetHidden(target.keyRef).catch(() => false);
+        ledgersKept.delete(target.keyRef);
       }
       options.changed();
       return { id };
@@ -271,8 +283,9 @@ export function eboekhoudenIntegration(
   }
 
   /**
-   * One call through the broker. A write that may have left and got no clear answer throws
-   * `IntegrationOutcomeUnknown`, so it is never sent a second time on its own.
+   * One call through the broker, as the JSON e-Boekhouden gave or what the crew reads instead. A
+   * write that may have left and got no clear answer throws `IntegrationOutcomeUnknown`, so it is
+   * never sent a second time on its own.
    */
   async function send(
     row: EboekhoudenRecord,
@@ -283,7 +296,7 @@ export function eboekhoudenIntegration(
       body?: Record<string, unknown>;
     },
     reason: string,
-  ): Promise<IntegrationAnswer> {
+  ): Promise<{ body: unknown } | IntegrationAnswer> {
     const writes = request.method !== "GET";
     const { state, result } = await use(row.keyRef, request, reason);
     if (state === "unavailable")
@@ -329,7 +342,7 @@ export function eboekhoudenIntegration(
     }
     if (result.ok) {
       setHealth(row.id, "ok");
-      return answerOf(result.body);
+      return { body: result.body };
     }
     if (tokenRefused(result)) setHealth(row.id, "needs_reauth");
     if (writes && result.status >= 500)
@@ -340,6 +353,37 @@ export function eboekhoudenIntegration(
     return {
       text: sentWords(result),
       refused: result.status === 400 || result.status === 422 ? "invalid" : "refused",
+    };
+  }
+
+  /** What a read may ask e-Boekhouden for; a GET with no answer ends the whole read. */
+  function readMore(row: EboekhoudenRecord): ReadMore {
+    const get: ReadMore["get"] = async (path, query) => {
+      const sent = await send(
+        row,
+        { method: "GET", path, ...(query ? { query } : {}) },
+        "Read from e-Boekhouden",
+      );
+      if ("body" in sent) return sent.body;
+      throw new ReadRefused(sent);
+    };
+    return {
+      get,
+      async ledgers(known) {
+        const kept = ledgersKept.get(row.keyRef);
+        if (kept && now() - kept.at < LEDGERS_KEPT_MS && known(kept.ledgers)) return kept.ledgers;
+        const ledgers: Row[] = [];
+        for (;;) {
+          const page = itemsOf(
+            await get("/v1/ledger", { limit: String(MAX_PAGE), offset: String(ledgers.length) }),
+          );
+          ledgers.push(...page);
+          // The API's count is the page's own, so only a short page says the list ended.
+          if (page.length < MAX_PAGE) break;
+        }
+        ledgersKept.set(row.keyRef, { at: now(), ledgers });
+        return ledgers;
+      },
     };
   }
 
@@ -361,7 +405,7 @@ export function eboekhoudenIntegration(
         accountIdentity: row.keyRef,
         health: row.health,
         actions,
-        about,
+        splits,
       }));
     },
 
@@ -387,6 +431,7 @@ export function eboekhoudenIntegration(
         store.write(rows.filter((entry) => entry.id !== id));
         await use(row.keyRef, { end: true }, "End the e-Boekhouden session").catch(() => undefined);
         await options.keys.forgetHidden(row.keyRef).catch(() => false);
+        ledgersKept.delete(row.keyRef);
         options.changed();
       });
     },
@@ -398,36 +443,31 @@ export function eboekhoudenIntegration(
           // i18n-exempt: refusal served to the crew
           "This e-Boekhouden connection no longer exists.",
         );
-      if (action === "read") {
-        const request = readRequest(input as EboekhoudenReadInput);
-        return send(row, { method: "GET", ...request }, "Read from e-Boekhouden");
+      const read = readNamed(action);
+      if (read) {
+        try {
+          return answerOf(await runRead(read, input as Row, readMore(row)));
+        } catch (error) {
+          if (error instanceof ReadRefused) return error.answer;
+          if (error instanceof UnreadableAnswer) return refusal(error.message);
+          throw error;
+        }
       }
-      if (action === "change") {
-        const change = input as EboekhoudenChangeInput;
-        return send(
-          row,
-          { ...changeRequest(change), body: change.body },
-          // i18n-exempt: internal broker audit reason
-          `Change a ${change.record} in e-Boekhouden`,
-        );
-      }
-      if (action === "send_invoice") {
-        const { body } = input as EboekhoudenSendInvoiceInput;
-        return send(
-          row,
-          { method: "POST", path: EBOEKHOUDEN_WRITE_PATHS.invoice, body },
-          // i18n-exempt: internal broker audit reason
-          "Create an invoice in e-Boekhouden and email it to the customer",
-        );
-      }
-      if (action === "remove") {
-        const removal = input as EboekhoudenRemoveInput;
-        return send(
-          row,
-          { method: "DELETE", ...removeRequest(removal) },
-          // i18n-exempt: internal broker audit reason
-          `Delete a ${removal.record} in e-Boekhouden`,
-        );
+      const write = writeNamed(action);
+      if (write) {
+        // i18n-exempt: internal broker audit reason
+        const reason = `${write.name} in e-Boekhouden`;
+        try {
+          const sent = await send(
+            row,
+            writeRequest(write, input as { id?: number; body?: Row }),
+            reason,
+          );
+          return "body" in sent ? answerOf(sent.body) : sent;
+        } finally {
+          // A change with no clear answer may have been kept, so the names are read again then too.
+          if (write.record === "ledger") ledgersKept.delete(row.keyRef);
+        }
       }
       // i18n-exempt: words served to the crew, which stay English
       return { text: `Unknown e-Boekhouden action: ${action}`, refused: "invalid" };

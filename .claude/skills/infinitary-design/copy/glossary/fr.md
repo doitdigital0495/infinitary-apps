@@ -15,6 +15,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | A phone (the item under Devices) | « Un téléphone » |  |
 | a stronger model | un modèle plus puissant | "Passée à un modèle plus puissant". |
 | account | compte | |
+| administration (e-Boekhouden) | administration | One company's books, as e-Boekhouden calls them. |
 | administrative template (Windows) | modèle d’administration | Windows’s own French name; the Group Policy editor shows « Modèles d’administration ». |
 | agent plugins | plugins d’agent | Only the plugins turned on in the person's coding agent; a panel stays "panneau". |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | agent basé sur l’IA | "agents d’IA" for AI agents in general. |
@@ -36,6 +37,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | backlog | réserve | A plain word for tasks waiting for your Start. |
 | batch (your approved changes, combined) | lot | Masculine; "groupée" stays the adjective of the pull request and its check. |
 | batched pull request | demande de tirage groupée | |
+| booking (e-Boekhouden) | écriture | A mutation in e-Boekhouden's API. |
 | borderless (a game's display mode) | sans bordure | As games name it in their display settings. |
 | branch | branche | |
 | bring up to date | mettre à jour | "l’aura mise à jour"; never "rebaser" and never "conflit". |
@@ -120,6 +122,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | label (a name an automation carries to group it) | étiquette | The app's word for an automation's group name, shown in Settings → Automation and the Automation panel; kept apart from a task's tag. |
 | land, ship (never said) | fusionner | |
 | Leave (a device) | Quitter | |
+| ledger account (e-Boekhouden) | compte comptable | One account in the chart of accounts, never an invoice or a sign-in. |
 | level (a model's slot) | niveau | "slot" is never said: "Niveaux des modèles", "en {level}". |
 | live validation | validation en direct | Trying the change for real; kept apart from the checks. |
 | log (a check's kept output) | le journal | Distinct from the task's record, "la fiche". |

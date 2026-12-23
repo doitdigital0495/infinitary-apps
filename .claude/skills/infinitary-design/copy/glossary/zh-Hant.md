@@ -17,6 +17,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | account | 帳號 | Taiwan's word; 賬戶 or 账号 forms are avoided. |
 | address (a server's) | 位址 | Taiwan's word for a network address, as in 伺服器位址. |
 | address (of a computer) | 位址 | A computer's SSH address; a browser page's address is 網址. |
+| administration (e-Boekhouden) | 帳套 | One company's books, as e-Boekhouden calls them. |
 | administrative template (Windows) | 系統管理範本 | Microsoft's own Taiwan name, as Group Policy's「系統管理範本」node shows it. |
 | agent plugins | 代理程式外掛 | Only the plugins turned on in the person's coding agent; a panel stays 面板, never 外掛. |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | AI 代理程式 | The same 代理程式 as agent plugins. |
@@ -37,6 +38,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | backlog | 待辦清單 | Standard. |
 | batch (your approved changes, combined) | 批次 | As in 批次檢查 and 批次 pull request. |
 | batched pull request | 批次 pull request | Taiwan writes 批次, not 批量. |
+| booking (e-Boekhouden) | 記帳分錄 | A mutation in e-Boekhouden's API. |
 | borderless (a game's display mode) | 無邊框 | As games name it in their display settings. |
 | branch | 分支 | Standard. |
 | bring up to date | 更新到最新 | Avoids 重定基底 (rebase) and does not lean on 衝突 alone; 衝突 appears only where English says "conflicts". |
@@ -123,6 +125,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | label (a name an automation carries to group it) | 標籤 | The app's word for an automation's group name, shown in Settings → Automation and the Automation panel; kept apart from a task's tag. |
 | land, ship (never said) | 合併 | Never 落地 or 上線. |
 | Leave (a device) | 退出 | As in {name} 已退出. |
+| ledger account (e-Boekhouden) | 會計科目 | One account in the chart of accounts, never an invoice or a sign-in. |
 | level (a model's level; also "slot") | 等級 | The Models board's Premium / High / Med / Low; "slot" and "slotted model" say the same thing. |
 | link (to add a device) | 連結 | The one-time link that adds a computer or phone. |
 | live validation | 實際驗證 | Trying the change for real; kept apart from the checks. |

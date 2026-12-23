@@ -17,6 +17,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | a stronger model | ein stärkeres Modell | |
 | account | Konto | |
 | action (an integration action) | Aktion | |
+| administration (e-Boekhouden) | Administration | One company's books, as e-Boekhouden calls them. |
 | administrative template (Windows) | administrative Vorlage | Windows' own German word; the Group Policy editor's folder is „Administrative Vorlagen“. |
 | agent plugins | Agenten-Plugins | Only the plugins turned on in the person's coding agent; a panel stays "Panel". |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | KI-gestützter Agent | "KI-Agenten" for AI agents in general. |
@@ -40,6 +41,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | batch / batch run | Bündel / Bündellauf | Matches "gebündelter Pull Request"; "Sammelprüfung" stays the batch check. |
 | batch check | Sammelprüfung | The checks of a batch of approved changes, run together. |
 | batched pull request | gebündelter Pull Request | |
+| booking (e-Boekhouden) | Buchung | A mutation in e-Boekhouden's API. |
 | borderless (a game's display mode) | randlos | As games name it in their display settings. |
 | branch | Branch | Masculine; "main branch" is "Hauptbranch". |
 | bring up to date | auf den neuesten Stand bringen | Replaces rebase and conflict; "kollidiert mit neuerer Arbeit" says what happened. |
@@ -127,6 +129,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | Knowledge (panel) | Wissen | "Wissen öffnen" |
 | label (a name an automation carries to group it) | Label | The app's word for an automation's group name, shown in Settings → Automation and the Automation panel; kept apart from a task's tag. |
 | Leave (a device) | Verlassen | "{name} hat deine Geräte verlassen." |
+| ledger account (e-Boekhouden) | Sachkonto | One account in the chart of accounts, never an invoice or a sign-in. |
 | level (premium / high / medium / low) | Stufe | Settings → Models places; "model slots" is Modellstufen, never Slots. |
 | live validation | Live-Prüfung | Trying the change for real; kept apart from "Überprüfungen". |
 | log (a check's kept output) | das Log | "Protokoll" already names the task's record. |

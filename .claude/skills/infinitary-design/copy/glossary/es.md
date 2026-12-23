@@ -17,6 +17,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | a stronger model | un modelo más potente | "Pasó a un modelo más potente". |
 | account | cuenta | |
 | add | agregar | Chosen over "añadir" for consistency with "computadora". |
+| administration (e-Boekhouden) | administración | One company's books, as e-Boekhouden calls them. |
 | administrative template (Windows) | plantilla administrativa | Windows' own Spanish word; the Group Policy editor's folder is «Plantillas administrativas». |
 | agent plugins | plugins de agente | Only the plugins turned on in the person's coding agent; a panel stays "panel". |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | agente con IA | "agentes de IA" for AI agents in general. |
@@ -34,6 +35,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | automation | automatización | The Settings section and each scheduled prompt in it; feminine ("creada por tu primer oficial"). |
 | backlog | pendientes | |
 | batch (your approved changes, combined) | lote | As in "la comprobación del lote"; masculine. |
+| booking (e-Boekhouden) | asiento | A mutation in e-Boekhouden's API. |
 | borderless (a game's display mode) | sin bordes | As games name it in their display settings. |
 | branch | rama | GitHub's Spanish docs say "rama"; "la rama principal". |
 | bring up to date | poner al día | "lo haya puesto al día"; used where English says rebase or resolve a conflict. |
@@ -119,6 +121,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | label (a name an automation carries to group it) | etiqueta | The app's word for an automation's group name, shown in Settings → Automation and the Automation panel; kept apart from a task's tag. |
 | land, ship (never said) | fusionar | |
 | Leave (a device) | Salir | "{name} salió." |
+| ledger account (e-Boekhouden) | cuenta contable | One account in the chart of accounts, never an invoice or a sign-in. |
 | level (a model's slot) | nivel | "slot" is never said: "Niveles de modelos", "tu modelo más barato con nivel asignado". |
 | live validation | validación en vivo | Trying the change for real; kept apart from the checks. |
 | log (a check's kept output) | el log | "Registro" already names the task's record. |

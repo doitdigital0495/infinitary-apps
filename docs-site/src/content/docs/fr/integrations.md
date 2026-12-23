@@ -43,7 +43,7 @@ source:
   "#1password":
     "f8b40f091bfc5b65"
   "#e-boekhouden":
-    "4d577df58d2aa7ab"
+    "3c04d89a9258d568"
 title: Intégrations
 description: Connectez GitHub, GitLab, Bitbucket, Google et des serveurs MCP pour que votre second et votre équipage puissent les joindre, et choisissez ce que chacun peut faire sans vous demander.
 ---
@@ -517,6 +517,6 @@ e-Boekhouden relie votre propre administration e-Boekhouden via son API, une con
 1. Sous **Connexions**, choisissez **e-Boekhouden**.
 2. Collez votre jeton d'API dans le champ masqué et choisissez **Connecter e-Boekhouden**. Infinitary le vérifie par une petite lecture puis le garde masqué dans Secrets.
 
-Votre premier officier et l'équipage peuvent lire des enregistrements (demande d'abord), créer ou modifier des relations, produits, comptes, centres de coûts, membres, mutations et factures (demande d'abord, et les données sont vérifiées avant l'envoi), envoyer une facture par e-mail à un client (règle propre, demande d'abord) et supprimer des centres de coûts et des produits (désactivé tant que vous ne l'activez pas, puis chaque appel demande). Une modification sans réponse claire n'est jamais envoyée deux fois.
+Votre premier officier et l'équipage disposent de 45 actions en huit groupes. Ils peuvent lire l'administration, ses écritures et ses comptes comptables, ses factures, ainsi que ses clients, fournisseurs, produits et membres. Ils peuvent aussi comptabiliser chacun des sept types d'écriture, créer une facture, envoyer une facture par e-mail à un client et créer ou modifier des enregistrements. Chaque action demande d'abord, jusqu'à ce que vous choisissiez autre chose, pour une action ou pour tout un groupe. Les données d'une modification sont vérifiées avant l'envoi. Créer une facture ne l'envoie jamais par e-mail ; c'est une action distincte avec sa propre règle. Supprimer un produit ou un centre de coûts est désactivé tant que vous ne l'activez pas, puis chaque appel demande. Une modification sans réponse claire n'est jamais envoyée deux fois.
 
 Choisissez **Remplacer le jeton** dans le menu de la ligne pour renouveler le jeton, ou **Se déconnecter et retirer** pour l'oublier.

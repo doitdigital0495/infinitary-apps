@@ -1,0 +1,23 @@
+{
+  "entries": [
+    {
+      "id": "eboekhouden-named-actions",
+      "kind": "feature",
+      "area": "settings",
+      "title": "e-Boekhouden now has 45 separate actions",
+      "body": "Your e-Boekhouden connection had four broad actions. It now has 45 separate ones in eight groups, so you choose for each: read bookings with their ledger names, see what customers owe and what you owe suppliers, book each of the seven kinds of booking, create an invoice without mailing it, and create or change records. Reads you always allowed stay allowed and anything you turned off stays off. Emailing an invoice keeps its own rule. Each other change asks you first, and the two deletes start off.",
+      "picture": {
+        "dark": "eboekhouden-named-actions-dark.webp",
+        "light": "eboekhouden-named-actions-light.webp",
+        "alt": "The e-Boekhouden connection in Settings with its actions in eight groups, each with a count and one choice: Read invoices is Always allowed, Delete is Off and the other six ask you."
+      },
+      "docsSite": [
+        "integrations"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

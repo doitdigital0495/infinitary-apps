@@ -16,6 +16,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | a stronger model | 더 강력한 모델 | |
 | account | 계정 | |
 | action (an integration action) | 동작 | Kept apart from 작업 (task) |
+| administration (e-Boekhouden) | 관리 단위 | One company's books, as e-Boekhouden calls them. |
 | administrative template (Windows) | 관리 템플릿 | Windows's own Korean name in the Group Policy editor. |
 | agent plugins | 에이전트 플러그인 | Only the plugins turned on in the person's coding agent; a panel stays 패널. |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | AI 기반 에이전트 | "AI 에이전트" for AI agents in general. |
@@ -34,6 +35,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | backlog | 백로그 | |
 | batch (your approved changes, combined) | 일괄 끌어오기 요청 | The batch is named by its pull request; 배치 is avoided as jargon |
 | batch / batch run | 일괄 실행 | Matches 일괄 끌어오기 요청 and 일괄 검사 |
+| booking (e-Boekhouden) | 분개 | A mutation in e-Boekhouden's API. |
 | borderless (a game's display mode) | 테두리 없음 | As games name it in their display settings. |
 | branch | 분기 | GitHub's Korean docs say 분기; the main branch is 기본 분기 |
 | bring up to date | 최신 상태로 맞추다 | Replaces rebase and conflict; "conflicts with newer work" is 더 새로운 작업과 겹쳐요 |
@@ -123,6 +125,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | label (a name an automation carries to group it) | 레이블 | The app's word for an automation's group name, shown in Settings → Automation and the Automation panel; kept apart from a task's tag. |
 | land, ship | (not used) | 병합 instead |
 | Leave (a device) | 나가기 | "{name} left." is {name} 컴퓨터가 나갔어요. |
+| ledger account (e-Boekhouden) | 계정과목 | One account in the chart of accounts, never an invoice or a sign-in. |
 | level (premium / high / medium / low) | 수준 | Settings → Models places; "Reset model slots" is 모델 수준 재설정, never 슬롯 |
 | live validation | 실제 검증 | Trying the change for real; kept apart from the checks |
 | log (a check's kept output) | 로그 | Plain loanword, distinct from the record, 기록. |
