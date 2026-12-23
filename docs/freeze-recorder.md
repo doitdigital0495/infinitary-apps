@@ -240,6 +240,7 @@ A large tally an earlier version left is read the same way and cut to the bound 
 A tally damaged anywhere, such as one with a hole in its list of locations, starts empty, and no piece of it over 1 MB is ever made a string.
 A saved conversation is read the same way, by the task's Activity, Observe and the first mate's own copy: as bytes, one line made text at a time (`linesOf`, `src/core/storage/lineScan.ts`).
 Reading a file with `readFile(path, "utf8")` builds its text inside the region, at up to two bytes a character, so a conversation of a few hundred megabytes asks for more than half a gigabyte there.
+Making one string of a buffer that large (`toString`) keeps the text outside the region, but holds the conversation in memory a second time.
 
 ## The first mate's offer
 

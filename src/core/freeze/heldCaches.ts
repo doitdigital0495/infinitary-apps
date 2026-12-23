@@ -24,7 +24,7 @@ export type HeldCaches = {
 
 export type CacheSizes = Partial<Record<HeldCacheName, { count: number; bytes: number }>>;
 
-/** The transcript copies the stores hold parsed, the first mate's record dir apart from the crew's. */
+/** The ids and places the stores hold of their transcript copies, the first mate's record dir apart from the crew's. */
 export function heldTranscriptCopies(
   stores: ReadonlyMap<string, SessionRecordStore>,
   firstmateDir: string,

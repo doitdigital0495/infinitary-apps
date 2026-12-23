@@ -1,4 +1,4 @@
-import { closeSync, openSync, readSync, statSync } from "node:fs";
+import { statSync } from "node:fs";
 import { basename } from "node:path";
 import * as m from "@shared/i18n/messages.generated";
 import type { TaskActionLine } from "@shared/tasks";
@@ -17,6 +17,7 @@ import {
   sessionAssistantLines,
   sessionDialectAt,
   sessionFilesIn,
+  wholeLinesBetween,
 } from "../storage/sessionReader";
 import type { TaskRecord } from "../storage/taskRecords";
 
@@ -161,45 +162,48 @@ export class CrewActions {
       if (oldest !== undefined) this.followed.delete(oldest);
     }
     if (size > held.offset) {
-      const { text, bytes } = appendedLines(path, held.offset, size);
-      if (bytes > 0) {
-        held.offset += bytes;
-        for (const line of sessionLines(text, held)) {
-          const at = line.at ?? held.lastAt;
-          held.lastAt = Math.max(held.lastAt, at);
-          const sentence = lastSentence(line.texts);
-          if (sentence && !held.looking) held.said = { at, text: sentence };
-          for (const call of line.calls) {
-            if (this.options.appTools.has(call.name) || isAppCommand(call)) continue;
-            if (bareToolName(call.name) === GENERATE_IMAGE_TOOL_NAME) {
-              // A picture is an action only once its answer says it was made.
-              if (call.id)
-                held.pictures.push({
-                  id: call.id,
-                  action: { at, text: actionText(call, worktree) },
-                });
-              continue;
-            }
-            if (bareToolName(call.name) === ROUTED_SEARCH.tool)
-              held.searches.push({
-                index: held.actions.length,
-                query: firstLine(call.arguments.query),
-              });
-            else if (call.name === CLAUDE_WEB_SEARCH_TOOL && call.id)
-              held.clientSearches.push({
-                index: held.actions.length,
-                id: call.id,
-                query: firstLine(call.arguments.query),
-              });
-            held.actions.push({ at, text: actionText(call, worktree) });
-          }
-        }
-        if (held.searches.length > 0) nameSearchSources(text, held);
-        if (held.clientSearches.length > 0) nameClientSearches(text, held);
-        if (held.pictures.length > 0) madePictures(text, held);
-      }
+      const { lines, bytes } = wholeLinesBetween(path, held.offset, size);
+      held.offset += bytes;
+      for (const line of lines) this.take(line, held);
     }
     return held.actions;
+  }
+
+  /** One line of a session: its calls and words, or the answer an earlier line's call waits for. */
+  private take(raw: string, held: Followed): void {
+    for (const line of assistantLines(raw, held)) {
+      const at = line.at ?? held.lastAt;
+      held.lastAt = Math.max(held.lastAt, at);
+      const sentence = lastSentence(line.texts);
+      if (sentence && !held.looking) held.said = { at, text: sentence };
+      for (const call of line.calls) {
+        if (this.options.appTools.has(call.name) || isAppCommand(call)) continue;
+        if (bareToolName(call.name) === GENERATE_IMAGE_TOOL_NAME) {
+          // A picture is an action only once its answer says it was made.
+          if (call.id)
+            held.pictures.push({
+              id: call.id,
+              action: { at, text: actionText(call, held.worktree) },
+            });
+          continue;
+        }
+        if (bareToolName(call.name) === ROUTED_SEARCH.tool)
+          held.searches.push({
+            index: held.actions.length,
+            query: firstLine(call.arguments.query),
+          });
+        else if (call.name === CLAUDE_WEB_SEARCH_TOOL && call.id)
+          held.clientSearches.push({
+            index: held.actions.length,
+            id: call.id,
+            query: firstLine(call.arguments.query),
+          });
+        held.actions.push({ at, text: actionText(call, held.worktree) });
+      }
+    }
+    if (held.searches.length > 0) nameSearchSource(raw, held);
+    if (held.clientSearches.length > 0) nameClientSearch(raw, held);
+    if (held.pictures.length > 0) madePicture(raw, held);
   }
 }
 
@@ -210,20 +214,18 @@ const USER_LINE: Record<SessionDialect, RegExp> = {
 };
 
 /**
- * The assistant lines of `text`, in file order, noting on `held` as it goes
- * whether the newest prompt was a quiet look (docs/report-sort.md, "The
- * quiet look"): the look leaves the task as it was, so its answer is never
- * the crewmate's Now line. The look is told by the host's own opening words,
- * which no person writes; any later prompt or tool answer ends it.
+ * What an assistant wrote on one line of a session, noting on `held` whether
+ * the newest prompt was a quiet look (docs/report-sort.md, "The quiet look"):
+ * the look leaves the task as it was, so its answer is never the crewmate's
+ * Now line. The look is told by the host's own opening words, which no person
+ * writes; any later prompt or tool answer ends it.
  */
-function* sessionLines(text: string, held: Followed): Generator<SessionAssistantLine> {
-  for (const raw of text.split("\n")) {
-    if (USER_LINE[held.dialect].test(raw)) {
-      held.looking = raw.includes(QUIET_LOOK_OPENING) && !raw.includes('"tool_result"');
-      continue;
-    }
-    yield* sessionAssistantLines(raw, held.dialect);
+function assistantLines(raw: string, held: Followed): SessionAssistantLine[] {
+  if (USER_LINE[held.dialect].test(raw)) {
+    held.looking = raw.includes(QUIET_LOOK_OPENING) && !raw.includes('"tool_result"');
+    return [];
   }
+  return sessionAssistantLines(raw, held.dialect);
 }
 
 /**
@@ -237,23 +239,21 @@ const ROUTED_ANSWER = new RegExp(
   `^web_search ("(?:[^"\\\\]|\\\\.)*") with (${Object.values(WEB_SEARCH_SOURCE_NAMES).join("|")})(?=:| found)`,
 );
 
-function nameSearchSources(text: string, held: Followed): void {
-  for (const line of text.split("\n")) {
-    if (!line.includes('web_search \\"')) continue;
-    for (const { text: answer } of answersIn(line)) {
-      const found = ROUTED_ANSWER.exec(answer);
-      if (!found) continue;
-      let query: string;
-      try {
-        query = JSON.parse(found[1] ?? "") as string;
-      } catch {
-        continue;
-      }
-      const at = held.searches.findIndex((search) => search.query === query);
-      const search = at < 0 ? undefined : held.searches.splice(at, 1)[0];
-      const action = search ? held.actions[search.index] : undefined;
-      if (action) action.text = oneLine(searchedTheWeb(query, found[2]));
+function nameSearchSource(line: string, held: Followed): void {
+  if (!line.includes('web_search \\"')) return;
+  for (const { text: answer } of answersIn(line)) {
+    const found = ROUTED_ANSWER.exec(answer);
+    if (!found) continue;
+    let query: string;
+    try {
+      query = JSON.parse(found[1] ?? "") as string;
+    } catch {
+      continue;
     }
+    const at = held.searches.findIndex((search) => search.query === query);
+    const search = at < 0 ? undefined : held.searches.splice(at, 1)[0];
+    const action = search ? held.actions[search.index] : undefined;
+    if (action) action.text = oneLine(searchedTheWeb(query, found[2]));
   }
 }
 
@@ -261,17 +261,15 @@ function nameSearchSources(text: string, held: Followed): void {
  * Claude's own WebSearch names Claude once its answer comes back, unless the
  * answer is the switch's refusal (`claudeWebSearchGate`), which sent nothing.
  */
-function nameClientSearches(text: string, held: Followed): void {
-  for (const line of text.split("\n")) {
-    if (!line.includes("tool_result") && !line.includes("toolResult")) continue;
-    for (const answer of answersIn(line)) {
-      const at = held.clientSearches.findIndex((search) => search.id === answer.id);
-      if (at < 0) continue;
-      const search = held.clientSearches.splice(at, 1)[0];
-      const action = search ? held.actions[search.index] : undefined;
-      if (action && search && !answer.text.includes(WEB_SEARCH_OFF_REFUSAL))
-        action.text = oneLine(searchedTheWeb(search.query, WEB_SEARCH_SOURCE_NAMES.claude));
-    }
+function nameClientSearch(line: string, held: Followed): void {
+  if (!line.includes("tool_result") && !line.includes("toolResult")) return;
+  for (const answer of answersIn(line)) {
+    const at = held.clientSearches.findIndex((search) => search.id === answer.id);
+    if (at < 0) continue;
+    const search = held.clientSearches.splice(at, 1)[0];
+    const action = search ? held.actions[search.index] : undefined;
+    if (action && search && !answer.text.includes(WEB_SEARCH_OFF_REFUSAL))
+      action.text = oneLine(searchedTheWeb(search.query, WEB_SEARCH_SOURCE_NAMES.claude));
   }
 }
 
@@ -283,16 +281,14 @@ function nameClientSearches(text: string, held: Followed): void {
 // i18n-exempt: a pattern over the tool's answer, which is served to a model in English
 const MADE_ANSWER = /^generate_image made "/;
 
-function madePictures(text: string, held: Followed): void {
-  for (const line of text.split("\n")) {
-    // i18n-exempt: the opening of the tool's answer, which is served to a model in English
-    if (!line.includes("generate_image made")) continue;
-    for (const answer of answersIn(line)) {
-      const at = held.pictures.findIndex((picture) => picture.id === answer.id);
-      if (at < 0) continue;
-      const picture = held.pictures.splice(at, 1)[0];
-      if (picture && MADE_ANSWER.test(answer.text)) held.actions.push(picture.action);
-    }
+function madePicture(line: string, held: Followed): void {
+  // i18n-exempt: the opening of the tool's answer, which is served to a model in English
+  if (!line.includes("generate_image made")) return;
+  for (const answer of answersIn(line)) {
+    const at = held.pictures.findIndex((picture) => picture.id === answer.id);
+    if (at < 0) continue;
+    const picture = held.pictures.splice(at, 1)[0];
+    if (picture && MADE_ANSWER.test(answer.text)) held.actions.push(picture.action);
   }
 }
 
@@ -344,27 +340,6 @@ function isAppCommand(call: SessionToolCall): boolean {
   return (
     call.name.toLowerCase() === "bash" && typeof command === "string" && runsTaskCommand(command)
   );
-}
-
-/** The whole lines between `from` and `to`; a torn last line waits for the next read. */
-function appendedLines(path: string, from: number, to: number): { text: string; bytes: number } {
-  const none = { text: "", bytes: 0 };
-  let fd: number;
-  try {
-    fd = openSync(path, "r");
-  } catch {
-    return none;
-  }
-  try {
-    const buffer = Buffer.alloc(to - from);
-    const read = readSync(fd, buffer, 0, buffer.length, from);
-    const end = buffer.subarray(0, read).lastIndexOf(0x0a);
-    return end < 0 ? none : { text: buffer.toString("utf8", 0, end + 1), bytes: end + 1 };
-  } catch {
-    return none;
-  } finally {
-    closeSync(fd);
-  }
 }
 
 /**
@@ -436,8 +411,8 @@ function readingOf(call: SessionToolCall, worktree: string): string {
       const url = firstLine(args.url);
       return url ? `Read ${url}` : "Read a web page";
     }
-    // Named with its source once its answer comes back (`nameSearchSources`,
-    // `nameClientSearches`).
+    // Named with its source once its answer comes back (`nameSearchSource`,
+    // `nameClientSearch`).
     case "websearch":
     case "web_search":
       return searchedTheWeb(firstLine(args.query));

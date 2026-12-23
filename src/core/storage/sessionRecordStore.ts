@@ -240,8 +240,8 @@ export class SessionRecordStore {
   /**
    * The copy's first entry that holds `text` as a whole string and that
    * `wanted` accepts, found without parsing the other lines or keeping any:
-   * for a session whose entries nothing else reads. A whole parse stays in
-   * memory for as long as its session is open.
+   * for a session whose entries nothing else reads. An index parses every line
+   * and keeps each one's ids for as long as its session is open.
    */
   find(
     sessionId: string,
@@ -256,16 +256,16 @@ export class SessionRecordStore {
   }
 
   /**
-   * Let go of the session's parsed entries: its session ended, or a renewal
-   * moved it to a new id. The copy on disk stays; a later `index` reads it
-   * again from its start. Without this, every session the app ever read
-   * stayed parsed in memory for as long as the app ran (INF-2392).
+   * Let go of the session's index: its session ended, or a renewal moved it
+   * to a new id. The copy on disk stays; a later `index` reads it again from
+   * its start. Without this, the index of every session the app ever read
+   * stayed in memory for as long as the app ran (INF-2392).
    */
   release(sessionId: string): void {
     this.parsed.delete(this.transcriptPath(sessionId));
   }
 
-  /** Each copy's entries as held parsed now, reading nothing; for the memory reading. */
+  /** Each copy's index entries as held now, reading nothing; for the memory reading. */
   heldEntries(): (readonly SessionRecordEntry[])[] {
     return [...this.parsed.values()].map((copy) => copy.entries);
   }

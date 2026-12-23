@@ -40,7 +40,7 @@ export function chainTo(
  *
  * A chain that does not continue the last one read (a compaction's new root,
  * a renewal's new copy, an entry the copy replaced) is read whole again;
- * entries are compared by identity, the copy's own parsed objects.
+ * entries are compared by identity, the objects the copy's index keeps.
  */
 export class PrefixDigest {
   /** The chain read so far, in order: the hash covers exactly these. */

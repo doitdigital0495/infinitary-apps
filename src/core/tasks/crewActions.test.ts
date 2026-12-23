@@ -1,6 +1,8 @@
-import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { liveHeap, liveHeapNow } from "../../../tests/helpers/liveHeap";
+import { longSession } from "../../../tests/helpers/longSession";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { WEB_SEARCH_OFF_REFUSAL } from "../claude/claudeClientTools";
 import { QUIET_LOOK_OPENING } from "../orchestrator/quietLook";
@@ -341,6 +343,32 @@ describe("a crewmate's actions, read from its kept session", () => {
       jsonl([CLAUDE_HEAD, claudeCall(3, "Bash", { command: "ls", description: "Look again" })]),
     );
     expect(reader.of(task("t3")).map((action) => action.text)).toEqual(["Look again"]);
+  });
+
+  // INA-484: opening a task held each of its sessions as one string beside its
+  // bytes, two bytes a character once a single one is outside Latin-1.
+  it("holds a long session's bytes and no copy of its text while it first reads it", async () => {
+    const dir = scratchDir("infinitary-actions-long-");
+    const file = join(dir, `${SESSION}.jsonl`);
+    writeFileSync(file, longSession(60) + jsonl([claudeText(1, "Fixed — the panel waits.")]));
+    // A text over 1 MB lives outside the heap, as a file's bytes do.
+    const taken = () => liveHeapNow() + process.memoryUsage().external;
+    await liveHeap();
+    const before = taken();
+    const held: number[] = [];
+    let calls = 0;
+    // The reader asks whether each call is the app's own while it reads the file.
+    class Watched extends Set<string> {
+      override has(name: string): boolean {
+        calls += 1;
+        if (calls % 50 === 1) held.push(taken() - before);
+        return super.has(name);
+      }
+    }
+    const reader = new CrewActions({ recordDirOf: () => dir, appTools: new Watched() });
+    expect(reader.said(task("t1"))?.text).toBe("Fixed — the panel waits.");
+    expect(held.length).toBeGreaterThan(2);
+    expect(Math.max(...held)).toBeLessThan(statSync(file).size * 1.5);
   });
 
   it("reads the session the crewmate runs now where it is further along than the copy", () => {

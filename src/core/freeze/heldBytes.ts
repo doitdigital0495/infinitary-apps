@@ -6,7 +6,7 @@
  * of header and one or two a character, rounded to 4. `JSON.parse` keeps one
  * copy of each string up to `V8_INTERNED_STRING_LENGTH` long, so such a string counts
  * once; a longer string or an object two values share is counted at each, and a `Map` or class instance counts only
- * its own enumerable fields, so roots are parsed data.
+ * its own enumerable fields: a transcript copy's entry counts its ids, never where its line stands in the file.
  */
 
 /** How long one slice of the walk holds the main thread before it lets other work run. */

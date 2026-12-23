@@ -5,7 +5,7 @@
       "kind": "fix",
       "area": "tasks",
       "title": "Long conversations take far less memory",
-      "body": "The app no longer keeps every word and tool result of long conversations in memory, only what it needs to show and find them, and it no longer loads a whole conversation at once to read it. With a very long Firstmate conversation and many long crewmate conversations open, it needs far less memory, so it is much less likely to run out and close by itself. Opening a result or a picture in the Crewmate tab still shows all of it.",
+      "body": "The app no longer keeps every word and tool result of long conversations in memory, only what it needs to show and find them, and it no longer turns a whole conversation into text at once to read it. With a very long Firstmate conversation and many long crewmate conversations open, it needs far less memory, so it is much less likely to run out and close by itself. Opening a result or a picture in the Crewmate tab still shows all of it.",
       "noPicture": "Nothing on screen changes: the same conversations show, and the app takes less memory.",
       "noDocsSite": "The docs site does not describe how much memory conversations take, and nothing a person does changes.",
       "provenance": {

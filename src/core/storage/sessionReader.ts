@@ -602,7 +602,7 @@ function isToolResult(entry: JsonRecord): boolean {
 }
 
 /** The whole lines between byte `from` and `to`; a torn last line waits for the next read. */
-function wholeLinesBetween(
+export function wholeLinesBetween(
   path: string,
   from: number,
   to: number,
