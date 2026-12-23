@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "narrow-timeline-reads",
+      "kind": "fix",
+      "area": "tasks",
+      "title": "Reading task details and closing remote tasks no longer loads full task histories",
+      "body": "Looking up a task's details, checking where a task came from, or closing a task on another computer previously loaded and decoded every event in that task's history, causing noticeable freezes on long tasks. The app now reads only the specific event kinds each operation needs.",
+      "noPicture": "No screen changes: task lookups and closes simply avoid stalling the app.",
+      "noDocsSite": "A performance fix to how the app reads saved task events; no documented behavior changes.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

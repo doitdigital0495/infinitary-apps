@@ -648,6 +648,23 @@ export class TaskEventStore {
   }
 
   /**
+   * A task's `note` events whose data holds `value` under `key`, oldest first.
+   * Seeks `task_events_task_kind_at` for `note` rows and filters in SQLite so
+   * unrelated history and other notes are never decoded.
+   */
+  listNotesWith(taskId: string, key: string, value: string | number): TaskEvent[] {
+    const rows = prepared(
+      this.db,
+      // i18n-exempt: SQL, never shown to a person
+      `SELECT * FROM task_events ${indexedBy(this.db, "task_events_task_kind_at")}
+       WHERE task_id = ? AND kind = 'note'
+       AND CASE WHEN json_valid(data_json) THEN json_extract(data_json, '$.' || ?) END = ?
+       ORDER BY at, id`,
+    ).all(taskId, key, value) as Row[];
+    return rows.map(fromRow);
+  }
+
+  /**
    * Whether one of the task's notes holds `value` under `key` in its data.
    * It seeks the task's notes by kind and tests their data in SQLite, so
    * none of the task's history is decoded: the pass over closed tasks'
@@ -965,6 +982,27 @@ export class TaskEventStore {
     const rows = this.db
       .prepare("SELECT * FROM task_events WHERE task_id = ? ORDER BY at, id")
       .all(taskId) as Row[];
+    return rows.map(fromRow);
+  }
+
+  /**
+   * Events of one or more `kinds` for a task, oldest first. Seeks
+   * `task_events_task_kind_at` with literal kinds so SQLite avoids scanning
+   * unrelated history and never re-plans bound parameters against partial indexes.
+   */
+  listForKinds(taskId: string, kinds: readonly TaskEventKind[]): TaskEvent[] {
+    if (kinds.length === 0) return [];
+    const unique = kinds.length === 1 ? kinds : [...new Set(kinds)].sort();
+    const clause =
+      unique.length === 1
+        ? `kind = '${unique[0]!.replaceAll("'", "''")}'`
+        : `kind IN (${unique.map((kind) => `'${kind.replaceAll("'", "''")}'`).join(", ")})`;
+    const rows = prepared(
+      this.db,
+      // i18n-exempt: SQL, never shown to a person
+      `SELECT * FROM task_events ${indexedBy(this.db, "task_events_task_kind_at")}
+       WHERE task_id = ? AND ${clause} ORDER BY at, id`,
+    ).all(taskId) as Row[];
     return rows.map(fromRow);
   }
 

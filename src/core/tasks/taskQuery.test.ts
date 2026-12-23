@@ -516,3 +516,87 @@ describe("the tasks query's time field", () => {
     expect(read({ text: "harbour" })[0]).not.toHaveProperty("time");
   });
 });
+
+// INA-574 part narrow-timeline-reads: by-key overview reads must query only
+// the needed event kinds instead of scanning large decided/progress histories.
+describe("the tasks query's narrow timeline reads", () => {
+  it("reads brief, decisions and reports without scanning unrelated decided or progress events", () => {
+    const db = openInMemoryDatabase();
+    let now = 1_000;
+    const tasks = new TaskService({ db, repos: { get: () => undefined }, now: () => (now += 1) });
+    try {
+      seedTask(tasks, { id: "heavy", title: "Heavy task", status: "running" });
+      tasks.recordBrief("heavy", [{ kind: "text", text: "Pinned brief text." }]);
+      for (let i = 0; i < 150; i += 1) {
+        tasks.noteProgress("heavy", `Step ${i}`);
+        db.prepare(
+          "INSERT INTO task_events (task_id, at, actor, kind, text, data_json, feed) VALUES (?, ?, 'firstmate', 'decided', ?, ?, 0)",
+        ).run("heavy", (now += 1), `decision ${i}`, JSON.stringify({ detail: "z".repeat(512) }));
+      }
+      tasks.capture.recordCardResolved("heavy", {
+        cardId: "card-1",
+        title: "Approve?",
+        action: "approve",
+      });
+      tasks.turns.recordReport("heavy", {
+        text: "Finished the work.",
+        summary: "Finished the work.",
+      });
+
+      const { answer, rows } = tableRowsRead("task_events", () =>
+        queryTasks(
+          tasks,
+          { key: "heavy" },
+          () => undefined,
+          () => "<p>body</p>",
+        ),
+      );
+      const [row] = answer.rows;
+      expect(row?.brief).toBe("Pinned brief text.");
+      expect(row?.decisions).toHaveLength(1);
+      expect(row?.decisions?.[0]?.text).toContain("approve");
+      expect(row?.reports).toHaveLength(1);
+      expect(row?.reports?.[0]?.text).toBe("Finished the work.");
+
+      const kindsRead = new Set(rows.map((entry) => entry.kind));
+      expect(kindsRead.has("decided")).toBe(false);
+      expect(kindsRead.has("progress")).toBe(false);
+      expect(rows.length).toBeLessThan(10);
+    } finally {
+      db.close();
+    }
+  });
+
+  it("reads zero unrelated rows when a task has only decided and progress history", () => {
+    const db = openInMemoryDatabase();
+    let now = 1_000;
+    const tasks = new TaskService({ db, repos: { get: () => undefined }, now: () => (now += 1) });
+    try {
+      seedTask(tasks, { id: "noisy", title: "Noisy task", status: "running" });
+      for (let i = 0; i < 150; i += 1) {
+        tasks.noteProgress("noisy", `Step ${i}`);
+        db.prepare(
+          "INSERT INTO task_events (task_id, at, actor, kind, text, data_json, feed) VALUES (?, ?, 'firstmate', 'decided', ?, ?, 0)",
+        ).run("noisy", (now += 1), `decision ${i}`, JSON.stringify({ detail: "z".repeat(512) }));
+      }
+
+      const { answer, rows } = tableRowsRead("task_events", () =>
+        queryTasks(
+          tasks,
+          { key: "noisy" },
+          () => undefined,
+          () => undefined,
+        ),
+      );
+      const [row] = answer.rows;
+      expect(row?.brief).toBeUndefined();
+      expect(row?.decisions).toEqual([]);
+      expect(row?.reports).toEqual([]);
+      expect(rows.filter((entry) => entry.kind === "decided" || entry.kind === "progress")).toEqual(
+        [],
+      );
+    } finally {
+      db.close();
+    }
+  });
+});

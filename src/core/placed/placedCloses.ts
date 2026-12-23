@@ -124,12 +124,8 @@ export class PlacedCloses {
       this.leftoversNoted.add(noted);
       const same = JSON.stringify(report);
       const already = this.options.tasks
-        .timeline(task)
-        .some(
-          (event) =>
-            event.data?.leftoversComputerId === deviceId &&
-            JSON.stringify(leftoversOf(event.data)) === same,
-        );
+        .notesWith(task, "leftoversComputerId", deviceId)
+        .some((event) => JSON.stringify(leftoversOf(event.data)) === same);
       if (!already) noteLeftovers(this.options.tasks, task, report, deviceId);
     }
     // Its kept jobs run there now, recorded here by that computer (`KeptJobs`, once per job).

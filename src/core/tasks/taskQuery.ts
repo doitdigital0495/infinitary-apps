@@ -607,7 +607,7 @@ function toRow(
   repoName: (repoId: string) => string | undefined,
   cardBody?: (taskId: string) => string | undefined,
 ): TaskQueryRow {
-  const history = cardBody ? tasks.timeline(record.id) : [];
+  const history = cardBody ? tasks.timelineKinds(record.id, ["briefed", "card_resolved"]) : [];
   const reports = cardBody ? tasks.reportEntries(record.id).map(reportRead) : [];
   const result = cardBody ? tasks.latestResult(record.id) : undefined;
   const briefed = history.filter((event) => event.kind === "briefed").at(-1);

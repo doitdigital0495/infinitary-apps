@@ -397,4 +397,68 @@ describe("TaskService capture", () => {
     expect(tasks.capture.listAsks()).toEqual([]);
     expect(tasks.list()).toEqual([]);
   });
+
+  // INA-574 part narrow-timeline-reads: savedOrigin and savedRun must read only
+  // kind = 'note' events instead of scanning full multi-megabyte timelines.
+  it("reads savedOrigin and automationRun without scanning decided, report or progress events", () => {
+    const { db, tasks, tick } = setup();
+    seedTask(tasks, { id: "prog", title: "Nightly sweep", status: "running" });
+    tasks.capture.saveOrigin("prog", { kind: "automation", ruleId: "nightly", name: "Nightly", run: 7 }, true);
+    tasks.create({
+      id: "part",
+      parentId: "prog",
+      title: "Sweep slice",
+      prompt: "p",
+      repoId: null,
+      shape: { kind: "unclear", program_part: true },
+    });
+    for (const id of ["prog", "part"]) {
+      for (let i = 0; i < 120; i += 1) {
+        tasks.noteProgress(id, `Step ${i}`);
+        db.prepare(
+          "INSERT INTO task_events (task_id, at, actor, kind, text, data_json, feed) VALUES (?, ?, 'firstmate', 'decided', ?, ?, 0)",
+        ).run(id, tick(), `decision ${i}`, JSON.stringify({ detail: "r".repeat(512) }));
+      }
+      tasks.turns.recordReport(id, { text: `Report for ${id}`, summary: `Report for ${id}` });
+    }
+
+    const originRead = tableRowsRead("task_events", () => tasks.capture.savedOrigin("prog"));
+    expect(originRead.answer).toEqual({
+      kind: "automation",
+      ruleId: "nightly",
+      name: "Nightly",
+      run: 7,
+    });
+    expect(originRead.rows.every((row) => row.kind === "note")).toBe(true);
+    expect(originRead.rows).toHaveLength(1);
+
+    const runRead = tableRowsRead("task_events", () => tasks.capture.automationRun("part"));
+    expect(runRead.answer).toEqual({
+      kind: "automation",
+      ruleId: "nightly",
+      name: "Nightly",
+      run: 7,
+    });
+    expect(runRead.rows.every((row) => row.kind === "note")).toBe(true);
+    expect(runRead.rows).toHaveLength(1);
+
+    const markedRead = tableRowsRead("task_events", () => tasks.capture.hostMarked("prog"));
+    expect(markedRead.answer).toBe(true);
+    expect(markedRead.rows.every((row) => row.kind === "note")).toBe(true);
+
+    // Adverse case: a task with many unrelated events and no note events reads zero rows.
+    seedTask(tasks, { id: "plain", title: "Plain task", status: "running" });
+    for (let i = 0; i < 120; i += 1) {
+      tasks.noteProgress("plain", `Step ${i}`);
+      db.prepare(
+        "INSERT INTO task_events (task_id, at, actor, kind, text, data_json, feed) VALUES (?, ?, 'firstmate', 'decided', ?, ?, 0)",
+      ).run("plain", tick(), `decision ${i}`, JSON.stringify({ detail: "r".repeat(512) }));
+    }
+    const emptyOrigin = tableRowsRead("task_events", () => tasks.capture.savedOrigin("plain"));
+    expect(emptyOrigin.answer).toBeUndefined();
+    expect(emptyOrigin.rows).toEqual([]);
+    const emptyRun = tableRowsRead("task_events", () => tasks.capture.automationRun("plain"));
+    expect(emptyRun.answer).toBeUndefined();
+    expect(emptyRun.rows).toEqual([]);
+  });
 });

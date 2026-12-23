@@ -245,7 +245,7 @@ export class TaskCapture {
 
   /** Where this task's own work began, when it saved an origin (INF-2326): an automation, a click or a report. */
   savedOrigin(id: string): SavedOrigin | undefined {
-    for (const event of this.writer.events.listFor(id)) {
+    for (const event of this.writer.events.listForKinds(id, ["note"])) {
       const saved = savedOriginOf(event);
       if (saved) return saved;
     }
@@ -295,7 +295,7 @@ export class TaskCapture {
    * program's run.
    */
   private savedRun(id: string): { run: AutomationOrigin; at: number } | undefined {
-    for (const event of this.writer.events.listFor(id)) {
+    for (const event of this.writer.events.listForKinds(id, ["note"])) {
       const run = savedRunOf(event);
       if (run) return { run, at: event.at };
     }
@@ -341,10 +341,10 @@ export class TaskCapture {
    * mate's declaration.
    */
   hostMarked(id: string): boolean {
-    const events = this.writer.events.listFor(id);
+    const events = this.writer.events.listForKinds(id, ["note"]);
     for (let index = events.length - 1; index >= 0; index--) {
       const event = events[index];
-      if (event?.kind !== "note") continue;
+      if (!event) continue;
       if (event.data?.[HOST_MARK_KEY] === true) return true;
       const changes = event.data?.changes as { internalStep?: unknown } | undefined;
       if (changes?.internalStep !== undefined) return false;
@@ -393,7 +393,7 @@ export class TaskCapture {
 
   /** The task whose crewmate's report this task's work came from, when it saved one (INF-2326). */
   reportOrigin(id: string): string | undefined {
-    for (const event of this.writer.events.listFor(id)) {
+    for (const event of this.writer.events.listForKinds(id, ["note"])) {
       const saved = savedOriginOf(event);
       if (saved) return saved.kind === "report" ? saved.taskId : undefined;
     }
@@ -409,7 +409,8 @@ export class TaskCapture {
   saveOrigin(taskId: string, origin: SavedOrigin, hostMarked?: boolean): boolean {
     const run = this.writer.write((): boolean => {
       this.writer.mustGet(taskId);
-      if (this.writer.events.listFor(taskId).some((event) => savedOriginOf(event))) return false;
+      if (this.writer.events.listForKinds(taskId, ["note"]).some((event) => savedOriginOf(event)))
+        return false;
       const reporter = origin.kind === "report" ? this.writer.store.get(origin.taskId) : undefined;
       // A report's work keeps the run its reporter came from beside it.
       const run = origin.kind === "report" ? this.automationRun(origin.taskId) : undefined;
@@ -543,7 +544,7 @@ export class TaskCapture {
 
   /** Complete text and kept files the messages and card choices attached to this task kept at acceptance. */
   messageFiles(id: string): MessageFile[] {
-    return this.writer.events.listFor(id).flatMap((event) => {
+    return this.writer.events.listForKinds(id, ["ask", "card_resolved", "note"]).flatMap((event) => {
       if (event.kind === "card_resolved") {
         const carried = choiceCarriedRecordSchema.safeParse(event.data?.carried);
         return carried.success ? (carried.data.keptFiles ?? []) : [];
@@ -571,7 +572,7 @@ export class TaskCapture {
   pictures(id: string): AttachmentRef[] {
     const seen = new Set<string>();
     return this.writer.events
-      .listFor(id)
+      .listForKinds(id, ["ask", "card_resolved"])
       .flatMap((event) => {
         if (event.kind === "card_resolved") {
           const carried = choiceCarriedRecordSchema.safeParse(event.data?.carried);
@@ -1257,8 +1258,8 @@ export class TaskCapture {
 
   resultHandoffOf(id: string): boolean {
     return this.writer.events
-      .listFor(id)
-      .some((event) => event.kind === "note" && event.data?.resultHandoff !== undefined);
+      .listForKinds(id, ["note"])
+      .some((event) => event.data?.resultHandoff !== undefined);
   }
 
   /**
@@ -1278,8 +1279,8 @@ export class TaskCapture {
 
   /** The cards whose captain's reply started this task (`recordStartedFromCard`). */
   startedFromCardsOf(id: string): string[] {
-    return this.writer.events.listFor(id).flatMap((event) => {
-      const start = event.kind === "note" ? event.data?.startedFromCard : undefined;
+    return this.writer.events.listForKinds(id, ["note"]).flatMap((event) => {
+      const start = event.data?.startedFromCard;
       const cardId =
         start && typeof start === "object" ? (start as { cardId?: unknown }).cardId : undefined;
       return typeof cardId === "string" ? [cardId] : [];
