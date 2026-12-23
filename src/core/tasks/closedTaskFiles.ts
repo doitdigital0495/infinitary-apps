@@ -225,8 +225,7 @@ export class ClosedTaskFiles {
       }
       this.retry.add(record.id);
       try {
-        // Unanswered for, a temporary folder there may still wait, such as one that holds a volume.
-        let tempThere = !!record.deviceId;
+        let tempGone = true;
         if (record.deviceId) {
           if (!placed) continue;
           const keep =
@@ -245,12 +244,11 @@ export class ClosedTaskFiles {
             );
           }
           this.noteRemoved(record.id, result.removedFiles, result.bytes, there);
-          tempThere = ![...result.removedFiles, ...(result.keptFiles ?? [])].includes(
-            TEMP_DIR_NAME,
-          );
+          // Not named in the answer, the temporary folder there may still wait, such as one that holds a volume.
+          tempGone = [...result.removedFiles, ...(result.keptFiles ?? [])].includes(TEMP_DIR_NAME);
         }
         await this.remove(record);
-        if (!tempThere && !(await holdsTemp(join(this.options.paths.crewmatesDir, record.id))))
+        if (tempGone && !(await holdsTemp(join(this.options.paths.crewmatesDir, record.id))))
           this.options.keep?.outsideGone(record.id);
         this.cleared.add(key);
         this.retry.delete(record.id);

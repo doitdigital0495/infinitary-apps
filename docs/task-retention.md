@@ -162,7 +162,7 @@ Three things are never kept:
 - the app's own parts of the task folder (`APP_KEPT_PARTS`), which never move;
 - what the app derives there: the completions journal and its SQLite sidecars, the task browser's `browser.json` and `stops.json` (`NEVER_KEPT_PARTS`), which go at that moment as today;
 - words from outside: each hand-over file the outside-data ledger names is deleted, and `temp/answers/` goes, at the moment the folder would have gone, so no pass over words from outside has to reach the kept folder ("Words from outside" below).
-  The ledger forgets those files once no computer holds a temporary folder of the task any more.
+  The ledger keeps their names while a computer may still hold a temporary folder of the task.
 
 The folder has one owner on every computer, `KeptFilesStore` (`src/core/tasks/keptFilesStore.ts`), the same code on the first mate's computer and on each computer that runs work.
 It keeps `kept-files/index.json`, each kept task's close, bytes and when the home's clock first kept them, so the Settings row and the expiry pass read one file; each task's `.kept.json` holds the same entry, so an unreadable index is rebuilt from them.
@@ -182,8 +182,9 @@ Its `inf:session:clean-temp` at the close and its `inf:session:clean-files` afte
 That computer then moves what the order would delete into its own `kept-files/<task key>/` in its work folder, owner-only, beside the same note, through the same `KeptFilesStore` (`docs/helper.md`, "Kept working files").
 The same three things are never kept there: the task folder's own parts, what the app derives (with that computer's background job rows, `jobs.json`), and words from outside, which go first.
 A move copies the hand-over folder, so the folder a moved task left here holds the originals, and the two can go at different moments: one the app marked at the close, one without the marker a week later.
-The home's ledger keeps the names until that computer has answered that its folder went or was kept and none is left here, so each folder loses its files from outside whichever goes first.
-When that computer never says so, as for a folder it no longer had, the names stay until those files' own days end.
+The home's ledger keeps the names while either folder may be left, so each loses its files from outside whichever goes first.
+It forgets them in the pass where that computer answers that its folder went or was kept and none is left here.
+When no pass sees both, as when only that computer's folder had the marker, the names can outlast both folders, until those files' own days end at the latest; they then name nothing that is left.
 The timeline says what moved and until when, as for a task here, with the computer's id in the note's data.
 
 The home's clock alone ends kept files there (`KeptFilesElsewhere` in `src/core/tasks/keptFilesElsewhere.ts`).
