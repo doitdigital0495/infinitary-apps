@@ -9,7 +9,7 @@
       "picture": {
         "dark": "clickup-named-actions-dark.webp",
         "light": "clickup-named-actions-light.webp",
-        "alt": ""
+        "alt": "ClickUp in Settings, open on its 11 groups of actions, from Workspace and Lists to Chat, each with how many actions it holds and set to Asks you; two checklist deletes and one time entry delete are off"
       },
       "docsSite": ["integrations"],
       "provenance": { "origin": "change" }

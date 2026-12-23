@@ -6,6 +6,7 @@ import { expect, type Page, test } from "@playwright/test";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { TOKEN as ACME_TOKEN, clickUpStandIn, FIELD_STAGE, TASK } from "../helpers/clickupStandIn";
 import { scratchDir } from "../helpers/scratchDirs";
+import { leaveSettings } from "./handoverCards";
 import { openActionGroups } from "./integrationActions";
 import { resizeWindow } from "./layout";
 import { SPAWN_PROMPT_MARKER } from "./mockProvider";
@@ -142,12 +143,7 @@ test("ClickUp connects from the keyboard with one token, one row per workspace, 
     await resizeWindow(app, page, { width: 1100, height: 1000 });
     await pressKey(tab.locator('[data-integration-toggle="clickup-42"]'), "Enter");
     const actions = tab.locator('[data-integration-actions="clickup-42"]');
-    const top = () =>
-      actions.evaluate((node) =>
-        node.closest("[data-integration-row]")?.scrollIntoView({ block: "start" }),
-      );
     await expect(actions.locator("[data-integration-group]")).toHaveCount(GROUPS.length);
-    await top();
     if (evidenceDir) {
       await windowShot(page, join(evidenceDir, "clickup-groups-closed.png"));
       await heroShot(app, page, {
@@ -167,8 +163,12 @@ test("ClickUp connects from the keyboard with one token, one row per workspace, 
           ]),
         ),
     ).toEqual(GROUPS);
-    await top();
-    if (evidenceDir) await windowShot(page, join(evidenceDir, "clickup-groups-open.png"));
+    if (evidenceDir) {
+      await tab
+        .locator('[data-integration-toggle="clickup-42"]')
+        .evaluate((row) => row.scrollIntoView({ block: "start" }));
+      await windowShot(page, join(evidenceDir, "clickup-groups-open.png"));
+    }
 
     // A group's Always allowed leaves the deletes in it off, and every other group as it was.
     const tags = actions.locator('[data-integration-group="tags_links_checklists"]');
@@ -196,10 +196,10 @@ test("ClickUp connects from the keyboard with one token, one row per workspace, 
   }
 });
 
-// Intent (the accepted plan for ClickUp's named actions): a
-// crewmate reads one task with its folder, exact timestamps and option ids and archives it
-// by small named actions through the running app. A task in another List than the one named
-// stays as it is, and no action deletes a task.
+// Intent (the accepted plan for ClickUp's named actions): a crewmate reads one task with its
+// folder, exact timestamps and option ids and archives it by small named actions through the
+// running app. A task in another List than the one named stays as it is, and no action
+// deletes a task.
 test("a crewmate reads a ClickUp task and archives it, never outside the List it names", async () => {
   test.setTimeout(240_000);
   const clickup = await clickUpStandIn();
@@ -221,6 +221,7 @@ test("a crewmate reads a ClickUp task and archives it, never outside the List it
       await integrations.rule("clickup-42", "archive_task", true);
     });
     clickup.seen.length = 0;
+    await leaveSettings(page);
 
     const transcript = join(scratchDir("infinitary-clickup-tasks-"), "transcript.txt");
     const input = promptInput(page);
