@@ -805,7 +805,8 @@ export async function startApp(
             life.exitCode = 1;
             life.end = { reason: "start-failed", exitCode: 1, lines: [setup.message] };
           } else dialog.showErrorBox("Infinitary", setup.message);
-          resets.personQuit();
+          // Not the person's quit: this start failed, and stays counted (./reset/wiring.ts).
+          app.quit();
           return;
         }
         if ("git" in setup) configureWindowsGit(setup.git);

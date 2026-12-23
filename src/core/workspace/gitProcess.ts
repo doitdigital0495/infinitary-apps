@@ -178,8 +178,19 @@ class GitStarter {
     sink?: GitSink,
   ): Promise<string> {
     return new Promise((resolve, reject) => {
-      this.child ??= this.spawn();
-      const child = this.child;
+      const cmd = [file, ...args].join(" ");
+      const submitted = Date.now();
+      let child: Child;
+      try {
+        this.child ??= this.spawn();
+        child = this.child;
+      } catch (error) {
+        const why = error instanceof Error ? error.message : String(error);
+        // i18n-exempt: an error's detail, beside git's own words
+        const detail = `The process that starts git could not be started (${why}); no git ran.`;
+        reject(interrupted({ cmd, signal, overdue: false, sent: false }, detail));
+        return;
+      }
       const id = ++this.nextId;
       const send = (message: GitParentMessage) => child.process.postMessage(message);
       const clocks: NodeJS.Timeout[] = [];
@@ -198,13 +209,28 @@ class GitStarter {
         ...options,
       });
       child.runs.set(id, {
-        cmd: [file, ...args].join(" "),
+        cmd,
         sent: false,
         here: () => {
-          const cmd = [file, ...args].join(" ");
-          if (signal?.aborted)
-            reject(Object.assign(abortError(signal), { cmd, stdout: "", stderr: "" }));
-          else startHere(file, args, options, signal, sink).done.then(resolve, reject);
+          const failed = { cmd, stdout: "", stderr: "" };
+          if (signal?.aborted) {
+            reject(Object.assign(abortError(signal), failed));
+            return;
+          }
+          const { timeoutMs } = options;
+          // The one time limit runs from submission, the wait for the starter included.
+          const left = timeoutMs ? timeoutMs - (Date.now() - submitted) : undefined;
+          if (left !== undefined && left <= 0) {
+            const late = new Error(`Command failed: ${cmd}\n`);
+            reject(Object.assign(late, failed, { code: null, killed: true, signal: "SIGTERM" }));
+            return;
+          }
+          const rest = left === undefined ? options : { ...options, timeoutMs: left };
+          // Inside a promise, so a start that throws fails this run.
+          new Promise<string>((done) => done(startHere(file, args, rest, signal, sink).done)).then(
+            resolve,
+            reject,
+          );
         },
         signal,
         pid: undefined,
@@ -336,7 +362,10 @@ class GitStarter {
  * The failure of a run its starter could not carry out, or an abort's where
  * one asked first. `unsent` says no git ran, so nothing was sent anywhere.
  */
-function interrupted(run: Pending, why: string): Error {
+function interrupted(
+  run: Pick<Pending, "cmd" | "signal" | "overdue" | "sent">,
+  why: string,
+): Error {
   const error = run.signal?.aborted
     ? abortError(run.signal)
     : Object.assign(new Error(`Command failed: ${run.cmd}\n${why}`), {

@@ -1,6 +1,7 @@
 import { spawn } from "node:child_process";
 import { accessSync, constants, statSync } from "node:fs";
 import { delimiter, resolve as resolvePath } from "node:path";
+import { hostPlatform } from "../platform";
 
 export type GitRunOptions = {
   env: NodeJS.ProcessEnv;
@@ -49,7 +50,9 @@ function startable(file: string, path: string, cwd: string): string | undefined 
  */
 export function gateFor(file: string, path = "", cwd = process.cwd()): string | undefined {
   if (!startable(file, path, cwd)) return undefined;
-  return startable("perl", path, cwd);
+  // A Mac's own perl, which a PATH may leave out.
+  const system = hostPlatform() === "darwin" ? startable("/usr/bin/perl", path, cwd) : undefined;
+  return system ?? startable("perl", path, cwd);
 }
 
 /** Takes stdout as it arrives; git is read no further until `more` is called. */

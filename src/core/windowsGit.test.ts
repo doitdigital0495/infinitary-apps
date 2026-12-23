@@ -37,30 +37,33 @@ function pc(files: readonly string[], onPath: readonly string[] = []): WindowsGi
 const perUser = "C:\\Users\\Ada Lovelace\\AppData\\Local\\Programs\\Git";
 
 // INA-427: Git is asked for its version through the process that starts git.
-it("tells a failed starter from a Git that is not there", async () => {
-  let ended: (code: number) => void = () => {};
-  installGitStarter({
-    spawn: () => ({
-      pid: undefined,
-      // A starter that ends as soon as it is asked.
-      postMessage: () => queueMicrotask(() => ended(1)),
-      onMessage: () => {},
-      onExit: (listener) => {
-        ended = listener;
+it.each(["ends as soon as it is asked", "cannot be launched"])(
+  "tells a starter that %s from a Git that is not there",
+  async (failure) => {
+    let ended: (code: number) => void = () => {};
+    installGitStarter({
+      spawn: () => {
+        if (failure === "cannot be launched") throw new Error("spawn EPERM");
+        return {
+          pid: undefined,
+          postMessage: () => queueMicrotask(() => ended(1)),
+          onMessage: () => {},
+          onExit: (listener) => {
+            ended = listener;
+          },
+          kill: () => {},
+        };
       },
-      kill: () => {},
-    }),
-  });
-  try {
-    await expect(
-      windowsGitProbe(process.env).version(`${perUser}\\cmd\\git.exe`),
-    ).rejects.toMatchObject({
-      interrupted: true,
     });
-  } finally {
-    installGitStarter(undefined);
-  }
-});
+    try {
+      await expect(
+        windowsGitProbe(process.env).version(`${perUser}\\cmd\\git.exe`),
+      ).rejects.toMatchObject({ interrupted: true, unsent: true });
+    } finally {
+      installGitStarter(undefined);
+    }
+  },
+);
 
 describe("finding Git for Windows", () => {
   it("reuses the install the app's offer makes, in the person's own folder", async () => {

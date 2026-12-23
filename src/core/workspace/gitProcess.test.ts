@@ -15,6 +15,7 @@ import * as platform from "../platform";
 import { forkChildProcess } from "../sql/forkChildProcess";
 import { git, writeGitBlob } from "./git";
 import { installGitStarter, runGitProcess, STARTER_GRACE_MS, streamGitProcess } from "./gitProcess";
+import { gateFor } from "./gitRun";
 
 // The intent (INA-427): git starts from a process of its own, behaves as one
 // started by the app did, and that process is started again if it ends.
@@ -142,8 +143,10 @@ it("hands the program behind the gate the environment a direct start gives it", 
   expect(throughStarter).toBe(await run([], { env }, "/usr/bin/env"));
 });
 
+// INA-427: a Mac's own perl holds git back whatever the PATH holds; elsewhere
+// a PATH with no perl leaves the start to the app.
 it.skipIf(process.platform === "win32")(
-  "starts git from the app where the starter finds no perl to hold it back",
+  "starts git from a PATH with no perl: by the starter on a Mac, by the app elsewhere",
   async () => {
     const path = scratchDir("infinitary-no-perl-");
     symlinkSync(
@@ -152,11 +155,72 @@ it.skipIf(process.platform === "win32")(
     );
     const parent = ["-c", "alias.parent=!/bin/ps -o ppid= -p $PPID", "parent"];
     const env = { ...hostEnv(), PATH: path };
-    await expect(run(parent, { env }).then(Number)).resolves.toBe(process.pid);
+    const startedBy = () => (platform.hostPlatform() === "darwin" ? starters[0] : process.pid);
+    await expect(run(parent, { env }).then(Number)).resolves.toBe(startedBy());
     const streamed = streamGitProcess("git", parent, { env });
-    await expect(text(streamed.stream).then(Number)).resolves.toBe(process.pid);
+    await expect(text(streamed.stream).then(Number)).resolves.toBe(startedBy());
   },
 );
+
+// INA-427: a Mac's perl is found off the PATH; no other system's is.
+it.skipIf(process.platform === "win32")("looks past a PATH with no perl on a Mac alone", () => {
+  const path = scratchDir("infinitary-gate-");
+  symlinkSync("/bin/sh", join(path, "git"));
+  const at = vi.spyOn(platform, "hostPlatform").mockReturnValue("linux");
+  expect(gateFor("git", path)).toBeUndefined();
+  at.mockReturnValue("darwin");
+  expect(gateFor("git", path)).toBe("/usr/bin/perl");
+});
+
+/** A starter that answers a run, once told to, that nothing can hold it back. */
+function ungating() {
+  let answer: (message: unknown) => void = () => {};
+  let asked = 0;
+  installGitStarter({
+    spawn: () => ({
+      pid: undefined,
+      postMessage: (message) => {
+        const { type, id } = message as { type: string; id: number };
+        if (type === "run") asked = id;
+      },
+      onMessage: (listener) => {
+        answer = listener;
+      },
+      onExit: () => {},
+      kill: () => {},
+    }),
+  });
+  return { reply: () => answer({ type: "ungated", id: asked }) };
+}
+
+// INA-427: a run has one time limit, wherever it ends up starting.
+it("spends on a start from the app only what the wait for the starter left of the limit", async () => {
+  const marker = join(scratchDir("infinitary-git-late-"), "ran");
+  const clock = vi.spyOn(Date, "now").mockReturnValue(1_000);
+  const late = ungating();
+  const expired = failureOf(
+    run(["-c", `alias.mark=!touch '${marker}'`, "mark"], { timeoutMs: 60_000 }),
+  );
+  clock.mockReturnValue(61_000);
+  late.reply();
+  await expect(expired).resolves.toMatchObject({ killed: true, signal: "SIGTERM", code: null });
+  expect(existsSync(marker)).toBe(false);
+
+  clock.mockReturnValue(1_000);
+  const slow = ungating();
+  const shortened = failureOf(run(["-c", "alias.wait=!sleep 30", "wait"], { timeoutMs: 60_000 }));
+  clock.mockReturnValue(60_500);
+  slow.reply();
+  await expect(shortened).resolves.toMatchObject({ killed: true, signal: "SIGTERM" });
+});
+
+// INA-427: a start the system refuses outright, as one with too many arguments.
+it("fails the run where the start from the app throws", async () => {
+  const starter = ungating();
+  const failure = failureOf(run(["version", "x".repeat(2_000_000)]));
+  starter.reply();
+  await expect(failure).resolves.toMatchObject({ code: "E2BIG" });
+});
 
 it("starts every git from one process of its own, streamed ones included", async () => {
   const direct = await run(STARTED_BY);
