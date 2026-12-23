@@ -216,6 +216,19 @@ describe("the sql engine", () => {
     expect(ask(sql)).toBe(first);
   });
 
+  // INA-462's rule keeps answers; a refusal can be a read that failed once,
+  // so kept past commits it would hold a panel on an error that is over.
+  it("runs a refused usage query again after any commit", () => {
+    const sql = "SELECT printf('%.*c', 300000, 'x') AS huge, input FROM v_usage_v1";
+    const first = ask(sql);
+    expect(refusal(first)).toBe("sql_too_large");
+    expect(ask(sql)).toBe(first);
+    core.prepare("UPDATE cards SET title = 'Other' WHERE id = 'c1'").run();
+    const again = ask(sql);
+    expect(refusal(again)).toBe("sql_too_large");
+    expect(again).not.toBe(first);
+  });
+
   it("answers a usage query afresh once anything it reads changed", () => {
     seedUsageTask();
     const sql =

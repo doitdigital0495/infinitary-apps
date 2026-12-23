@@ -23,8 +23,8 @@ import type { CaptainOpInput } from "./protocol";
  * The door `infinitary-axi` enters through (docs/axi-commands.md,
  * "Infinitary from your terminal"; INF-1894, from INF-1880's and INF-1893's
  * agreed plans): a request the connection's local door admitted by its key
- * runs as the captain, the actor the window on this computer has, in a
- * command process of its own (`AxiChannel.person`).
+ * runs as the captain, the actor the window on this computer has, alone in a
+ * command process while it runs (`AxiChannel.person`).
  *
  * The inbox's switch in Settings, Integrations, is the command's: off, it
  * refuses every verb and the notes stay. It reaches every core request a

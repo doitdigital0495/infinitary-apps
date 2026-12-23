@@ -197,7 +197,10 @@ export class SqlEngine {
     this.internal = false;
     this.denial = null;
     try {
-      return { answer: this.execute(sql, params, declared, started), ...(state ? { state } : {}) };
+      const answer = this.execute(sql, params, declared, started);
+      // A refusal can come from a read that failed once, so it lasts only
+      // until the next commit, whatever the ledger's state.
+      return { answer, ...(state && !("refused" in answer) ? { state } : {}) };
     } finally {
       this.internal = true;
     }
