@@ -135,7 +135,7 @@ const OBSOLETE_QUERY_INDEXES = ["task_contracts_issue"] as const;
  * The lanes index covers what each recipient's rows not set aside say of
  * its lane, which the presentation pass reads for every lane at once
  * (`InboxStore.readProjection`, INA-462), so that read never touches a
- * message's payload. Its times come before the columns the one-lane reads
+ * message's payload and the fresh guidance's touches only fresh ones. Its times come before the columns the one-lane reads
  * match by equality, so those keep the recipient index, whose rows come in
  * id order.
  * The waiting-run index holds only the automation deliveries still

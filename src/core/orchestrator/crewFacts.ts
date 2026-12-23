@@ -64,7 +64,7 @@ import { deliverableOf } from "./workShape";
  * A policy, override, allowance, kept-copy, quiet hand-over or Review carefully notice: guidance a turn
  * carries, never a reason to start or resume one, nor the task moving.
  */
-export function isStandingNotice(row: InboxRow): boolean {
+export function isStandingNotice(row: Pick<InboxRow, "facts">): boolean {
   return (
     row.facts?.kind === "task-policies-changed" ||
     row.facts?.kind === "away-copy-kept" ||
@@ -403,7 +403,7 @@ export class CrewFacts {
   }
 
   /** The rows of `rows` a turn would serve, or none when none may start or join one. */
-  private served(taskId: string, rows: InboxRow[]): InboxRow[] {
+  private served<R extends Pick<InboxRow, "facts">>(taskId: string, rows: R[]): R[] {
     const task = this.core.tasks.get(taskId);
     const running = task !== undefined && task.turn.busy;
     // A renewed conversation's reason rides the next full turn (`runTurn`),
@@ -413,7 +413,7 @@ export class CrewFacts {
     // here, is the turn of its own that opens its new conversation, its
     // brief and guidance served (`CrewSessions.waitingRestart`).
     const sessionFile = task ? undefined : this.core.options.tasks.get(taskId)?.sessionFile;
-    const waited = (row: InboxRow) =>
+    const waited = (row: R) =>
       row.facts?.kind === "conversation-restart" &&
       (row.facts.restart.changed === "context" ||
         row.facts.restart.changed === "refused" ||

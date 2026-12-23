@@ -5,8 +5,8 @@
       "kind": "fix",
       "area": "other",
       "title": "Shorter pauses with many open tasks",
-      "body": "With hundreds of open tasks, the app paused each time it worked out what every task was doing, because it asked its record about them one by one and read long saved details it did not need. It now reads those facts for all tasks at once, so the window and the first mate stay responsive.",
-      "noPicture": "The fix changes how long a background read takes, not how any view looks.",
+      "body": "With hundreds of open tasks, the app pauses each time it works out what every task is doing. Those pauses are now shorter: it reads several of the facts it needs for all tasks at once, and no longer reads long saved details it does not use.",
+      "noPicture": "The fix shortens a pause while the app reads its record, and changes no view.",
       "noDocsSite": "No docs site page describes how the app reads its own record.",
       "provenance": {
         "origin": "change"

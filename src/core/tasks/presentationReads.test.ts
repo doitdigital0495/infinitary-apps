@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 import { freshDatabase, statementsRun } from "../../../tests/helpers/database";
 import { INBOX_ATTEMPT_MAX, InboxStore } from "../storage/inboxStore";
+import { setPendingQueryIndexes } from "../storage/indexReadiness";
 import { seedTask } from "./seedTask";
 import { TaskService } from "./taskService";
 
@@ -142,6 +143,7 @@ it("reads the lanes, live parts and reports of twelve crewmates in as many state
         crewmate(id);
         part(id);
         at(60, () => inbox.enqueue(id, "Look at the footer again."));
+        at(2, () => inbox.enqueue(id, "Use the new column order."));
         at(10, () => report(id, "The vendor's export is late."));
       }
     };
@@ -152,7 +154,7 @@ it("reads the lanes, live parts and reports of twelve crewmates in as many state
             expect(passFacts(id)).toMatchObject({
               stuck: undefined,
               outage: { failures: 0 },
-              fresh: [],
+              fresh: ["Use the new column order."],
               parts: [`${id}-part`],
               report: { at: NOW - 10 * MINUTE },
             });
@@ -167,6 +169,61 @@ it("reads the lanes, live parts and reports of twelve crewmates in as many state
     const twelve = pass(ids(12));
     expect(three.length).toBeGreaterThan(0);
     expect(twelve).toEqual(three);
+  } finally {
+    db.close();
+  }
+});
+
+// The pass reads the clock for each crewmate, so its bound moves on under the shared read.
+it("holds each crewmate's guidance to the bound it was asked with, whatever bound was shared", () => {
+  const { db, inbox, tasks, at, crewmate } = world();
+  try {
+    const ids = ["invoices", "orders", "refunds"];
+    for (const id of ids) {
+      crewmate(id);
+      at(20, () => inbox.enqueue(id, "Look at the footer again."));
+      at(10, () => inbox.enqueue(id, "Use the new column order."));
+    }
+    const since = (id: string, minutes: number) =>
+      inbox
+        .deliverable(id, INBOX_ATTEMPT_MAX, NOW - minutes * MINUTE)
+        .map((row) => row.text)
+        .sort();
+    tasks.readProjection(() => {
+      for (const id of ids) expect(since(id, 15)).toEqual(["Use the new column order."]);
+      expect(since("refunds", 5)).toEqual([]);
+      expect(since("refunds", 30)).toEqual([
+        "Look at the footer again.",
+        "Use the new column order.",
+      ]);
+    });
+  } finally {
+    db.close();
+  }
+});
+
+// Desktop opens an updated record before it builds a new index, so a pass can come first.
+it("reads each lane on its own, never the whole inbox, until the lanes index is built", () => {
+  const { db, inbox, tasks, at, crewmate, facts } = world();
+  try {
+    const ids = ["invoices", "orders", "refunds"];
+    for (const id of ids) {
+      crewmate(id);
+      at(2, () => inbox.enqueue(id, "Use the new column order."));
+    }
+    at(3, () => inbox.holdStuck("orders"));
+    const read = () => tasks.readProjection(() => ids.map((id) => facts(id)));
+    const built = read();
+    db.exec("DROP INDEX inbox_lanes");
+    setPendingQueryIndexes(db, ["inbox_lanes"]);
+    let pending: unknown;
+    const ran = statementsRun(db, () => {
+      pending = read();
+    });
+    expect(pending).toEqual(built);
+    const ofInbox = ran.filter((sql) => /FROM inbox\b/.test(sql));
+    expect(ofInbox.length).toBeGreaterThan(0);
+    expect(ofInbox.filter((sql) => !/recipient = \?/.test(sql))).toEqual([]);
   } finally {
     db.close();
   }
