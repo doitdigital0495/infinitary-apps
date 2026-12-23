@@ -7,6 +7,7 @@ import {
   atMostOneOf,
   customTaskIds,
   durationMs,
+  endsLater,
   flag,
   given,
   hours,
@@ -161,7 +162,8 @@ export const timeActions: readonly ClickUpAction[] = [
         .optional(),
       tags: tags.optional(),
     },
-    check: oneOf("end", "duration", "hours"),
+    // ClickUp reads a negative duration as a timer still running.
+    check: (input) => oneOf("end", "duration", "hours")(input) ?? endsLater(input),
     run: (input, call) => {
       const long = length(input);
       return call.write("POST", `/v2/team/${call.workspace}/time_entries`, {
@@ -193,7 +195,9 @@ export const timeActions: readonly ClickUpAction[] = [
     check: (input) =>
       someOf("task_id", ...LENGTH, "description", "billable", "tags")(input) ??
       atMostOneOf("duration", "hours")(input) ??
-      (given(input, ["start", "end"]).length === 1 ? "Give start and end together." : undefined),
+      (given(input, ["start", "end"]).length === 1
+        ? "Give start and end together."
+        : endsLater(input)),
     run: (input, call) =>
       call.write("PUT", `/v2/team/${call.workspace}/time_entries/${input.entry_id}`, {
         body: {

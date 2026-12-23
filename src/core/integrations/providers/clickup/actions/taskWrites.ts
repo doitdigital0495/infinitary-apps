@@ -123,10 +123,16 @@ async function setArchived(
   );
 }
 
-/** Names that hold a key or a sign-in. ClickUp would show such a file to everyone who sees the task. */
 const PRIVATE_NAME =
   /^\.|^id_(rsa|dsa|ecdsa|ed25519)|\.(pem|key|p12|pfx|jks|keystore|kdbx|ppk|gpg|asc)$/i;
 const PRIVATE_FOLDER = /[\\/]\.(ssh|gnupg|aws|azure|kube|docker)[\\/]|^\/(proc|sys|dev)\//i;
+/**
+ * Whether a file may hold a key or a sign-in, which ClickUp would show to
+ * everyone who sees the task. Asked of the path as typed, before anyone is
+ * asked, and again of the path it leads to, since a link can have any name.
+ */
+const mayHoldKey = (path: string): boolean =>
+  PRIVATE_NAME.test(path.split(/[\\/]/).at(-1) ?? "") || PRIVATE_FOLDER.test(path);
 
 // i18n-exempt: served to the model
 export const taskWriteActions: readonly ClickUpAction[] = [
@@ -355,7 +361,7 @@ export const taskWriteActions: readonly ClickUpAction[] = [
       if (!/^(\/|~\/|[A-Za-z]:[\\/])/.test(input.path) || !own)
         // i18n-exempt: refusal served to the model
         return "Give the file's whole path, from / or ~.";
-      if (PRIVATE_NAME.test(own) || PRIVATE_FOLDER.test(input.path))
+      if (mayHoldKey(input.path))
         // i18n-exempt: refusal served to the model
         return "That file may hold a key or a sign-in, so it is never attached.";
       return undefined;
@@ -364,7 +370,7 @@ export const taskWriteActions: readonly ClickUpAction[] = [
     run: async (input, call) => {
       const task = await taskInList(call, input);
       const file = await call.localFile(input.path);
-      if (PRIVATE_NAME.test(file.name))
+      if (mayHoldKey(file.path))
         // i18n-exempt: refusal served to the model
         throw new ClickUpRefusal("That file may hold a key or a sign-in, so it is never attached.");
       if (file.bytes.length > CLICKUP_FILE_MAX)

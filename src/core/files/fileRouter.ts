@@ -170,13 +170,14 @@ export class FileRouter {
    * One file on the computer a task runs on, whole, for an integration to
    * send where the task names it (docs/files.md, "A file an integration
    * sends"). It is read as that computer reads it for the command, so the
-   * app's own sign-ins and keys are refused here too. Throws in words.
+   * app's own sign-ins and keys are refused here too. `path` answers where
+   * the file really is, links followed. Throws in words.
    */
   async readForTask(
     taskId: string,
     path: string,
     most: number,
-  ): Promise<{ name: string; bytes: Buffer; sha256: string }> {
+  ): Promise<{ name: string; path: string; bytes: Buffer; sha256: string }> {
     const id = this.options.machineOf(taskId);
     const name = this.options.computers().find((one) => one.id === id)?.name ?? HOME_ALIAS;
     return this.setAside({ id, name }, path, async (snapshot, staged) => {
@@ -186,7 +187,8 @@ export class FileRouter {
           `${path} is ${sizeWords(snapshot.size)}, over the ${sizeWords(most)} that can be sent.`,
         );
       const bytes = await readFile(await staged());
-      return { name: basename(snapshot.path), bytes, sha256: snapshot.sha256 };
+      const { path: real, sha256 } = snapshot;
+      return { name: basename(real), path: real, bytes, sha256 };
     });
   }
 

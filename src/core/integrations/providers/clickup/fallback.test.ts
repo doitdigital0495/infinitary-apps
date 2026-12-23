@@ -38,7 +38,12 @@ const FILE_SHA = "371eafd1477d4c0ca79840d00516eecd672db3469a0efd423e4d11602c7c87
 let clickup: ConnectedClickUp;
 beforeAll(async () => {
   clickup = await connectedClickUp({
-    localFile: async () => ({ name: "plan.pdf", bytes: FILE, sha256: FILE_SHA }),
+    localFile: async () => ({
+      name: "plan.pdf",
+      path: "/work/plan.pdf",
+      bytes: FILE,
+      sha256: FILE_SHA,
+    }),
   });
 });
 afterAll(() => clickup.close());
@@ -235,7 +240,7 @@ const REPLACED: Record<string, () => Promise<void>> = {
       // What was there stays, and the reader sees when the rest was added.
       [
         `PUT /v2/task/${TASK}`,
-        { markdown_content: "First draft\n\n---\n**Edit (2026-12-18):** Ready" },
+        { markdown_content: "First **draft**\n\n---\n**Edit (2026-12-18):** Ready" },
       ],
       [`POST /v2/task/${TASK}/tag/Urgent`, undefined],
       [`DELETE /v2/task/${TASK}/tag/Launch`, undefined],

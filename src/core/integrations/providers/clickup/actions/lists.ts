@@ -26,7 +26,7 @@ import {
   text,
   userId,
 } from "../fields";
-import { appended } from "../reach";
+import { appended, shownMarkdown } from "../reach";
 
 const action = actionsOf("folders_lists");
 const changes = { effect: "changes" } as const;
@@ -147,15 +147,10 @@ export const listActions: readonly ClickUpAction[] = [
       const now = record(
         await call.read(`/v2/list/${input.list_id}`, { include_markdown_description: true }),
       );
-      // A List without a description still answers its field, empty: without any, sending would drop text nobody read.
-      if (!["markdown_content", "markdown_description", "content"].some((key) => key in now))
-        throw new ClickUpRefusal(
-          // i18n-exempt: refusal served to the model
-          `ClickUp did not show List ${input.list_id}'s description, so nothing was sent.`,
-        );
       return putList(call, input.list_id, {
         markdown_content: appended(
-          now.markdown_content ?? now.markdown_description ?? now.content,
+          // i18n-exempt: served to the model
+          shownMarkdown(now, "content", `List ${input.list_id}`),
           input.markdown_content,
           call,
           input.dated !== false,

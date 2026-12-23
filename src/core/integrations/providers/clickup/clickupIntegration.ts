@@ -53,7 +53,7 @@ export type ClickUpIntegrationOptions = {
     taskId: string,
     path: string,
     most: number,
-  ) => Promise<{ name: string; bytes: Buffer; sha256: string }>;
+  ) => Promise<{ name: string; path: string; bytes: Buffer; sha256: string }>;
   /** How a read waits out a rate limit; a test passes one that does not wait. */
   sleep?: (ms: number) => Promise<void>;
 };

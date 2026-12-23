@@ -207,7 +207,14 @@ export const ANSWERS: Readonly<Record<string, Answer>> = {
   [`GET /v2/list/${LIST}/member`]: { members: [SAM, KIM] },
   [`GET /v2/list/${LIST}/task`]: { tasks: [task(TASK)], last_page: true },
   [`GET /v2/team/${WORKSPACE}/task`]: { tasks: [task(TASK)], last_page: true },
-  [`GET /v2/task/${TASK}`]: task(TASK, { subtasks: [] }),
+  // ClickUp shows a task's Markdown only when asked.
+  [`GET /v2/task/${TASK}`]: (seen: Seen) =>
+    task(TASK, {
+      subtasks: [],
+      ...(seen.line.includes("include_markdown_description=true")
+        ? { markdown_description: "First **draft**" }
+        : {}),
+    }),
   [`GET /v2/task/${TASK_TWO}`]: task(TASK_TWO, { name: "Press kit", tags: [], subtasks: [] }),
   // A task's own id is what a custom id is answered with, and what a write names.
   "GET /v2/task/DEV-12": task(TASK, { custom_id: "DEV-12", subtasks: [] }),

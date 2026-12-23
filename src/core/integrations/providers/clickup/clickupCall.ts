@@ -143,7 +143,7 @@ export function clickupCall(options: {
     taskId: string,
     path: string,
     most: number,
-  ) => Promise<{ name: string; bytes: Buffer; sha256: string }>;
+  ) => Promise<{ name: string; path: string; bytes: Buffer; sha256: string }>;
   attachment: ClickUpCall["attachment"];
 }): ClickUpCall {
   async function request(

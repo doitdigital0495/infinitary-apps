@@ -99,7 +99,7 @@ export function startHomeIntegrations(options: {
     taskId: string,
     path: string,
     most: number,
-  ) => Promise<{ name: string; bytes: Buffer; sha256: string }>;
+  ) => Promise<{ name: string; path: string; bytes: Buffer; sha256: string }>;
   /** The delete of words from outside, built after the integrations (`IntegrationsServiceOptions.deleteOutside`). */
   deleteOutside: (label?: string) => Promise<unknown>;
   /** This computer's administrator policy (docs/managed-policy.md): MCP servers run here, on the home. */

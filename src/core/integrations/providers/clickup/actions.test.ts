@@ -198,6 +198,14 @@ const CASES: Record<string, Case[]> = {
   ],
   append_list_description: [
     {
+      // This List has no description yet.
+      input: { list_id: LIST_TWO, markdown_content: "Moved to May", dated: false },
+      sent: [
+        "GET /v2/list/902?include_markdown_description=true",
+        ["PUT /v2/list/902", { markdown_content: "Moved to May" }],
+      ],
+    },
+    {
       input: { list_id: LIST, markdown_content: "Moved to May" },
       sent: [
         "GET /v2/list/901?include_markdown_description=true",
@@ -394,7 +402,7 @@ const CASES: Record<string, Case[]> = {
         `GET /v2/task/${TASK}?include_markdown_description=true`,
         [
           `PUT /v2/task/${TASK}`,
-          { markdown_content: "First draft\n\n---\n**Edit (2026-12-18):** Call Kim" },
+          { markdown_content: "First **draft**\n\n---\n**Edit (2026-12-18):** Call Kim" },
         ],
       ],
     },
@@ -402,7 +410,7 @@ const CASES: Record<string, Case[]> = {
       input: { ...onTask, markdown_content: "Call Kim", dated: false },
       sent: [
         `GET /v2/task/${TASK}?include_markdown_description=true`,
-        [`PUT /v2/task/${TASK}`, { markdown_content: "First draft\n\nCall Kim" }],
+        [`PUT /v2/task/${TASK}`, { markdown_content: "First **draft**\n\nCall Kim" }],
       ],
     },
   ],
@@ -846,6 +854,7 @@ beforeAll(async () => {
   clickup = await connectedClickUp({
     localFile: async () => ({
       name: PLANNED_FILE.name,
+      path: `/work/${PLANNED_FILE.name}`,
       bytes: Buffer.from(PLANNED_FILE.text),
       sha256: PLANNED_SHA,
     }),
@@ -1037,6 +1046,28 @@ describe("what a ClickUp action refuses, with no change sent", () => {
       },
     },
     {
+      why: "adding to a task's description ClickUp showed without its formatting",
+      action: "append_task_description",
+      input: { ...onTask, markdown_content: "More" },
+      says: "only as plain text",
+      given: (clickup) => {
+        clickup.answers[TASK_READ] = task(TASK, { description: "First draft" });
+      },
+    },
+    {
+      why: "adding to a List's description ClickUp showed without its formatting",
+      action: "append_list_description",
+      input: { list_id: LIST, markdown_content: "More" },
+      says: "only as plain text",
+      given: (clickup) => {
+        clickup.answers["GET /v2/list/901"] = {
+          id: LIST,
+          content: "For the launch",
+          markdown_content: "",
+        };
+      },
+    },
+    {
       why: "subtasks ClickUp answers mixed with other tasks",
       action: "list_subtasks",
       input: { task_id: TASK },
@@ -1112,6 +1143,30 @@ describe("what a ClickUp action refuses, with no change sent", () => {
       "update_time_entry",
       { entry_id: "4001", end: 1797900060000 },
       "start and end together",
+    ],
+    [
+      "time that ends before it starts",
+      "create_time_entry",
+      { start: "2026-12-24T09:00:00Z", end: "2026-12-24T08:00:00Z" },
+      "end must be after the start",
+    ],
+    [
+      "time that ends as it starts",
+      "create_time_entry",
+      { start: "2026-12-24", end: "2026-12-24" },
+      "end must be after the start",
+    ],
+    [
+      "a time entry moved to end before it starts",
+      "update_time_entry",
+      { entry_id: "4001", start: 1797900060000, end: 1797900000000 },
+      "end must be after the start",
+    ],
+    [
+      "time that ends on a day no month has",
+      "create_time_entry",
+      { start: "2026-02-27", end: "2026-02-30" },
+      "Write a date as",
     ],
     [
       "a List in a folder and a Space at once",

@@ -50,8 +50,10 @@ export type ClickUpCall = {
     path: string,
     send?: ClickUpSend,
   ) => Promise<unknown>;
-  /** The file a task names on the computer it runs on. */
-  localFile: (path: string) => Promise<{ name: string; bytes: Buffer; sha256: string }>;
+  /** The file a task names on the computer it runs on; the `path` it answers is where the file really is, links followed. */
+  localFile: (
+    path: string,
+  ) => Promise<{ name: string; path: string; bytes: Buffer; sha256: string }>;
   /** A file ClickUp serves from its attachment address, asked for without the token. */
   attachment: (url: string) => Promise<{ type?: string; bytes: Buffer }>;
 };

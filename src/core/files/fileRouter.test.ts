@@ -442,6 +442,21 @@ describe("the files command at the home", () => {
       expect(leftIn(dir)).toEqual([]);
   });
 
+  it("tells an integration where a link leads, so it can refuse a private file behind it", async () => {
+    const { home, mini, router } = setUp();
+    for (const [task, computer] of [
+      ["task-mini", mini],
+      ["task-home", home],
+    ] as const) {
+      const real = join(computer.home, ".aws", "credentials");
+      mkdirSync(join(computer.home, ".aws"));
+      writeFileSync(real, "[default]\n");
+      symlinkSync(real, join(computer.home, "Documents", "notes.txt"));
+      const read = await router.readForTask(task, "~/Documents/notes.txt", 100);
+      expect(read).toMatchObject({ name: "credentials", path: real });
+    }
+  });
+
   it("refuses an integration a file over its limit before it crosses, and the app's own sign-ins", async () => {
     const { home, mini, router, asked, fetchedDir } = setUp();
     writeFileSync(join(mini.home, "Documents", "film.mov"), Buffer.alloc(2_000));

@@ -27,10 +27,10 @@ const FILE_SHA = "371eafd1477d4c0ca79840d00516eecd672db3469a0efd423e4d11602c7c87
 
 let clickup: ConnectedClickUp;
 let asked: { taskId: string; path: string; most: number }[];
-let local: () => Promise<{ name: string; bytes: Buffer; sha256: string }>;
+let local: () => Promise<{ name: string; path: string; bytes: Buffer; sha256: string }>;
 beforeEach(async () => {
   asked = [];
-  local = async () => ({ name: "plan.pdf", bytes: FILE, sha256: FILE_SHA });
+  local = async () => ({ name: "plan.pdf", path: "/work/plan.pdf", bytes: FILE, sha256: FILE_SHA });
   clickup = await connectedClickUp({
     localFile: (taskId, path, most) => {
       asked.push({ taskId, path, most });
@@ -83,9 +83,13 @@ describe("attaching a file to a ClickUp task", () => {
     expect(clickup.seen).toEqual([]);
   });
 
-  it("refuses a private file behind an ordinary name", async () => {
-    // The path was a link: the reader answers the name of the file it leads to.
-    local = async () => ({ name: "id_rsa", bytes: FILE, sha256: FILE_SHA });
+  it.each([
+    ["id_rsa", "/work/keys/id_rsa"],
+    ["credentials", "/home/sam/.aws/credentials"],
+    ["config", "/home/sam/.ssh/config"],
+  ])("refuses a private file behind an ordinary name: %s", async (name, path) => {
+    // The path given was a link: the reader answers where it leads.
+    local = async () => ({ name, path, bytes: FILE, sha256: FILE_SHA });
     const answer = await clickup.ask("attach_file_to_task", attach());
     expect(answer.text).toContain("may hold a key or a sign-in");
     expect(uploads()).toEqual([]);

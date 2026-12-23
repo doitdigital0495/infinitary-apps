@@ -136,14 +136,36 @@ export async function spaceTag(call: ClickUpCall, spaceId: string, name: string)
 export const sameTag = (a: string, b: string): boolean =>
   a.trim().toLowerCase() === b.trim().toLowerCase();
 
+/**
+ * A task's or List's description in Markdown, for sending it back with words
+ * added. One without words answers its fields empty. Refused when ClickUp
+ * shows none of its fields, and when it shows the words only as plain text:
+ * sending those back would take the formatting off.
+ */
+export function shownMarkdown(item: Json, plain: "description" | "content", what: string): string {
+  const fields = ["markdown_content", "markdown_description", plain].filter((key) => key in item);
+  if (fields.length === 0)
+    throw new ClickUpRefusal(
+      // i18n-exempt: refusal served to the model
+      `ClickUp did not show ${what}'s description, so nothing was sent.`,
+    );
+  const written = fields.find((key) => asText(item[key])?.trim());
+  if (written === plain)
+    throw new ClickUpRefusal(
+      // i18n-exempt: refusal served to the model
+      `ClickUp showed ${what}'s description only as plain text, so adding to it would lose its formatting. Nothing was sent. Replacing the whole description is an action of its own.`,
+    );
+  return (written && asText(item[written])) || "";
+}
+
 /** The heading ClickUp's appended text goes under, so a reader sees what was added and when. */
 export function appended(
-  before: unknown,
+  before: string,
   addition: string,
   call: ClickUpCall,
   heading: boolean,
 ): string {
-  const old = typeof before === "string" ? before.trimEnd() : "";
+  const old = before.trimEnd();
   const day = new Date(call.now()).toISOString().slice(0, 10);
   const added = heading ? `---\n**Edit (${day}):** ${addition}` : addition;
   return old ? `${old}\n\n${added}` : added;

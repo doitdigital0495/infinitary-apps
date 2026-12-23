@@ -24,7 +24,7 @@ import {
   text,
   userIds,
 } from "../fields";
-import { appended, taskInList } from "../reach";
+import { appended, shownMarkdown, taskInList } from "../reach";
 import { changedTask } from "./taskWrites";
 
 const action = actionsOf("task_fields");
@@ -93,17 +93,12 @@ export const taskFieldActions: readonly ClickUpAction[] = [
     },
     run: async (input, call) => {
       const task = await taskInList(call, input, { include_markdown_description: true });
-      // A task without a description still answers its field, empty: without any, sending would drop text nobody read.
-      if (!["markdown_description", "description"].some((key) => key in task))
-        throw new ClickUpRefusal(
-          // i18n-exempt: refusal served to the model
-          `ClickUp did not show task ${input.task_id}'s description, so nothing was sent.`,
-        );
       return changedTask(
         await call.write("PUT", `/v2/task/${String(task.id)}`, {
           body: {
             markdown_content: appended(
-              task.markdown_description ?? task.description,
+              // i18n-exempt: served to the model
+              shownMarkdown(task, "description", `task ${input.task_id}`),
               input.markdown_content,
               call,
               input.dated !== false,

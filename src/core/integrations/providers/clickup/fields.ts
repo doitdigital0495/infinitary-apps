@@ -101,6 +101,20 @@ export function msOf(value: string | number, edge: "start" | "end" = "start"): n
   return edge === "start" ? midnight : midnight + 24 * 3_600_000 - 1;
 }
 
+/** Why time cannot be logged from `start` to `end`; a value that is no date is left to its own field's refusal. */
+export function endsLater(input: {
+  start?: string | number | undefined;
+  end?: string | number | undefined;
+}): string | undefined {
+  const [start, end] = [input.start, input.end].map((value) =>
+    value !== undefined && momentMs(value) ? msOf(value) : undefined,
+  );
+  return start === undefined || end === undefined || end > start
+    ? undefined
+    : // i18n-exempt: refusal served to the model
+      "The end must be after the start; a bare day is its first moment.";
+}
+
 /** A due or start date: a day alone carries no time, and null clears it. */
 export const settableDate = (what: string) =>
   z
