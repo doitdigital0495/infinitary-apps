@@ -165,11 +165,16 @@ export class PlacedLedger {
     return line;
   }
 
-  /** Every answer kept, in the order they were first kept. */
-  lines(): CallLine[] {
-    const calls = new Map(this.callLog.read(callLineOf).map((line) => [line.callId, line]));
-    this.answeredIds = new Set(calls.keys());
-    return [...calls.values()];
+  /**
+   * Each answer that kept a report's words (`reportOf`), in the order they
+   * were first kept. Read a piece at a time: one string of the whole file
+   * took over 100 MiB of the main thread's heap for a long task.
+   */
+  reports(): CallLine[] {
+    const reports = this.callLog
+      .readHolding("report", callLineOf)
+      .filter((line) => line.report !== undefined);
+    return [...new Map(reports.map((line) => [line.callId, line])).values()];
   }
 
   /** Kept before it is returned, so a callback asked again is answered from here. */

@@ -23,6 +23,14 @@ const refused: CallLine = {
   error: "Refused.",
 };
 
+const reported: CallLine = {
+  callId: "report-kept",
+  channel: "inf:work:report",
+  after: 3,
+  answer: null,
+  report: { text: "The footer holds." },
+};
+
 function failure(read: () => unknown): string | undefined {
   try {
     read();
@@ -37,7 +45,7 @@ describe("a placed task's kept answers", () => {
     const dir = join(scratchDir("placed-ledger-"), "placed");
     const ledger = new PlacedLedger(dir);
     expect(ledger.answered(answered.callId)).toBeUndefined();
-    expect(ledger.lines()).toEqual([]);
+    expect(ledger.reports()).toEqual([]);
     ledger.keep(answered);
     expect(new PlacedLedger(dir).answered(answered.callId)).toEqual(answered);
   });
@@ -49,12 +57,12 @@ describe("a placed task's kept answers", () => {
     mkdirSync(calls);
     const ledger = new PlacedLedger(dir);
     expect(failure(() => ledger.answered(answered.callId))).toBe("EISDIR");
-    expect(failure(() => ledger.lines())).toBe("EISDIR");
+    expect(failure(() => ledger.reports())).toBe("EISDIR");
     expect(failure(() => ledger.keep(refused))).toBe("EISDIR");
     rmSync(calls, { recursive: true });
-    writeFileSync(calls, `${JSON.stringify(answered)}\n`);
+    writeFileSync(calls, `${JSON.stringify(answered)}\n${JSON.stringify(reported)}\n`);
     expect(ledger.answered(answered.callId)).toEqual(answered);
-    expect(ledger.lines()).toEqual([answered]);
+    expect(ledger.reports()).toEqual([reported]);
   });
 
   // The home held every live task's kept answers in memory, over 400 MB of
@@ -93,6 +101,26 @@ describe("a placed task's kept answers", () => {
     const cleared = { ...answered, answer: { ok: false } };
     writeFileSync(calls, `${JSON.stringify(cleared)}\n`);
     expect(ledger.answered(answered.callId)).toEqual(cleared);
+  });
+
+  // A restart here gives an unfinished turn its reports again (docs/helper.md, "Work requests").
+  it("finds each report's newest answer among the other answers, however long its line", () => {
+    const dir = scratchDir("placed-ledger-");
+    const calls = join(dir, "calls.jsonl");
+    // Longer than one piece of the file, with characters of more than one byte.
+    const long: CallLine = {
+      ...reported,
+      callId: "report-long",
+      report: { text: "Naïve résumé — ✓ ".repeat(80_000) },
+    };
+    const again: CallLine = { ...reported, after: 9 };
+    // Another call whose answer says the word a report is found by.
+    const mentions: CallLine = { ...answered, answer: { kind: "report", report: "weekly" } };
+    writeFileSync(
+      calls,
+      [reported, mentions, long, again].map((line) => `${JSON.stringify(line)}\n`).join(""),
+    );
+    expect(new PlacedLedger(dir).reports()).toEqual([again, long]);
   });
 
   // Read as never answered, the call would be done a second time.

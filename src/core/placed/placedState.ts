@@ -173,6 +173,7 @@ export function awaitRoster(device: Device): void {
 /** What a task's state reads of the home: its folders, and how its record copy reaches that computer. */
 export type PlacedHome = Pick<RecordCopyOptions, "devices" | "now" | "schedule"> & {
   readonly paths: AppPaths;
+  readonly tasks: Pick<TaskService, "get" | "isClosed">;
 };
 
 /**
@@ -231,10 +232,12 @@ export function loadPlaced(
   };
   known.set(task, placed);
   // The reports a turn this Mac had not finished gave: a restart here replays them.
+  // A closed task's conversation is never adopted, and it loads inside its close
+  // and inside changes to tasks linked to it, so its answers are not read at all.
+  const record = home.tasks.get(task);
+  if (record && home.tasks.isClosed(record)) return placed;
   try {
-    placed.replays = ledger
-      .lines()
-      .filter((line) => line.report !== undefined && line.after >= placed.ended);
+    placed.replays = ledger.reports().filter((line) => line.after >= placed.ended);
   } catch (caught) {
     // A task loads wherever its computer is heard, its roster included: answers
     // that cannot be read fail each call that needs them, not that computer.
