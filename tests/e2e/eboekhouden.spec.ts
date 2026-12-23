@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { startEboekhoudenStandIn } from "../helpers/eboekhoudenStandIn";
+import { openActionGroups } from "./integrationActions";
 import { resizeWindow } from "./layout";
 import { heroShot } from "./pictures";
 import { launchSecrets } from "./secretsHarness";
@@ -107,8 +108,31 @@ test("e-Boekhouden: a wrong token is refused, a right one adds a row of grouped 
         name: "eboekhouden-named-actions",
       });
 
-    await pressKey(group("book").getByRole("button", { expanded: false }), "Enter");
-    await expect(group("book").locator("[data-integration-action]")).toHaveCount(7);
+    // However much is always allowed, the deletes stay off, and their group never offers it.
+    const others = {
+      read_administration: 5,
+      read_bookings: 8,
+      read_relations: 7,
+      book: 7,
+      make_invoices: 2,
+      change_records: 10,
+    };
+    for (const id of Object.keys(others)) {
+      await typeToOption(choice(id), "allow");
+      await expect(choice(id)).toHaveValue("allow");
+    }
+    await expect.poll(async () => (await rules()).allow).toHaveLength(43);
+    expect((await rules()).never).toEqual(["delete_product", "delete_cost_center"]);
+    await expect(choice("delete")).toHaveValue("never");
+    expect(
+      await choice("delete").evaluate((select: HTMLSelectElement) =>
+        [...select.options].map((option) => option.value),
+      ),
+    ).toEqual(["ask", "never"]);
+
+    await openActionGroups(actions);
+    for (const [id, count] of Object.entries({ ...others, read_invoices: 4, delete: 2 }))
+      await expect(group(id).locator("[data-integration-action]")).toHaveCount(count);
 
     for (const file of filesUnder(userDataDir)) {
       expect(readFileSync(file).includes(API_TOKEN), file).toBe(false);

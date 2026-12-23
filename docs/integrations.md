@@ -756,7 +756,9 @@ A row has 45 actions in eight groups (`groups.ts`), read from two tables: `reads
 | Delete | `delete_product`, `delete_cost_center` | Off |
 
 A list's fields are named filters, `%` and `?` in a text turn it into e-Boekhouden's `like` filter, and `date_from` and `date_to` make one inclusive `date` range.
-`filters` takes the rest by e-Boekhouden's own names and operators (such as `type[not_eq]`); a name the route does not take, or two filters on one parameter, is refused, since e-Boekhouden would apply only one of them without a word.
+`filters` takes the rest by e-Boekhouden's own names and operators (such as `description[not_like]`).
+Which operators a name takes follows its format in the published description (`EBOEKHOUDEN_FILTER_OPERATORS` in `openapi.ts`): a text, a number and a date each take their own, and a plain one, such as a booking's `type`, takes none.
+A name the route does not take, an operator the name does not take, or two filters on one parameter is refused before anything is sent, since e-Boekhouden promises no error for a filter it drops and its answer would read as a filtered one.
 Paging is `limit` (up to 2000, 100 unless named, 500 for the unpaid lists) and `offset`, and an answer's `count` is its own rows, never a total.
 
 Some reads add what the API leaves out:

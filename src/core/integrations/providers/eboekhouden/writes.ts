@@ -56,11 +56,11 @@ type Booking = { label: () => string; description: string };
 const BOOKINGS: Record<EboekhoudenMutationType, Booking> = {
   "1": {
     label: m.integrationsEboekhoudenActionBookPurchaseInvoice,
-    description: `Book an invoice a supplier sent, with its relationId, invoiceNumber and termOfPayment. ${ROWS} Purchase VAT codes: ${VAT_PURCHASE}.`,
+    description: `Book an invoice a supplier sent, with its relationId, invoiceNumber and termOfPayment. ledgerId is the creditor ledger (category CRED). ${ROWS} Purchase VAT codes: ${VAT_PURCHASE}.`,
   },
   "2": {
     label: m.integrationsEboekhoudenActionBookSalesInvoice,
-    description: `Book a sales invoice made outside e-Boekhouden, with its relationId, invoiceNumber and termOfPayment; create_invoice makes one in e-Boekhouden. ${ROWS} Sales VAT codes: ${VAT_SALES}.`,
+    description: `Book a sales invoice made outside e-Boekhouden, with its relationId, invoiceNumber and termOfPayment; create_invoice makes one in e-Boekhouden. ledgerId is the debtor ledger (category DEB). ${ROWS} Sales VAT codes: ${VAT_SALES}.`,
   },
   "3": {
     label: m.integrationsEboekhoudenActionBookCustomerPayment,
@@ -81,7 +81,7 @@ const BOOKINGS: Record<EboekhoudenMutationType, Booking> = {
   "7": {
     label: m.integrationsEboekhoudenActionBookJournalEntry,
     description:
-      "Book a general journal entry between ledgers, such as a correction or depreciation. Each row names the other ledgerId (any category), amount and vatCode, usually GEEN.",
+      "Book a general journal entry between ledgers, such as a correction or depreciation. ledgerId is the ledger the entry itself is booked on, and each row names the ledgerId opposite it (any category), amount and vatCode, usually GEEN.",
   },
 };
 

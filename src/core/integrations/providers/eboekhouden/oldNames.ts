@@ -37,11 +37,12 @@ const removeInput = z.strictObject({ record: z.enum(EBOEKHOUDEN_REMOVE_RECORDS),
 function readDescription(): string {
   const resources = EBOEKHOUDEN_RESOURCE_NAMES.map((name) => {
     const resource: EboekhoudenResource = EBOEKHOUDEN_RESOURCES[name];
+    const filters = Object.keys(resource.filters);
     const parts = [
       // i18n-exempt: words served to the crew, which stay English
       resource.item ? "by id or listed" : "listed",
       // i18n-exempt: words served to the crew, which stay English
-      resource.filters.length > 0 ? `filters ${resource.filters.join(", ")}` : undefined,
+      filters.length > 0 ? `filters ${filters.join(", ")}` : undefined,
       // i18n-exempt: words served to the crew, which stay English
       resource.required ? `requires ${resource.required.join(", ")}` : undefined,
     ].filter(Boolean);

@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { IntegrationActionSpec } from "../../binding";
 import { eboekhoudenGroups } from "./groups";
 import {
+  EBOEKHOUDEN_FILTER_OPERATORS,
   EBOEKHOUDEN_RESOURCES,
   type EboekhoudenResource,
   type EboekhoudenResourceName,
@@ -32,7 +33,7 @@ const UNPAID_PAGE = 500;
 const NAMED_RELATIONS_PAGE = 100;
 
 /** A filter name as the API takes it, with an optional operator: `name`, `name[not_eq]`, `name[like]`. */
-export const FILTER_KEY = /^([A-Za-z][A-Za-z0-9]*)(\[[a-z_]+\])?$/;
+export const FILTER_KEY = /^([A-Za-z][A-Za-z0-9]*)(?:\[([a-z_]+)\])?$/;
 export const recordId = z.number().int().min(-2_147_483_648).max(2_147_483_647);
 export const filterMap = z.record(
   z.string().max(80),
@@ -449,13 +450,32 @@ export const EBOEKHOUDEN_READS: readonly Read[] = [
   },
 ];
 
-/** The filters the caller may still name, without the one the action's own name sets. */
-const openFilters = (read: Read): string[] => {
+/** The filters the caller may still name with their operators, without the one the action's name sets. */
+const openFilters = (read: Read): Map<string, readonly string[]> => {
   const { filters }: EboekhoudenResource = EBOEKHOUDEN_RESOURCES[read.resource];
   // One record is found by its id alone; only a balance takes more beside it.
-  if (read.one && !read.fields) return [];
-  return filters.filter((name) => !read.fixed || !(name in read.fixed));
+  if (read.one && !read.fields) return new Map();
+  return new Map(
+    Object.entries(filters)
+      .filter(([name]) => !read.fixed || !(name in read.fixed))
+      .map(([name, kind]) => [name, EBOEKHOUDEN_FILTER_OPERATORS[kind]]),
+  );
 };
+
+/** What each filter takes, in words, the names that take the same operators together. */
+function filterWords(filters: Map<string, readonly string[]>): string {
+  const alike = new Map<string, string[]>();
+  for (const [name, operators] of filters) {
+    const words =
+      operators.length > 0
+        ? operators.map((operator) => `[${operator}]`).join(", ")
+        : // i18n-exempt: words served to the crew, which stay English
+          "no operator";
+    alike.set(words, [...(alike.get(words) ?? []), name]);
+  }
+  // i18n-exempt: words served to the crew, which stay English
+  return [...alike].map(([words, names]) => `${names.join(", ")} (${words})`).join("; ");
+}
 
 /** The query of a checked input, in the order asked, with a parameter named twice still twice. */
 function queryEntries(read: Read, input: Row): [string, string][] {
@@ -506,11 +526,11 @@ function inputOf(read: Read): z.ZodType {
         }
       : {}),
     ...(read.names ? { names: z.boolean().optional() } : {}),
-    ...(filters.length > 0
+    ...(filters.size > 0
       ? {
           filters: filterMap
             .describe(
-              `Anything the fields above cannot say, by e-Boekhouden's own names (${filters.join(", ")}) with an operator: [not_eq], [like], [not_like], [gt], [gte], [lt], [lte] or [range] as a,b`,
+              `Anything the fields above cannot say, by e-Boekhouden's own names, each with the operators it takes, such as name[not_eq]; [range] is a,b: ${filterWords(filters)}`,
             )
             .optional(),
         }
@@ -531,11 +551,12 @@ function inputOf(read: Read): z.ZodType {
   return z.strictObject(shape).superRefine((input: Row, ctx) => {
     const fault = (message: string) => ctx.addIssue({ code: "custom", message });
     for (const key of Object.keys((input.filters ?? {}) as Row)) {
-      const name = FILTER_KEY.exec(key)?.[1];
-      if (!name || !filters.includes(name))
+      const [, name = "", operator] = FILTER_KEY.exec(key) ?? [];
+      const operators = filters.get(name);
+      if (!operators || (operator !== undefined && !operators.includes(operator)))
         fault(
           // i18n-exempt: words served to the crew, which stay English
-          `${key} is not a filter of ${read.name}; it takes ${filters.join(", ")}.`,
+          `${key} is not a filter of ${read.name}; it takes ${filterWords(filters)}.`,
         );
     }
     // e-Boekhouden applies one filter to a parameter, so a second would be dropped without a word.

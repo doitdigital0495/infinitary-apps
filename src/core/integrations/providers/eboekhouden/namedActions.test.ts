@@ -514,7 +514,9 @@ describe("a filter", () => {
     ],
     [{ invoice_number: "F-41" }, { invoiceNumber: "F-41" }],
     [{ invoice_number: "F-?1" }, { "invoiceNumber[like]": "F-?1" }],
-    [{ filters: { "type[not_eq]": 7 } }, { "type[not_eq]": "7" }],
+    [{ filters: { type: 7 } }, { type: "7" }],
+    [{ filters: { "id[gt]": 40 } }, { "id[gt]": "40" }],
+    [{ filters: { "description[not_like]": "%huur%" } }, { "description[not_like]": "%huur%" }],
   ])("of %j asks for %j", async (input, query) => {
     const { call, reached } = await connected();
     expect(await call("list_bookings", input)).toMatchObject({ ran: true });
@@ -523,6 +525,14 @@ describe("a filter", () => {
 
   it.each([
     ["list_bookings", { filters: { ledgerId: 5 } }, "ledgerId is not a filter"],
+    // e-Boekhouden's published description gives these no operator, or not this one.
+    ["list_bookings", { filters: { "type[not_eq]": 7 } }, "type (no operator)"],
+    ["list_bookings", { filters: { "date[like]": "2026%" } }, "date[like] is not a filter"],
+    ["list_bookings", { filters: { "description[gt]": "a" } }, "description[gt] is not a filter"],
+    ["list_bookings", { filters: { "description[contains]": "a" } }, "[contains] is not a filter"],
+    ["list_invoices", { filters: { "relationId[gt]": 1 } }, "relationId (no operator)"],
+    ["list_invoice_templates", { filters: { "active[eq]": true } }, "type, active (no operator)"],
+    ["get_ledger_balance", { id: 5, filters: { "to[lte]": "2026-03-31" } }, "to (no operator)"],
     ["list_bookings", { invoiceNumber: "F-41" }, "invoiceNumber"],
     [
       "list_bookings",
@@ -540,6 +550,33 @@ describe("a filter", () => {
     const answer = await call(action, input);
     expect(answer).toMatchObject({ ran: false, asked: undefined });
     expect(answer.text).toContain(why);
+    expect(reached()).toEqual([]);
+  });
+});
+
+describe("a by-id action", () => {
+  it.each([
+    ["get_booking", {}],
+    ["get_ledger", {}],
+    ["get_ledger_balance", {}],
+    ["get_cost_center", {}],
+    ["get_invoice", {}],
+    ["get_relation", {}],
+    ["get_product", {}],
+    ["get_member", {}],
+    ["update_relation", { body: { name: "Invented" } }],
+    ["update_product", { body: { priceExcl: 99 } }],
+    ["update_ledger", { body: { description: "Omzet" } }],
+    ["update_cost_center", { body: { active: false } }],
+    ["update_member", { body: { name: "Invented Lid" } }],
+    ["delete_product", {}],
+    ["delete_cost_center", {}],
+  ])("%s refuses a call without its id before anything is sent", async (action, input) => {
+    const { service, call, reached } = await connected();
+    service.configure("eboekhouden", { actions: deletes });
+    const answer = await call(action, input);
+    expect(answer).toMatchObject({ ran: false, asked: undefined });
+    expect(answer.text).toMatch(/\bid\b/);
     expect(reached()).toEqual([]);
   });
 });
