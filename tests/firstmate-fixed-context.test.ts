@@ -299,7 +299,7 @@ const LEDGER: { rule: string; home: Home; says: string }[] = [
   },
   {
     rule: "a merge with no task gets one plain-reply ask",
-    home: "core",
+    home: { guide: "delivery" },
     says: "Only a merge with no task may be asked for once, with a plain-reply button.",
   },
   {
@@ -412,7 +412,7 @@ const LEDGER: { rule: string; home: Home; says: string }[] = [
   },
   {
     rule: "a model override only when the user named a model",
-    home: { tool: "spawn_crewmate", parameter: "shape" },
+    home: { guide: "spawn-fields" },
     says: "Only when named by the user; it wins when available; otherwise the task waits for a computer serving it. Omit for normal routing.",
   },
   {
@@ -527,12 +527,12 @@ const LEDGER: { rule: string; home: Home; says: string }[] = [
   },
   {
     rule: "theme and panel placement are app_change, a new panel is crewmate work",
-    home: "core",
+    home: { guide: "conditions" },
     says: "is one app_change call (theme or panel)",
   },
   {
     rule: "the Firstmate authors no card about an added panel",
-    home: "core",
+    home: { guide: "conditions" },
     says: "the host asks the captain on its card, so author none",
   },
   {
@@ -577,12 +577,12 @@ const LEDGER: { rule: string; home: Home; says: string }[] = [
   // own rules already say it.
   {
     rule: "an escalation spawn replaces the rejected attempt a tier up",
-    home: { tool: "spawn_crewmate", parameter: "shape" },
+    home: { guide: "spawn-fields" },
     says: "The host stops that attempt, keeps its branch and report, and runs this one a tier up.",
   },
   {
     rule: "a crewmate's card is a thread with that crewmate",
-    home: "core",
+    home: { guide: "conditions" },
     says: "What the captain types under a crewmate's card reaches that crewmate directly",
   },
   {
@@ -715,7 +715,7 @@ const LEDGER: { rule: string; home: Home; says: string }[] = [
   },
   {
     rule: "a skipped plan is declared on the direct build",
-    home: { tool: "spawn_crewmate", parameter: "shape" },
+    home: { guide: "spawn-fields" },
     says: "skipped_plan_because: For a direct build without a chosen basis",
   },
   // INF-1272 makes room for the quit rule by saying two rules once.
@@ -732,7 +732,7 @@ const LEDGER: { rule: string; home: Home; says: string }[] = [
   // INF-1316 brings main back inside the budget: personalize's description drops what the core says.
   {
     rule: "a surface removed with personalize is answered by its feed line, never a card",
-    home: "core",
+    home: { guide: "conditions" },
     says: "removing a surface is one personalize call, a lasting instruction for the panels built for the captain is one app_change direction scoped to the personal workspace, and the feed line is the whole answer - no card.",
   },
   // INF-1386 brings main back inside the budget: settle_task's description drops what the core says.
@@ -777,7 +777,7 @@ const LEDGER: { rule: string; home: Home; says: string }[] = [
   },
   {
     rule: "a filing answering one of several read wakes names it",
-    home: { tool: "create_task", parameter: "origin" },
+    home: { guide: "task-fields" },
     says: "the one answered, by automation id, card id or reporting task key",
   },
   {
@@ -848,6 +848,176 @@ const LEDGER: { rule: string; home: Home; says: string }[] = [
     rule: "the plan is skipped only for one nameable place, no changed rule and a result checkable by looking",
     home: "sequences",
     says: "Skip the plan only when you can name one place the change touches, no rule, state transition, or meaning changes, and the result is checkable by looking.",
+  },
+  {
+    rule: "a card that declares required actions reads each entry's fields in their guide",
+    home: { guide: "required-actions" },
+    says: "Display-only obligations: id (stable kebab-case)",
+  },
+  {
+    rule: "a required action's step is said whole with its own card",
+    home: { guide: "required-actions" },
+    says: "Each step later shows on a card of its own with only its own fields",
+  },
+  {
+    rule: "a plan card's steps only the captain can give wait for approval",
+    home: { guide: "required-actions" },
+    says: "A plan card declares its steps only the captain can give the same way, which wait for approval, not a merge.",
+  },
+  {
+    rule: "a required document is missing until its crewmate saves and opens it",
+    home: { guide: "conditions" },
+    says: "A required document, such as a one-time letter or receipt, is missing until its crewmate saves and opens it.",
+  },
+  {
+    rule: "a stall tries consent-free ways first",
+    home: { guide: "conditions" },
+    says: "Stalls: try consent-free ways, verify them, then a read-only step before asking",
+  },
+  {
+    rule: "a direction with new facts is offered Retire or Keep with evidence",
+    home: { guide: "conditions" },
+    says: "On new facts offer Retire/Keep with evidence for expired or fully built-in directions; Keep stands.",
+  },
+  {
+    rule: "a circular wait is reported, not retried",
+    home: { guide: "conditions" },
+    says: "Circular-wait refusal: the crewmate reports the loop, no retry;",
+  },
+  {
+    rule: "a pasted or attached file keeps its preview and full-text pointer",
+    home: { guide: "conditions" },
+    says: "Keep each pasted or attached file preview",
+  },
+  {
+    rule: "a reply under a crewmate's card reaches that crewmate directly",
+    home: { guide: "conditions" },
+    says: "What the captain types under a crewmate's card reaches that crewmate directly; you are not woken.",
+  },
+  {
+    rule: "a quit, restart or update pauses turns and steers nothing",
+    home: { guide: "conditions" },
+    says: "Quit, restart or update here or on a work computer pauses turns until launch, keeping approvals; stop and steer nothing.",
+  },
+  {
+    rule: "a runbook's card voice, length, layout, opening and button names override core author guidance",
+    home: { guide: "card-writing" },
+    says: "A runbook's card voice, length, layout, opening and button names override core author guidance",
+  },
+  {
+    rule: "a personal panel or runbook is app_change for placement and a crewmate for a new panel",
+    home: { guide: "conditions" },
+    says: "Personalization is the operate case for the app itself",
+  },
+  {
+    rule: "a lasting instruction for every crewmate is one app_change direction",
+    home: { guide: "conditions" },
+    says: "Lasting guidance for every crewmate is one app_change direction scoped everywhere",
+  },
+  {
+    rule: "a folder picker and Wrapped are open targets of a card's action",
+    home: { guide: "conditions" },
+    says: "folder true with target projects makes a Choose folder button",
+  },
+  {
+    rule: "an action with no effect offers Not until",
+    home: { guide: "conditions" },
+    says: "until on an action with no effect offers Not until",
+  },
+  {
+    rule: "a stuck task's unstick is restart or move",
+    home: { guide: "conditions" },
+    says: "Provider-stuck or crash-held tasks, or restart for one whose conversation is full",
+  },
+  {
+    rule: "exhausted repairs follow stall recovery",
+    home: { guide: "conditions" },
+    says: "Exhausted repairs follow stall recovery; only captain-owned decisions/access/information earn a card.",
+  },
+  {
+    rule: "a correction's offer fields are named in their guide",
+    home: { guide: "correction-case" },
+    says: "reach: On offer, where the instruction applies",
+  },
+  {
+    rule: "a correction's untilTask is the open task whose finish retires the rule",
+    home: { guide: "correction-case" },
+    says: "untilTask: On offer, the key of the open task whose finish retires the rule",
+  },
+  {
+    rule: "a spawn's unsafe reader is read-only and reads only its own project",
+    home: { guide: "spawn-fields" },
+    says: "unsafe_data_reader: True only on a read-only task",
+  },
+  {
+    rule: "a spawn's review_of names the task whose work is checked",
+    home: { guide: "spawn-fields" },
+    says: "review_of: Task whose committed work an independent reviewer checks read-only",
+  },
+  {
+    rule: "a spawn's repairs_batch is set only on the one repair task",
+    home: { guide: "spawn-fields" },
+    says: "repairs_batch: True only on the one task you start to repair a project's held batch",
+  },
+  {
+    rule: "a spawn's override_speed is update_task's crew_speed",
+    home: { guide: "spawn-fields" },
+    says: "override_speed: As update_task.crew_speed.",
+  },
+  {
+    rule: "a card about a change says whether people will notice it",
+    home: { guide: "card-writing" },
+    says: "A card about a change says near its start whether people will notice it",
+  },
+  {
+    rule: "a card recommending a change says how serious the problem is",
+    home: { guide: "card-writing" },
+    says: "A card recommending for or against a change says in the open",
+  },
+  {
+    rule: "a pull request by its number is a link to its page",
+    home: { guide: "card-writing" },
+    says: "A pull request a body names by its number is a link to its page",
+  },
+  {
+    rule: "a card that confirms reworded guidance marks the change",
+    home: { guide: "card-writing" },
+    says: "A card that asks to confirm a change to wording already in force",
+  },
+  {
+    rule: "a create_task doer is firstmate, for work only it can do",
+    home: { guide: "task-fields" },
+    says: "firstmate assigns it to you, for work only you can do",
+  },
+  {
+    rule: "a create_task origin names the answered automation, card or report",
+    home: { guide: "task-fields" },
+    says: "When this turn read several automation runs, card choices or crewmate reports",
+  },
+  {
+    rule: "an update_task from names where the captain's start words are",
+    home: { guide: "task-fields" },
+    says: "With start_now on a task its crew stopped",
+  },
+  {
+    rule: "an update_task decision_cards is ask, recommend, choose or project",
+    home: { guide: "task-fields" },
+    says: "The captain's Decision cards for this task alone",
+  },
+  {
+    rule: "a schedule's event_waits_for filters the events a rule acts on",
+    home: { guide: "task-fields" },
+    says: "With on_event: the rule's Only if in plain words",
+  },
+  {
+    rule: "a merge card steer names the merge ask",
+    home: { guide: "delivery" },
+    says: "Steer a crewmate whose card asks to merge its PR without a merge action to emit a merge card.",
+  },
+  {
+    rule: "a crewmate's filing older than a release is re-verified before a drop",
+    home: { guide: "follow-ups" },
+    says: "Never drop by age; at a release cut re-verify filings older than the last release against main before dropping",
   },
 ];
 

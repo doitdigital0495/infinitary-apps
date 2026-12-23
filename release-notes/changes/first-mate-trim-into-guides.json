@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "first-mate-trim-into-guides",
+      "reason": "Internal, the first mate's own instructions: passages only some turns need move into guides it reads when their moment comes, and a few field descriptions move with them, to bring the prompt back within its budget with every rule still served."
+    }
+  ]
+}

@@ -73,8 +73,7 @@ const WORK_TOOLS = new Set([...FILING_TOOLS, "steer_crewmate"]);
 // i18n-exempt: a tool description served to the first mate
 const ORIGIN = Type.Optional(
   Type.String({
-    description:
-      "When this turn read several automation runs, card choices or crewmate reports, or one beside a captain message: the one answered, by automation id, card id or reporting task key, in place of a message.",
+    description: "Its rule is in the task-fields guide, read before setting it.",
   }),
 );
 

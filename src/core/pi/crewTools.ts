@@ -11,6 +11,7 @@ import type { CiReadingFact } from "../orchestrator/ciFact";
 import type { LaneHold, SteerDelivery } from "../orchestrator/crewRuntime";
 import { crewHoldWays, type HoldRefusal, renderHold } from "../orchestrator/holds";
 import { answerKindRefusal, parseSpawnIntent, type SpawnIntent } from "../orchestrator/intentBrief";
+import { SPAWN_FIELD_RULES } from "../prompts/spawnFieldsGuide";
 import { formatServedLocalTime } from "../prompts/timeZone";
 import { boundTool, stringEnum } from "../session/tools";
 import type { CardRefusalReason } from "../storage/taskRecords";
@@ -431,26 +432,20 @@ const SHAPE_FIELD_RULES = {
   basis: BASIS_DESCRIPTION,
   premium_ask:
     'True only when the user asked for premium or the best model in words, or clicked your "Try a premium model" action. Never your own judgment.',
-  override_speed: "As update_task.crew_speed.",
-  override_reasoning: "As update_task.reasoning.",
-  override_model_id:
-    'The user-named model, as a key from models_by_intelligence_bucket or app_state read models.offered, provider-qualified if the provider matters. Map their everyday name ("Neon") to that key; when no placed model fits, read the off models first. Two names that fit equally: ask on a card. Only when named by the user; it wins when available; otherwise the task waits for a computer serving it. Omit for normal routing.',
-  escalate_from:
-    "Task (id or key) whose result the user rejected, only under the escalation rule. The host stops that attempt, keeps its branch and report, and runs this one a tier up.",
+  override_model_id: SPAWN_FIELD_RULES.override_model_id,
+  override_speed: SPAWN_FIELD_RULES.override_speed,
+  override_reasoning: SPAWN_FIELD_RULES.override_reasoning,
+  escalate_from: SPAWN_FIELD_RULES.escalate_from,
   rigor_ask: "Only when the user said in words how careful to be.",
   autonomy_ask:
     "Only when the user said in words whether this task merges its green work itself (true) or asks first (false). The repository default is unchanged.",
-  runs_on_ask: "As update_task's runs_on.",
+  runs_on_ask: SPAWN_FIELD_RULES.runs_on_ask,
   internal_step: INTERNAL_STEP_DESCRIPTION,
-  unsafe_data_reader:
-    "True only on a read-only task, given the read-only constraint, whose brief reads words strangers can write, such as its project's issues and pull requests. Its crewmate gets no shell or browser and reads only its own project (or with no repo_id an empty folder of its own), the integrations' reads the captain set to Always allow, and public web pages, each new address waiting for the captain's click once it holds something of theirs; every other call it makes waits for the captain's click. It has no folder for files, so it can never open an email's attachment or any other file an integration saves: a brief that needs one is not a reader's.",
-  in_folder: "Operate in the project's folder; ships nothing.",
-  skipped_plan_because:
-    "For a direct build without a chosen basis, which sequences test parts passed. The host shows it unjudged.",
-  review_of:
-    "Task whose committed work an independent reviewer checks read-only; its fields: the delivery guide. On a planning task it critiques the ready plan card instead.",
-  repairs_batch:
-    "True only on the one task you start to repair a project's held batch: the host records it as that batch's repair, which the captain sees.",
+  unsafe_data_reader: SPAWN_FIELD_RULES.unsafe_data_reader,
+  in_folder: SPAWN_FIELD_RULES.in_folder,
+  skipped_plan_because: SPAWN_FIELD_RULES.skipped_plan_because,
+  review_of: SPAWN_FIELD_RULES.review_of,
+  repairs_batch: SPAWN_FIELD_RULES.repairs_batch,
 } as const satisfies Record<keyof typeof SHAPE_FIELDS, string>;
 
 /** What each wait in spawn_crewmate's `start_after` group means, on the group (v4.13). */
@@ -463,10 +458,15 @@ const START_AFTER_FIELD_RULES = {
 } as const satisfies Record<keyof typeof START_AFTER_FIELDS | "reason", string>;
 
 /** What spawn_crewmate's `shape` group holds (contract v4.12, primitives P7; its fields' rules since v4.13). */
-export const SHAPE_GROUP_DESCRIPTION = groupDescription(
-  "Facts the host routes and ships work by. Set each only as its rule says and omit the rest.",
-  SHAPE_FIELD_RULES,
-);
+export const SHAPE_GROUP_DESCRIPTION = [
+  groupDescription(
+    "Facts the host routes and ships work by. Set each only as its rule says and omit the rest.",
+    Object.fromEntries(
+      Object.entries(SHAPE_FIELD_RULES).filter(([name]) => !(name in SPAWN_FIELD_RULES)),
+    ),
+  ),
+  ...Object.keys(SPAWN_FIELD_RULES).map((name) => `${name}: in the spawn-fields guide.`),
+].join("\n");
 
 /** What spawn_crewmate's `start_after` group holds (contract v4.12, primitives P7; its fields' rules since v4.13). */
 export const START_AFTER_GROUP_DESCRIPTION = groupDescription(

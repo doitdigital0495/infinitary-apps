@@ -66,7 +66,7 @@ describe("continuation instructions served at the seven moments", () => {
     expect(FOLLOW_UPS_GUIDE).toContain(
       'Merge wakes and settle_task results name "Continue: …" tasks that start themselves; drop one only when another task does its work.',
     );
-    expect(FIRSTMATE_PROMPT_CORE).toContain("without a merge action");
+    expect(DELIVERY_GUIDE).toContain("without a merge action");
     // INF-3167, the captain's choice A: every wait is recorded and holds
     // the waiter's start and merge until the other task closes; INF-5269's
     // default-on rule starts it at that task's approval on batched pull
@@ -160,9 +160,7 @@ describe("selective filing reaches every agent that acts on it", () => {
     );
     expect(core).toContain("removing blocks links first. Partial or unsure tasks stay");
     // The release-cut re-check stays in the core, beside "Never drop by age".
-    expect(FIRSTMATE_PROMPT_CORE).toContain(
-      "naming each key checked, its fate and those unchecked",
-    );
+    expect(FOLLOW_UPS_GUIDE).toContain("naming each key checked, its fate and those unchecked");
     expect(updateParameters.properties.verdict?.description).toContain(
       "why it waits for their Start and what waiting costs. The captain reads it on its Backlog row.",
     );

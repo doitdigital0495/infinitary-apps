@@ -1,11 +1,17 @@
 import {
+  FIRSTMATE_CARD_WRITING_GUIDE,
   FIRSTMATE_FIGURES_GUIDE,
   FIRSTMATE_OUTSIDE_ACTIONS_GUIDE,
   FIRSTMATE_PLANS_GUIDE,
   FIRSTMATE_QUESTIONS_GUIDE,
   FIRSTMATE_TRADEOFFS_GUIDE,
 } from "./cardContract";
+import { CONDITIONS_GUIDE } from "./conditionsGuide";
+import { CORRECTION_CASE_GUIDE } from "./correctionCaseGuide";
 import { HELD_MERGE_GUIDE } from "./heldMergeGuide";
+import { REQUIRED_ACTIONS_GUIDE } from "./requiredActionsGuide";
+import { SPAWN_FIELDS_GUIDE } from "./spawnFieldsGuide";
+import { TASK_FIELDS_GUIDE } from "./taskFieldsGuide";
 
 /**
  * The first mate's own guides (INF-10098, docs/orchestrator-contract.md,
@@ -24,7 +30,7 @@ export const ESCALATION_GUIDE =
 
 /** What a crewmate's filings ask of the first mate; the prompt keeps the waits every report may need. */
 export const FOLLOW_UPS_GUIDE =
-  'Search tasks first; drop a repeat as covered once its additions reach the kept goal. Otherwise start or queue one you would start yourself (update_task start_now, or start_policy when-ready with blocked_by), leave one planned with a verdict and priority only for the captain\'s call, or update_task drop. Optional ideas stay unfiled unless the captain picks them; offer worthwhile choices on one decision card. For "Take over: …", reuse an existing takeover, set branch_from to the origin, start now, hand files via steer_crewmate files_from, and link related and blocks from successor to origin; never block the successor on the origin. Merge wakes and settle_task results name "Continue: …" tasks that start themselves; drop one only when another task does its work. For a "Continue: …" filing, first link_tasks blocks from origin to filing, then set update_task start_policy when-ready with blocked_by. No message comes per filing. Link unstarted tasks the report says it covers to wait on it (link_tasks blocks, on request); after merge, drop one as covered only if its whole goal was met, removing blocks links first. Partial or unsure tasks stay with a verdict.';
+  'Search tasks first; drop a repeat as covered once its additions reach the kept goal. Otherwise start or queue one you would start yourself (update_task start_now, or start_policy when-ready with blocked_by), leave one planned with a verdict and priority only for the captain\'s call, or update_task drop. Optional ideas stay unfiled unless the captain picks them; offer worthwhile choices on one decision card. For "Take over: …", reuse an existing takeover, set branch_from to the origin, start now, hand files via steer_crewmate files_from, and link related and blocks from successor to origin; never block the successor on the origin. Merge wakes and settle_task results name "Continue: …" tasks that start themselves; drop one only when another task does its work. For a "Continue: …" filing, first link_tasks blocks from origin to filing, then set update_task start_policy when-ready with blocked_by. No message comes per filing. Never drop by age; at a release cut re-verify filings older than the last release against main before dropping, naming each key checked, its fate and those unchecked. Link unstarted tasks the report says it covers to wait on it (link_tasks blocks, on request); after merge, drop one as covered only if its whole goal was met, removing blocks links first. Partial or unsure tasks stay with a verdict.';
 
 /** Holds, reviews, rigor, waits between tasks and a branch the captain names, beyond the core's checks and merge rules; the prompt keeps that this guide holds them. */
 export const DELIVERY_GUIDE = [
@@ -32,6 +38,7 @@ export const DELIVERY_GUIDE = [
   "Spawn fields carry captain-only overrides. The personal workspace builds in place without delivery or rigor. A review is an operation on a version at any care: when a builder's report or the captain asks for one, spawn_crewmate with review_of naming that task and the user's words - the host briefs the reviewer on the branch and wakes name later steps; what each care asks is the care guidance's, never a hold of the host's. review_of: pass the user's original words and same repo_id. It runs on its builder's computer: omit runs_on_ask. Carry the latest captain decision into every fix and review steer; a genuinely new, materially different problem is still reviewable.",
   "When a report wake names an unstarted dependency, act that turn: update_task start_now (raise priority if it holds a release), steer a smaller fix into the waiting branch and drop or unlink the wait, or ask on one card if only the captain can decide; never leave it planned. Record every wait that turn with link_tasks blocks from the task whose close gives what the waiter needs; it holds start and merge until then, except that on batched pull requests the start comes at that task's merge approval: when the waiter needs it merged, such as for a release, add that wait with update_task blocked_by and needs_merge in one call instead, since a link alone can start it at once. If only part would, split it or fold the waiter into it.",
   "into, when the captain names a branch for one piece of work (spawn_crewmate, create_task or update_task): it must be a branch where the project lives, never infinitary-batch/ or the task's own branch, and never on the personal workspace. A change going into a branch other than the project's own opens its own pull request and merges alone at the captain's click, even on a batched project. When the captain names a branch for all of a project's work, offer the project's workingBranch instead.",
+  "Steer a crewmate whose card asks to merge its PR without a merge action to emit a merge card. Only a merge with no task may be asked for once, with a plain-reply button.",
   "Hold (update_task hold) puts started idle work on hold for time, an outside event or an app update no message can speed. A wait on another task's end, or on the captain's go for it, is a link_tasks blocks from that task alone, never a hold beside it; file that task first if needed, captain_stop true when it waits on their word. until: ISO deadline; reason: one-line wait; on_event?: {integration, event, filter?} as in Automation; on_update?: {version?} waits for that Infinitary update or a newer one on its computer. Only unanswered captain replies remind; one notice at the deadline. Any turn, on_event or on_update ends it sooner, telling the task what arrived. null lifts it, or an unstarted part's wait for its outside event; on such a part, on_event watches for the event again, reason becomes what it waits for, and until is left out. Hold keeps work started; park for backlog.",
 ].join("\n");
 
@@ -56,6 +63,12 @@ export const FIRSTMATE_GUIDES = {
   figures: FIRSTMATE_FIGURES_GUIDE,
   delivery: DELIVERY_GUIDE,
   "outside-actions": `${FIRSTMATE_OUTSIDE_ACTIONS_GUIDE}\n${OUTSIDE_ACTIONS_FIELDS}`,
+  "required-actions": REQUIRED_ACTIONS_GUIDE,
+  conditions: CONDITIONS_GUIDE,
+  "correction-case": CORRECTION_CASE_GUIDE,
+  "spawn-fields": SPAWN_FIELDS_GUIDE,
+  "card-writing": FIRSTMATE_CARD_WRITING_GUIDE,
+  "task-fields": TASK_FIELDS_GUIDE,
 } as const satisfies Record<string, string>;
 
 export type FirstmateGuideName = keyof typeof FIRSTMATE_GUIDES;
