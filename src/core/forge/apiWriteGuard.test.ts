@@ -68,7 +68,9 @@ const PLACE: Record<ApiDialect, { project: string; route: (call: Call) => ApiRou
 function judge(kind: ApiDialect, [method, below, body]: Call, source?: unknown) {
   const { project, route: routed } = PLACE[kind];
   // A path that names its own API or project another way is given whole.
-  const path = /^\/(?:rest|repositories|agents|projects)(?:\/|$)/.test(below) ? below : project + below;
+  const path = /^\/(?:rest|repositories|agents|projects)(?:\/|$)/.test(below)
+    ? below
+    : project + below;
   return guardApiWrite(
     kind,
     routed([method, path]),
