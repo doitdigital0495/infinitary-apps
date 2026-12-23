@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "polkit-search-path-test-asks-nothing",
+      "reason": "A Linux test of which polkit commands the app runs no longer asks the computer's own polkit to confirm the person; the app is unchanged."
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import type * as childProcess from "node:child_process";
 import { chmodSync, existsSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -14,6 +15,32 @@ import {
   systemPolkit,
   trustedProgram,
 } from "./linuxPolkitProbe";
+
+/**
+ * While `only` is set, a program outside its folder is noted and never
+ * started, and answers as polkit refusing someone it knows the action for.
+ * This computer's own polkit would ask the person to confirm, with a password
+ * dialog on a desktop that has the app's policy.
+ */
+const starts = vi.hoisted(() => ({
+  only: undefined as { folder: string; refused: string[] } | undefined,
+}));
+
+vi.mock("node:child_process", async (importOriginal) => {
+  const actual = await importOriginal<typeof childProcess>();
+  return {
+    ...actual,
+    execFile: (...call: unknown[]) => {
+      const program = String(call[0]);
+      if (!starts.only || program.startsWith(`${starts.only.folder}/`))
+        return Reflect.apply(actual.execFile, undefined, call);
+      starts.only.refused.push(program);
+      const answer = call.at(-1) as (error: unknown, stdout: string, stderr: string) => void;
+      const listed = program.endsWith("pkaction") ? `${POLKIT_ACTION}\n` : "";
+      queueMicrotask(() => answer(listed ? null : { code: 1 }, listed, ""));
+    },
+  };
+});
 
 // Intent: INF-1105 - fresh system authentication for a human Allow on Linux
 // (docs/secrets.md, "Trusted approvals"): only polkit's own yes confirms, and
@@ -69,6 +96,7 @@ const AGENT_EXISTS_WORDS =
   "Call failed: An authentication agent already exists for the given subject";
 
 afterEach(() => {
+  starts.only = undefined;
   vi.unstubAllEnvs();
 });
 
@@ -343,12 +371,18 @@ describe.skipIf(process.platform !== "linux")("Linux fresh authentication", () =
   it("never runs a polkit command from the person's search path", async () => {
     const { dir, programs } = polkit(0);
     vi.stubEnv("PATH", `${dir}:${process.env.PATH ?? ""}`);
+    const refused: string[] = [];
+    starts.only = { folder: dir, refused };
     const system = createLinuxFreshAuthentication();
-    // The runner has no policy for the app's action, so the real polkit, where present, says no.
     expect(await system?.confirm("Use a secret")).toBe(false);
     expect(await system?.available()).toBe(false);
     expect(existsSync(`${programs.pkcheck}.args`)).toBe(false);
     expect(existsSync(`${programs.pkaction}.args`)).toBe(false);
+    // confirm()'s pkcheck, then the reading's two; a computer with no polkit starts none.
+    const found = await systemPolkit().programs();
+    expect(refused).toEqual(found ? [found.pkcheck, found.pkaction, found.pkcheck] : []);
+    for (const program of refused)
+      expect(program).toMatch(/^\/(usr\/bin|nix\/store\/.+)\/(pkcheck|pkaction)$/);
   });
 });
 
