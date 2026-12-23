@@ -177,9 +177,11 @@ ClickUp connects through your personal API token, with one row for each workspac
 3. Paste the token into the field and press **Connect ClickUp**.
 
 Infinitary checks the token with ClickUp and keeps it in [Secrets](/secrets/), hidden from your crew, and sends it only to `api.clickup.com`.
-Each row offers three actions, **read**, **change** and **comment**, all starting at **Asks you**.
-**change** and **comment** are asked for one place at a time: a ClickUp List, a Doc, a chat channel or message, or one workspace's time entries.
-Nothing can delete a task, List, comment or Doc.
+Each row's actions are small and sit in 11 groups, from **Read tasks** to **Docs** and **Chat**; each does one thing, such as setting a due date, adding a tag or creating a Doc.
+Every action starts at **Asks you**, except the three that delete a checklist, a checklist item or a time entry, which start **Off**.
+A change, comment or message is asked for one place at a time, such as one ClickUp List, one Doc, one chat channel or one workspace's time entries.
+A task can be archived, and nothing can delete a task, List, folder, comment or Doc.
+Your crew can save a task's attachment, or attach a file to a task, up to 25 MB.
 When ClickUp's rate limit stops a read, Infinitary waits and tries again; a change or comment is sent once and never repeated for you.
 ClickUp answers are marked as data from outside (`clickup-data`) and replaced with a note in saved conversations after 30 days, or at once from **Data** at the foot of the tab.
 When ClickUp stops accepting the token, the row shows **Sign in again**, which opens the token field.

@@ -2415,7 +2415,7 @@
     <string name="integrationsClickUpAccount">%1$s · %2$s</string>
     <string name="integrationsClickUpAddChecklistItem">Thêm mục vào danh sách kiểm tra</string>
     <string name="integrationsClickUpAddDependency">Cho tác vụ chờ tác vụ khác</string>
-    <string name="integrationsClickUpAddTag">Thêm thẻ vào tác vụ</string>
+    <string name="integrationsClickUpAddTag">Thêm nhãn vào tác vụ</string>
     <string name="integrationsClickUpAddTaskToList">Thêm tác vụ vào danh sách khác</string>
     <string name="integrationsClickUpAppendDocPage">Viết thêm vào trang tài liệu</string>
     <string name="integrationsClickUpAppendListDescription">Viết thêm vào mô tả danh sách</string>
@@ -2433,7 +2433,7 @@
     <string name="integrationsClickUpCreateDocPage">Tạo trang tài liệu</string>
     <string name="integrationsClickUpCreateFolder">Tạo thư mục</string>
     <string name="integrationsClickUpCreateList">Tạo danh sách</string>
-    <string name="integrationsClickUpCreateSpaceTag">Tạo thẻ trong Space</string>
+    <string name="integrationsClickUpCreateSpaceTag">Tạo nhãn trong Space</string>
     <string name="integrationsClickUpCreateSubtask">Tạo tác vụ con</string>
     <string name="integrationsClickUpCreateTask">Tạo tác vụ</string>
     <string name="integrationsClickUpCreateTaskFromTemplate">Tạo tác vụ từ mẫu</string>
@@ -2470,7 +2470,7 @@
     <string name="integrationsClickUpGroupDocs">Tài liệu</string>
     <string name="integrationsClickUpGroupFoldersLists">Thay đổi thư mục và danh sách</string>
     <string name="integrationsClickUpGroupReadTasks">Đọc tác vụ</string>
-    <string name="integrationsClickUpGroupTagsLinksChecklists">Thẻ, liên kết và danh sách kiểm tra</string>
+    <string name="integrationsClickUpGroupTagsLinksChecklists">Nhãn, liên kết và danh sách kiểm tra</string>
     <string name="integrationsClickUpGroupTaskFields">Thay đổi trường của tác vụ</string>
     <string name="integrationsClickUpGroupTime">Theo dõi thời gian</string>
     <string name="integrationsClickUpGroupViewsGoals">Chế độ xem và mục tiêu</string>
@@ -2489,14 +2489,14 @@
     <string name="integrationsClickUpListListMembers">Liệt kê ai xem được danh sách</string>
     <string name="integrationsClickUpListLists">Liệt kê danh sách của thư mục hoặc Space</string>
     <string name="integrationsClickUpListMessageReplies">Đọc trả lời của một tin nhắn</string>
-    <string name="integrationsClickUpListSpaceTags">Liệt kê thẻ của một Space</string>
+    <string name="integrationsClickUpListSpaceTags">Liệt kê nhãn của một Space</string>
     <string name="integrationsClickUpListSpaces">Liệt kê Space</string>
     <string name="integrationsClickUpListSubtasks">Liệt kê tác vụ con</string>
     <string name="integrationsClickUpListTaskAttachments">Liệt kê tệp đính kèm của tác vụ</string>
     <string name="integrationsClickUpListTaskComments">Đọc bình luận của tác vụ</string>
     <string name="integrationsClickUpListTaskLists">Liệt kê danh sách chứa tác vụ</string>
     <string name="integrationsClickUpListTaskMembers">Liệt kê ai xem được tác vụ</string>
-    <string name="integrationsClickUpListTaskTags">Liệt kê thẻ của tác vụ</string>
+    <string name="integrationsClickUpListTaskTags">Liệt kê nhãn của tác vụ</string>
     <string name="integrationsClickUpListTaskTemplates">Liệt kê mẫu tác vụ</string>
     <string name="integrationsClickUpListTaskTypes">Liệt kê loại tác vụ</string>
     <string name="integrationsClickUpListTasks">Liệt kê tác vụ của danh sách</string>
@@ -2512,7 +2512,7 @@
     <string name="integrationsClickUpReadDocPage">Đọc một trang tài liệu</string>
     <string name="integrationsClickUpReadDocPages">Đọc mọi trang của tài liệu</string>
     <string name="integrationsClickUpRemoveDependency">Bỏ việc tác vụ chờ tác vụ khác</string>
-    <string name="integrationsClickUpRemoveTag">Bỏ thẻ khỏi tác vụ</string>
+    <string name="integrationsClickUpRemoveTag">Bỏ nhãn khỏi tác vụ</string>
     <string name="integrationsClickUpRemoveTaskFromList">Bỏ tác vụ khỏi danh sách phụ</string>
     <string name="integrationsClickUpRenameChecklist">Đổi tên danh sách kiểm tra</string>
     <string name="integrationsClickUpRenameDocPage">Đổi tên trang tài liệu</string>

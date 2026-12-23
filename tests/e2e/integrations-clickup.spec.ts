@@ -15,7 +15,7 @@ import { scratchDir } from "../helpers/scratchDirs";
 import { openActionGroups } from "./integrationActions";
 import { resizeWindow } from "./layout";
 import { SPAWN_PROMPT_MARKER } from "./mockProvider";
-import { windowShot } from "./pictures";
+import { heroShot, windowShot } from "./pictures";
 import { promptInput } from "./prompt";
 import {
   type CLICKUP_TASKS_COMMANDS,
@@ -154,7 +154,14 @@ test("ClickUp connects from the keyboard with one token, one row per workspace, 
       );
     await expect(actions.locator("[data-integration-group]")).toHaveCount(GROUPS.length);
     await top();
-    if (evidenceDir) await windowShot(page, join(evidenceDir, "clickup-groups-closed.png"));
+    if (evidenceDir) {
+      await windowShot(page, join(evidenceDir, "clickup-groups-closed.png"));
+      await heroShot(app, page, {
+        region: actions,
+        anchors: [tab.locator('[data-integration-toggle="clickup-42"]')],
+        name: "clickup-named-actions",
+      });
+    }
     await openActionGroups(actions);
     expect(
       await actions

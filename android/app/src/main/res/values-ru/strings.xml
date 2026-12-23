@@ -2661,7 +2661,7 @@
     <string name="integrationsClickUpAccount">%1$s · %2$s</string>
     <string name="integrationsClickUpAddChecklistItem">Добавить пункт чек-листа</string>
     <string name="integrationsClickUpAddDependency">Сделать задачу зависимой от другой</string>
-    <string name="integrationsClickUpAddTag">Добавить тег к задаче</string>
+    <string name="integrationsClickUpAddTag">Добавить метку к задаче</string>
     <string name="integrationsClickUpAddTaskToList">Добавить задачу ещё в один список</string>
     <string name="integrationsClickUpAppendDocPage">Дополнить страницу документа</string>
     <string name="integrationsClickUpAppendListDescription">Дополнить описание списка</string>
@@ -2679,7 +2679,7 @@
     <string name="integrationsClickUpCreateDocPage">Создать страницу документа</string>
     <string name="integrationsClickUpCreateFolder">Создать папку</string>
     <string name="integrationsClickUpCreateList">Создать список</string>
-    <string name="integrationsClickUpCreateSpaceTag">Создать тег в Space</string>
+    <string name="integrationsClickUpCreateSpaceTag">Создать метку в Space</string>
     <string name="integrationsClickUpCreateSubtask">Создать подзадачу</string>
     <string name="integrationsClickUpCreateTask">Создать задачу</string>
     <string name="integrationsClickUpCreateTaskFromTemplate">Создать задачу по шаблону</string>
@@ -2716,7 +2716,7 @@
     <string name="integrationsClickUpGroupDocs">Документы</string>
     <string name="integrationsClickUpGroupFoldersLists">Изменение папок и списков</string>
     <string name="integrationsClickUpGroupReadTasks">Чтение задач</string>
-    <string name="integrationsClickUpGroupTagsLinksChecklists">Теги, связи и чек-листы</string>
+    <string name="integrationsClickUpGroupTagsLinksChecklists">Метки, связи и чек-листы</string>
     <string name="integrationsClickUpGroupTaskFields">Изменение полей задач</string>
     <string name="integrationsClickUpGroupTime">Учёт времени</string>
     <string name="integrationsClickUpGroupViewsGoals">Представления и цели</string>
@@ -2735,14 +2735,14 @@
     <string name="integrationsClickUpListListMembers">Показать, кто видит список</string>
     <string name="integrationsClickUpListLists">Показать списки папки или Space</string>
     <string name="integrationsClickUpListMessageReplies">Прочитать ответы на сообщение</string>
-    <string name="integrationsClickUpListSpaceTags">Показать теги Space</string>
+    <string name="integrationsClickUpListSpaceTags">Показать метки Space</string>
     <string name="integrationsClickUpListSpaces">Показать пространства Space</string>
     <string name="integrationsClickUpListSubtasks">Показать подзадачи задачи</string>
     <string name="integrationsClickUpListTaskAttachments">Показать вложения задачи</string>
     <string name="integrationsClickUpListTaskComments">Прочитать комментарии к задаче</string>
     <string name="integrationsClickUpListTaskLists">Показать списки, где есть задача</string>
     <string name="integrationsClickUpListTaskMembers">Показать, кто видит задачу</string>
-    <string name="integrationsClickUpListTaskTags">Показать теги задачи</string>
+    <string name="integrationsClickUpListTaskTags">Показать метки задачи</string>
     <string name="integrationsClickUpListTaskTemplates">Показать шаблоны задач</string>
     <string name="integrationsClickUpListTaskTypes">Показать типы задач</string>
     <string name="integrationsClickUpListTasks">Показать задачи списка</string>
@@ -2758,7 +2758,7 @@
     <string name="integrationsClickUpReadDocPage">Прочитать страницу документа</string>
     <string name="integrationsClickUpReadDocPages">Прочитать все страницы документа</string>
     <string name="integrationsClickUpRemoveDependency">Убрать зависимость задачи</string>
-    <string name="integrationsClickUpRemoveTag">Убрать тег у задачи</string>
+    <string name="integrationsClickUpRemoveTag">Убрать метку у задачи</string>
     <string name="integrationsClickUpRemoveTaskFromList">Убрать задачу из дополнительного списка</string>
     <string name="integrationsClickUpRenameChecklist">Переименовать чек-лист</string>
     <string name="integrationsClickUpRenameDocPage">Переименовать страницу документа</string>

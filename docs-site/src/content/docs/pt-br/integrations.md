@@ -11,7 +11,7 @@ source:
   "#banks":
     "cf0703054743e7e2"
   "#clickup":
-    "7795b830cca2d436"
+    "e026ca51ea6a9449"
   "#mcp-servers":
     "c0484ebbf4f55513"
   "#on-a-computer-your-organization-manages":
@@ -218,9 +218,11 @@ O ClickUp se conecta com o seu token de API pessoal, com uma linha para cada wor
 3. Cole o token no campo e clique em **Conectar ClickUp**.
 
 O Infinitary verifica o token no ClickUp, guarda-o em [Secrets](/pt-br/secrets/), escondido da sua tripulação, e o envia somente para `api.clickup.com`.
-Cada linha oferece três ações, **read**, **change** e **comment**, todas começando em **Pergunta a você**.
-**change** e **comment** são pedidas para um lugar por vez: uma lista do ClickUp, um Doc, um canal ou uma mensagem de chat, ou os registros de tempo de um workspace.
-Nada pode excluir uma tarefa, lista, comentário ou documento.
+As ações de cada linha são pequenas e ficam em 11 grupos, de **Ler tarefas** a **Docs** e **Chat**; cada uma faz uma só coisa, como definir um prazo, adicionar uma etiqueta ou criar um Doc.
+Toda ação começa em **Pergunta a você**, exceto as três que excluem uma checklist, um item dela ou um registro de tempo, que começam em **Desativada**.
+Uma alteração, um comentário ou uma mensagem é pedida para um lugar por vez, como uma lista do ClickUp, um Doc, um canal de chat ou os registros de tempo de um workspace.
+Uma tarefa pode ser arquivada, e nada pode excluir uma tarefa, lista, pasta, comentário ou Doc.
+Sua tripulação pode salvar o anexo de uma tarefa ou anexar um arquivo a uma tarefa, de até 25 MB.
 Quando o limite de requisições do ClickUp interrompe uma leitura, o Infinitary espera e tenta de novo; uma alteração ou um comentário é enviado uma única vez e nunca repetido por você.
 As respostas do ClickUp são marcadas como dados externos (`clickup-data`) e substituídas por uma nota nas conversas salvas após 30 dias, ou na hora em **Dados**, no fim da aba.
 Quando o ClickUp deixa de aceitar o token, a linha mostra **Fazer login de novo**, que abre o campo do token.

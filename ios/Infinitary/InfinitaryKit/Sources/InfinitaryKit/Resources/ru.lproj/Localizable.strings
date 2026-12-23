@@ -2166,7 +2166,7 @@
 "integrationsClickUpAccount" = "%1$@ · %2$@";
 "integrationsClickUpAddChecklistItem" = "Добавить пункт чек-листа";
 "integrationsClickUpAddDependency" = "Сделать задачу зависимой от другой";
-"integrationsClickUpAddTag" = "Добавить тег к задаче";
+"integrationsClickUpAddTag" = "Добавить метку к задаче";
 "integrationsClickUpAddTaskToList" = "Добавить задачу ещё в один список";
 "integrationsClickUpAppendDocPage" = "Дополнить страницу документа";
 "integrationsClickUpAppendListDescription" = "Дополнить описание списка";
@@ -2184,7 +2184,7 @@
 "integrationsClickUpCreateDocPage" = "Создать страницу документа";
 "integrationsClickUpCreateFolder" = "Создать папку";
 "integrationsClickUpCreateList" = "Создать список";
-"integrationsClickUpCreateSpaceTag" = "Создать тег в Space";
+"integrationsClickUpCreateSpaceTag" = "Создать метку в Space";
 "integrationsClickUpCreateSubtask" = "Создать подзадачу";
 "integrationsClickUpCreateTask" = "Создать задачу";
 "integrationsClickUpCreateTaskFromTemplate" = "Создать задачу по шаблону";
@@ -2221,7 +2221,7 @@
 "integrationsClickUpGroupDocs" = "Документы";
 "integrationsClickUpGroupFoldersLists" = "Изменение папок и списков";
 "integrationsClickUpGroupReadTasks" = "Чтение задач";
-"integrationsClickUpGroupTagsLinksChecklists" = "Теги, связи и чек-листы";
+"integrationsClickUpGroupTagsLinksChecklists" = "Метки, связи и чек-листы";
 "integrationsClickUpGroupTaskFields" = "Изменение полей задач";
 "integrationsClickUpGroupTime" = "Учёт времени";
 "integrationsClickUpGroupViewsGoals" = "Представления и цели";
@@ -2240,14 +2240,14 @@
 "integrationsClickUpListListMembers" = "Показать, кто видит список";
 "integrationsClickUpListLists" = "Показать списки папки или Space";
 "integrationsClickUpListMessageReplies" = "Прочитать ответы на сообщение";
-"integrationsClickUpListSpaceTags" = "Показать теги Space";
+"integrationsClickUpListSpaceTags" = "Показать метки Space";
 "integrationsClickUpListSpaces" = "Показать пространства Space";
 "integrationsClickUpListSubtasks" = "Показать подзадачи задачи";
 "integrationsClickUpListTaskAttachments" = "Показать вложения задачи";
 "integrationsClickUpListTaskComments" = "Прочитать комментарии к задаче";
 "integrationsClickUpListTaskLists" = "Показать списки, где есть задача";
 "integrationsClickUpListTaskMembers" = "Показать, кто видит задачу";
-"integrationsClickUpListTaskTags" = "Показать теги задачи";
+"integrationsClickUpListTaskTags" = "Показать метки задачи";
 "integrationsClickUpListTaskTemplates" = "Показать шаблоны задач";
 "integrationsClickUpListTaskTypes" = "Показать типы задач";
 "integrationsClickUpListTasks" = "Показать задачи списка";
@@ -2263,7 +2263,7 @@
 "integrationsClickUpReadDocPage" = "Прочитать страницу документа";
 "integrationsClickUpReadDocPages" = "Прочитать все страницы документа";
 "integrationsClickUpRemoveDependency" = "Убрать зависимость задачи";
-"integrationsClickUpRemoveTag" = "Убрать тег у задачи";
+"integrationsClickUpRemoveTag" = "Убрать метку у задачи";
 "integrationsClickUpRemoveTaskFromList" = "Убрать задачу из дополнительного списка";
 "integrationsClickUpRenameChecklist" = "Переименовать чек-лист";
 "integrationsClickUpRenameDocPage" = "Переименовать страницу документа";
