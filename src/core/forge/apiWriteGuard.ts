@@ -104,8 +104,8 @@ const WRITE_GRAMMAR: Record<ApiDialect, WriteGrammar> = {
         // GitLab drops every carriage return before it looks for a quick action.
         .map((text) => text.replaceAll("\r", ""));
       if (words.some((text) => QUICK_MERGE.test(text)))
-        // i18n-exempt: served to the crewmate as a tool answer
         refuse(
+          // i18n-exempt: served to the crewmate as a tool answer
           "GitLab merges on a line that starts with /merge; write it in backticks to name it.",
         );
       const [, number, rebase] = request;
@@ -237,6 +237,7 @@ export async function guardApiWrite(
   if (moved.length === 0) return;
   const names = moved.map((name) => (typeof name === "string" ? branchName(name) : ""));
   if (names.some((name) => name === "" || name === "HEAD")) refuse();
+  // i18n-exempt: served to the crewmate as a tool answer
   const main = await readable(defaultBranch(), "The default branch could not be read.");
   const others = await working();
   if (names.some((name) => name === main || others.has(name))) refuse();
