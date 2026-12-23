@@ -525,8 +525,8 @@ export function showsProjectText(
 
 /** `placeProjectText` for a write: a person's change to the earlier text sends nothing. */
 export function replaceProjectText(...args: Parameters<typeof placeProjectText>): string {
-  const placed = placeProjectText(...args);
-  if (placed !== undefined) return placed;
+  const changed = placeProjectText(...args);
+  if (changed !== undefined) return changed;
   const [body, , taskId, , written] = args;
   const words = presentationAround(body, taskId, written);
   throw new PresentationAroundError(

@@ -902,7 +902,8 @@ export class ChangePublication {
             ? `Changed the words around the story: ${place} shows them, and the story is as published.`
             : presentations.missingProjectText(taskId, forge, branch, change) ||
               (existing && hasChangeRequests(forge.kind)
-                ? `Its description now shows presentation ${input.presentation}.`
+                ? // i18n-exempt: a crewmate's tool answer, served to a model.
+                  `Its description now shows presentation ${input.presentation}.`
                 : ""),
           renamed ? `Its title now reads "${changeTitle(forge.kind, change)}", the story's.` : "",
         ]

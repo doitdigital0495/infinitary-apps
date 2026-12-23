@@ -14,6 +14,7 @@ import {
   readyPresentation,
   type StoryAround,
 } from "@shared/changePresentation";
+import { hasChangeRequests } from "@shared/forge";
 import { changeRequestHost } from "@shared/forgeKinds";
 import { servedNumber } from "@shared/i18n/format";
 import {
@@ -951,7 +952,8 @@ export class ChangePresentations {
         published?.region,
       ])
       ? ""
-      : `The description lacks the story's projectText. The app has it on record as published, so it did not add it again. If it belongs there, call ${appTool("open_change")} with the same presentation and around: from is the passage it replaces, or empty when nothing surrounds the story, and to is the projectText.`;
+      : // i18n-exempt: a crewmate's tool answer, served to a model.
+        `The description lacks the story's projectText. The app has it on record as published, so it did not add it again. If it belongs there, call ${appTool("open_change")} with the same presentation and around: from is the passage it replaces, or empty when nothing surrounds the story, and to is the projectText.`;
   }
 
   /**
@@ -1120,7 +1122,7 @@ export class ChangePresentations {
       const region = readPresentationRegion(found.body ?? "", story.taskId, written);
       // A write of project text alone leaves the region as it was, so only that text tells whether
       // it landed; a person's later change to it does not undo a write.
-      const placed =
+      const sent =
         ledger.published &&
         publication.projectText !== undefined &&
         presentationLines(ledger.published.region) === presentationLines(publication.region)
@@ -1132,7 +1134,7 @@ export class ChangePresentations {
               written,
             )
           : undefined;
-      const landed = placed === undefined || placed === presentationLines(found.body ?? "");
+      const landed = sent === undefined || sent === presentationLines(found.body ?? "");
       if (region === presentationLines(publication.region) && landed) {
         await this.confirm(story.taskId, branch, { ...publication, number: found.number });
         return found;
