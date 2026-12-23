@@ -619,6 +619,7 @@ export class DecisionStore {
   latestChosen(taskId: string): RoutingDecision | undefined {
     const row = prepared(
       this.db,
+      // i18n-exempt: SQL, never shown
       `SELECT ${ROUTING_COLUMNS} FROM decisions
        WHERE kind = 'routing' AND task_id = ? AND provider IS NOT NULL
        ORDER BY at DESC, id DESC LIMIT 1`,

@@ -455,7 +455,9 @@ export class InboxStore {
   }
 
   private lanes(): Map<string, Lane> {
+    // i18n-exempt: SQL, never shown
     const waiting = "delivered_at IS NULL AND stuck_at IS NULL";
+    // i18n-exempt: SQL, never shown
     const stuck = "delivered_at IS NULL AND stuck_at IS NOT NULL";
     const rows = prepared(
       this.db,
