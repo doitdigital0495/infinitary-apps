@@ -452,10 +452,9 @@ describe("Outlook areas and shared mailboxes", () => {
 
 describe("Outlook sign-in asks only for what was ticked and refuses what it must not use", () => {
   /** The areas a person can tick, in every combination. */
-  const everyChoice = OUTLOOK_AREAS.reduce<OutlookArea[][]>(
-    (choices, area) => [...choices, ...choices.map((ticked) => [...ticked, area])],
-    [[]],
-  );
+  const everyChoice: OutlookArea[][] = [[]];
+  for (const area of OUTLOOK_AREAS)
+    everyChoice.push(...everyChoice.map((ticked) => [...ticked, area]));
   const BASICS = ["openid", "profile", "email", "offline_access", "User.Read", "Mail.ReadWrite"];
 
   // INA-426: the 45 actions need no new Microsoft permission, so these are the lists the 25 asked.

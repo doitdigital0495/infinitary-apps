@@ -157,8 +157,14 @@ export function splitWords(place: string, split: IntegrationSplit): string {
 /**
  * The actions a panel's manifest names, each old broad name standing for
  * every action it covered, so a panel written before the split keeps its
- * reach and gains none.
+ * reach and gains none. A name a narrower action keeps stands for that action
+ * alone: a manifest written since the split means only that.
  */
 export function namedActions(connection: Splitting, names: readonly string[]): Set<string> {
-  return new Set(names.flatMap((name) => [name, ...(splitNamed(connection, name)?.covers ?? [])]));
+  return new Set(
+    names.flatMap((name) => {
+      const split = splitNamed(connection, name);
+      return [name, ...(split && !split.keeps ? split.covers : [])];
+    }),
+  );
 }

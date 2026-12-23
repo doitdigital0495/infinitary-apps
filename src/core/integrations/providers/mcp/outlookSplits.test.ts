@@ -298,7 +298,8 @@ describe("a call written for an earlier Outlook action", () => {
 });
 
 describe("a panel whose manifest names an earlier Outlook action", () => {
-  it("still makes the calls that action took, and no other", async () => {
+  // The plan's "gains none": the narrower action's name in a manifest is that action alone.
+  it("still makes the calls that action took, and gains none of the actions split from it", async () => {
     const f = outlook();
     f.start("earlier").setRule(ID, "list_mail", true);
     const service = f.start("now");
@@ -311,5 +312,13 @@ describe("a panel whose manifest names an earlier Outlook action", () => {
     await panel.call(ID, "list_mail", { search: "budget" });
     expect(f.ran.map(([action]) => action)).toEqual(["list_mail", "search_mail"]);
     expect(await panel.call(ID, "read_mail", MESSAGE)).toMatchObject({ refused: "refused" });
+
+    expect(await panel.call(ID, "search_mail", { query: "budget" })).toMatchObject({
+      refused: "refused",
+    });
+    expect(panel.show(ID, "list_drafts")).toMatchObject({ refused: "refused" });
+    const shown = panel.show(ID) as { actions: { name: string }[] };
+    expect(shown.actions.map((action) => action.name)).toEqual(["list_mail"]);
+    expect(f.ran).toHaveLength(2);
   });
 });

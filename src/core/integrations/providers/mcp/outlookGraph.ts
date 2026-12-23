@@ -746,7 +746,7 @@ function ruleActions(input: Record<string, unknown>): Record<string, unknown> {
 function holds(value: unknown): boolean {
   return Array.isArray(value)
     ? value.length > 0
-    : value !== undefined && value !== null && value !== "";
+    : value !== undefined && value !== null && value !== "" && value !== false;
 }
 
 const filled = (parts: Record<string, unknown>) =>
@@ -1652,13 +1652,8 @@ export async function executeOutlookGraph(
       if (current.isReadOnly === true) {
         throw new OutlookGraphError("Outlook does not let that rule be changed here.");
       }
-      // Graph answers a rule's unset actions as null, false or empty; only one that acts refuses it.
-      const kept = Object.fromEntries(
-        Object.entries(filled(asRecord(current.actions))).filter(
-          ([key, value]) =>
-            value !== false || !(FORBIDDEN_RULE_ACTIONS as readonly string[]).includes(key),
-        ),
-      );
+      // Only an action that acts refuses the rule, so the unset ones go first.
+      const kept = filled(asRecord(current.actions));
       assertRuleActionsSafe(kept);
       const conditions = { ...filled(asRecord(current.conditions)), ...ruleConditions(input) };
       const actions: Record<string, unknown> = { ...kept, ...ruleActions(input) };

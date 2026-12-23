@@ -46,6 +46,8 @@ type Row = {
   /** The last request the action makes, under the mailbox's own prefix unless it starts with `/`. */
   sends: string;
   answers?: Record<string, unknown>;
+  /** Puts the mailbox where the action has something to change. */
+  starts?: (box: StandInMailbox) => void;
   /** What the mailbox holds after a change. */
   leaves?: (box: StandInMailbox) => unknown;
   value?: unknown;
@@ -337,6 +339,10 @@ const ROWS: Record<string, Row> = {
     },
   },
   turn_off_auto_reply: {
+    starts: (box) =>
+      Object.assign(box.mailboxSettings.automaticRepliesSetting as object, {
+        status: "alwaysEnabled",
+      }),
     sends: "PATCH mailboxSettings",
     answers: { status: "disabled" },
     leaves: (box) =>
@@ -386,6 +392,8 @@ describe("every Outlook action does its own Microsoft request", () => {
   it.each(Object.entries(ROWS))("%s in the signed-in mailbox", async (op, row) => {
     const { standIn, run } = await world();
     standIn.mailbox.rules.push(newsletters());
+    if (row.starts) row.starts(standIn.mailbox);
+    const before = structuredClone(row.leaves?.(standIn.mailbox));
     const answer = await run(op, row.input ?? {});
     const last = standIn.graphRequests.at(-1);
     const path = last?.url.replace("/v1.0/", "").split("?")[0];
@@ -394,7 +402,10 @@ describe("every Outlook action does its own Microsoft request", () => {
       `${method} ${route.startsWith("/") ? route.slice(1) : `me/${route}`}`,
     );
     expect(answer).toMatchObject(row.answers ?? {});
-    if (row.leaves) expect(row.leaves(standIn.mailbox)).toEqual(row.value);
+    if (row.leaves) {
+      expect(before, "the mailbox already held what the action leaves").not.toEqual(row.value);
+      expect(row.leaves(standIn.mailbox)).toEqual(row.value);
+    }
     expect(standIn.forbiddenGraphRequests).toEqual([]);
   });
 
@@ -402,6 +413,7 @@ describe("every Outlook action does its own Microsoft request", () => {
   it.each(shared)("%s in a shared mailbox, when it is named", async (op, row) => {
     const { standIn, run } = await world();
     const own = whole(standIn.mailbox);
+    const before = structuredClone(row.leaves?.(standIn.shared));
     const answer = await run(op, { ...row.input, mailbox: SHARED_MAILBOX });
     const [method, route] = row.sends.split(" ") as [string, string];
     const last = standIn.graphRequests.at(-1);
@@ -409,7 +421,10 @@ describe("every Outlook action does its own Microsoft request", () => {
       `${method} /v1.0/users/team%40contoso.example/${route}`,
     );
     expect(answer).toMatchObject(row.answers ?? {});
-    if (row.leaves) expect(row.leaves(standIn.shared)).toEqual(row.value);
+    if (row.leaves) {
+      expect(before, "the mailbox already held what the action leaves").not.toEqual(row.value);
+      expect(row.leaves(standIn.shared)).toEqual(row.value);
+    }
     expect(whole(standIn.mailbox)).toBe(own);
   });
 
@@ -576,6 +591,30 @@ describe("update_rule changes one rule and keeps the rest of it", () => {
         OutlookInvalidInputError,
       );
     expect(whole(standIn.mailbox)).toBe(before);
+  });
+
+  // Microsoft answers a yes-or-no part nobody set as false.
+  it("counts a part that is false as neither a condition nor an action", async () => {
+    const { standIn, run } = await withRule({
+      conditions: { subjectContains: ["newsletter"], isMeetingRequest: false } as never,
+      actions: { markAsRead: true, stopProcessingRules: false } as never,
+    });
+    const before = whole(standIn.mailbox);
+    for (const change of [{ subject_contains: [] }, { mark_as_read: false }])
+      await expect(
+        run("update_rule", { rule_id: RULE, ...change }),
+        JSON.stringify(change),
+      ).rejects.toBeInstanceOf(OutlookInvalidInputError);
+    await expect(
+      run("create_rule", { display_name: "Idle", subject_contains: ["x"], mark_as_read: false }),
+    ).rejects.toBeInstanceOf(OutlookInvalidInputError);
+    expect(whole(standIn.mailbox)).toBe(before);
+  });
+
+  it("sends a false it was given, so a rule can stop marking mail read", async () => {
+    const { run, rule } = await withRule();
+    await run("update_rule", { rule_id: RULE, mark_as_read: false });
+    expect(rule.actions).toEqual({ markAsRead: false, moveToFolder: PROJECTS });
   });
 });
 
