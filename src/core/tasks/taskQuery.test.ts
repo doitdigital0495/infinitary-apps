@@ -523,15 +523,19 @@ describe("the tasks query's narrow timeline reads", () => {
   it("reads brief, decisions and reports without scanning unrelated decided or progress events", () => {
     const db = openInMemoryDatabase();
     let now = 1_000;
-    const tasks = new TaskService({ db, repos: { get: () => undefined }, now: () => (now += 1) });
+    const tick = () => {
+      now += 1;
+      return now;
+    };
+    const tasks = new TaskService({ db, repos: { get: () => undefined }, now: tick });
     try {
       seedTask(tasks, { id: "heavy", title: "Heavy task", status: "running" });
-      tasks.recordBrief("heavy", [{ kind: "text", text: "Pinned brief text." }]);
+      tasks.recordBrief("heavy", ["Pinned brief text."]);
       for (let i = 0; i < 150; i += 1) {
         tasks.noteProgress("heavy", `Step ${i}`);
         db.prepare(
           "INSERT INTO task_events (task_id, at, actor, kind, text, data_json, feed) VALUES (?, ?, 'firstmate', 'decided', ?, ?, 0)",
-        ).run("heavy", (now += 1), `decision ${i}`, JSON.stringify({ detail: "z".repeat(512) }));
+        ).run("heavy", tick(), `decision ${i}`, JSON.stringify({ detail: "z".repeat(512) }));
       }
       tasks.capture.recordCardResolved("heavy", {
         cardId: "card-1",
@@ -570,14 +574,18 @@ describe("the tasks query's narrow timeline reads", () => {
   it("reads zero unrelated rows when a task has only decided and progress history", () => {
     const db = openInMemoryDatabase();
     let now = 1_000;
-    const tasks = new TaskService({ db, repos: { get: () => undefined }, now: () => (now += 1) });
+    const tick = () => {
+      now += 1;
+      return now;
+    };
+    const tasks = new TaskService({ db, repos: { get: () => undefined }, now: tick });
     try {
       seedTask(tasks, { id: "noisy", title: "Noisy task", status: "running" });
       for (let i = 0; i < 150; i += 1) {
         tasks.noteProgress("noisy", `Step ${i}`);
         db.prepare(
           "INSERT INTO task_events (task_id, at, actor, kind, text, data_json, feed) VALUES (?, ?, 'firstmate', 'decided', ?, ?, 0)",
-        ).run("noisy", (now += 1), `decision ${i}`, JSON.stringify({ detail: "z".repeat(512) }));
+        ).run("noisy", tick(), `decision ${i}`, JSON.stringify({ detail: "z".repeat(512) }));
       }
 
       const { answer, rows } = tableRowsRead("task_events", () =>

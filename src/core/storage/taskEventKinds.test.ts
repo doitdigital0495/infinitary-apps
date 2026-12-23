@@ -83,9 +83,9 @@ describe("TaskEventStore narrow kind-filtered readers", () => {
 
       for (const sql of [twoKindSql, oneKindSql]) {
         if (typeof sql !== "string") throw new Error("Expected a prepared SQL statement.");
-        const plan = (db.prepare(`EXPLAIN QUERY PLAN ${sql}`).all("t1") as { detail: string }[]).map(
-          (step) => step.detail,
-        );
+        const plan = (
+          db.prepare(`EXPLAIN QUERY PLAN ${sql}`).all("t1") as { detail: string }[]
+        ).map((step) => step.detail);
         expect(plan.some((step) => step.includes("USING INDEX task_events_task_kind_at"))).toBe(
           true,
         );

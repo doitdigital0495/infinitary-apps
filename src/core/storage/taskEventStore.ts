@@ -993,9 +993,11 @@ export class TaskEventStore {
   listForKinds(taskId: string, kinds: readonly TaskEventKind[]): TaskEvent[] {
     if (kinds.length === 0) return [];
     const unique = kinds.length === 1 ? kinds : [...new Set(kinds)].sort();
+    const first = unique[0];
+    // i18n-exempt: SQL, never shown to a person
     const clause =
-      unique.length === 1
-        ? `kind = '${unique[0]!.replaceAll("'", "''")}'`
+      unique.length === 1 && first !== undefined
+        ? `kind = '${first.replaceAll("'", "''")}'`
         : `kind IN (${unique.map((kind) => `'${kind.replaceAll("'", "''")}'`).join(", ")})`;
     const rows = prepared(
       this.db,

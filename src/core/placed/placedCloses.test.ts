@@ -14,13 +14,22 @@ describe("PlacedCloses narrow leftovers deduplication", () => {
   function setup(report: LeftoversReport) {
     const db = openInMemoryDatabase();
     let now = 1_000;
-    const tasks = new TaskService({ db, now: () => (now += 1) });
-    seedTask(tasks, { id: "remote-1", title: "Remote build", status: "done", deviceId: "worker-1" });
+    const tick = () => {
+      now += 1;
+      return now;
+    };
+    const tasks = new TaskService({ db, now: tick });
+    seedTask(tasks, {
+      id: "remote-1",
+      title: "Remote build",
+      status: "completed",
+      deviceId: "worker-1",
+    });
     for (let i = 0; i < 150; i += 1) {
       tasks.noteProgress("remote-1", `Progress ${i}`);
       db.prepare(
         "INSERT INTO task_events (task_id, at, actor, kind, text, data_json, feed) VALUES (?, ?, 'firstmate', 'decided', ?, ?, 0)",
-      ).run("remote-1", (now += 1), `decision ${i}`, JSON.stringify({ detail: "q".repeat(512) }));
+      ).run("remote-1", tick(), `decision ${i}`, JSON.stringify({ detail: "q".repeat(512) }));
     }
     for (let i = 0; i < 15; i += 1) {
       tasks.note("remote-1", `Unrelated note ${i}`, { news: false, data: { step: i } });

@@ -544,25 +544,27 @@ export class TaskCapture {
 
   /** Complete text and kept files the messages and card choices attached to this task kept at acceptance. */
   messageFiles(id: string): MessageFile[] {
-    return this.writer.events.listForKinds(id, ["ask", "card_resolved", "note"]).flatMap((event) => {
-      if (event.kind === "card_resolved") {
-        const carried = choiceCarriedRecordSchema.safeParse(event.data?.carried);
-        return carried.success ? (carried.data.keptFiles ?? []) : [];
-      }
-      if (event.kind === "note") {
-        const origin = savedOriginOf(event);
-        if (origin?.kind === "chose" && Array.isArray(origin.keptFiles)) {
-          return origin.keptFiles.flatMap((entry) => {
-            const parsed = keptFileRefSchema.safeParse(entry);
-            return parsed.success ? [parsed.data] : [];
-          });
+    return this.writer.events
+      .listForKinds(id, ["ask", "card_resolved", "note"])
+      .flatMap((event) => {
+        if (event.kind === "card_resolved") {
+          const carried = choiceCarriedRecordSchema.safeParse(event.data?.carried);
+          return carried.success ? (carried.data.keptFiles ?? []) : [];
         }
-        return [];
-      }
-      return event.kind === "ask" && event.ref && event.data?.refused !== true
-        ? (this.writer.asks.get(event.ref)?.messageFiles ?? [])
-        : [];
-    });
+        if (event.kind === "note") {
+          const origin = savedOriginOf(event);
+          if (origin?.kind === "chose" && Array.isArray(origin.keptFiles)) {
+            return origin.keptFiles.flatMap((entry) => {
+              const parsed = keptFileRefSchema.safeParse(entry);
+              return parsed.success ? [parsed.data] : [];
+            });
+          }
+          return [];
+        }
+        return event.kind === "ask" && event.ref && event.data?.refused !== true
+          ? (this.writer.asks.get(event.ref)?.messageFiles ?? [])
+          : [];
+      });
   }
 
   /**

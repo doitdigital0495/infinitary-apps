@@ -403,14 +403,18 @@ describe("TaskService capture", () => {
   it("reads savedOrigin and automationRun without scanning decided, report or progress events", () => {
     const { db, tasks, tick } = setup();
     seedTask(tasks, { id: "prog", title: "Nightly sweep", status: "running" });
-    tasks.capture.saveOrigin("prog", { kind: "automation", ruleId: "nightly", name: "Nightly", run: 7 }, true);
+    tasks.capture.saveOrigin(
+      "prog",
+      { kind: "automation", ruleId: "nightly", name: "Nightly", run: 7 },
+      true,
+    );
     tasks.create({
       id: "part",
       parentId: "prog",
       title: "Sweep slice",
       prompt: "p",
       repoId: null,
-      shape: { kind: "unclear", program_part: true },
+      shape: { kind: "unclear", program_part: { call: 1, hash: "h1", label: "slice" } },
     });
     for (const id of ["prog", "part"]) {
       for (let i = 0; i < 120; i += 1) {
