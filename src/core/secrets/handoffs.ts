@@ -45,6 +45,12 @@ type Handoff = {
 export class SecretHandoffs {
   private readonly handoffs = new Map<string, Handoff>();
   private readonly waiters = new Map<string, Set<() => void>>();
+  /**
+   * Uses whose computer's conversation is gone. A started use reads its values
+   * before it offers them, so that can happen first, and values offered then
+   * would wait for a take nothing there asks for.
+   */
+  private readonly left = new Set<string>();
 
   /** The backend's half: give the values for this request and await how the program ended. */
   hand(
@@ -54,7 +60,8 @@ export class SecretHandoffs {
     launched?: () => void,
   ): Promise<LaunchResult> {
     const existing = this.handoffs.get(request);
-    if (existing?.end || existing?.taken) return Promise.resolve("undeliverable");
+    if (this.left.has(request) || existing?.end || existing?.taken)
+      return Promise.resolve("undeliverable");
     return new Promise<LaunchResult>((resolve, reject) => {
       const handoff: Handoff = {
         values: Object.fromEntries(
@@ -135,9 +142,10 @@ export class SecretHandoffs {
   /**
    * Its computer's conversation is gone: values it took may have reached a
    * program that tells nothing more, so that use ends unknown; values no take
-   * reached go nowhere, so it ends unsent.
+   * reached go nowhere, so it ends unsent, whether offered yet or not.
    */
   gone(request: string): void {
+    this.left.add(request);
     const handoff = this.handoffs.get(request);
     handoff?.end?.(handoff.taken ? "unknown" : "undeliverable");
   }
