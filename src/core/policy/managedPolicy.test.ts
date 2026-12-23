@@ -1,4 +1,4 @@
-import { writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -8,24 +8,23 @@ import {
   POLICY_POLL_MS,
   POLICY_UNWATCHED_POLL_MS,
 } from "./managedPolicy";
-import { systemPolicyIo } from "./readPolicy";
+import { POLICY_DROP_IN } from "./readPolicy";
 
 /** A watch that never fires, so only the owner's timers can bring a change in. */
-const system = vi.hoisted(() => ({ refusing: false }));
+const system = vi.hoisted(() => ({ refusing: false, watched: [] as string[] }));
 vi.mock("node:fs", async (original) => ({
   ...(await original<typeof import("node:fs")>()),
-  watch: () => {
+  watch: (folder: string) => {
     if (system.refusing) throw Object.assign(new Error("too many open files"), { code: "EMFILE" });
+    system.watched.push(folder);
     return { on: () => {}, close: () => {} };
   },
 }));
 
 let owner: ManagedPolicyOwner | undefined;
-let reads = 0;
-
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
-  reads = 0;
+  system.watched = [];
 });
 afterEach(() => {
   owner?.stop();
@@ -34,18 +33,12 @@ afterEach(() => {
 
 async function managed(): Promise<string> {
   const folder = scratchDir("infinitary-policy-watch-");
-  const io = systemPolicyIo();
+  // The last folder a pass visits, so its watch marks the end of the first pass.
+  mkdirSync(join(folder, POLICY_DROP_IN));
   owner = await createManagedPolicy({
     standIns: { policyDir: folder },
     platform: "linux",
     env: {},
-    io: {
-      ...io,
-      readText: (path) => {
-        reads++;
-        return io.readText(path);
-      },
-    },
   });
   return join(folder, "managed-policy.json");
 }
@@ -56,11 +49,14 @@ describe("a policy folder's watch", () => {
   test("a folder that is watched is read again only at the poll", async () => {
     system.refusing = false;
     const file = await managed();
+    await vi.waitFor(() => expect(system.watched).toContain(join(file, "..", POLICY_DROP_IN)));
+    if (!owner) throw new Error("no owner");
+    const read = vi.spyOn(owner, "refresh");
     writeFileSync(file, '{"disableBrowser":true}');
-    const before = reads;
-    vi.advanceTimersByTime(POLICY_POLL_MS - 1);
-    expect(reads).toBe(before);
-    vi.advanceTimersByTime(1);
+    // Half the poll, since waiting above moved the fake clock a little.
+    vi.advanceTimersByTime(POLICY_POLL_MS / 2);
+    expect(read).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(POLICY_POLL_MS / 2);
     await vi.waitFor(() => expect(browserOff()).toBe(true));
   });
 

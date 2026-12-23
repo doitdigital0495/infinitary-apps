@@ -34,7 +34,7 @@ import {
 export const POLICY_POLL_MS = 30_000;
 /**
  * How often they are read while a folder that is there cannot be watched,
- * as on a Linux computer whose inotify limit other programs have used up:
+ * as on a Linux computer where other programs have used up the inotify limits:
  * without it a change waits for the poll above.
  */
 export const POLICY_UNWATCHED_POLL_MS = 2_000;
@@ -70,7 +70,6 @@ export class ManagedPolicyOwner {
   private readonly remote = new Map<string, { kinds: readonly RemoteKind[]; c: AbortController }>();
   private readonly listeners = new Set<Listener>();
   private readonly watchers = new Map<string, FSWatcher>();
-  private readonly unwatched = new Set<string>();
   private unwatchedPoll: NodeJS.Timeout | undefined;
   private poll: NodeJS.Timeout | undefined;
   private settle: NodeJS.Timeout | undefined;
@@ -247,6 +246,7 @@ export class ManagedPolicyOwner {
    * went. A refused watch is tried again on each read.
    */
   private async follow(): Promise<void> {
+    let refused = false;
     for (const folder of watchedFolders(this.places)) {
       const there = await isFolder(folder);
       if (this.stopped) return;
@@ -260,24 +260,22 @@ export class ManagedPolicyOwner {
             this.changed();
           });
           this.watchers.set(folder, watcher);
-          this.unwatched.delete(folder);
         } catch {
-          this.unwatched.add(folder);
+          refused = true;
         }
-      } else if (!there) {
-        held?.close();
+      } else if (!there && held) {
+        held.close();
         this.watchers.delete(folder);
-        this.unwatched.delete(folder);
       }
     }
-    this.pollUnwatched();
+    this.pollUnwatched(refused);
   }
 
-  private pollUnwatched(): void {
-    if (this.unwatched.size && !this.unwatchedPoll) {
+  private pollUnwatched(refused: boolean): void {
+    if (refused && !this.unwatchedPoll) {
       this.unwatchedPoll = setInterval(() => void this.refresh(), POLICY_UNWATCHED_POLL_MS);
       this.unwatchedPoll.unref();
-    } else if (!this.unwatched.size && this.unwatchedPoll) {
+    } else if (!refused && this.unwatchedPoll) {
       clearInterval(this.unwatchedPoll);
       this.unwatchedPoll = undefined;
     }
