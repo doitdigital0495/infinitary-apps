@@ -20,6 +20,7 @@ export const userId = z.number().int().positive();
 export const userIds = z.array(userId).min(1).max(100);
 export const text = (what: string, max = TEXT_MAX) => z.string().min(1).max(max).describe(what);
 export const anyText = (what: string, max = TEXT_MAX) => z.string().max(max).describe(what);
+// i18n-exempt: served to the model
 export const newName = text("The name.", 1_000);
 export const priority = z
   .number()
@@ -40,10 +41,13 @@ export const cursor = z
 export const limit = z.number().int().min(1).max(100).describe("How many to answer, up to 100.");
 
 /** The List of a task being changed: what the approval card names and what the call is held to. */
+// i18n-exempt: served to the model
 export const homeList = id(
   "The id of the List the task is in now. Checked against ClickUp before anything is sent.",
 );
+// i18n-exempt: served to the model
 export const taskId = id("The task's id.");
+// i18n-exempt: served to the model
 export const customTaskIds = flag("task_id is a custom task id, such as DEV-12.");
 
 /**
@@ -79,6 +83,7 @@ function momentMs(
   return Number.isNaN(ms) ? undefined : { ms, day: false, timed: true };
 }
 
+// i18n-exempt: served to the model
 const DATE_WORDS =
   "milliseconds since 1970, a day as YYYY-MM-DD, or a moment with its zone as 2026-12-01T09:30:00+01:00";
 const written = z
@@ -101,6 +106,7 @@ export const settableDate = (what: string) =>
   z
     .union([written, z.null()])
     .describe(`${what}: ${DATE_WORDS}. null clears it. A bare day is kept without a time.`);
+// i18n-exempt: served to the model
 export const hasTime = flag(
   "Whether the date shows its time. Worked out from the date when left out.",
 );
@@ -167,17 +173,23 @@ const place =
     key: `${kind} ${at}`,
     words: `${words} ${at}`,
   });
+// i18n-exempt: served to the model
 export const listPlace = place("list", "List");
 export const spacePlace = place("space", "Space");
 export const folderPlace = place("folder", "folder");
 export const viewPlace = place("view", "view");
+// i18n-exempt: served to the model
 export const docPlace = place("doc", "Doc");
+// i18n-exempt: served to the model
 export const channelPlace = place("channel", "chat channel");
+// i18n-exempt: served to the model
 export const messagePlace = place("message", "chat message");
+// i18n-exempt: served to the model
 export const timePlace = (): IntegrationScope => ({
   key: "time",
   words: "time entries in this workspace",
 });
+// i18n-exempt: served to the model
 export const movePlace = (from: string, to: string): IntegrationScope => ({
   key: `move ${from} to ${to}`,
   words: `moving tasks from List ${from} to List ${to}`,

@@ -7,7 +7,7 @@ import {
   type ClickUpCall,
   ClickUpRefusal,
 } from "../action";
-import { folderPath, record, words } from "../facts";
+import { asText, folderPath, record } from "../facts";
 import {
   anyText,
   dateFields,
@@ -30,8 +30,11 @@ import { appended } from "../reach";
 
 const action = actionsOf("folders_lists");
 const changes = { effect: "changes" } as const;
+// i18n-exempt: served to the model
 const listId = id("The List's id.");
+// i18n-exempt: served to the model
 const markdown = anyText("The description in Markdown.");
+// i18n-exempt: served to the model
 const color = anyText("The List's color, such as red or none; ClickUp calls it the status.", 50);
 
 const place = (input: { folder_id?: string | undefined; space_id?: string | undefined }) =>
@@ -40,9 +43,10 @@ const place = (input: { folder_id?: string | undefined; space_id?: string | unde
 /** A List as ClickUp answered a change of it, with the folder it sits in. */
 async function putList(call: ClickUpCall, listId: string, body: Record<string, unknown>) {
   const list = record(await call.write("PUT", `/v2/list/${listId}`, { body }));
-  return { ...list, id: words(list.id) ?? listId, folder_path: folderPath(list.folder) };
+  return { ...list, id: asText(list.id) ?? listId, folder_path: folderPath(list.folder) };
 }
 
+// i18n-exempt: served to the model
 export const listActions: readonly ClickUpAction[] = [
   action({
     ...changes,

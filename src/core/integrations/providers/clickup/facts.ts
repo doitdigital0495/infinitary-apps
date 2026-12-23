@@ -9,7 +9,7 @@ export type Json = Record<string, unknown>;
 export const record = (value: unknown): Json =>
   value !== null && typeof value === "object" && !Array.isArray(value) ? (value as Json) : {};
 export const records = (value: unknown): Json[] => (Array.isArray(value) ? value.map(record) : []);
-export const words = (value: unknown): string | null =>
+export const asText = (value: unknown): string | null =>
   value === undefined || value === null ? null : String(value);
 
 /** The folder a List sits in, by name; none for a List that sits straight in its Space, whose folder ClickUp hides. */
@@ -39,7 +39,7 @@ function fieldValue(field: Json): unknown {
   const chosen = optionsOf(field).find(
     (option) => option.id === field.value || Number(option.orderindex) === Number(field.value),
   );
-  return chosen ? words(chosen.id) : null;
+  return chosen ? asText(chosen.id) : null;
 }
 
 const isSet = (value: unknown): boolean =>
@@ -48,7 +48,7 @@ const isSet = (value: unknown): boolean =>
 export function fieldFacts(task: Json, everyField: boolean): FieldFact[] {
   return records(task.custom_fields)
     .map((field) => ({
-      field_id: words(field.id),
+      field_id: asText(field.id),
       name: field.name,
       type: field.type,
       value: fieldValue(field),
@@ -78,7 +78,7 @@ const people = (value: unknown) =>
 
 export function taskFacts(value: unknown, everyField = false): Json {
   const task = record(value);
-  const id = words(task.id);
+  const id = asText(task.id);
   const dependencies = records(task.dependencies);
   const subtasks = Array.isArray(task.subtasks) ? records(task.subtasks) : undefined;
   const facts: Json = {
@@ -88,20 +88,20 @@ export function taskFacts(value: unknown, everyField = false): Json {
     status: typeof task.status === "string" ? task.status : (record(task.status).status ?? null),
     archived: task.archived === true,
     url: task.url ?? null,
-    list: { id: words(record(task.list).id), name: record(task.list).name ?? null },
+    list: { id: asText(record(task.list).id), name: record(task.list).name ?? null },
     folder_path: folderPath(task.folder),
-    space_id: words(record(task.space).id),
+    space_id: asText(record(task.space).id),
     parent: task.parent ?? null,
     task_type_id: task.custom_item_id ?? null,
     priority: record(task.priority).priority ?? null,
     creator: people(task.creator ? [task.creator] : [])[0] ?? null,
     assignees: people(task.assignees),
     tags: records(task.tags).map((tag) => tag.name),
-    due_date: words(task.due_date),
-    start_date: words(task.start_date),
-    date_created: words(task.date_created),
-    date_updated: words(task.date_updated),
-    date_closed: words(task.date_closed),
+    due_date: asText(task.due_date),
+    start_date: asText(task.start_date),
+    date_created: asText(task.date_created),
+    date_updated: asText(task.date_updated),
+    date_closed: asText(task.date_closed),
     time_estimate: task.time_estimate ?? null,
     time_spent: task.time_spent ?? null,
     points: task.points ?? null,
@@ -145,7 +145,7 @@ export function attachmentFacts(value: unknown): Json {
     name: file.title ?? file.name ?? null,
     size: file.size ?? null,
     type: file.mimetype ?? file.extension ?? null,
-    date: words(file.date),
+    date: asText(file.date),
     url: file.url ?? null,
   };
 }
@@ -162,10 +162,10 @@ export function commentFacts(value: unknown): Json {
   const comment = record(value);
   const files = commentFiles(comment);
   return {
-    id: words(comment.id),
+    id: asText(comment.id),
     text: comment.comment_text ?? "",
     user: people(comment.user ? [comment.user] : [])[0] ?? null,
-    date: words(comment.date),
+    date: asText(comment.date),
     resolved: comment.resolved === true,
     assignee: people(comment.assignee ? [comment.assignee] : [])[0] ?? null,
     reply_count: Number(comment.reply_count ?? 0),

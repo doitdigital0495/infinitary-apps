@@ -715,9 +715,14 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     ),
   },
   // ClickUp over its REST API (docs/integrations.md, "ClickUp").
-  "src/core/integrations/providers/clickup/actions.ts": {
-    BODY_MAX: physical(
-      "a body over 100,000 characters is refused before sending; split the change into smaller calls",
+  "src/core/integrations/providers/clickup/action.ts": {
+    CLICKUP_FILE_MAX: physical(
+      "a file over 25 MB, held whole in memory while it is sent or saved, is refused in words naming the limit; a smaller file goes through, and the person adds or opens a larger one in ClickUp",
+    ),
+  },
+  "src/core/integrations/providers/clickup/fields.ts": {
+    TEXT_MAX: physical(
+      "a text over 100,000 characters is refused before sending; split the change into smaller calls",
     ),
   },
   "src/core/integrations/providers/clickup/clickupIntegration.ts": {

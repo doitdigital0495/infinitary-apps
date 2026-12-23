@@ -1,6 +1,6 @@
 import * as m from "@shared/i18n/messages.generated";
 import { actionsOf, type ClickUpAction, type ClickUpCall, plainRead } from "../action";
-import { folderPath, type Json, record, records, statusNames, words } from "../facts";
+import { asText, folderPath, type Json, record, records, statusNames } from "../facts";
 import { atMostOneOf, flag, id, oneOf, page, text } from "../fields";
 import { score, termsOf } from "../match";
 import { fewAtATime, unlessRefused } from "../reach";
@@ -8,9 +8,13 @@ import { fewAtATime, unlessRefused } from "../reach";
 const action = actionsOf("workspace");
 const reads = { effect: "reads" } as const;
 
+// i18n-exempt: served to the model
 const spaceId = id("The Space's id.");
+// i18n-exempt: served to the model
 const folderId = id("The folder's id.");
+// i18n-exempt: served to the model
 const listId = id("The List's id.");
+// i18n-exempt: served to the model
 const archived = flag("Answer the archived ones in place of the others.");
 
 type PlacedList = {
@@ -53,7 +57,7 @@ async function workspaceLists(call: ClickUpCall): Promise<PlacedList[]> {
     return {
       id: String(list.id),
       name: String(whole.name ?? list.name ?? ""),
-      space: { id: words(space.id), name: space.name },
+      space: { id: asText(space.id), name: space.name },
       folder_path: path,
       statuses: statusNames(whole.statuses),
     };
@@ -93,13 +97,14 @@ async function spaceTree(call: ClickUpCall, space: Json): Promise<Json> {
 }
 
 const spaceFacts = (space: Json) => ({
-  id: words(space.id),
+  id: asText(space.id),
   name: space.name,
   private: space.private === true,
   archived: space.archived === true,
   statuses: statusNames(space.statuses),
 });
 
+// i18n-exempt: served to the model
 export const workspaceActions: readonly ClickUpAction[] = [
   action({
     ...reads,

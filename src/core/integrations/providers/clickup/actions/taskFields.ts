@@ -41,11 +41,13 @@ async function put(input: OnTask, call: ClickUpCall, body: Json): Promise<unknow
 
 const onTask = { task_id: taskId, list_id: homeList } as const;
 const shared = { effect: "changes", scope: inList } as const;
+// i18n-exempt: served to the model
 const fieldId = id("The custom field's id, from list_custom_fields or the task.");
 
 const isEmpty = (value: unknown) =>
   value === null || value === "" || (Array.isArray(value) && value.length === 0);
 
+// i18n-exempt: served to the model
 export const taskFieldActions: readonly ClickUpAction[] = [
   action({
     ...shared,
@@ -210,8 +212,7 @@ export const taskFieldActions: readonly ClickUpAction[] = [
     check: (input) =>
       someOf("time_estimate", "hours", "points")(input) ??
       (given(input, ["time_estimate", "hours"]).length > 1
-        ? // i18n-exempt: refusal served to the model
-          "Give the estimate as time_estimate or as hours, not both."
+        ? "Give the estimate as time_estimate or as hours, not both."
         : undefined),
     run: (input, call) =>
       put(input, call, {
@@ -249,10 +250,7 @@ export const taskFieldActions: readonly ClickUpAction[] = [
         .optional(),
     },
     check: (input) =>
-      isEmpty(input.value)
-        ? // i18n-exempt: refusal served to the model
-          "An empty value clears the field: use clear_custom_field."
-        : undefined,
+      isEmpty(input.value) ? "An empty value clears the field: use clear_custom_field." : undefined,
     run: async (input, call) => {
       const task = await taskInList(call, input);
       const path = `/v2/task/${String(task.id)}/field/${input.field_id}`;

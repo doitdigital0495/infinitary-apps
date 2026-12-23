@@ -245,6 +245,7 @@ function writeMeant(key: string, body: Json): Meant | Refused | undefined {
       return { action: "move_task", input: body };
     case "PUT /v2/list/{list}": {
       const known = described(body);
+      // i18n-exempt: served to the model
       const action = byField(known, LIST_FIELDS, "List");
       return typeof action === "string" ? { action, input: known } : action;
     }
@@ -356,6 +357,7 @@ function resolver(
   };
 }
 
+// i18n-exempt: routes, not words
 const SENDS = new Set([
   "POST /v2/task/{task}/comment",
   "POST /v2/list/{list}/comment",

@@ -23,8 +23,11 @@ import {
 const action = actionsOf("time");
 const reads = { effect: "reads" } as const;
 const shared = { effect: "changes", scope: timePlace } as const;
+// i18n-exempt: served to the model
 const entryId = id("The time entry's id.");
+// i18n-exempt: served to the model
 const tid = id("The task the time is for.");
+// i18n-exempt: served to the model
 const billable = flag("Whether the time is billable.");
 const tags = z
   .array(
@@ -36,6 +39,7 @@ const tags = z
   )
   .max(50)
   .describe('Time entry tags, such as [{"name": "travel"}].');
+// i18n-exempt: served to the model
 const included = {
   include_task_tags: flag("Also answer the task's tags.").optional(),
   include_location_names: flag(
@@ -55,6 +59,7 @@ async function everyone(call: ClickUpCall): Promise<string> {
     .join(",");
 }
 
+// i18n-exempt: served to the model
 const lengthFields = {
   start: moment("When it started").optional(),
   end: moment("When it ended").optional(),
@@ -75,6 +80,7 @@ const length = (input: Length): Json => ({
 });
 const LENGTH = Object.keys(lengthFields);
 
+// i18n-exempt: served to the model
 export const timeActions: readonly ClickUpAction[] = [
   action({
     ...reads,
@@ -187,10 +193,7 @@ export const timeActions: readonly ClickUpAction[] = [
     check: (input) =>
       someOf("task_id", ...LENGTH, "description", "billable", "tags")(input) ??
       atMostOneOf("duration", "hours")(input) ??
-      (given(input, ["start", "end"]).length === 1
-        ? // i18n-exempt: refusal served to the model
-          "Give start and end together."
-        : undefined),
+      (given(input, ["start", "end"]).length === 1 ? "Give start and end together." : undefined),
     run: (input, call) =>
       call.write("PUT", `/v2/team/${call.workspace}/time_entries/${input.entry_id}`, {
         body: {

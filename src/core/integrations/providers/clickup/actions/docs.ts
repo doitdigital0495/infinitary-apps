@@ -10,7 +10,7 @@ import {
   pathWith,
   plainRead,
 } from "../action";
-import { type Json, record, words } from "../facts";
+import { asText, type Json, record } from "../facts";
 import {
   anyText,
   cursor,
@@ -27,7 +27,9 @@ import {
 
 const action = actionsOf("docs");
 const reads = { effect: "reads" } as const;
+// i18n-exempt: served to the model
 const docId = id("The Doc's id.");
+// i18n-exempt: served to the model
 const pageId = id("The page's id, from list_doc_pages.");
 const format = z.enum(["text/md", "text/plain"]).describe("Markdown (the default) or plain text.");
 const depth = z
@@ -55,6 +57,7 @@ async function editPage(
   return { doc_id: input.doc_id, page_id: input.page_id, changed: true, ...record(answer) };
 }
 
+// i18n-exempt: served to the model
 export const docActions: readonly ClickUpAction[] = [
   action({
     ...reads,
@@ -161,12 +164,13 @@ export const docActions: readonly ClickUpAction[] = [
           body: { ...besides(input, ["content", "page_name"]), create_page: !filled },
         }),
       );
-      const id = words(doc.id);
+      const id = asText(doc.id);
       if (!filled) return doc;
       const made = { ...doc, page: null };
       if (id === null)
         return {
           ...made,
+          // i18n-exempt: served to the model
           note: "The Doc was created, and ClickUp did not answer its id, so its first page was not written. Find it with list_docs; do not create it again.",
         };
       try {
@@ -184,6 +188,7 @@ export const docActions: readonly ClickUpAction[] = [
         if (error instanceof IntegrationOutcomeUnknown)
           return {
             ...made,
+            // i18n-exempt: served to the model
             note: `Doc ${id} was created. Whether its first page was written is not known: read its pages, and do not create the Doc again.`,
           };
         if (error instanceof ClickUpRefusal)

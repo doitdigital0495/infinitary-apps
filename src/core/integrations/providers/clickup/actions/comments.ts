@@ -7,7 +7,7 @@ import {
   type ClickUpCall,
   ClickUpRefusal,
 } from "../action";
-import { commentFacts, type Json, record, records, words } from "../facts";
+import { asText, commentFacts, type Json, record, records } from "../facts";
 import {
   detail,
   flag,
@@ -34,9 +34,12 @@ import {
 const action = actionsOf("comments");
 const reads = { effect: "reads" } as const;
 const sends = { effect: "sends" } as const;
+// i18n-exempt: served to the model
 const viewId = id("The view's id.");
+// i18n-exempt: served to the model
 const commentId = id("The comment's id. A reply inside a thread cannot be named here.");
 
+// i18n-exempt: served to the model
 const paging = {
   limit: z
     .number()
@@ -105,6 +108,7 @@ async function listComments(call: ClickUpCall, place: CommentPlace, input: Pagin
   };
 }
 
+// i18n-exempt: served to the model
 const said = {
   comment_text: text("The words, as plain text.").optional(),
   comment_markdown: text("The words in Markdown.").optional(),
@@ -118,6 +122,7 @@ const said = {
     .optional(),
 } as const;
 const saidOnce = oneOf("comment_text", "comment_markdown", "comment");
+// i18n-exempt: served to the model
 const notify = flag(
   "true also notifies the person posting. The people assigned and watching always hear of it.",
 );
@@ -133,6 +138,7 @@ const body = (input: Json, not: readonly string[]): Json => ({
 });
 
 /** Where a comment is, so the approval names a place and the call is held to it. */
+// i18n-exempt: served to the model
 const at = {
   comment_id: commentId,
   task_id: id("The task the comment is on; give its list_id as well.").optional(),
@@ -165,6 +171,7 @@ async function commentThere(call: ClickUpCall, input: At): Promise<Json> {
   return commentAt(call, { task_id: String(task.id) }, input.comment_id);
 }
 
+// i18n-exempt: served to the model
 export const commentActions: readonly ClickUpAction[] = [
   action({
     ...reads,
@@ -286,7 +293,7 @@ export const commentActions: readonly ClickUpAction[] = [
     scope: atPlace,
     run: async (input, call) => {
       const before = await commentThere(call, input);
-      if (words(record(before.user).id) !== call.user)
+      if (asText(record(before.user).id) !== call.user)
         throw new ClickUpRefusal(
           // i18n-exempt: refusal served to the model
           `Comment ${input.comment_id} was written by someone else, so it is not edited. reply_to_comment answers it.`,
@@ -295,7 +302,7 @@ export const commentActions: readonly ClickUpAction[] = [
       return {
         comment_id: input.comment_id,
         edited: true,
-        date: words(before.date),
+        date: asText(before.date),
         previous_text: before.comment_text ?? "",
       };
     },

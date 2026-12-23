@@ -6,10 +6,12 @@ import { inWorkspace } from "../reach";
 
 const action = actionsOf("views_goals");
 const reads = { effect: "reads" } as const;
+// i18n-exempt: served to the model
 const viewId = id("The view's id.");
 /** ClickUp answers a view 30 tasks at a time. */
 const VIEW_PAGES = 20;
 
+// i18n-exempt: served to the model
 export const viewGoalActions: readonly ClickUpAction[] = [
   action({
     ...reads,
@@ -82,6 +84,7 @@ export const viewGoalActions: readonly ClickUpAction[] = [
     fields: { goal_id: id("The goal's id.") },
     run: async (input, call) => {
       const answer = await call.read(`/v2/goal/${input.goal_id}`);
+      // i18n-exempt: refusal served to the model
       inWorkspace(call, record(record(answer).goal).team_id, `Goal ${input.goal_id}`);
       return answer;
     },

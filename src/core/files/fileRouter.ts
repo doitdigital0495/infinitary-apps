@@ -177,27 +177,44 @@ export class FileRouter {
     path: string,
     most: number,
   ): Promise<{ name: string; bytes: Buffer; sha256: string }> {
-    const machine = this.options.machineOf(taskId);
-    const local = machine === LOCAL_MACHINE_ID;
-    const snapshot = local
-      ? await this.options.here.snapshot(path)
-      : await this.setAsideThere(machine, path);
-    let fetched: string | undefined;
-    try {
+    const id = this.options.machineOf(taskId);
+    const name = this.options.computers().find((one) => one.id === id)?.name ?? HOME_ALIAS;
+    return this.setAside({ id, name }, path, async (snapshot, staged) => {
       if (snapshot.size > most)
         throw new Refused(
+          // i18n-exempt: refusal served to the model
           `${path} is ${sizeWords(snapshot.size)}, over the ${sizeWords(most)} that can be sent.`,
         );
-      if (!local) {
-        const name = this.options.computers().find((one) => one.id === machine)?.name ?? machine;
-        fetched = await this.fetch({ id: machine, name }, snapshot);
-      }
-      const bytes = await readFile(fetched ?? this.options.here.stagedPath(snapshot.id));
+      const bytes = await readFile(await staged());
       return { name: basename(snapshot.path), bytes, sha256: snapshot.sha256 };
+    });
+  }
+
+  /**
+   * Sets a file aside on the computer that has it while `use` runs, and
+   * leaves no copy after it. `staged` is where the home reads it: a file of
+   * another computer crosses only once that is asked, so `use` refuses first.
+   */
+  private async setAside<T>(
+    source: Source,
+    path: string,
+    use: (snapshot: FileSnapshot, staged: () => Promise<string>) => Promise<T>,
+  ): Promise<T> {
+    const local = source.id === LOCAL_MACHINE_ID;
+    const snapshot = local
+      ? await this.options.here.snapshot(path)
+      : await this.setAsideThere(source.id, path);
+    let fetched: string | undefined;
+    try {
+      return await use(snapshot, async () => {
+        if (local) return this.options.here.stagedPath(snapshot.id);
+        fetched = await this.fetch(source, snapshot);
+        return fetched;
+      });
     } finally {
       if (fetched) await rm(fetched, { force: true });
       if (local) await this.options.here.release(snapshot.id).catch(() => undefined);
-      else await this.releaseThere(machine, snapshot.id);
+      else await this.releaseThere(source.id, snapshot.id);
     }
   }
 
@@ -272,23 +289,15 @@ export class FileRouter {
     const cannot = this.options.refusal(taskId);
     if (cannot) throw new Refused(`Nothing was copied: ${cannot}`);
     const reader = await this.reader(taskId, source, path);
-    const local = reader.machine === LOCAL_MACHINE_ID;
-    const snapshot: FileSnapshot = local
-      ? await this.options.here.snapshot(reader.path)
-      : fileSnapshotSchema.parse(
-          await this.options.ask(reader.machine, "inf:files:snapshot", [{ path: reader.path }]),
-        );
-    let fetched: string | undefined;
-    try {
+    const from = { id: reader.machine, name: source.name };
+    return this.setAside(from, reader.path, async (snapshot, staged) => {
       // As that user resolved it, links followed.
       const closed = reader.asAnotherUser
         ? await this.options.here.closedToAnotherUser(snapshot.path, path)
         : undefined;
       if (closed) throw closed;
-      if (!local) fetched = await this.fetch({ id: reader.machine, name: source.name }, snapshot);
-      const staged = fetched ?? this.options.here.stagedPath(snapshot.id);
       const name = basename(path.replace(/\/+$/, "")) || basename(snapshot.path);
-      const delivered = await this.options.deliver(taskId, staged, name, snapshot.sha256);
+      const delivered = await this.options.deliver(taskId, await staged(), name, snapshot.sha256);
       this.options.note(
         taskId,
         `copied ${snapshot.path} from ${source.name} into its hand-over folder (${sizeWords(snapshot.size)})`,
@@ -304,14 +313,7 @@ export class FileRouter {
             : {}),
         },
       };
-    } finally {
-      if (fetched) await rm(fetched, { force: true });
-      if (local) await this.options.here.release(snapshot.id).catch(() => undefined);
-      else
-        await this.options
-          .ask(reader.machine, "inf:files:release", [{ id: snapshot.id }])
-          .catch(() => undefined);
-    }
+    });
   }
 
   /**

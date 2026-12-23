@@ -11,6 +11,7 @@ import {
   plainRead,
 } from "../action";
 import {
+  asText,
   attachmentFacts,
   commentFacts,
   commentFiles,
@@ -19,7 +20,6 @@ import {
   record,
   records,
   taskFacts,
-  words,
 } from "../facts";
 import {
   cursor,
@@ -48,6 +48,7 @@ const people = z
   .max(100);
 
 /** What narrows a page of tasks, alike for one List and for the whole workspace. */
+// i18n-exempt: served to the model
 const filters = {
   page: page.optional(),
   order_by: z.enum(["id", "created", "updated", "due_date"]).optional(),
@@ -150,6 +151,7 @@ const SEARCH_PAGES = 30;
 const NARROWED_PAGES = 10;
 const SEARCH_ANSWERS = 50;
 
+// i18n-exempt: served to the model
 export const taskReadActions: readonly ClickUpAction[] = [
   action({
     ...reads,
@@ -391,12 +393,13 @@ export const taskReadActions: readonly ClickUpAction[] = [
     },
     run: async (input, call) => {
       const task = record(await call.read(`/v2/task/${input.task_id}`));
+      // i18n-exempt: refusal served to the model
       inWorkspace(call, task.team_id, `Task ${input.task_id}`);
       const files =
         input.comment_id !== undefined
           ? commentFiles(await commentAt(call, { task_id: String(task.id) }, input.comment_id))
           : records(task.attachments).map(attachmentFacts);
-      const file = files.find((one) => words(one.id) === input.attachment_id);
+      const file = files.find((one) => asText(one.id) === input.attachment_id);
       if (!file || typeof file.url !== "string")
         throw new ClickUpRefusal(
           // i18n-exempt: refusal served to the model

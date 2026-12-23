@@ -1,18 +1,21 @@
 import * as m from "@shared/i18n/messages.generated";
 import { z } from "zod";
 import { actionsOf, besides, type ClickUpAction, ClickUpRefusal, plainRead } from "../action";
-import { record, words } from "../facts";
+import { asText, record } from "../facts";
 import { channelPlace, cursor, flag, id, limit, messagePlace, moment, msOf, text } from "../fields";
 
 const action = actionsOf("chat");
 const reads = { effect: "reads" } as const;
 const CHAT = "/v3/workspaces/{workspace}/chat";
+// i18n-exempt: served to the model
 const channelId = id("The channel's id, from list_channels.");
+// i18n-exempt: served to the model
 const messageId = id("The message's id.");
 const format = z.enum(["text/md", "text/plain"]).describe("Markdown (the default) or plain text.");
 const paged = { cursor: cursor.optional(), limit: limit.optional() } as const;
 const person = z.union([z.string().regex(/^\d{1,20}$/), z.number().int().positive()]);
 
+// i18n-exempt: served to the model
 const said = {
   content: text("The message, in Markdown."),
   content_format: format.optional(),
@@ -26,6 +29,7 @@ const said = {
   post_data: z.record(z.string(), z.json()).optional(),
 } as const;
 
+// i18n-exempt: served to the model
 export const chatActions: readonly ClickUpAction[] = [
   action({
     ...reads,
@@ -128,6 +132,7 @@ export const chatActions: readonly ClickUpAction[] = [
     },
     scope: (input) => {
       const people = [...input.user_ids].sort().join(", ");
+      // i18n-exempt: served to the model
       return { key: `dm ${people}`, words: `direct messages with ${people}` };
     },
     run: (input, call) =>
@@ -168,7 +173,7 @@ export const chatActions: readonly ClickUpAction[] = [
       const path = `/v3/workspaces/${call.workspace}/chat/messages/${input.message_id}`;
       const answer = record(await call.read(path, { content_format: "text/md" }));
       const before = record(answer.data ?? answer);
-      if (words(before.user_id) !== call.user)
+      if (asText(before.user_id) !== call.user)
         throw new ClickUpRefusal(
           // i18n-exempt: refusal served to the model
           `Message ${input.message_id} was written by someone else, so it is not edited.`,
@@ -177,7 +182,7 @@ export const chatActions: readonly ClickUpAction[] = [
       return {
         message_id: input.message_id,
         edited: true,
-        date: words(before.date),
+        date: asText(before.date),
         previous_text: before.content ?? "",
       };
     },

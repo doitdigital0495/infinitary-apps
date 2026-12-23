@@ -1,6 +1,6 @@
 import type { ClickUpCall } from "./action";
 import { ClickUpRefusal } from "./action";
-import { type Json, record, records, words } from "./facts";
+import { asText, type Json, record, records } from "./facts";
 
 /** What several of ClickUp's actions look up before or beside their own request. */
 
@@ -50,11 +50,12 @@ export async function taskInList(
       );
     throw error;
   }
-  if (words(record(task.list).id) !== input.list_id)
+  if (asText(record(task.list).id) !== input.list_id)
     throw new ClickUpRefusal(
       // i18n-exempt: refusal served to the model
       `Task ${input.task_id} is not in List ${input.list_id}, so nothing was sent. Read the task to find its List.`,
     );
+  // i18n-exempt: served to the model
   inWorkspace(call, task.team_id, `Task ${input.task_id}`);
   return task;
 }
@@ -110,7 +111,7 @@ export async function commentAt(
   let from: CommentStart | null | undefined;
   for (let pages = 0; pages < COMMENT_PAGES_SEARCHED && from !== null; pages++) {
     const { comments, next } = await commentPage(call, place, from ?? undefined);
-    const found = comments.find((comment) => words(comment.id) === commentId);
+    const found = comments.find((comment) => asText(comment.id) === commentId);
     if (found) return found;
     from = next;
   }

@@ -10,7 +10,7 @@ import {
   type ClickUpCall,
   ClickUpRefusal,
 } from "../action";
-import { attachmentFacts, folderPath, type Json, record, taskFacts, words } from "../facts";
+import { asText, attachmentFacts, folderPath, type Json, record, taskFacts } from "../facts";
 import {
   anyText,
   atMostOneOf,
@@ -39,6 +39,7 @@ const changes = { effect: "changes" } as const;
 export const changedTask = (answer: unknown, asked: "facts" | "full" | undefined): unknown =>
   asked === "full" || record(answer).id === undefined ? answer : taskFacts(answer);
 
+// i18n-exempt: served to the model
 const newTask = {
   name: newName,
   markdown_content: anyText("The description in Markdown.").optional(),
@@ -127,6 +128,7 @@ const PRIVATE_NAME =
   /^\.|^id_(rsa|dsa|ecdsa|ed25519)|\.(pem|key|p12|pfx|jks|keystore|kdbx|ppk|gpg|asc)$/i;
 const PRIVATE_FOLDER = /[\\/]\.(ssh|gnupg|aws|azure|kube|docker)[\\/]|^\/(proc|sys|dev)\//i;
 
+// i18n-exempt: served to the model
 export const taskWriteActions: readonly ClickUpAction[] = [
   action({
     ...changes,
@@ -218,11 +220,12 @@ export const taskWriteActions: readonly ClickUpAction[] = [
         { body: besides(input, ["task_id", "list_id", "to_list_id"]) },
       );
       const now = record(await unlessRefused(call.read(`/v2/task/${id}`)));
-      if (words(record(now.list).id) !== input.to_list_id)
+      if (asText(record(now.list).id) !== input.to_list_id)
         return {
           task_id: id,
           sent: true,
           confirmed: false,
+          // i18n-exempt: served to the model
           note: "ClickUp took the move, and the task does not read as moved yet. Read the task again; do not send the move again.",
         };
       return {
@@ -272,8 +275,7 @@ export const taskWriteActions: readonly ClickUpAction[] = [
     },
     check: (input) =>
       input.from_list_id === input.list_id
-        ? // i18n-exempt: refusal served to the model
-          "from_list_id is the task's home List, which it cannot leave. move_task gives it another home; archive_task puts it away."
+        ? "from_list_id is the task's home List, which it cannot leave. move_task gives it another home; archive_task puts it away."
         : undefined,
     scope: (input) => ({
       key: `remove ${input.list_id} from ${input.from_list_id}`,
@@ -298,7 +300,6 @@ export const taskWriteActions: readonly ClickUpAction[] = [
       detail: detail.optional(),
     },
     check: (input) =>
-      // i18n-exempt: refusal served to the model
       input.parent === input.task_id ? "A task cannot be its own parent." : undefined,
     scope: inList,
     run: async (input, call) => {
@@ -345,7 +346,6 @@ export const taskWriteActions: readonly ClickUpAction[] = [
         .string()
         .min(1)
         .max(200)
-        // i18n-exempt: refusal served to the model
         .refine((value) => !/[\\/\p{Cc}"]/u.test(value), "A file name holds no slash or quote.")
         .describe("The name it gets in ClickUp, when not its own.")
         .optional(),

@@ -26,10 +26,13 @@ import { sameTag, spaceTag, taskInList } from "../reach";
 const action = actionsOf("tags_links_checklists");
 const shared = { effect: "changes", scope: inList } as const;
 const onTask = { task_id: taskId, list_id: homeList } as const;
+// i18n-exempt: served to the model
 const checklistId = id("The checklist's id, from get_task.");
+// i18n-exempt: served to the model
 const itemId = id("The checklist item's id, from get_task.");
 const onChecklist = { ...onTask, checklist_id: checklistId } as const;
 const onItem = { ...onChecklist, checklist_item_id: itemId } as const;
+// i18n-exempt: served to the model
 const tagName = text("The tag's name.", 100);
 const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 
@@ -74,6 +77,7 @@ const checklistAnswer = (answer: unknown): unknown => {
 const itemPath = (input: { checklist_id: string; checklist_item_id: string }) =>
   `/v2/checklist/${input.checklist_id}/checklist_item/${input.checklist_item_id}`;
 
+// i18n-exempt: served to the model
 export const tagLinkChecklistActions: readonly ClickUpAction[] = [
   action({
     effect: "changes",
