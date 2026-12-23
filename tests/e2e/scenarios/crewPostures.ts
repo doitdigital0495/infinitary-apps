@@ -1,3 +1,4 @@
+import { PROVIDER_FAILED_RETRY_LINE } from "../../../src/core/orchestrator/wakes";
 import type { ScriptedCall } from "../../helpers/scriptedCalls";
 import type { Scenario, ScenarioAnswer } from "../mockProvider";
 import { isTaskRequest, sinceLastUser, spawnedTaskOf } from "../providerRequest";
@@ -59,7 +60,10 @@ export const crewPostures: Scenario = () => {
     );
     if (!task) return undefined;
     if (results.length) return { text: "" };
-    const guidance = GUIDANCE.filter((words) => user.includes(words));
+    // A refused message goes again without its words, which the conversation already holds.
+    const guidance = user.includes(PROVIDER_FAILED_RETRY_LINE)
+      ? [REFUSED_GUIDANCE]
+      : GUIDANCE.filter((words) => user.includes(words));
     if (!guidance.length) return { calls: [FIRST_CALL[task]] };
     if (guidance.includes(REFUSED_GUIDANCE) && !refused) {
       refused = true;
@@ -79,7 +83,8 @@ function startCrew(results: string[]): ScenarioAnswer {
     name: "spawn_crewmate",
     args: {
       title: CREW_POSTURES[task],
-      goal: `${CREW_POSTURES[task]}.`,
+      // `isTaskRequest` knows a crewmate's request by this goal line.
+      goal: `Complete the task "${CREW_POSTURES[task]}"`,
       user_words: CREW_POSTURES_PROMPT,
       shape: { rigor_ask: "quick" },
       ...more,

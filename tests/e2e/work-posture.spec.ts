@@ -234,11 +234,11 @@ test("each task's status moves on its own while several work at once: guidance h
     expect(await reports("vendor")).toContain(appliedReport(VENDOR_GUIDANCE));
     await page.screenshot({ path: test.info().outputPath("crew-postures-held.png") });
 
-    // The provider answers again: the held guidance is served with the new.
+    // The provider answers again, so the held guidance is served too.
     await steer("sheet", SHEET_GUIDANCE);
     await expect
-      .poll(async () => (await reports("sheet")).join("\n"), { timeout: 30_000 })
-      .toContain(REFUSED_GUIDANCE);
+      .poll(() => reports("sheet"), { timeout: 30_000 })
+      .toContain(appliedReport(REFUSED_GUIDANCE));
     await expect
       .poll(postures, { timeout: 30_000 })
       .toEqual({ vendor: settled, sheet: settled, release: settled, part: working });
