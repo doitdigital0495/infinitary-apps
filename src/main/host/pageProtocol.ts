@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { applyClicks, CLICK_STYLES } from "@core/browser/clickable";
 import { BROWSER_SCHEMES } from "@core/browser/destinations";
 import type { BrowserKey } from "@core/browser/keys";
 import {
@@ -1292,10 +1293,10 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
         try {
           const snapshot = await sendTo<PageSnapshot>(
             "DOMSnapshot.captureSnapshot",
-            { computedStyles: [], includeDOMRects: false },
+            { computedStyles: CLICK_STYLES, includeDOMRects: false },
             sessionId,
           );
-          const marked = applyMarks(nodes, marksFromSnapshot(snapshot));
+          const marked = applyMarks(applyClicks(nodes, snapshot), marksFromSnapshot(snapshot));
           return sessionId ? marked : applyScreen(marked, screenFromSnapshot(snapshot, state.size));
         } catch {
           return nodes;

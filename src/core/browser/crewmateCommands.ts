@@ -26,6 +26,7 @@ import type { DiagnosticsList } from "./diagnostics";
 import { crewmateEngineRefusal } from "./engineRefusal";
 import { captureFileName, writePicture } from "./evidenceFiles";
 import {
+  clickableText,
   HIDDEN_VALUE_WORDS,
   keysHidden,
   marksById,
@@ -885,7 +886,8 @@ export class CrewmateCommands {
         `${labelOf(entry)} is not on the page now (hidden or removed); run ${browserCommand("snapshot")} to see the page as it is.`,
       );
     }
-    const passage = passageOf(node, browser.current.refs, options);
+    const read = node.name ? node : { ...node, name: clickableText(nodes, node) };
+    const passage = passageOf(read, browser.current.refs, options);
     if (passage.hidden) {
       return answer(browser, `${labelOf(entry)} ${HIDDEN_VALUE_WORDS}.`, {
         kind: "around",

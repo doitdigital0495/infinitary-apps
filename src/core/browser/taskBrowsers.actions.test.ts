@@ -213,6 +213,33 @@ describe('a frame on the page (docs/task-browser.md, "Frames")', () => {
     await browser.act({ action: "click", ref: "g1:e3" });
     expect(page.effects.length).toBeGreaterThan(before.length);
   });
+
+  it("never lets the crewmate click a box with no control's role inside a human check", async () => {
+    const { browsers, pages } = harness();
+    const browser = browsers.forTask("t1");
+    await browser.navigate({ url: "http://localhost:5173" });
+    const page = pages[0] as FakePage;
+    withCheck(page);
+    // The frame's own element answers clicks as well, and it stands in a heading.
+    page.nodeList = page.nodeList.map((node) => {
+      if (node.id === "1") return { ...node, childIds: node.childIds.filter((id) => id !== "6") };
+      if (node.id === "2") return { ...node, childIds: ["6"] };
+      if (node.id === "6") return { ...node, properties: { clickable: "pointer" } };
+      if (node.id === "8")
+        return { ...node, role: "generic", properties: { clickable: "pointer" } };
+      return node;
+    });
+    const look = (await browser.inspect({})).text;
+    const refs = [...look.matchAll(/clickable .*?\[(g\d+:e\d+)\]/g)].map((found) => found[1]);
+    expect(refs).toHaveLength(1);
+    const before = [...page.effects];
+    for (const action of ["click", "hover"] as const) {
+      expect((await browser.act({ action, ref: refs[0] as string })).text).toContain(
+        "is in a human check from challenges.cloudflare.com, which only the captain answers",
+      );
+    }
+    expect(page.effects).toEqual(before);
+  });
 });
 
 describe("a page that asks for a file", () => {
