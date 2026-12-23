@@ -32,6 +32,12 @@ import {
  * watched once a read finds it.
  */
 export const POLICY_POLL_MS = 30_000;
+/**
+ * How often they are read while a folder that is there cannot be watched,
+ * as on a Linux computer whose inotify limit other programs have used up:
+ * without it a change waits for the poll above.
+ */
+export const POLICY_UNWATCHED_POLL_MS = 2_000;
 /** A burst of file events, such as a profile's install, is read once. */
 const SETTLE_MS = 200;
 
@@ -64,6 +70,8 @@ export class ManagedPolicyOwner {
   private readonly remote = new Map<string, { kinds: readonly RemoteKind[]; c: AbortController }>();
   private readonly listeners = new Set<Listener>();
   private readonly watchers = new Map<string, FSWatcher>();
+  private readonly unwatched = new Set<string>();
+  private unwatchedPoll: NodeJS.Timeout | undefined;
   private poll: NodeJS.Timeout | undefined;
   private settle: NodeJS.Timeout | undefined;
   private reading: Promise<void> | undefined;
@@ -225,6 +233,7 @@ export class ManagedPolicyOwner {
   stop(): void {
     this.stopped = true;
     if (this.poll) clearInterval(this.poll);
+    if (this.unwatchedPoll) clearInterval(this.unwatchedPoll);
     if (this.settle) clearTimeout(this.settle);
     for (const watcher of this.watchers.values()) watcher.close();
     this.watchers.clear();
@@ -233,7 +242,10 @@ export class ManagedPolicyOwner {
     this.readers = [];
   }
 
-  /** Watches each place's folder that is there now, and lets go of one that went. */
+  /**
+   * Watches each place's folder that is there now, and lets go of one that
+   * went. A refused watch is tried again on each read.
+   */
   private async follow(): Promise<void> {
     for (const folder of watchedFolders(this.places)) {
       const there = await isFolder(folder);
@@ -248,13 +260,26 @@ export class ManagedPolicyOwner {
             this.changed();
           });
           this.watchers.set(folder, watcher);
+          this.unwatched.delete(folder);
         } catch {
-          // The poll still reads it.
+          this.unwatched.add(folder);
         }
-      } else if (!there && held) {
-        held.close();
+      } else if (!there) {
+        held?.close();
         this.watchers.delete(folder);
+        this.unwatched.delete(folder);
       }
+    }
+    this.pollUnwatched();
+  }
+
+  private pollUnwatched(): void {
+    if (this.unwatched.size && !this.unwatchedPoll) {
+      this.unwatchedPoll = setInterval(() => void this.refresh(), POLICY_UNWATCHED_POLL_MS);
+      this.unwatchedPoll.unref();
+    } else if (!this.unwatched.size && this.unwatchedPoll) {
+      clearInterval(this.unwatchedPoll);
+      this.unwatchedPoll = undefined;
     }
   }
 
