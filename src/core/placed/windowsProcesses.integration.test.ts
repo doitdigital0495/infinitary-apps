@@ -208,8 +208,9 @@ describe.skipIf(!windows)("the Windows reading of programs", () => {
     const { child, first } = start(
       `const c=require('node:child_process').spawn(process.execPath,['-e','setInterval(()=>{},1000)'],{detached:true,stdio:'ignore',windowsHide:true});console.log(c.pid);c.unref();setTimeout(()=>process.exit(0),100);`,
     );
+    const exited = once(child, "exit");
     const grandchild = Number(await first);
-    await once(child, "exit");
+    await exited;
     try {
       const rows = (await readProcesses()) ?? [];
       const byPid = new Map(rows.map((row) => [row.pid, row]));
@@ -250,9 +251,10 @@ describe.skipIf(!windows)("the Windows reading of programs", () => {
         if (pid > 0) resolve(pid);
       }),
     );
+    const exited = once(child, "exit");
     child.stdin?.write("go\n");
     const grandchild = await grandchildPid;
-    await once(child, "exit");
+    await exited;
     try {
       const socket = await server.next();
       const ends = { clientPort: socket.remotePort ?? 0, serverPort: socket.localPort ?? 0 };
@@ -296,9 +298,10 @@ describe.skipIf(!windows)("the Windows reading of programs", () => {
         if (pid > 0) resolve(pid);
       }),
     );
+    const exited = once(child, "exit");
     child.stdin?.write("go\n");
     const grandchild = await leftover;
-    await once(child, "exit");
+    await exited;
     try {
       expect(alive(grandchild)).toBe(true);
       // Windows may give the leader's number to another program: a job kept
@@ -503,8 +506,10 @@ describe.skipIf(!windows)("the Windows reading of programs", () => {
       reading.status === "checked" ? reading.holders.find((row) => row.pid === pid) : undefined;
     expect(holder?.name.toLowerCase()).toBe("node.exe");
     if (!holder) return;
+    // Listening from before the stop: endHolder can return after the exit was already reported.
+    const exited = once(child, "exit");
     expect((await endHolder(holder, { graceMs: 2_000 })).outcome).toBe("ended");
-    await once(child, "exit");
+    await exited;
   });
 });
 
