@@ -390,7 +390,7 @@ test("a setting the captain chose on a crewmate's card applies without him typin
 });
 
 // INF-2373: source validation may outlive an idle model change. Hold only the
-// source check's start; the composer, settings, Pi sessions and action executor
+// source checks' start; the composer, settings, Pi sessions and action executor
 // remain real. No timer or retry decides when the request resumes. A captain's
 // turn waits for a check only while the source's stamp has moved
 // (`SourceFactsRead`), and the app runs that check in a worker thread
@@ -437,26 +437,31 @@ test("a captain request survives a conversation replacement during source valida
     await app.app.evaluate(() => {
       const fs = process.getBuiltinModule("node:fs");
       const stat = fs.statSync;
-      // As an update of the running source would: the stamp no longer matches.
-      Object.assign(fs, {
-        statSync: (...args: Parameters<typeof stat>) => {
-          const found = stat(...args);
-          if (found && String(args[0]).endsWith("/self-map.json")) found.mtimeMs = 0;
-          return found;
-        },
-      });
-      process.getBuiltinModule("node:module").syncBuiltinESMExports();
       const state = { reached: false, release: () => {} };
       const held = new Promise<void>((resolve) => {
         state.release = resolve;
       });
       (globalThis as unknown as { conversationSourceRead: typeof state }).conversationSourceRead =
         state;
+      // As an update of the running source would: the stamp no longer matches.
+      Object.assign(fs, {
+        statSync: (...args: Parameters<typeof stat>) => {
+          const found = stat(...args);
+          if (found && String(args[0]).endsWith("/self-map.json")) {
+            found.mtimeMs = 0;
+            // The message's turn reads the stamp as it asks for its check.
+            state.reached = true;
+          }
+          return found;
+        },
+      });
+      process.getBuiltinModule("node:module").syncBuiltinESMExports();
       const { Worker } = process.getBuiltinModule("node:worker_threads");
       const post = Worker.prototype.postMessage;
       Worker.prototype.postMessage = function (...args: Parameters<typeof post>) {
-        if (args[0] === "walk" && !state.reached) {
-          state.reached = true;
+        // Every check, not the first: one the previous turn's end started
+        // (`SourceFactsRead.turnEnded`) can post after this is in place.
+        if (args[0] === "walk") {
           void held.then(() => post.apply(this, args));
           return;
         }
