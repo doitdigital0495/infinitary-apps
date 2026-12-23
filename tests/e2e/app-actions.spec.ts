@@ -389,9 +389,12 @@ test("a setting the captain chose on a crewmate's card applies without him typin
   }
 });
 
-// INF-2373: source validation may outlive an idle model change. Hold only
-// that filesystem completion; the composer, settings, Pi sessions and action
-// executor remain real. No timer or retry decides when the request resumes.
+// INF-2373: source validation may outlive an idle model change. Hold only the
+// source checks' start; the composer, settings, Pi sessions and action executor
+// remain real. No timer or retry decides when the request resumes. A captain's
+// turn waits for a check only while the source's stamp has moved
+// (`SourceFactsRead`), and the app runs that check in a worker thread
+// (`readSelfSourceOffThread`): a hold anywhere else lets the request through.
 test("a captain request survives a conversation replacement during source validation", async () => {
   const nextModel = "mock-next";
   const app = await launchApp({
@@ -418,24 +421,52 @@ test("a captain request survives a conversation replacement during source valida
     );
     await expect(feedLine(page, ACTIONS.notifications.done({ enabled: false }))).toBeVisible();
     await waitForFirstmateIdle(page);
+    const mock = app.mockProvider;
+    if (!mock) throw new Error("This journey needs the mock provider.");
+    /** The model of each request that carried the held message. */
+    const servedBy = () =>
+      mock
+        .requestBodies()
+        .map((body) => JSON.parse(body) as { model: string; messages: { role: string }[] })
+        .filter(({ messages }) =>
+          messages.some(
+            (message) => message.role === "user" && JSON.stringify(message).includes("model-pins"),
+          ),
+        )
+        .map(({ model }) => model);
     await app.app.evaluate(() => {
-      const fs = process.getBuiltinModule("node:fs/promises");
-      const original = fs.readFile;
+      const fs = process.getBuiltinModule("node:fs");
+      const stat = fs.statSync;
       const state = { reached: false, release: () => {} };
       const held = new Promise<void>((resolve) => {
         state.release = resolve;
       });
       (globalThis as unknown as { conversationSourceRead: typeof state }).conversationSourceRead =
         state;
-      fs.readFile = (async (...args: Parameters<typeof original>) => {
-        const result = await original(...args);
-        if (String(args[0]).endsWith("/self-map.json") && !state.reached) {
-          state.reached = true;
-          await held;
-        }
-        return result;
-      }) as typeof original;
+      // As an update of the running source would: the stamp no longer matches.
+      Object.assign(fs, {
+        statSync: (...args: Parameters<typeof stat>) => {
+          const found = stat(...args);
+          if (found && String(args[0]).endsWith("/self-map.json")) {
+            found.mtimeMs = 0;
+            // The message's turn reads the stamp as it asks for its check.
+            state.reached = true;
+          }
+          return found;
+        },
+      });
       process.getBuiltinModule("node:module").syncBuiltinESMExports();
+      const { Worker } = process.getBuiltinModule("node:worker_threads");
+      const post = Worker.prototype.postMessage;
+      Worker.prototype.postMessage = function (...args: Parameters<typeof post>) {
+        // Every check, not the first: one the previous turn's end started
+        // (`SourceFactsRead.turnEnded`) can post after this is in place.
+        if (args[0] === "walk") {
+          void held.then(() => post.apply(this, args));
+          return;
+        }
+        post.apply(this, args);
+      };
     });
     await promptInput(page).fill(
       APP_CATALOG_PROMPT_MARKER +
@@ -458,6 +489,7 @@ test("a captain request survives a conversation replacement during source valida
       ({ provider, id }) => window.infinitary.settings.setFirstmateModel({ provider, id }),
       { provider: MOCK_PROVIDER_ID, id: nextModel },
     );
+    expect(servedBy()).toEqual([]);
     await app.app.evaluate(() =>
       (
         globalThis as unknown as { conversationSourceRead: { release(): void } }
@@ -473,6 +505,7 @@ test("a captain request survives a conversation replacement during source valida
     await expect
       .poll(() => page.evaluate(() => window.infinitary.settings.getRouting()))
       .toMatchObject({ pins: [{ provider: MOCK_PROVIDER_ID, id: MOCK_MODEL_ID }] });
+    expect([...new Set(servedBy())]).toEqual([nextModel]);
     await windowShot(page, test.info().outputPath("conversation-handoff.png"));
   } finally {
     await app.close();
