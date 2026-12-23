@@ -1,5 +1,5 @@
 import { execFile, execFileSync, spawnSync } from "node:child_process";
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { delimiter, dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
@@ -847,6 +847,53 @@ place.close();
 console.log("runner went on");
 `;
 }
+
+// INA-498: a stop that reached the run's group while `mktemp` had made its file and not yet
+// printed the name left the file behind, and the test run then failed on the leftover.
+// Fixture: a real run, with a `mktemp` first on PATH that makes its file and holds the name.
+it.each([
+  { file: "the receipt's answer file", nth: 1 },
+  { file: "the receipt request's output file", nth: 2 },
+])("a stop while $file is being made leaves no file", async ({ nth }) => {
+  const { line, shell, runs } = await computerLine();
+  line.observe(reading, null);
+  const dir = scratchDir("infinitary-heavy-mktemp-");
+  const [count, made, release] = ["count", "made", "release"].map((name) => join(dir, name));
+  writeFileSync(
+    join(dir, "mktemp"),
+    `#!/bin/sh
+file=$(PATH=/usr/bin:/bin mktemp "$@") || exit 1
+echo >>'${count}'
+if [ "$(($(wc -l <'${count}')))" -eq ${nth} ]; then
+  printf %s "$file" >'${made}.part' && mv '${made}.part' '${made}'
+  while [ ! -e '${release}' ]; do sleep 0.05; done
+fi
+printf '%s\\n' "$file"
+`,
+  );
+  chmodSync(join(dir, "mktemp"), 0o755);
+  const env = shell("stopped");
+  env.PATH = [dir, env.PATH].join(delimiter);
+  const run = start(
+    join(axiBin, LOAD_COMMAND),
+    ["run", "--processors", "1", "--memory-mib", "64", "--", "sleep", "60"],
+    env,
+  );
+  try {
+    await expect.poll(() => existsSync(made), { timeout: 10_000 }).toBe(true);
+    const [held] = line.forTask("stopped").groups();
+    if (!held) throw new Error("the run holds a place");
+    process.kill(-held.pid, "SIGTERM");
+    writeFileSync(release, "");
+    expect(await run.exited).not.toBe(0);
+    expect(existsSync(readFileSync(made, "utf8"))).toBe(false);
+    await expect.poll(runs).toEqual([]);
+  } finally {
+    writeFileSync(release, "");
+    run.child.kill("SIGTERM");
+    if (existsSync(made)) rmSync(readFileSync(made, "utf8"), { force: true });
+  }
+});
 
 const pidsOf = (output: string) =>
   ["runner", "child", "grandchild"].map((name) =>

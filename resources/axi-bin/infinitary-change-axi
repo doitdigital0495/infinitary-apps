@@ -215,8 +215,11 @@ if [ "$load_operation" = receipt ]; then
     [ "$transport" = starting ] || finish_receipt
   }
   trap cancel_receipt TERM INT HUP
-  output=$(mktemp) || exit 1
+  # mktemp ignores the stop and the stop waits for the file's name, which a
+  # run's stop would otherwise lose with the file already made.
   transport=starting
+  output=$(trap '' TERM INT HUP; exec mktemp) || exit 1
+  [ -z "$canceled" ] || finish_receipt
   "$curl" -q --silent --show-error --noproxy '*' --max-time 120 \
     -H @"$key" --data-urlencode "tool=$tool" --data-urlencode "bin=$0" \
     --data-urlencode "cwd=$cwd" --data-urlencode "cap=$cap" \
