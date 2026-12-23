@@ -511,6 +511,18 @@ export function placeProjectText(
   return wholeLines(above, old) ? `${put(above)}${story}${below}` : `${above}${story}${put(below)}`;
 }
 
+/** Whether every line of a story's project text stands around it; a story that names none lacks nothing. */
+export function showsProjectText(
+  body: string,
+  projectText: string,
+  taskId: string,
+  quickActions: boolean,
+  written: WrittenStories,
+): boolean {
+  const text = { previous: "", next: projectText };
+  return placeProjectText(body, text, taskId, quickActions, written) === presentationLines(body);
+}
+
 /** `placeProjectText` for a write: a person's change to the earlier text sends nothing. */
 export function replaceProjectText(...args: Parameters<typeof placeProjectText>): string {
   const placed = placeProjectText(...args);

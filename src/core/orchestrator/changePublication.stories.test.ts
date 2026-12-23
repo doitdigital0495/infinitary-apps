@@ -313,26 +313,6 @@ describe("shared story delivery boundaries", () => {
     expect(at.update).toHaveBeenCalledTimes(1);
   });
 
-  // INA-534: the answer named only a pull request "already open", so a dropped line read as success.
-  it("says the description shows the new revision once its changed project text is there", async () => {
-    const at = await saved();
-    at.bringBranchHome.mockResolvedValue("");
-    at.readHead.mockResolvedValue(original);
-    at.tasks.delivery.updateChangePresentation("ab12cd34", (record) => ({
-      ...record!,
-      revisions: [...record!.revisions, { ...at.story, revision: 2, projectText: "Closes #12" }],
-    }));
-    const said = await at.service.publication.open("ab12cd34", {
-      title: "fix: keep the saved story",
-      presentation: 2,
-    });
-    expect(said).toContain("Its description now shows presentation 2.");
-    expect(at.forge.change?.headSha).toBe(original);
-    expect(at.forge.change?.body).toMatch(/^Closes #12\n\n## Why\n/);
-    expect(at.forge.change?.body).toContain("Story 2 ·");
-    expect(at.forge.change?.body).not.toContain("Story 1 ·");
-  });
-
   // INF-717 (INF-100's PR #138 kept its old title): open_change says the rename, or the person's title.
   it("says the story's title once open_change renames the pull request, and a person's rename whole", async () => {
     const at = await saved();

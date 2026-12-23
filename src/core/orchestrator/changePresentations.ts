@@ -54,6 +54,7 @@ import {
   replacePresentationRegion,
   replaceProjectText,
   sameAroundPresentation,
+  showsProjectText,
   storyAlone,
 } from "../forge";
 import { type RecordSectionLookup, recordFallbackWords } from "../forge/recordSections";
@@ -933,6 +934,24 @@ export class ChangePresentations {
       }));
       return story.revision;
     });
+  }
+
+  /**
+   * Said when the description lacks the published story's project text. The record cannot tell lines
+   * a person took away from lines a home before INA-534 recorded and never sent, so they are named
+   * and never added again.
+   */
+  missingProjectText(taskId: string, forge: Forge, branch: string, change: ForgeChange): string {
+    const record = this.options.tasks.delivery.changePresentation(taskId, branch);
+    const published = record?.published;
+    const story = record?.revisions.find((saved) => saved.revision === published?.revision);
+    const quickActions = changeRequestHost(forge.kind)?.quickActions ?? false;
+    return !hasChangeRequests(forge.kind) ||
+      showsProjectText(change.body ?? "", story?.projectText ?? "", taskId, quickActions, [
+        published?.region,
+      ])
+      ? ""
+      : `The description lacks the story's projectText. The app has it on record as published, so it did not add it again. If it belongs there, call ${appTool("open_change")} with the same presentation and around: from is the passage it replaces, or empty when nothing surrounds the story, and to is the projectText.`;
   }
 
   /**

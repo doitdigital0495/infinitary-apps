@@ -126,6 +126,7 @@ export {
   replacePresentationRegion,
   replaceProjectText,
   sameAroundPresentation,
+  showsProjectText,
   storyAlone,
 } from "./presentation";
 export type { RemoteHost } from "./projects";

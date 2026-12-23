@@ -2587,7 +2587,9 @@ When the earlier text no longer stands there exactly once, someone may have chan
 On GitLab a line of the new text that starts with a quick action is escaped, as in `around`.
 A write that changed only this text leaves the story's region as it was, so after a lost answer the text itself tells whether the write landed.
 `open_change` answers that the description now shows the revision it published.
-Evidence: `presentation.test.ts` ("a republished story's project text"), `changePresentations.words.test.ts` ("a republished story's own project text") and `changePublication.stories.test.ts` (the answer).
+Lines the record counts as published but the description lacks are not added again: a person may have taken them away, and before INA-534 a later revision's lines were recorded and never sent, which reads the same.
+`open_change` and `show_merge_card` then say that those lines are missing and that `around` adds them.
+Evidence: `presentation.test.ts` ("a republished story's project text"), `changePresentations.words.test.ts` ("a republished story's own project text") and `changePublication.projectText.test.ts` (the answers).
 
 Missing or mismatched evidence holds the merge card and the final own-task merge boundary independently of checks and merge authority.
 The completion call gives `emit_card presentation` and one merge action, or omits actions for a note when the task merges on its own, without a second body, risk declaration or required-action list.
