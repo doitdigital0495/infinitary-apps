@@ -1,0 +1,8 @@
+{
+  "exclusions": [
+    {
+      "id": "host-file-watcher-limit",
+      "reason": "This change sets a kernel limit on the computers that build the project; it does not change the app."
+    }
+  ]
+}
