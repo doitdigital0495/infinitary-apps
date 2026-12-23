@@ -236,6 +236,7 @@ class GitStarter {
         child.runs.delete(message.id);
         run.release();
         child.process.postMessage({ type: "abort", id: message.id } satisfies GitParentMessage);
+        // i18n-exempt: an error's detail, beside git's own words
         run.reject(
           interrupted(run, "The process that starts git could not be put in a job; no git ran."),
         );
@@ -312,6 +313,7 @@ class GitStarter {
           // ESRCH: it has already ended.
         }
       }
+      // i18n-exempt: an error's detail, beside git's own words
       run.reject(interrupted(run, "The process running git ended."));
     }
   }
