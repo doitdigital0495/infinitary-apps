@@ -6580,6 +6580,7 @@
     </plurals>
     <string name="settingsIntegrationsActionFind">操作を探す</string>
     <string name="settingsIntegrationsActionNoMatch">「%1$s」に一致する操作はありません。</string>
+    <string name="settingsIntegrationsActionOn">「%1$s」をオンにする</string>
     <string name="settingsIntegrationsActionsLabel">%1$s の操作</string>
     <string name="settingsIntegrationsAs">%1$s として</string>
     <string name="settingsIntegrationsAskerLine">%1$s が確認：Infinitary は確認しません。ほかの人が所有する、または見られるものを読む前や変更する前に %1$s が確認します。</string>
@@ -6592,6 +6593,10 @@
     <string name="settingsIntegrationsConnectionsTitle">接続</string>
     <string name="settingsIntegrationsCopying">コピー中...</string>
     <string name="settingsIntegrationsData">データ</string>
+    <string name="settingsIntegrationsEffectChanges">変更</string>
+    <string name="settingsIntegrationsEffectReads">読み取り</string>
+    <string name="settingsIntegrationsEffectSends">送信</string>
+    <string name="settingsIntegrationsEventTells">通知</string>
     <string name="settingsIntegrationsGroupChange">変更</string>
     <string name="settingsIntegrationsGroupChoice">%1$s のすべての操作のルール</string>
     <plurals name="settingsIntegrationsGroupLabel">

@@ -6158,6 +6158,7 @@ public enum PhoneMessages {
     public static func `settingsIntegrationsActionCount`(`count`: Int) -> String { PhoneWords.format("settingsIntegrationsActionCount", [`count`]) }
     public static func `settingsIntegrationsActionFind`() -> String { PhoneWords.format("settingsIntegrationsActionFind", []) }
     public static func `settingsIntegrationsActionNoMatch`(`query`: String) -> String { PhoneWords.format("settingsIntegrationsActionNoMatch", [`query`]) }
+    public static func `settingsIntegrationsActionOn`(`action`: String) -> String { PhoneWords.format("settingsIntegrationsActionOn", [`action`]) }
     public static func `settingsIntegrationsActionsLabel`(`name`: String) -> String { PhoneWords.format("settingsIntegrationsActionsLabel", [`name`]) }
     public static func `settingsIntegrationsAs`(`account`: String) -> String { PhoneWords.format("settingsIntegrationsAs", [`account`]) }
     public static func `settingsIntegrationsAskerLine`(`asker`: String) -> String { PhoneWords.format("settingsIntegrationsAskerLine", [`asker`]) }
@@ -6170,6 +6171,10 @@ public enum PhoneMessages {
     public static func `settingsIntegrationsConnectionsTitle`() -> String { PhoneWords.format("settingsIntegrationsConnectionsTitle", []) }
     public static func `settingsIntegrationsCopying`() -> String { PhoneWords.format("settingsIntegrationsCopying", []) }
     public static func `settingsIntegrationsData`() -> String { PhoneWords.format("settingsIntegrationsData", []) }
+    public static func `settingsIntegrationsEffectChanges`() -> String { PhoneWords.format("settingsIntegrationsEffectChanges", []) }
+    public static func `settingsIntegrationsEffectReads`() -> String { PhoneWords.format("settingsIntegrationsEffectReads", []) }
+    public static func `settingsIntegrationsEffectSends`() -> String { PhoneWords.format("settingsIntegrationsEffectSends", []) }
+    public static func `settingsIntegrationsEventTells`() -> String { PhoneWords.format("settingsIntegrationsEventTells", []) }
     public static func `settingsIntegrationsGroupChange`() -> String { PhoneWords.format("settingsIntegrationsGroupChange", []) }
     public static func `settingsIntegrationsGroupChoice`(`group`: String) -> String { PhoneWords.format("settingsIntegrationsGroupChoice", [`group`]) }
     public static func `settingsIntegrationsGroupLabel`(`count`: Int, `group`: String) -> String { PhoneWords.format("settingsIntegrationsGroupLabel", [`count`, `group`]) }
@@ -14434,6 +14439,7 @@ extension PhoneWords {
         "settingsIntegrationsActionCount": ["count"],
         "settingsIntegrationsActionFind": [],
         "settingsIntegrationsActionNoMatch": ["query"],
+        "settingsIntegrationsActionOn": ["action"],
         "settingsIntegrationsActionsLabel": ["name"],
         "settingsIntegrationsAs": ["account"],
         "settingsIntegrationsAskerLine": ["asker"],
@@ -14446,6 +14452,10 @@ extension PhoneWords {
         "settingsIntegrationsConnectionsTitle": [],
         "settingsIntegrationsCopying": [],
         "settingsIntegrationsData": [],
+        "settingsIntegrationsEffectChanges": [],
+        "settingsIntegrationsEffectReads": [],
+        "settingsIntegrationsEffectSends": [],
+        "settingsIntegrationsEventTells": [],
         "settingsIntegrationsGroupChange": [],
         "settingsIntegrationsGroupChoice": ["group"],
         "settingsIntegrationsGroupLabel": ["count", "group"],

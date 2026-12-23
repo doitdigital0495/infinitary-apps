@@ -243,6 +243,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | tab | thẻ mục | Or "tab" in keyboard/search words; kept apart from "thẻ" (card) where needed. |
 | tag (a name a project gives one commit, such as v1.2.0) | tag | Kept as Git says it so it never collides with a task's "nhãn". |
 | tag (a project's name for a kind of task) | nhãn | "Nhãn", "Thêm nhãn", "Chưa gắn nhãn". |
+| tags on an integration's row (reads, changes, sends, tells) | đọc, thay đổi, gửi, báo | The tag beside each action and event in Settings → Integrations; the help page names the same words. |
 | Take control / Return control (browser) | Tiếp quản / Trả lại quyền điều khiển | |
 | task | tác vụ | |
 | task board / its lanes | bảng tác vụ / Đang chờ bạn, Kho chờ, Đang xếp hàng, Đang làm, Xong · 7 ng | |

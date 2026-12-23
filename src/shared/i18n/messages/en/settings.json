@@ -1120,6 +1120,7 @@
   },
   "settingsIntegrationsActionFind": "Find an action",
   "settingsIntegrationsActionNoMatch": "No action matches \"{query}\".",
+  "settingsIntegrationsActionOn": "{action} on",
   "settingsIntegrationsActionsLabel": "{name} actions",
   "settingsIntegrationsAs": "as {account}",
   "settingsIntegrationsAskerLine": "{asker} asks: Infinitary does not ask; {asker} asks before reading or changing what others own or see.",
@@ -1132,6 +1133,10 @@
   "settingsIntegrationsConnectionsTitle": "Connections",
   "settingsIntegrationsCopying": "Copying...",
   "settingsIntegrationsData": "Data",
+  "settingsIntegrationsEffectChanges": "changes",
+  "settingsIntegrationsEffectReads": "reads",
+  "settingsIntegrationsEffectSends": "sends",
+  "settingsIntegrationsEventTells": "tells",
   "settingsIntegrationsGroupChange": "Change",
   "settingsIntegrationsGroupChoice": "Rule for every action in {group}",
   "settingsIntegrationsGroupLabel": {

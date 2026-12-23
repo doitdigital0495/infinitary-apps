@@ -6580,6 +6580,7 @@
     </plurals>
     <string name="settingsIntegrationsActionFind">동작 찾기</string>
     <string name="settingsIntegrationsActionNoMatch">“%1$s”와(과) 일치하는 동작이 없어요.</string>
+    <string name="settingsIntegrationsActionOn">“%1$s” 켜기</string>
     <string name="settingsIntegrationsActionsLabel">%1$s 동작</string>
     <string name="settingsIntegrationsAs">%1$s 계정으로</string>
     <string name="settingsIntegrationsAskerLine">%1$s에서 물어봄: Infinitary는 묻지 않아요. 다른 사람이 소유하거나 볼 수 있는 것을 읽거나 바꾸기 전에는 %1$s에서 물어봐요.</string>
@@ -6592,6 +6593,10 @@
     <string name="settingsIntegrationsConnectionsTitle">연결</string>
     <string name="settingsIntegrationsCopying">복사 중...</string>
     <string name="settingsIntegrationsData">데이터</string>
+    <string name="settingsIntegrationsEffectChanges">변경</string>
+    <string name="settingsIntegrationsEffectReads">읽기</string>
+    <string name="settingsIntegrationsEffectSends">보내기</string>
+    <string name="settingsIntegrationsEventTells">알림</string>
     <string name="settingsIntegrationsGroupChange">변경</string>
     <string name="settingsIntegrationsGroupChoice">%1$s의 모든 동작에 대한 규칙</string>
     <plurals name="settingsIntegrationsGroupLabel">

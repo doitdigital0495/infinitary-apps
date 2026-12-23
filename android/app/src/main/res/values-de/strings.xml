@@ -6792,6 +6792,7 @@
     </plurals>
     <string name="settingsIntegrationsActionFind">Eine Aktion finden</string>
     <string name="settingsIntegrationsActionNoMatch">Keine Aktion passt zu „%1$s“.</string>
+    <string name="settingsIntegrationsActionOn">„%1$s“ einschalten</string>
     <string name="settingsIntegrationsActionsLabel">Aktionen von %1$s</string>
     <string name="settingsIntegrationsAs">als %1$s</string>
     <string name="settingsIntegrationsAskerLine">%1$s fragt: Infinitary fragt nicht; %1$s fragt, bevor gelesen oder geändert wird, was anderen gehört oder was andere sehen.</string>
@@ -6804,6 +6805,10 @@
     <string name="settingsIntegrationsConnectionsTitle">Verbindungen</string>
     <string name="settingsIntegrationsCopying">Wird kopiert ...</string>
     <string name="settingsIntegrationsData">Daten</string>
+    <string name="settingsIntegrationsEffectChanges">ändert</string>
+    <string name="settingsIntegrationsEffectReads">liest</string>
+    <string name="settingsIntegrationsEffectSends">sendet</string>
+    <string name="settingsIntegrationsEventTells">meldet</string>
     <string name="settingsIntegrationsGroupChange">Ändern</string>
     <string name="settingsIntegrationsGroupChoice">Regel für alle Aktionen in %1$s</string>
     <plurals name="settingsIntegrationsGroupLabel">

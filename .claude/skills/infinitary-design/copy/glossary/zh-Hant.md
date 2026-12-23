@@ -236,6 +236,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | tab | 分頁 | Taiwan writes 分頁, not 標籤頁. |
 | tag (a name a project gives one commit, such as v1.2.0) | 標籤 | Git's word in GitHub's Traditional Chinese; the sentence names a pattern or the work it holds, which keeps it apart from a task's tag. |
 | tag (a project's name for a kind of task) | 標籤 | The catalog's word, as in 新增標籤 and 依標籤; Taiwan's everyday word for a label. A tab stays 分頁. Counter 個. |
+| tags on an integration's row (reads, changes, sends, tells) | 讀取、變更、傳送、通知 | The tag beside each action and event in Settings → Integrations; the help page names the same words. |
 | take over (another computer's first mate) | 接手 | The Devices button and its confirm say the same. |
 | task | 任務 | Counter 項, as in 另一項任務. |
 | task board | 任務看板 | 看板 alone for the Board view. |

@@ -1099,6 +1099,7 @@
   },
   "settingsIntegrationsActionFind": "操作を探す",
   "settingsIntegrationsActionNoMatch": "「{query}」に一致する操作はありません。",
+  "settingsIntegrationsActionOn": "「{action}」をオンにする",
   "settingsIntegrationsActionsLabel": "{name} の操作",
   "settingsIntegrationsAs": "{account} として",
   "settingsIntegrationsAskerLine": "{asker} が確認：Infinitary は確認しません。ほかの人が所有する、または見られるものを読む前や変更する前に {asker} が確認します。",
@@ -1111,6 +1112,10 @@
   "settingsIntegrationsConnectionsTitle": "接続",
   "settingsIntegrationsCopying": "コピー中...",
   "settingsIntegrationsData": "データ",
+  "settingsIntegrationsEffectChanges": "変更",
+  "settingsIntegrationsEffectReads": "読み取り",
+  "settingsIntegrationsEffectSends": "送信",
+  "settingsIntegrationsEventTells": "通知",
   "settingsIntegrationsGroupChange": "変更",
   "settingsIntegrationsGroupChoice": "{group} のすべての操作のルール",
   "settingsIntegrationsGroupLabel": {

@@ -6152,6 +6152,7 @@ settingsImageGenerationSaveFailed
 settingsIntegrationsActionCount	count	count
 settingsIntegrationsActionFind		
 settingsIntegrationsActionNoMatch	query	
+settingsIntegrationsActionOn	action	
 settingsIntegrationsActionsLabel	name	
 settingsIntegrationsAs	account	
 settingsIntegrationsAskerLine	asker	
@@ -6164,6 +6165,10 @@ settingsIntegrationsConnectionsLead
 settingsIntegrationsConnectionsTitle		
 settingsIntegrationsCopying		
 settingsIntegrationsData		
+settingsIntegrationsEffectChanges		
+settingsIntegrationsEffectReads		
+settingsIntegrationsEffectSends		
+settingsIntegrationsEventTells		
 settingsIntegrationsGroupChange		
 settingsIntegrationsGroupChoice	group	
 settingsIntegrationsGroupLabel	count,group	count

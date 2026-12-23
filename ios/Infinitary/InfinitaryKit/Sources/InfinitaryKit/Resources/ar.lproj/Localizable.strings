@@ -5941,6 +5941,7 @@
 "settingsImageGenerationSaveFailed" = "تعذّر حفظ قائمة إنشاء الصور. حاول مرة أخرى.";
 "settingsIntegrationsActionFind" = "العثور على إجراء";
 "settingsIntegrationsActionNoMatch" = "لا يطابق أي إجراء «%1$@».";
+"settingsIntegrationsActionOn" = "تشغيل «%1$@»";
 "settingsIntegrationsActionsLabel" = "إجراءات %1$@";
 "settingsIntegrationsAs" = "باسم %1$@";
 "settingsIntegrationsAskerLine" = "يسأل %1$@: لا يسأل Infinitary؛ يسأل %1$@ قبل قراءة ما يملكه الآخرون أو يرونه أو تغييره.";
@@ -5953,6 +5954,10 @@
 "settingsIntegrationsConnectionsTitle" = "الاتصالات";
 "settingsIntegrationsCopying" = "جارٍ النسخ...";
 "settingsIntegrationsData" = "البيانات";
+"settingsIntegrationsEffectChanges" = "يغيّر";
+"settingsIntegrationsEffectReads" = "يقرأ";
+"settingsIntegrationsEffectSends" = "يرسل";
+"settingsIntegrationsEventTells" = "يُبلغ";
 "settingsIntegrationsGroupChange" = "تغيير";
 "settingsIntegrationsGroupChoice" = "القاعدة لكل إجراءات %1$@";
 "settingsIntegrationsGroupMixed" = "لكل إجراء";

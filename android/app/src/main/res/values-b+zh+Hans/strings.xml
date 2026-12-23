@@ -6580,6 +6580,7 @@
     </plurals>
     <string name="settingsIntegrationsActionFind">查找操作</string>
     <string name="settingsIntegrationsActionNoMatch">没有与“%1$s”匹配的操作。</string>
+    <string name="settingsIntegrationsActionOn">打开“%1$s”</string>
     <string name="settingsIntegrationsActionsLabel">%1$s 的操作</string>
     <string name="settingsIntegrationsAs">以 %1$s 身份</string>
     <string name="settingsIntegrationsAskerLine">%1$s 询问：Infinitary 不再询问；在读取或更改他人拥有或可见的内容之前，%1$s 会询问你。</string>
@@ -6592,6 +6593,10 @@
     <string name="settingsIntegrationsConnectionsTitle">连接</string>
     <string name="settingsIntegrationsCopying">正在复制...</string>
     <string name="settingsIntegrationsData">数据</string>
+    <string name="settingsIntegrationsEffectChanges">更改</string>
+    <string name="settingsIntegrationsEffectReads">读取</string>
+    <string name="settingsIntegrationsEffectSends">发送</string>
+    <string name="settingsIntegrationsEventTells">通知</string>
     <string name="settingsIntegrationsGroupChange">更改</string>
     <string name="settingsIntegrationsGroupChoice">%1$s 中所有操作的规则</string>
     <plurals name="settingsIntegrationsGroupLabel">

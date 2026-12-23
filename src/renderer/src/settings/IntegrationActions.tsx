@@ -213,7 +213,7 @@ function ActionGroup({
               <ActionRule action={action} asker={asker} onRule={onRule} />
               <Switch
                 checked={action.enabled}
-                aria-label={`${action.label} on`}
+                aria-label={m.settingsIntegrationsActionOn({ action: action.label })}
                 onChange={(enabled) => onAction(action.name, enabled)}
               />
             </li>

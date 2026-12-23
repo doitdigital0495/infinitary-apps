@@ -1204,6 +1204,7 @@
   },
   "settingsIntegrationsActionFind": "العثور على إجراء",
   "settingsIntegrationsActionNoMatch": "لا يطابق أي إجراء «{query}».",
+  "settingsIntegrationsActionOn": "تشغيل «{action}»",
   "settingsIntegrationsActionsLabel": "إجراءات {name}",
   "settingsIntegrationsAs": "باسم {account}",
   "settingsIntegrationsAskerLine": "يسأل {asker}: لا يسأل Infinitary؛ يسأل {asker} قبل قراءة ما يملكه الآخرون أو يرونه أو تغييره.",
@@ -1216,6 +1217,10 @@
   "settingsIntegrationsConnectionsTitle": "الاتصالات",
   "settingsIntegrationsCopying": "جارٍ النسخ...",
   "settingsIntegrationsData": "البيانات",
+  "settingsIntegrationsEffectChanges": "يغيّر",
+  "settingsIntegrationsEffectReads": "يقرأ",
+  "settingsIntegrationsEffectSends": "يرسل",
+  "settingsIntegrationsEventTells": "يُبلغ",
   "settingsIntegrationsGroupChange": "تغيير",
   "settingsIntegrationsGroupChoice": "القاعدة لكل إجراءات {group}",
   "settingsIntegrationsGroupLabel": {

@@ -1162,6 +1162,7 @@
   },
   "settingsIntegrationsActionFind": "Найти действие",
   "settingsIntegrationsActionNoMatch": "Ни одно действие не подходит под запрос «{query}».",
+  "settingsIntegrationsActionOn": "Включить «{action}»",
   "settingsIntegrationsActionsLabel": "Действия {name}",
   "settingsIntegrationsAs": "как {account}",
   "settingsIntegrationsAskerLine": "{asker} спрашивает: Infinitary не спрашивает; {asker} спрашивает, прежде чем читать или изменять то, чем владеют или что видят другие.",
@@ -1174,6 +1175,10 @@
   "settingsIntegrationsConnectionsTitle": "Подключения",
   "settingsIntegrationsCopying": "Копирование…",
   "settingsIntegrationsData": "Данные",
+  "settingsIntegrationsEffectChanges": "меняет",
+  "settingsIntegrationsEffectReads": "читает",
+  "settingsIntegrationsEffectSends": "отправляет",
+  "settingsIntegrationsEventTells": "сообщает",
   "settingsIntegrationsGroupChange": "Изменение",
   "settingsIntegrationsGroupChoice": "Правило для всех действий в группе «{group}»",
   "settingsIntegrationsGroupLabel": {
