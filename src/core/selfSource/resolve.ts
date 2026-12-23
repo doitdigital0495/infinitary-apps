@@ -67,8 +67,13 @@ export function selfSourceStamp(
     root,
     location.sourceCommit ?? null,
     ...indexes.map((path) => {
-      const found = statSync(path, { throwIfNoEntry: false });
-      return found ? [found.size, found.mtimeMs, found.ino] : null;
+      try {
+        const found = statSync(path, { throwIfNoEntry: false });
+        return found ? [found.size, found.mtimeMs, found.ino] : null;
+      } catch (error) {
+        // The read taken under this stamp names the failure in its facts.
+        return String(error);
+      }
     }),
   ]);
 }
@@ -160,9 +165,9 @@ export function readSelfSourceIdentity(
 }
 
 /**
- * Fresh validation at a session-opening boundary, with filesystem work off
- * the main thread. It preserves every path and readability check of the
- * synchronous reader; it does not cache a success across conversations.
+ * The synchronous reader's checks with each filesystem call awaited, for
+ * where no worker runs them (`readSelfSourceOffThread`). It keeps every path
+ * and readability check, and no success across conversations.
  */
 export async function readSelfSourceAsync(
   location: SelfSourceLocation & { computer: string; version: string },
@@ -203,10 +208,10 @@ export async function readSelfSourceAsync(
 /**
  * Indexed files checked side by side. A conversation's opening, the
  * operational drains and a captain's turn whose source changed wait on this
- * walk (`SourceFactsRead`): checked one after another, an install's four
- * thousand files take about thirteen thousand awaited filesystem calls,
- * seconds per turn on a loaded computer. A bounded number keeps Node's small filesystem thread
- * pool open to the app's other filesystem work meanwhile.
+ * walk where no worker runs it: checked one after another, an install's
+ * thousands of files take three awaited filesystem calls each, seconds per
+ * turn on a loaded computer. A bounded number keeps Node's small filesystem
+ * thread pool open to the app's other filesystem work meanwhile.
  */
 export const SOURCE_CHECKS_AT_ONCE = 16;
 

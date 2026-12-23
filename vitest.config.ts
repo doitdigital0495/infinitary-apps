@@ -52,6 +52,7 @@ const isolatedUnit = [
   "src/main/hybridKeyExchange.test.ts",
   "src/core/selfSource/resolveAsync.test.ts",
   // Count disk reads by mocking node:fs, which a shared worker may already hold.
+  "src/core/selfSource/offThreadRead.test.ts",
   "src/core/runbooks/runbooks.scanReads.test.ts",
   "src/core/tasks/keptJobs.reads.test.ts",
   "src/core/userBin.keptLookup.test.ts",

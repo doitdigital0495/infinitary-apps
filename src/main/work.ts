@@ -14,7 +14,8 @@ import { configureWindowsGit, findWindowsGit } from "@core/windowsGit";
 import { settingFrom } from "@shared/envSettings";
 import { app } from "electron";
 import { hostPlatform } from "../core/platform";
-import { readSelfSourceAsync, readSelfSourceIdentity } from "../core/selfSource/resolve";
+import { readSelfSourceOffThread } from "../core/selfSource/offThreadRead";
+import { readSelfSourceIdentity } from "../core/selfSource/resolve";
 import { registerFrameScheme } from "./frames/frameScheme";
 import { askNotification } from "./host/askNotification";
 import { createAxiProcessSpawner } from "./host/axiProcess";
@@ -250,13 +251,16 @@ export function runWorkMode(args: readonly string[], mainDir: string): void {
     }),
     appDir: app.getAppPath(),
     source: () =>
-      readSelfSourceAsync({
-        isPackaged: app.isPackaged,
-        resourcesPath: process.resourcesPath,
-        appPath: app.getAppPath(),
-        version: app.getVersion(),
-        computer: hostname(),
-      }),
+      readSelfSourceOffThread(
+        {
+          isPackaged: app.isPackaged,
+          resourcesPath: process.resourcesPath,
+          appPath: app.getAppPath(),
+          version: app.getVersion(),
+          computer: hostname(),
+        },
+        join(mainDir, "selfSourceWorker.js"),
+      ),
     place,
     // The background starts this app again as it was started here: the
     // installed app itself, or Electron with the checkout's folder.

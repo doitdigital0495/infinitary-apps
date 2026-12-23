@@ -923,6 +923,7 @@ export async function startApp(
         sqlProcessPath: join(mainDir, "sqlProcess.js"),
         diskVolumeProcessPath: join(mainDir, "diskVolumeProcess.js"),
         recordProcessPath: join(mainDir, "recordProcess.js"),
+        selfSourceWorkerPath: join(mainDir, "selfSourceWorker.js"),
         axiProcessPath: join(mainDir, "axiProcess.js"),
         programProcessPath: join(mainDir, "programProcess.js"),
         panelProcessPath: join(mainDir, "panelProcess.js"),

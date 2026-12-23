@@ -86,6 +86,9 @@ export default defineConfig({
           sqlProcess: resolve(__dirname, "src/core/sql/sqlProcess.ts"),
           diskVolumeProcess: resolve(__dirname, "src/core/placed/diskVolumeProcess.ts"),
           recordProcess: resolve(__dirname, "src/core/recordReads/recordProcess.ts"),
+          // A worker thread, not a process: it checks the app's own source
+          // off the main thread (src/core/selfSource/offThreadRead.ts).
+          selfSourceWorker: resolve(__dirname, "src/core/selfSource/selfSourceWorker.ts"),
           // The voice helper, a utility process that holds the Whisper model
           // (src/main/voice/voiceHelper.ts, docs/architecture.md section 8).
           voiceHelper: resolve(__dirname, "src/main/voice/voiceHelperEntry.ts"),

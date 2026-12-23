@@ -47,7 +47,7 @@ import { quotaGateRefValid } from "../routing/quotaGate";
 import type { Runbooks } from "../runbooks/runbooks";
 import type { SecretBrings } from "../secrets/bring";
 import type { SecretsSettings } from "../secrets/settings";
-import { readSelfSourceAsync } from "../selfSource/resolve";
+import type { SelfSourceReader } from "../selfSource/resolve";
 import type { SessionBinder } from "../session/binding";
 import type { JobEnds } from "../session/conversationRules";
 import type { HomePersonalSet } from "../session/homePersonalSet";
@@ -100,7 +100,7 @@ export function startHomeCrew({
   homePersonalSet,
   homeHooks,
   runbooks,
-  sourceLocation,
+  readSource,
   sessionFactories,
   placed,
   takesNoWorkUntilUpdated,
@@ -178,7 +178,8 @@ export function startHomeCrew({
   homePersonalSet: Pick<HomePersonalSet, "current">;
   homeHooks: Pick<import("../hooks/homeHooks").HomeHooks, "runsFor" | "copies">;
   runbooks: Runbooks;
-  sourceLocation: Parameters<typeof readSelfSourceAsync>[0];
+  /** The app's source facts, through the one reader the first mate shares. */
+  readSource: SelfSourceReader;
   sessionFactories: SessionFactories;
   placed: PlacedSessions;
   takesNoWorkUntilUpdated: HomeDevices["takesNoWorkUntilUpdated"];
@@ -328,7 +329,7 @@ export function startHomeCrew({
     // Each runtime's switch, read at each crewmate's open (docs/axi-commands.md, "The switch").
     appToolCommands: (backend) =>
       appToolCommandsOn(backend, { version: host.app.version, env: process.env }),
-    source: () => readSelfSourceAsync(sourceLocation),
+    source: readSource,
     sessions: sessionFactories,
     machines: placed,
     copiesOf: (deviceId) => later.port().at(deviceId).copies,

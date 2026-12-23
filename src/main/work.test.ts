@@ -1,5 +1,10 @@
+import { dirname } from "node:path";
+import { runCli } from "@core/helper/cli";
 import { APP_FRAME_SCHEME } from "@shared/csp";
 import { afterEach, expect, it, vi } from "vitest";
+import { scratchDir } from "../../tests/helpers/scratchDirs";
+import { bundleSelfSourceWorker } from "../../tests/helpers/selfSourceWorkerBundle";
+import { sourceInstall } from "../../tests/helpers/sourceInstall";
 
 const registered = vi.hoisted(() => vi.fn());
 
@@ -201,3 +206,34 @@ it.each([
     }
   },
 );
+
+// AGENTS.md, "A new feature works in every setup": a computer that only runs
+// work opens crewmates too, so its source check runs in the built worker.
+it("checks its own source in the built worker beside its other entries", async () => {
+  const installed = sourceInstall(scratchDir("work-source-"));
+  Object.defineProperty(process, "resourcesPath", {
+    value: installed.location.resourcesPath,
+    configurable: true,
+    writable: true,
+  });
+  electronApp.getVersion.mockReturnValue(installed.location.version);
+  const mainDir = dirname(await bundleSelfSourceWorker());
+  runWorkMode(["run"], mainDir);
+  // The check in this thread would give the same facts, so the thread's own
+  // start and the absence of the fallback's warning tell the two apart.
+  const threads = vi.fn();
+  process.on("worker", threads);
+  const warned = vi.spyOn(console, "warn").mockImplementation(() => {});
+  try {
+    const source = vi.mocked(runCli).mock.lastCall?.[1].source;
+    expect(await source?.()).toMatchObject({
+      availability: "available",
+      commit: installed.map.commit,
+    });
+    expect(threads).toHaveBeenCalledOnce();
+    expect(warned).not.toHaveBeenCalled();
+  } finally {
+    process.off("worker", threads);
+    warned.mockRestore();
+  }
+});

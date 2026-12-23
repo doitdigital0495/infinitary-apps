@@ -46,9 +46,10 @@ export class SourceFactsRead {
   }
 
   private start(read: () => Promise<SelfSourceFacts>): Promise<SelfSourceFacts> {
-    // Each caller walks on its own: a drain never waits behind a captain's
-    // read still under way (INF-2373's order), and the read started last
-    // keeps its facts, whichever finishes first.
+    // Each caller asks on its own: a drain never waits for a captain's read
+    // to end before its own starts (INF-2373's order), though the reader may
+    // hand both one walk that has yet to start (`readSelfSourceOffThread`). The
+    // read started last keeps its facts, whichever finishes first.
     const started = ++this.started;
     // Taken before the walk, so a change during it shows at the next turn.
     const stamp = this.stamp?.();

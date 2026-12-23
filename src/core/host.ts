@@ -865,6 +865,12 @@ export type HostCapabilities = {
   readonly recordProcess?: HostChildSpawner;
   readonly diskDiscovery?: import("./placed/diskVolumes").DiskDiscovery;
   /**
+   * The built `selfSourceWorker` entry, the thread that checks the app's own
+   * source (src/core/selfSource/offThreadRead.ts). Absent, the check runs on
+   * the main thread.
+   */
+  readonly selfSourceWorkerPath?: string;
+  /**
    * Starts the process that runs one task command (`infinitary-browser-axi`,
    * src/core/axi/axiProcess.ts): axi-sdk-js writes `process.exitCode`, so
    * each command runs in a process of its own. Electron spawns a utility
