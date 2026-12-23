@@ -3,8 +3,7 @@ import { once } from "node:events";
 import { existsSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { createServer, type Server, type Socket } from "node:net";
-import { basename, join, resolve } from "node:path";
-import { pathToFileURL } from "node:url";
+import { basename, delimiter, join, resolve } from "node:path";
 import type { ResourceObservation } from "@shared/resources";
 import { build } from "vite";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -130,9 +129,11 @@ setInterval(()=>{},1000);
 
 /**
  * A stand-in for the app, built the way the app builds its code (one file,
- * its imports inlined, the native koffi left to Node): it runs the command
- * its first argument names in the folder its second names through the real
- * JobManager, prints the outcome and exits.
+ * its imports inlined): it runs the command its first argument names in the
+ * folder its second names through the real JobManager, prints the outcome and
+ * the Windows job its shell led, and exits. It loads koffi at run time from
+ * its own folder, outside the repository, so it needs the repository's
+ * node_modules on NODE_PATH.
  */
 async function bundleStandInApp(dir: string): Promise<string> {
   const root = resolve(__dirname, "../../..");
@@ -140,9 +141,13 @@ async function bundleStandInApp(dir: string): Promise<string> {
   writeFileSync(
     entry,
     `import { JobManager } from ${JSON.stringify(resolve(__dirname, "../jobs/jobManager.ts"))};
-const jobs = new JobManager({ onExit: () => {} });
+let job: string | undefined;
+const jobs = new JobManager({
+  onExit: () => {},
+  shellGroups: { add: (_group, _owner, started) => ((job = started), () => {}) },
+});
 const outcome = await jobs.run({ ownerId: "task", command: process.argv[2] ?? "", cwd: process.argv[3] ?? "." });
-console.log(JSON.stringify(outcome));
+console.log(JSON.stringify({ outcome, job }));
 process.exit(0);
 `,
   );
@@ -161,14 +166,7 @@ process.exit(0);
       emptyOutDir: false,
       minify: false,
       target: "node24",
-      rollupOptions: {
-        external: ["koffi"],
-        output: {
-          format: "es",
-          entryFileNames: "standInApp.mjs",
-          paths: { koffi: pathToFileURL(createRequire(import.meta.url).resolve("koffi")).href },
-        },
-      },
+      rollupOptions: { output: { format: "es", entryFileNames: "standInApp.mjs" } },
     },
   });
   return join(outDir, "standInApp.mjs");
@@ -449,8 +447,11 @@ describe.skipIf(!windows)("the Windows reading of programs", () => {
     const node = process.execPath.replace(/\\/g, "/");
     const at = (name: string) => join(dir, name).replace(/\\/g, "/");
     const command = `"${node}" "${at("probe.js")}" "${at("left.json")}" > /dev/null 2>&1 & echo started`;
+    const modules = resolve(__dirname, "../../../node_modules");
     const child = spawn(process.execPath, [app, command, dir], {
-      env: hostEnv(),
+      env: hostEnv({
+        NODE_PATH: [modules, process.env.NODE_PATH].filter(Boolean).join(delimiter),
+      }),
       stdio: ["ignore", "pipe", "inherit"],
       windowsHide: true,
     });
@@ -460,9 +461,11 @@ describe.skipIf(!windows)("the Windows reading of programs", () => {
       output += chunk.toString();
     });
     const [code] = await once(child, "exit");
-    expect({ code, outcome: JSON.parse(output.trim() || "null") }).toMatchObject({
+    expect({ code, ...JSON.parse(output.trim() || "{}") }).toMatchObject({
       code: 0,
       outcome: { kind: "done", exitCode: 0, output: "started" },
+      // Without its job the program outlives the app for no reason the app gave it.
+      job: expect.stringMatching(/^win:\d+$/),
     });
     await expect.poll(() => existsSync(join(dir, "left.json")), { timeout: 30_000 }).toBe(true);
     const left = JSON.parse(readFileSync(join(dir, "left.json"), "utf8")) as {
