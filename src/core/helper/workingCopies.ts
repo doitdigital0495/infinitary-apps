@@ -768,7 +768,8 @@ export class WorkingCopies {
   /**
    * Packs the task's work to move it to another computer
    * (`inf:working-copy:move-out`): the pack waits in `bundles/` for the
-   * home to read with `move`, until the next one or until the task retires.
+   * home to read with `move`, until the next one, a due outside-file delete
+   * (`clearMovePack`), or the task's retirement.
    * Its conversation must already be idle and let go (`SessionHost`).
    */
   moveOut(
