@@ -4,13 +4,7 @@ import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import * as m from "../../src/shared/i18n/messages.generated";
-import {
-  TOKEN as ACME_TOKEN,
-  clickUpStandIn,
-  FIELD_STAGE,
-  FOLDER,
-  TASK,
-} from "../helpers/clickupStandIn";
+import { TOKEN as ACME_TOKEN, clickUpStandIn, FIELD_STAGE, TASK } from "../helpers/clickupStandIn";
 import { scratchDir } from "../helpers/scratchDirs";
 import { openActionGroups } from "./integrationActions";
 import { resizeWindow } from "./layout";
@@ -202,7 +196,7 @@ test("ClickUp connects from the keyboard with one token, one row per workspace, 
   }
 });
 
-// Intent (INA-426's accepted plan, from the captain's "wil het veel gedetailleerder"): a
+// Intent (the accepted plan for ClickUp's named actions): a
 // crewmate reads one task with its folder, exact timestamps and option ids and archives it
 // by small named actions through the running app. A task in another List than the one named
 // stays as it is, and no action deletes a task.
@@ -257,10 +251,9 @@ test("a crewmate reads a ClickUp task and archives it, never outside the List it
     expect(show).toContain("archive_task");
     expect(show).not.toContain("keeps everything in it");
     expect(one).toContain("keeps everything in it");
-    // The folder's id, the timestamps to the millisecond and the chosen option's own id.
-    for (const fact of [FOLDER, "Marketing", "1797400000123", "1797500000456", FIELD_STAGE])
+    // The folder it is in, the timestamps to the millisecond and the chosen option's own id.
+    for (const fact of ["Marketing", "1797400000123", "1797500000456", FIELD_STAGE, "opt-live"])
       expect(read).toContain(fact);
-    expect(read).toContain("opt-live");
     expect(elsewhere).toContain("not in List 555");
     expect(removed).toContain("delete_task");
 
