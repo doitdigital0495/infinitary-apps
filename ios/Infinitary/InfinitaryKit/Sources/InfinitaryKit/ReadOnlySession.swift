@@ -899,7 +899,8 @@ import Observation
     static let longestWait: Double = 14
     /// INF-2157 (RFC 8305's attempt delay): the private network's lead over the other addresses, so it wins when both answer.
     static let privateLead: Duration = .milliseconds(250)
-    /// How long a round's addresses have to open before the round fails, as the watchdog allowed one address before.
+    /// How long a round's addresses have to open before the round fails, as the watchdog allowed one address before,
+    /// and how long a closed attempt waits for its upgrade reply (`PinnedTransport.close`).
     nonisolated static let dialLimit: Duration = .seconds(10)
 
     /// Whether a greeting or a read is still out, which gives a quiet connection `answerWait` rather than `patience`.

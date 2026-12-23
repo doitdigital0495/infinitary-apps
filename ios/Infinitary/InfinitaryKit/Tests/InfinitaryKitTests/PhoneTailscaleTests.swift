@@ -390,6 +390,25 @@ final class PhoneTailscaleTests: XCTestCase {
         XCTAssertTrue(loserClosed, "dial() must close every losing transport it does not keep")
     }
 
+    /// A closed attempt waits for its upgrade reply (`PinnedTransport.close`); a route that never replies must still end.
+    @MainActor func testClosedTransportEndsAnUnansweredUpgrade() async throws {
+        let phone = try ScratchPhone.identity()
+        let serverIdentity = try ScratchPhone.identity()
+        let serverPin = try XCTUnwrap(PhoneIdentity.pin(of: serverIdentity.certificate))
+        let stub = try await LocalPinnedWebSocketStub.start(identity: serverIdentity.identity, answers: false)
+        defer { stub.stop() }
+
+        let transport = PinnedTransport(pin: serverPin, phone: phone, purpose: .connection)
+        transport.closeLimit = .milliseconds(500)
+        _ = try transport.socket(at: "127.0.0.1:\(stub.port)")
+        let asked = await waitUntil(timeout: .seconds(3)) { stub.upgradeRequests() == 1 }
+        XCTAssertTrue(asked, "The upgrade must reach the server before close()")
+        transport.close()
+
+        let ended = await waitUntil(timeout: .seconds(3)) { stub.openConnections() == 0 }
+        XCTAssertTrue(ended, "close() must end a connection whose upgrade is never answered")
+    }
+
     /// Verifies that a mismatched SPKI pin is rejected over the authenticated SOCKS5 proxy before any HTTP request
     /// or invitation POST reaches the server, and that a matching pin answers 426 over the same proxy (the exact
     /// check `PhoneModel.lookAtOthers()` uses for Stay on my choice).
@@ -429,15 +448,16 @@ final class PhoneTailscaleTests: XCTestCase {
 }
 
 /// Minimal in-process TLS 1.3 WebSocket server that completes RFC 6455 handshake on `GET /connection` and tracks
-/// currently open client connections.
+/// currently open client connections. With `answers` false it reads the upgrade and never replies.
 private enum LocalPinnedWebSocketStub {
     struct Handle: Sendable {
         let port: UInt16
         let openConnections: @Sendable () -> Int
+        let upgradeRequests: @Sendable () -> Int
         let stop: @Sendable () -> Void
     }
 
-    static func start(identity: SecIdentity) async throws -> Handle {
+    static func start(identity: SecIdentity, answers: Bool = true) async throws -> Handle {
         let tls = NWProtocolTLS.Options()
         sec_protocol_options_set_min_tls_protocol_version(tls.securityProtocolOptions, .TLSv13)
         if let secId = sec_identity_create(identity) {
@@ -446,6 +466,7 @@ private enum LocalPinnedWebSocketStub {
         let params = NWParameters(tls: tls, tcp: NWProtocolTCP.Options())
         let listener = try NWListener(using: params, on: .any)
         let queue = DispatchQueue(label: "infinitary.test.ws")
+        let requestCount = OSAllocatedUnfairLock(initialState: 0)
         let openCount = OSAllocatedUnfairLock(initialState: 0)
         let port: UInt16 = try await withCheckedThrowingContinuation { cont in
             let resumed = OSAllocatedUnfairLock(initialState: false)
@@ -491,8 +512,11 @@ private enum LocalPinnedWebSocketStub {
                             drainUntilClose(conn, markClosed: markClosed)
                         })
                     }
+                    requestCount.withLock { $0 += 1 }
                     if isComplete {
                         markClosed(); conn.cancel()
+                    } else if !answers {
+                        drainUntilClose(conn, markClosed: markClosed)
                     } else {
                         finish()
                     }
@@ -500,7 +524,8 @@ private enum LocalPinnedWebSocketStub {
             }
             listener.start(queue: queue)
         }
-        return Handle(port: port, openConnections: { openCount.withLock { $0 } }, stop: { listener.cancel() })
+        return Handle(port: port, openConnections: { openCount.withLock { $0 } },
+                      upgradeRequests: { requestCount.withLock { $0 } }, stop: { listener.cancel() })
     }
 
     private static func drainUntilClose(_ conn: NWConnection, markClosed: @escaping @Sendable () -> Void) {

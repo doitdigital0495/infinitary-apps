@@ -16,6 +16,8 @@ public final class PinnedTransport: NSObject, URLSessionDelegate, URLSessionTask
     private enum Opening { case waiting([CheckedContinuation<Void, Error>]), opened, failed, closing }
     private let opening = Mutex(Opening.waiting([]))
     private let madeSocket = Mutex(false)
+    /// How long `close()` waits for an unanswered upgrade; a test shortens it before the transport has a socket.
+    var closeLimit: Duration = ReadOnlySession.dialLimit
 
     public enum Purpose { case pairing, connection }
 
@@ -48,7 +50,7 @@ public final class PinnedTransport: NSObject, URLSessionDelegate, URLSessionTask
 
     /// Ends the session at once, unless a WebSocket upgrade is still unanswered. Cancelling while the reply is on its
     /// way can leave URLSession opening the socket after the cancel and never closing its connection (seen on
-    /// macOS 27), so the upgrade is left to finish and the session ends then, or after `dialLimit` without a reply.
+    /// macOS 27), so the upgrade is left to finish and the session ends then, or after `closeLimit` without a reply.
     public func close() {
         let upgrading = madeSocket.withLock { $0 }
         let step: CloseStep = opening.withLock { state in
@@ -66,8 +68,9 @@ public final class PinnedTransport: NSObject, URLSessionDelegate, URLSessionTask
         case .afterUpgrade(let waiters):
             for waiter in waiters { waiter.resume(throwing: PhoneError.unavailable) }
             let session: URLSession = self.session
+            let limit = closeLimit
             Task {
-                try? await Task.sleep(for: ReadOnlySession.dialLimit)
+                try? await Task.sleep(for: limit)
                 session.invalidateAndCancel()
             }
         }
