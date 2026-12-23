@@ -166,10 +166,9 @@ export const HEAVY_RUN_NEEDS: Record<HeavyRunKind, HeavyRunNeeds> = {
 };
 
 /** How a person starts each run that takes its own place, for the line it prints when it finds itself wrapped. */
-const SELF_PLACING_COMMAND: Record<Exclude<HeavyRunKind, "phone" | "journeys">, string> = {
+const SELF_PLACING_COMMAND: Record<Exclude<HeavyRunKind, "phone" | "journeys" | "vitest">, string> = {
   "check-changed": "pnpm check:changed",
   "unit-repeats": "pnpm test:repeats",
-  vitest: "pnpm test",
   typecheck: "pnpm typecheck",
   build: "pnpm build",
 };
@@ -180,6 +179,15 @@ const SELF_PLACING_COMMAND: Record<Exclude<HeavyRunKind, "phone" | "journeys">, 
  * the place and only an outside wrapper's hold draws the wrapped line.
  */
 export const PASSED_HOLD_ENV = "INFINITARY_HEAVY_RUN_PASSED_HOLD";
+
+/**
+ * What a run gives its child commands for the place it got. Only a place it asked the line for is
+ * marked as passed on: riding a caller's hold, marking it would let a Vitest child skip the line's
+ * check of that caller's declaration (INA-521).
+ */
+export function passOwnPlace(place: HeavyRunPlace): NodeJS.ProcessEnv {
+  return place.hold && place.needs ? passHold(place.hold) : {};
+}
 
 /**
  * Set on the program a self-placing run starts as its own hold's payload: the
@@ -474,7 +482,7 @@ export async function takeHeavyRunPlace(
   const verified = kind === "phone" || kind === "journeys" || (kind === "vitest" && !passed);
   if (env.INFINITARY_LOAD_HOLD && !verified) {
     log(
-      passed
+      passed || kind === "vitest"
         ? heavyRunWords.held(env.INFINITARY_LOAD_HOLD)
         : heavyRunWords.wrapped(kind, options.needs),
     );
@@ -492,7 +500,8 @@ export async function takeHeavyRunPlace(
     // A payload its line started with no hold, as a listed command, keeps a place beside
     // itself rather than start itself again. Only `rerun` puts the real work inside the
     // measured hold, so only it names a scope-specific learning kind.
-    if (options.rerun && !env[OWN_HOLD_ENV]) {
+    // Inside a caller's run the claim must stay in that run's group, which only `takeLine` does.
+    if (options.rerun && !env[OWN_HOLD_ENV] && !env.INFINITARY_LOAD_HOLD) {
       const candidate =
         kind !== "phone" && kind !== "journeys"
           ? learningKind(kind, needs, options.scope)

@@ -261,16 +261,20 @@ setInterval(() => {}, 60000);
     const { line, shell, runs } = await computerLine();
     line.observe(reading, null);
     const program = `
-import { passHold, takeHeavyRunPlace, vitestRunNeeds } from ${JSON.stringify(module)};
+import { passHold, passOwnPlace, takeHeavyRunPlace, vitestRunNeeds } from ${JSON.stringify(module)};
 const quiet = { log: () => {} };
-const vitestOn = (platform) =>
-  takeHeavyRunPlace("vitest", { ...quiet, needs: vitestRunNeeds(1, undefined, platform).needs })
-    .then(() => "admitted", (error) => error.message);
-const covered = await vitestOn("darwin");
+const vitestOn = (platform, options = {}) =>
+  takeHeavyRunPlace("vitest", { ...quiet, ...options, needs: vitestRunNeeds(1, undefined, platform).needs })
+    .then((place) => { place.close(); return "admitted"; }, (error) => error.message);
+// A rerun inside a caller's run still asks from that run's group.
+const covered = await vitestOn("darwin", { rerun: [process.execPath, "-e", ""] });
+// What a repeat run riding this hold gives its Vitest rounds leaves them checked.
+const repeats = await takeHeavyRunPlace("unit-repeats", quiet);
+const round = await vitestOn("linux", { env: { ...process.env, ...passOwnPlace(repeats) } });
 const smaller = await vitestOn("linux");
 const journeys = await takeHeavyRunPlace("journeys", quiet);
 const phone = await takeHeavyRunPlace("phone", quiet).then(() => "admitted", (error) => error.message);
-console.log(JSON.stringify({ journeys: "admitted", covered, smaller, phone }));
+console.log(JSON.stringify({ journeys: "admitted", covered, round, smaller, phone }));
 process.stdin.resume();
 process.stdin.once("end", () => journeys.close());
 `;
@@ -299,6 +303,7 @@ process.stdin.once("end", () => journeys.close());
       expect(answer.phone).toContain("outer run declared less");
       expect(answer.covered).toBe("admitted");
       expect(answer.smaller).toContain("outer run declared less");
+      expect(answer.round).toContain("outer run declared less");
       // The gate inside added no place of its own.
       expect(runs()).toEqual([{ taskId: "outer", state: "running", demand: declared("journeys") }]);
       outer.child.stdin.end();
@@ -444,6 +449,10 @@ describe("repo checks and local Vitest runs in this computer's load line", () =>
       expect(vitestRunNeeds(12, 1, platform)).toEqual(single);
       expect(vitestRunNeeds(12, 8, platform)).toEqual(double);
     }
+    // Left out, the platform is this computer's.
+    const [one, two] = process.platform === "linux" ? [6144, 9216] : [2048, 3072];
+    expect(vitestRunNeeds(1).needs).toEqual({ processors: 1, memoryMib: one });
+    expect(HEAVY_RUN_NEEDS.vitest).toEqual({ processors: 2, memoryMib: two });
   });
 
   it("check:changed asks nothing when its scope is none", async () => {

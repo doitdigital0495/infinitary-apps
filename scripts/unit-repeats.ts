@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { changedPaths, PROBE_FILES } from "./affected-probes.ts";
-import { ownHoldPayload, passHold, takeHeavyRunPlace, thisRun, vitestRunNeeds } from "./heavy-run-place.ts";
+import { ownHoldPayload, passOwnPlace, takeHeavyRunPlace, thisRun, vitestRunNeeds } from "./heavy-run-place.ts";
 import { MAC_UNIT_FILES } from "./mac-unit-tests.ts";
 import { prRuns } from "./pr-paths.ts";
 import { workingTree } from "./rebase-recheck.ts";
@@ -646,9 +646,7 @@ async function main(): Promise<void> {
   const place = await takeHeavyRunPlace("unit-repeats", { needs: sized.needs, rerun: thisRun() });
   try {
     const effectiveWorkers = place.needs || place.hold ? String(sized.workers) : workers;
-    const childEnv = place.hold
-      ? { ...process.env, ...passHold(place.hold) }
-      : process.env;
+    const childEnv = { ...process.env, ...passOwnPlace(place) };
     process.exitCode = runKeepingPass(
       selection,
       shard,
