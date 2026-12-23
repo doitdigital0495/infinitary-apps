@@ -68,7 +68,7 @@ const PLACE: Record<ApiDialect, { project: string; route: (call: Call) => ApiRou
 function judge(kind: ApiDialect, [method, below, body]: Call, source?: unknown) {
   const { project, route: routed } = PLACE[kind];
   // A path that names its own API or project another way is given whole.
-  const path = /^\/(?:rest|repositories|agents|projects)\//.test(below) ? below : project + below;
+  const path = /^\/(?:rest|repositories|agents|projects)(?:\/|$)/.test(below) ? below : project + below;
   return guardApiWrite(
     kind,
     routed([method, path]),
@@ -80,9 +80,9 @@ function judge(kind: ApiDialect, [method, below, body]: Call, source?: unknown) 
 }
 
 // The ask: every merge and every move of the default branch is refused, on
-// each host, also through the routes the guard did not recognize. Each route
-// is in the host's own documentation, or in GitLab's own source.
-describe("a merge or a default-branch move the guard did not recognize", () => {
+// each host, also through its less common routes. Each route is in the host's
+// own documentation, or in GitLab's own source.
+describe("a merge or a default-branch move by a less common route", () => {
   it.each<Call>([
     ["POST", "/repository/commits?branch=dial&[branch]=main", { actions: [] }],
     ["POST", "/repository/commits?branch%5B%5D=main", { branch: "dial", actions: [] }],
@@ -186,12 +186,15 @@ describe("a write that moves no protected branch", () => {
     ["gitlab", ["POST", "/repository/changelog", { branch: "dial", version: "1.2.0" }]],
     ["gitlab", ["PUT", "", { mirror: false }]],
     ["gitlab", ["PUT", "", { description: "A field meter" }]],
+    // A new project has no default branch to move.
+    ["gitlab", ["POST", "/projects", { name: "dial", mirror: true, default_branch: "trunk" }]],
     [
       "gitlab",
       ["POST", "/merge_requests/7/notes", { body: "The line `/merge` merges, a/merge not." }],
     ],
     ["gitlab", ["POST", "/merge_requests/7/cancel_auto_merge"]],
     ["gitlab", ["POST", "/pipeline?ref=main"]],
+    ["github", ["DELETE", "/agents/repos/octo/meter/pulls/7/agent-merge"]],
     ["github", ["POST", "/git/refs", { ref: "refs/tags/v1", sha: "a".repeat(40) }]],
     ["github", ["POST", "/deployments", { ref: "main" }]],
     ["github", ["POST", "/deployments", { ref: "staging", auto_merge: false }]],
@@ -201,6 +204,7 @@ describe("a write that moves no protected branch", () => {
       ["POST", "/code-scanning/alerts/3/autofix/commits", { target_ref: "refs/heads/dial" }],
     ],
     ["bitbucket", ["POST", "/src?branch=dial", { message: "edit" }]],
+    ["bitbucket-data-center", ["DELETE", "/pull-requests/7/auto-merge"]],
     [
       "bitbucket-data-center",
       ["POST", "/rest/sync/latest/projects/OCTO/repos/meter", { enabled: false }],

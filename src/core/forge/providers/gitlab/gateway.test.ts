@@ -649,7 +649,7 @@ describe("the gateway on a GitLab project, through crewmate tools and the key ma
   });
 
   // The ask: a merge or a default-branch move goes only through the merge card,
-  // also through the routes the guard did not recognize.
+  // also through GitLab's less common routes.
   it.each([
     ["POST", `${OWN}/repository/commits?branch=dial&[branch]=main`, '{"actions":[]}'],
     ["POST", `${OWN}/repository/changelog`, '{"version":"1.2.0"}'],
@@ -664,6 +664,17 @@ describe("the gateway on a GitLab project, through crewmate tools and the key ma
     expect(seen.filter((request) => request.method !== "GET")).toEqual([]);
     // Refused, so nothing waits for a click that would send it.
     expect(tasks.get("task-1")?.delivery?.writeAsks ?? []).toEqual([]);
+  });
+
+  // The ask: a merge request nobody can read is never rebased on a guess, and
+  // the crewmate hears that its number may be wrong, not only of the merge card.
+  it("says it could not read the merge request a rebase names", async () => {
+    const { write, seen } = await fixture();
+    const path = `${OWN}/merge_requests/9/rebase`;
+    expect((await write.run({ method: "PUT", path, body: "{}" })).text).toContain(
+      "The branch this would move could not be read.",
+    );
+    expect(seen.map((request) => request.method)).toEqual(["GET"]);
   });
 
   it("sends the same writes on another branch", async () => {

@@ -228,10 +228,14 @@ export async function guardApiWrite(
   };
   const { merges, moves } = WRITE_GRAMMAR[kind];
   const whole = restOf(kind, route);
+  // GitLab changes a project with a PUT. A POST on no part of one makes a new project, with no branch to move.
+  if (kind === "gitlab" && whole === "" && route.method === "POST") return;
   const moved: unknown[] = [];
   // A last name may carry a format ending or be a branch called that, so both are judged.
   for (const rest of new Set([whole, whole.replace(FORMAT, "")])) {
-    if (merges.test(rest) || (rest === "" && given("default_branch").length > 0)) refuse();
+    // A DELETE on a merge's own path calls the merge off.
+    if (route.method !== "DELETE" && merges.test(rest)) refuse();
+    if (rest === "" && given("default_branch").length > 0) refuse();
     moved.push(...(await moves({ ...write, rest })));
   }
   if (moved.length === 0) return;

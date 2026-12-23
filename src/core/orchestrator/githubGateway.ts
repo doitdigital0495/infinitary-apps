@@ -943,7 +943,9 @@ export class GithubGatewayService {
       routeWorkingBranches(this.options.repos, route.path, this.options.tasks),
       async (below) => {
         const answer = await api.call("GET", `${projectAt(kind, route.path)}/${below}`);
-        return answer.status < 300 ? JSON.parse(answer.body) : undefined;
+        if (answer.status >= 300)
+          throw new ForgeError("not-found", `${api.place} answered ${answer.status}.`);
+        return JSON.parse(answer.body);
       },
     );
   }

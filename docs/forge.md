@@ -718,7 +718,8 @@ On a GitLab project the same two tools reach GitLab's API (below); they keep the
   A ref update, creation or deletion, branch rename, or file/commit write that moves the default branch is refused too, as is changing which branch is the default.
   The gateway reads the current default branch where the project lives when a write can touch it; an unreadable default branch never grants permission.
   `guardApiWrite` (`src/core/forge/apiWriteGuard.ts`) judges the call as the host reads it: a field named in both the body and the query is judged by both values, a query name in brackets that GitLab reads as a guarded field (`[branch]`) is refused, a format ending (`merge.json`) is dropped, and a branch the write leaves out is the default one.
-  A write whose branch only its pull request names, such as a GitLab rebase, reads that pull request first, and an unreadable one is refused.
+  A write whose branch only its pull request names, such as a GitLab rebase, reads that pull request first, and an unreadable one is refused in words that say so.
+  A write that calls a merge off, such as a DELETE of an agent merge or an auto-merge, is no merge, and a new GitLab project has no default branch to move, so neither is refused.
   A path that names its project by a number or an id in braces, or through GitHub's agents API, is judged the same before it is kept as an ask, since that project may be the task's own.
   A GitHub deployment on the project's working branch is refused unless it sets `auto_merge` to false, since GitHub first merges the default branch into it.
   Other branches remain available, including their ref updates and deletion; git pushes remain governed by the task's brief, outside this gateway rule.
