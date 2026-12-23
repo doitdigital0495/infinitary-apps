@@ -59,6 +59,13 @@ The app is native Kotlin with Jetpack Compose screens and Material 3 components 
 - **The device system.**
   The desktop knows an Android phone as its own device system in the connection contract, through a named contract change that keeps older views reading a phone (`docs/contract.md`).
 
+### The app icon
+
+The launcher icon is adaptive (`res/mipmap-anydpi/ic_launcher.xml`): the design skill's `app-icon.svg` as a flat tile color (`launcher_background`), its mark (`launcher_mark.xml`) and the same mark in one color for themed icons (`launcher_mark_one_color.xml`), whose arrow and cursor are cut out of the bubble.
+A launcher shows the middle 72 of the 108 dp canvas, so the drawing's 1024 square fills exactly that part and the whole mark stays inside the 66 dp every launcher's shape keeps.
+An alert's small icon (`card_alert.xml`) is the one-color mark at 24 dp, since Android draws it from its shape alone.
+These drawings are written by hand from the design asset: Android's vector format cuts a shape out only of filled outlines, so each round-ended line of the asset is an outline here, and a change to the asset changes them in the same change.
+
 ### Joining
 
 A phone joins a computer five ways, each ending in the same join link: scanning the code under A phone in the computer's Devices with the camera (CameraX frames read by ZXing), pasting that link, opening an `infinitary://join` link, picking a computer that announces `_infinitary._tcp` on the network (Android's network service discovery), which then asks for its link, or joining by its address (below).

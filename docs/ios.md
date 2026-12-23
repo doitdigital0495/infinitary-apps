@@ -1945,10 +1945,11 @@ App Review and export compliance notes:
 
 ## Generated and bundled assets
 
-The phone's `Assets.xcassets/AppIcon.appiconset` contains a flat, opaque 1024-pixel render of the existing design asset `.claude/skills/infinitary-design/assets/app-icon.svg`.
+The phone's `Assets.xcassets/AppIcon.appiconset` contains Infinitary's own icon, two nested hexagons, flat and opaque at 1024 pixels.
+It does not follow the design asset `.claude/skills/infinitary-design/assets/app-icon.svg`, which holds Miko Crew's logo (`docs/fork-brand.md`, "The logo"): this repository publishes no iPhone app.
 Unlike the desktop package icon, it has no inset or baked-in corner mask; iOS supplies its own shape.
-`scripts/render-phone-icon.mjs` renders that source through a hidden Electron window and writes an RGB PNG with no alpha channel, as Apple requires.
-To regenerate it, create an empty temporary folder outside the project, set `HOME`, `CFFIXED_USER_HOME` and `INFINITARY_ICON_HOME` to that folder, set `INFINITARY_LOCAL_CODESIGN_DIR` to an empty child of it, then run `node_modules/.bin/electron scripts/render-phone-icon.mjs`.
+`scripts/render-phone-icon.mjs` renders the design asset through a hidden Electron window and writes an RGB PNG with no alpha channel, as Apple requires.
+Run it only to give the iPhone app the design asset's icon: create an empty temporary folder outside the project, set `HOME`, `CFFIXED_USER_HOME` and `INFINITARY_ICON_HOME` to that folder, set `INFINITARY_LOCAL_CODESIGN_DIR` to an empty child of it, then run `node_modules/.bin/electron scripts/render-phone-icon.mjs`.
 The renderer never launches the product or reads its saved data.
 The app bundles BoringSSL as a dependency of `swift-certificates`, which builds the phone's self-signed sign-in certificate using a CryptoKit P-256 key.
 Connections use iOS `URLSession` TLS in `PinnedTransport`; bundled BoringSSL does not provide the app's TLS transport.

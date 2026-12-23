@@ -1,6 +1,6 @@
 // The first mate's calm listening (docs/renderer.md, "The character"): some
 // people feel unwell watching it spin, so while it listens the rings stand
-// still in the app icon's pose and only their light moves, in a slow breath.
+// still in their rest pose and only their light moves, in a slow breath.
 // Every other state moves as it always has. The painter (./firstmatePainter)
 // draws the rings at CALM_REST and lights them from here:
 //
@@ -23,7 +23,7 @@ export const CALM = {
   breathMax: 0.35,
 } as const;
 
-/** The rings' rest angles while listening (outer, inner): outer point up, inner flat side up, as on the app icon. */
+/** The rings' rest angles while listening (outer, inner): outer point up, inner flat side up. */
 export const CALM_REST: readonly [number, number] = [0, Math.PI / 6];
 
 /** The inner ring takes this share of the outer ring's light. */

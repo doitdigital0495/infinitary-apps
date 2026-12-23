@@ -46,6 +46,15 @@ The build jobs still produce the files under their electron-builder names, and `
 A release made before the rename carries the old names.
 `scripts/fork-release.ts` verifies and `infra/home-feed/sync.sh` mirrors either set, never a mix.
 
+## The logo
+
+The app's icon is Miko Crew's own, a command prompt in Miko's speech bubble, drawn once in the design skill's `assets/app-icon.svg` ("Iconography" in its `readme.md`).
+Unlike the name, it replaces upstream's drawing in the source, so every build shows it and an upstream change to the icon arrives as a conflict that keeps this one.
+
+- **Follows it:** the Windows, Linux and Mac icons and the Linux top bar mark (`docs/architecture.md`, "App icon"), the Android launcher and alert icons (`docs/android.md`, "The app icon"), the docs site's tab icon, and the top of `README.md`, which shows the skill's `miko-crew-lockup-light.svg` and `-dark.svg`.
+- **Keeps Infinitary's hexagons:** the iPhone app's icon, the store listings, the Mac installer's background, and the docs site's header and share pictures, none of which this repository publishes.
+- **Never takes the logo:** the first mate and crew, the marks and colors inside the window, and every app id.
+
 ## The release page
 
 `parseBuilds` and the update targets accept the old release page (`https://github.com/doitdigital0495/infinitary-apps/releases`) and the one the setting's `repository` names, so a build made after the move reads a feed that still carries the old address.

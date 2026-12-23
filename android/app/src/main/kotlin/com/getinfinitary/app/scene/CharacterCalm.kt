@@ -7,7 +7,7 @@ import kotlin.math.min
 
 /**
  * The first mate's calm listening (calm.ts, docs/renderer.md, "The character"), from the desktop's own numbers: while it
- * listens the rings stand still in the app icon's pose and only their light moves, in a slow breath that rises from off
+ * listens the rings stand still in their rest pose and only their light moves, in a slow breath that rises from off
  * to full in no less than `riseS` and falls in no less than `fallS`, so nothing flashes.
  */
 data class CharacterCalm(

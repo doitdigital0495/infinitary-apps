@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The app icon's mark (the design skill's app-icon.svg) for the adaptive launcher icon: a launcher shows the middle 72 of its 108dp, which here is the drawing's own 1024 square. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="1536"
+    android:viewportHeight="1536">
+    <group
+        android:translateX="256"
+        android:translateY="256">
+        <path
+            android:fillColor="#FF6F55F0"
+            android:pathData="M327.7,163.8 L696.3,163.8 A163.8,163.8 0 0 1 860.2,327.7 L860.2,553 A163.8,163.8 0 0 1 696.3,716.8 L471,716.8 L327.7,860.2 L327.7,716.8 A163.8,163.8 0 0 1 163.8,553 L163.8,327.7 A163.8,163.8 0 0 1 327.7,163.8 Z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M355.5,275.3 L488.6,408.4 A45,45 0 0 1 488.6,472.2 L355.5,605.3 A45,45 0 0 1 291.7,541.5 L393,440.3 L291.7,339.1 A45,45 0 0 1 355.5,275.3 Z" />
+        <path
+            android:fillColor="#FF7DF0BD"
+            android:pathData="M557.1,524.3 L692.2,524.3 A45,45 0 0 1 692.2,614.3 L557.1,614.3 A45,45 0 0 1 557.1,524.3 Z" />
+    </group>
+</vector>

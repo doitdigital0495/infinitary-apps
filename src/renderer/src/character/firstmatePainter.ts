@@ -108,7 +108,7 @@ import {
 // prototypes-s1/report.md). An explicit state machine (./machine) drives it:
 // idle = near-still drift with wandering gaze and occasional fidgets;
 // listening = the shapeshift flat into two hexagons (the inner square's
-// vertices sink away - captain's call) standing still in the app icon's pose
+// vertices sink away - captain's call) standing still in their rest pose
 // while their light breathes slowly (./calm); working = fast double rotation +
 // shimmer with wires heated to ember. Heat rides the machine's busy
 // parameter rather than the state, so listening or an emote mid-turn runs
@@ -265,7 +265,7 @@ function tesseract(): { v: number[][]; e: [number, number][] } {
 
 const { v: FM_V, e: FM_E } = tesseract();
 // Listening form (TARS-style shapeshift): the vertices reassemble into two
-// concentric hexagons standing in the app icon's pose (CALM_REST) - true cycles of the tesseract graph,
+// concentric hexagons standing in their rest pose (CALM_REST) - true cycles of the tesseract graph,
 // so the wires glide into rings. The third cycle (an inner square in the
 // original design) no longer forms: its four vertices sink to the center and
 // fade, leaving the plane behind the eyes clear (captain's call).
@@ -977,7 +977,7 @@ export function drawFrame(
         p[1] += (c - p[1]) * f;
         continue;
       }
-      // The rings stand still in the app icon's pose: listening never spins.
+      // The rings stand still in their rest pose: listening never spins.
       const ang = (CALM_REST[slot.ri] as number) + (slot.k / slot.n) * Math.PI * 2 - Math.PI / 2;
       p[0] += (c + Math.cos(ang) * (FM_RING_R[slot.ri] as number) * rf - p[0]) * f;
       p[1] += (c + Math.sin(ang) * (FM_RING_R[slot.ri] as number) * rf - p[1]) * f;

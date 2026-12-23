@@ -32,7 +32,7 @@ The product feeling: **calm, peaceful, confident, futuristic, a bit of space-tra
   Nothing in the first launch surfaces personalize.
 - **First mate** — the character.
   A 4D wireframe structure (tesseract projection) of lines and dots with a pair of soft-light eyes in the inner cell (blinking, gaze wandering when idle), continuously animating under an explicit state machine (captain-approved spec: `firstmate/data/fm3000-character-animation-prototypes-s1/report.md`; the app's `src/renderer/src/character/` is the reference implementation — this package's `components/mate/Firstmate.jsx` mock predates the eyes and emotes).
-  Base states: idle = near-still drift (ice cyan) with occasional fidgets; listening = the tesseract shapeshifts flat into two hexagons that stand still in the app icon's pose while their light rises and falls in one slow breath every six seconds, so a keystroke or the voice moves nothing (some people feel unwell watching it spin) — typing holds listening exactly like voice; working = fast double rotation, shimmer, pulsing nodes.
+  Base states: idle = near-still drift (ice cyan) with occasional fidgets; listening = the tesseract shapeshifts flat into two hexagons that stand still in their rest pose while their light rises and falls in one slow breath every six seconds, so a keystroke or the voice moves nothing (some people feel unwell watching it spin) — typing holds listening exactly like voice; working = fast double rotation, shimmer, pulsing nodes.
   The ember (`--wire-hot`) rides a separate busy parameter, not the state — hot means the agent's own turn is running, even mid-listening or mid-emote, and it cools in place when the turn ends.
   A turn that starts, or a message the captain sends, while an emote plays leaves the emote alone: it plays to its end in ember and then returns to working.
   Consulting is the second parameter over working, never a state: while the agent's turn asks a stronger model the tesseract folds into the crystal - the listening hexagons stood up as a slowly turning hexagonal bipyramid in cool-white light, a band of light climbing its edges every 3s, the ember banked to half in the eyes and cores - and one band comes back down as it unfolds on the answer; attention and emotes still win, and the word "consult" reaches no user surface (the canvas keeps the state name).
@@ -139,7 +139,7 @@ The product feeling: **calm, peaceful, confident, futuristic, a bit of space-tra
 ## Sources
 - Quota-tracking domain model: see `docs/quota.md` at the project root for provider scopes, quota windows, pace and runway.
 - No Figma, codebase, or brand assets were provided.
-  **There is no logo**: render "Infinitary" in plain type (Space Grotesk 500) wherever a mark would go.
+  **The logo stands outside the app's window**, as the app's icon and on the project's page ("App icon" under Iconography); inside it, render "Infinitary" in plain type (Space Grotesk 500) wherever a mark would go.
   All visuals here are original.
 
 ## CONTENT FUNDAMENTALS
@@ -315,7 +315,7 @@ What differs is decided by the system, never by the person's choice of desktop: 
 
 The Mac installer window is First light: a sunrise over a planet's edge, the feeling of a ship getting ready for takeoff.
 The window is 600 by 360 points; Finder centres the app at (140, 190) and the Applications shortcut at (460, 190), 96 pt icons with 13 pt names.
-The headline "Ready for takeoff" sits in the starry sky in Space Grotesk 500, with the app icon's hexagon drawn as a faint constellation at the upper left.
+The headline "Ready for takeoff" sits in the starry sky in Space Grotesk 500, with a hexagon drawn as a faint constellation at the upper left.
 Finder draws icon names in black over a background picture and never swaps the picture in dark mode, so the icons, their names, the drag line and the foot line all sit on the bright ground below the horizon.
 One accent-blue arc runs from the app to Applications over "Drag to Applications"; the foot line says to open the installed copy and eject the image.
 The window has no wizard, license dialog or motion, and its title is just "Infinitary".
@@ -327,14 +327,20 @@ The artwork source is `packaging/build/dmg-background.svg`, with literal colors 
   Chosen for its thin, even stroke that matches the wireframe character.
   Used sparingly: controls on the voice input (x / check / arrow-up), card actions, settings rows.
 - No icon font, no emoji, no unicode-as-icon (except keybind glyphs ⌥ ⌘ ⇧ in KeyCap, which are legitimate keyboard symbols).
-- **App icon:** `assets/app-icon.svg` — two nested hexagon rings (outer bright accent with a dot at each corner, inner twisted 30° in the deeper accent) with a center dot on a navy tile: the first mate's listening form, calm and geometric.
-  Its lines are bold so it holds at 16–24 px beside other apps: the outer ring is 60 and the inner 42 of the 1024 base, and the outer ring spans 75% of the tile; the tile is lifted navy so its edge shows on black.
+- **App icon:** `assets/app-icon.svg` — the prompt: a violet speech bubble (`#6f55f0`) holding a white arrow and a green cursor (`#7df0bd`), the sign a terminal shows, on a flat near-black tile (`#121212`).
+  You talk, and code happens.
+  Its lines are bold so it holds at 16–24 px beside other apps: the arrow and cursor are 90 of the 1024 base, and the bubble spans 68% of the tile.
+  These colors are the logo's own, never tokens: nothing in the app's window takes them.
+  Keep the background a `rect` and the mark flat `path` shapes: `scripts/render-tray-icon.mjs` draws the mark alone for the Linux top bar by dropping everything else.
+  Where a system draws the icon in one color of its own (an Android themed icon or alert), the arrow and cursor are cut out of the bubble.
   The source is a square 1024 base; `scripts/render-app-icon.mjs` scales it into an 824px rounded body (185px radius) with a 100px transparent margin for macOS packaging. macOS 12–15 draw the supplied shape; macOS 26 normalizes it with the system squircle.
   Do not depend on the system mask to shape the legacy icon.
-  No logo was provided; this mark derives from the character itself.
+  The bubble is Miko's, so the two products read as a family; the mark never takes the first mate's hexagons, and the first mate never takes the bubble.
 - The first mate and crewmate structures are canvas-rendered, never SVG icons.
-- **No logo exists** (none provided; none invented).
-  Wordmark = "Infinitary" in Space Grotesk 500.
+- **Lockup:** `assets/miko-crew-lockup-light.svg` and `assets/miko-crew-lockup-dark.svg` — the mark without its tile beside "miko crew" in Miko's own letters, for the project's page and never inside the app.
+  On light, "miko" is `#121212` and its dot, "crew" and the bubble `#5b3fd9`; on dark, "miko" is white, its dot and "crew" `#8f7bff`, and the bubble the icon's `#6f55f0`.
+  Use the drawings as they are: never retype the letters in a font.
+- **Wordmark in the app** = "Infinitary" in Space Grotesk 500.
 
 ## Index
 - `styles.css` → `tokens/` (colors, typography, spacing, effects, fonts)
