@@ -318,7 +318,8 @@ describe("shared story delivery boundaries", () => {
     const at = await saved();
     at.bringBranchHome.mockResolvedValue("");
     at.readHead.mockResolvedValue(original);
-    const region = at.forge.change?.body ?? "";
+    const [opening] = (at.forge.change?.body ?? "").split("\n");
+    expect(opening).toMatch(/^<!-- /);
     at.tasks.delivery.updateChangePresentation("ab12cd34", (record) => ({
       ...record!,
       revisions: [...record!.revisions, { ...at.story, revision: 2, projectText: "Closes #12" }],
@@ -328,10 +329,10 @@ describe("shared story delivery boundaries", () => {
       presentation: 2,
     });
     expect(said).toContain("Its description now shows presentation 2.");
-    expect(at.forge.change).toMatchObject({
-      headSha: original,
-      body: `Closes #12\n\n${region}`,
-    });
+    expect(at.forge.change?.headSha).toBe(original);
+    const [above, story] = at.forge.change?.body?.split(`${opening}\n`) ?? [];
+    expect(above).toBe("Closes #12\n\n");
+    expect(story).toContain("Story 2 ·");
   });
 
   // INF-717 (INF-100's PR #138 kept its old title): open_change says the rename, or the person's title.
