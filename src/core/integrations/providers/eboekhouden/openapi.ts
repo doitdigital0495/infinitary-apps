@@ -118,6 +118,27 @@ export const EBOEKHOUDEN_WRITE_PATHS: Record<EboekhoudenWriteRecord, string> = {
   invoice: "/v1/invoice",
 };
 
+/**
+ * What each mutation type is, in the API's own words (`typeName` on a booking), and the one action
+ * that books it (docs/integrations.md, "e-Boekhouden").
+ */
+export const EBOEKHOUDEN_MUTATION_TYPES = {
+  "1": { name: "Invoice received", action: "book_purchase_invoice" },
+  "2": { name: "Invoice sent", action: "book_sales_invoice" },
+  "3": { name: "Invoice payment received", action: "book_customer_payment" },
+  "4": { name: "Invoice payment sent", action: "book_supplier_payment" },
+  "5": { name: "Money received", action: "book_money_received" },
+  "6": { name: "Money sent", action: "book_money_sent" },
+  "7": { name: "General journal entry", action: "book_journal_entry" },
+} as const;
+export type EboekhoudenMutationType = keyof typeof EBOEKHOUDEN_MUTATION_TYPES;
+
+export function mutationType(value: unknown) {
+  return Object.hasOwn(EBOEKHOUDEN_MUTATION_TYPES, String(value))
+    ? EBOEKHOUDEN_MUTATION_TYPES[String(value) as EboekhoudenMutationType]
+    : undefined;
+}
+
 /** The two records a remove deletes. */
 export const EBOEKHOUDEN_REMOVE_RECORDS = ["cost_center", "product"] as const;
 

@@ -18,6 +18,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | account | 账户 | |
 | address (a server's) | 地址 | |
 | address (of a computer) | 地址 | The address used with SSH; also a browser page's address. |
+| administration (e-Boekhouden) | 账套 | One company's books, as e-Boekhouden calls them. |
 | administrative template (Windows) | 管理模板 | Microsoft's own Simplified Chinese name, as Group Policy's “管理模板” node shows it. |
 | agent plugins | 智能体插件 | Only the plugins turned on in the person's coding agent; a panel stays 面板. |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | AI 智能体 | The same 智能体 as agent plugins. |
@@ -36,6 +37,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | backlog | 待办列表 | |
 | batch (your approved changes, combined) | 这批改动 | 批量 stays the adjective in 批量检查 and 批量拉取请求. |
 | batched pull request | 批量拉取请求 | |
+| booking (e-Boekhouden) | 记账分录 | A mutation in e-Boekhouden's API. |
 | borderless (a game's display mode) | 无边框 | As games name it in their display settings. |
 | branch | 分支 | |
 | bring up to date | 更新到最新 | Used instead of rebase and conflict where the app speaks. |
@@ -122,6 +124,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | Knowledge (the panel) | 知识 | The panel's name. |
 | label (a name an automation carries to group it) | 标签 | The app's word for an automation's group name, shown in Settings → Automation and the Automation panel; kept apart from a task's tag. |
 | Leave (a device) | 离开 | |
+| ledger account (e-Boekhouden) | 会计科目 | One account in the chart of accounts, never an invoice or a sign-in. |
 | level (a model's level; also "slot") | 级别 | The Models board's Premium / High / Med / Low; "slot" and "slotted model" say the same thing. |
 | link (to add a device) | 链接 | The one-time link that adds a computer or phone. |
 | live validation | 实测验证 | Trying the change for real; kept apart from the checks. |

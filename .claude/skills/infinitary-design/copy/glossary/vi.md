@@ -15,6 +15,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | a stronger model | mô hình mạnh hơn | "Đã chuyển sang mô hình mạnh hơn". |
 | account | tài khoản | |
 | action (an integration's) | thao tác | "Các thao tác của {name}"; kept apart from "tác vụ" (task). |
+| administration (e-Boekhouden) | đơn vị | One company's books, as e-Boekhouden calls them. |
 | administrative template (Windows) | mẫu quản trị | The Group Policy editor's own folder names (Administrative Templates, Computer Configuration, Enabled) stay in English, as most administrators see them. |
 | agent plugins | plugin tác nhân | Only the plugins turned on in the person's coding agent; a panel stays "bảng". |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | tác nhân dùng AI | "các tác nhân AI" for AI agents in general. |
@@ -37,6 +38,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | backlog | kho chờ | Plain word for tasks waiting for your Start. |
 | batch (your approved changes, combined) | lô | "lô gộp", "pull request theo lô". |
 | batched pull request | pull request theo lô | |
+| booking (e-Boekhouden) | bút toán | A mutation in e-Boekhouden's API. |
 | borderless (a game's display mode) | không viền | As games name it in their display settings. |
 | branch | nhánh | |
 | brief (a crewmate's) | bản giao việc | |
@@ -127,6 +129,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | label (a name an automation carries to group it) | nhãn | The app's word for an automation's group name, shown in Settings → Automation and the Automation panel; kept apart from a task's tag. |
 | land, ship (never said) | gộp | |
 | Leave (a device) | Rời khỏi | |
+| ledger account (e-Boekhouden) | tài khoản kế toán | One account in the chart of accounts, never an invoice or a sign-in. |
 | level (a model's slot) | mức | "slot" is never said: "Mức mô hình", "ở mức {level}". |
 | live validation | kiểm chứng trực tiếp | Trying the change for real; kept apart from các kiểm tra. |
 | log (a check's kept output) | nhật ký | Distinct from the task's record, "hồ sơ". |

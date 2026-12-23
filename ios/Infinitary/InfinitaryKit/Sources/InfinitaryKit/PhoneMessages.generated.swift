@@ -2286,10 +2286,51 @@ public enum PhoneMessages {
     public static func `integrationsConnectOfferNotNow`() -> String { PhoneWords.format("integrationsConnectOfferNotNow", []) }
     public static func `integrationsConnectOfferOpen`(`name`: String) -> String { PhoneWords.format("integrationsConnectOfferOpen", [`name`]) }
     public static func `integrationsConnectOfferTitle`(`name`: String) -> String { PhoneWords.format("integrationsConnectOfferTitle", [`name`]) }
-    public static func `integrationsEboekhoudenActionChange`() -> String { PhoneWords.format("integrationsEboekhoudenActionChange", []) }
-    public static func `integrationsEboekhoudenActionRead`() -> String { PhoneWords.format("integrationsEboekhoudenActionRead", []) }
-    public static func `integrationsEboekhoudenActionRemove`() -> String { PhoneWords.format("integrationsEboekhoudenActionRemove", []) }
+    public static func `integrationsEboekhoudenActionBookCustomerPayment`() -> String { PhoneWords.format("integrationsEboekhoudenActionBookCustomerPayment", []) }
+    public static func `integrationsEboekhoudenActionBookJournalEntry`() -> String { PhoneWords.format("integrationsEboekhoudenActionBookJournalEntry", []) }
+    public static func `integrationsEboekhoudenActionBookMoneyReceived`() -> String { PhoneWords.format("integrationsEboekhoudenActionBookMoneyReceived", []) }
+    public static func `integrationsEboekhoudenActionBookMoneySent`() -> String { PhoneWords.format("integrationsEboekhoudenActionBookMoneySent", []) }
+    public static func `integrationsEboekhoudenActionBookPurchaseInvoice`() -> String { PhoneWords.format("integrationsEboekhoudenActionBookPurchaseInvoice", []) }
+    public static func `integrationsEboekhoudenActionBookSalesInvoice`() -> String { PhoneWords.format("integrationsEboekhoudenActionBookSalesInvoice", []) }
+    public static func `integrationsEboekhoudenActionBookSupplierPayment`() -> String { PhoneWords.format("integrationsEboekhoudenActionBookSupplierPayment", []) }
+    public static func `integrationsEboekhoudenActionCreateCostCenter`() -> String { PhoneWords.format("integrationsEboekhoudenActionCreateCostCenter", []) }
+    public static func `integrationsEboekhoudenActionCreateInvoice`() -> String { PhoneWords.format("integrationsEboekhoudenActionCreateInvoice", []) }
+    public static func `integrationsEboekhoudenActionCreateLedger`() -> String { PhoneWords.format("integrationsEboekhoudenActionCreateLedger", []) }
+    public static func `integrationsEboekhoudenActionCreateMember`() -> String { PhoneWords.format("integrationsEboekhoudenActionCreateMember", []) }
+    public static func `integrationsEboekhoudenActionCreateProduct`() -> String { PhoneWords.format("integrationsEboekhoudenActionCreateProduct", []) }
+    public static func `integrationsEboekhoudenActionCreateRelation`() -> String { PhoneWords.format("integrationsEboekhoudenActionCreateRelation", []) }
+    public static func `integrationsEboekhoudenActionDeleteCostCenter`() -> String { PhoneWords.format("integrationsEboekhoudenActionDeleteCostCenter", []) }
+    public static func `integrationsEboekhoudenActionDeleteProduct`() -> String { PhoneWords.format("integrationsEboekhoudenActionDeleteProduct", []) }
+    public static func `integrationsEboekhoudenActionGetBooking`() -> String { PhoneWords.format("integrationsEboekhoudenActionGetBooking", []) }
+    public static func `integrationsEboekhoudenActionGetCostCenter`() -> String { PhoneWords.format("integrationsEboekhoudenActionGetCostCenter", []) }
+    public static func `integrationsEboekhoudenActionGetInvoice`() -> String { PhoneWords.format("integrationsEboekhoudenActionGetInvoice", []) }
+    public static func `integrationsEboekhoudenActionGetLedger`() -> String { PhoneWords.format("integrationsEboekhoudenActionGetLedger", []) }
+    public static func `integrationsEboekhoudenActionGetLedgerBalance`() -> String { PhoneWords.format("integrationsEboekhoudenActionGetLedgerBalance", []) }
+    public static func `integrationsEboekhoudenActionGetMember`() -> String { PhoneWords.format("integrationsEboekhoudenActionGetMember", []) }
+    public static func `integrationsEboekhoudenActionGetProduct`() -> String { PhoneWords.format("integrationsEboekhoudenActionGetProduct", []) }
+    public static func `integrationsEboekhoudenActionGetRelation`() -> String { PhoneWords.format("integrationsEboekhoudenActionGetRelation", []) }
+    public static func `integrationsEboekhoudenActionListAdministrations`() -> String { PhoneWords.format("integrationsEboekhoudenActionListAdministrations", []) }
+    public static func `integrationsEboekhoudenActionListBookings`() -> String { PhoneWords.format("integrationsEboekhoudenActionListBookings", []) }
+    public static func `integrationsEboekhoudenActionListCostCenters`() -> String { PhoneWords.format("integrationsEboekhoudenActionListCostCenters", []) }
+    public static func `integrationsEboekhoudenActionListEmailTemplates`() -> String { PhoneWords.format("integrationsEboekhoudenActionListEmailTemplates", []) }
+    public static func `integrationsEboekhoudenActionListInvoiceTemplates`() -> String { PhoneWords.format("integrationsEboekhoudenActionListInvoiceTemplates", []) }
+    public static func `integrationsEboekhoudenActionListInvoices`() -> String { PhoneWords.format("integrationsEboekhoudenActionListInvoices", []) }
+    public static func `integrationsEboekhoudenActionListLedgerBalances`() -> String { PhoneWords.format("integrationsEboekhoudenActionListLedgerBalances", []) }
+    public static func `integrationsEboekhoudenActionListLedgers`() -> String { PhoneWords.format("integrationsEboekhoudenActionListLedgers", []) }
+    public static func `integrationsEboekhoudenActionListLinkedAdministrations`() -> String { PhoneWords.format("integrationsEboekhoudenActionListLinkedAdministrations", []) }
+    public static func `integrationsEboekhoudenActionListMembers`() -> String { PhoneWords.format("integrationsEboekhoudenActionListMembers", []) }
+    public static func `integrationsEboekhoudenActionListProductGroups`() -> String { PhoneWords.format("integrationsEboekhoudenActionListProductGroups", []) }
+    public static func `integrationsEboekhoudenActionListProducts`() -> String { PhoneWords.format("integrationsEboekhoudenActionListProducts", []) }
+    public static func `integrationsEboekhoudenActionListRelations`() -> String { PhoneWords.format("integrationsEboekhoudenActionListRelations", []) }
+    public static func `integrationsEboekhoudenActionListUnits`() -> String { PhoneWords.format("integrationsEboekhoudenActionListUnits", []) }
+    public static func `integrationsEboekhoudenActionListUnpaidPurchaseInvoices`() -> String { PhoneWords.format("integrationsEboekhoudenActionListUnpaidPurchaseInvoices", []) }
+    public static func `integrationsEboekhoudenActionListUnpaidSalesInvoices`() -> String { PhoneWords.format("integrationsEboekhoudenActionListUnpaidSalesInvoices", []) }
     public static func `integrationsEboekhoudenActionSendInvoice`() -> String { PhoneWords.format("integrationsEboekhoudenActionSendInvoice", []) }
+    public static func `integrationsEboekhoudenActionUpdateCostCenter`() -> String { PhoneWords.format("integrationsEboekhoudenActionUpdateCostCenter", []) }
+    public static func `integrationsEboekhoudenActionUpdateLedger`() -> String { PhoneWords.format("integrationsEboekhoudenActionUpdateLedger", []) }
+    public static func `integrationsEboekhoudenActionUpdateMember`() -> String { PhoneWords.format("integrationsEboekhoudenActionUpdateMember", []) }
+    public static func `integrationsEboekhoudenActionUpdateProduct`() -> String { PhoneWords.format("integrationsEboekhoudenActionUpdateProduct", []) }
+    public static func `integrationsEboekhoudenActionUpdateRelation`() -> String { PhoneWords.format("integrationsEboekhoudenActionUpdateRelation", []) }
     public static func `integrationsEboekhoudenCancel`() -> String { PhoneWords.format("integrationsEboekhoudenCancel", []) }
     public static func `integrationsEboekhoudenChip`() -> String { PhoneWords.format("integrationsEboekhoudenChip", []) }
     public static func `integrationsEboekhoudenConnect`() -> String { PhoneWords.format("integrationsEboekhoudenConnect", []) }
@@ -2300,6 +2341,14 @@ public enum PhoneMessages {
     public static func `integrationsEboekhoudenErrorSecretsLocked`() -> String { PhoneWords.format("integrationsEboekhoudenErrorSecretsLocked", []) }
     public static func `integrationsEboekhoudenErrorTokenEmpty`() -> String { PhoneWords.format("integrationsEboekhoudenErrorTokenEmpty", []) }
     public static func `integrationsEboekhoudenErrorUnreachable`() -> String { PhoneWords.format("integrationsEboekhoudenErrorUnreachable", []) }
+    public static func `integrationsEboekhoudenGroupAdministration`() -> String { PhoneWords.format("integrationsEboekhoudenGroupAdministration", []) }
+    public static func `integrationsEboekhoudenGroupBook`() -> String { PhoneWords.format("integrationsEboekhoudenGroupBook", []) }
+    public static func `integrationsEboekhoudenGroupBookings`() -> String { PhoneWords.format("integrationsEboekhoudenGroupBookings", []) }
+    public static func `integrationsEboekhoudenGroupDelete`() -> String { PhoneWords.format("integrationsEboekhoudenGroupDelete", []) }
+    public static func `integrationsEboekhoudenGroupInvoices`() -> String { PhoneWords.format("integrationsEboekhoudenGroupInvoices", []) }
+    public static func `integrationsEboekhoudenGroupMakeInvoices`() -> String { PhoneWords.format("integrationsEboekhoudenGroupMakeInvoices", []) }
+    public static func `integrationsEboekhoudenGroupRecords`() -> String { PhoneWords.format("integrationsEboekhoudenGroupRecords", []) }
+    public static func `integrationsEboekhoudenGroupRelations`() -> String { PhoneWords.format("integrationsEboekhoudenGroupRelations", []) }
     public static func `integrationsEboekhoudenReplace`() -> String { PhoneWords.format("integrationsEboekhoudenReplace", []) }
     public static func `integrationsEboekhoudenSaveToken`() -> String { PhoneWords.format("integrationsEboekhoudenSaveToken", []) }
     public static func `integrationsEboekhoudenToken`() -> String { PhoneWords.format("integrationsEboekhoudenToken", []) }
@@ -10131,10 +10180,51 @@ extension PhoneWords {
         "integrationsConnectOfferNotNow": [],
         "integrationsConnectOfferOpen": ["name"],
         "integrationsConnectOfferTitle": ["name"],
-        "integrationsEboekhoudenActionChange": [],
-        "integrationsEboekhoudenActionRead": [],
-        "integrationsEboekhoudenActionRemove": [],
+        "integrationsEboekhoudenActionBookCustomerPayment": [],
+        "integrationsEboekhoudenActionBookJournalEntry": [],
+        "integrationsEboekhoudenActionBookMoneyReceived": [],
+        "integrationsEboekhoudenActionBookMoneySent": [],
+        "integrationsEboekhoudenActionBookPurchaseInvoice": [],
+        "integrationsEboekhoudenActionBookSalesInvoice": [],
+        "integrationsEboekhoudenActionBookSupplierPayment": [],
+        "integrationsEboekhoudenActionCreateCostCenter": [],
+        "integrationsEboekhoudenActionCreateInvoice": [],
+        "integrationsEboekhoudenActionCreateLedger": [],
+        "integrationsEboekhoudenActionCreateMember": [],
+        "integrationsEboekhoudenActionCreateProduct": [],
+        "integrationsEboekhoudenActionCreateRelation": [],
+        "integrationsEboekhoudenActionDeleteCostCenter": [],
+        "integrationsEboekhoudenActionDeleteProduct": [],
+        "integrationsEboekhoudenActionGetBooking": [],
+        "integrationsEboekhoudenActionGetCostCenter": [],
+        "integrationsEboekhoudenActionGetInvoice": [],
+        "integrationsEboekhoudenActionGetLedger": [],
+        "integrationsEboekhoudenActionGetLedgerBalance": [],
+        "integrationsEboekhoudenActionGetMember": [],
+        "integrationsEboekhoudenActionGetProduct": [],
+        "integrationsEboekhoudenActionGetRelation": [],
+        "integrationsEboekhoudenActionListAdministrations": [],
+        "integrationsEboekhoudenActionListBookings": [],
+        "integrationsEboekhoudenActionListCostCenters": [],
+        "integrationsEboekhoudenActionListEmailTemplates": [],
+        "integrationsEboekhoudenActionListInvoiceTemplates": [],
+        "integrationsEboekhoudenActionListInvoices": [],
+        "integrationsEboekhoudenActionListLedgerBalances": [],
+        "integrationsEboekhoudenActionListLedgers": [],
+        "integrationsEboekhoudenActionListLinkedAdministrations": [],
+        "integrationsEboekhoudenActionListMembers": [],
+        "integrationsEboekhoudenActionListProductGroups": [],
+        "integrationsEboekhoudenActionListProducts": [],
+        "integrationsEboekhoudenActionListRelations": [],
+        "integrationsEboekhoudenActionListUnits": [],
+        "integrationsEboekhoudenActionListUnpaidPurchaseInvoices": [],
+        "integrationsEboekhoudenActionListUnpaidSalesInvoices": [],
         "integrationsEboekhoudenActionSendInvoice": [],
+        "integrationsEboekhoudenActionUpdateCostCenter": [],
+        "integrationsEboekhoudenActionUpdateLedger": [],
+        "integrationsEboekhoudenActionUpdateMember": [],
+        "integrationsEboekhoudenActionUpdateProduct": [],
+        "integrationsEboekhoudenActionUpdateRelation": [],
         "integrationsEboekhoudenCancel": [],
         "integrationsEboekhoudenChip": [],
         "integrationsEboekhoudenConnect": [],
@@ -10145,6 +10235,14 @@ extension PhoneWords {
         "integrationsEboekhoudenErrorSecretsLocked": [],
         "integrationsEboekhoudenErrorTokenEmpty": [],
         "integrationsEboekhoudenErrorUnreachable": [],
+        "integrationsEboekhoudenGroupAdministration": [],
+        "integrationsEboekhoudenGroupBook": [],
+        "integrationsEboekhoudenGroupBookings": [],
+        "integrationsEboekhoudenGroupDelete": [],
+        "integrationsEboekhoudenGroupInvoices": [],
+        "integrationsEboekhoudenGroupMakeInvoices": [],
+        "integrationsEboekhoudenGroupRecords": [],
+        "integrationsEboekhoudenGroupRelations": [],
         "integrationsEboekhoudenReplace": [],
         "integrationsEboekhoudenSaveToken": [],
         "integrationsEboekhoudenToken": [],
