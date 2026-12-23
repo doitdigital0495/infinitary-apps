@@ -7,7 +7,7 @@ source:
   "#github-gitlab-github-enterprise-and-bitbucket":
     "b04272ea2607adcb"
   "#google-gmail-calendar-drive-docs-and-sheets":
-    "c18e5e1e9d926033"
+    "2a981e7aeb5ac728"
   "#banks":
     "cf0703054743e7e2"
   "#clickup":
@@ -153,19 +153,21 @@ Dans ces deux derniers cas, vous restez connecté, et rien n’est à configurer
 
 Sur votre iPhone ou votre iPad, la ligne Google se configure de la même façon : vous choisissez le fichier de client, ou collez son contenu.
 
-Une fois Google connecté, votre second et votre équipage peuvent chercher dans votre courrier et le lire, enregistrer une pièce jointe dans le dossier d’une tâche, étiqueter ou archiver un message, rédiger un brouillon et envoyer un message.
+Une fois Google connecté, votre second et votre équipage peuvent chercher dans votre courrier, lire un message ou une conversation entière, enregistrer une pièce jointe dans le dossier d’une tâche, étiqueter, suivre, archiver ou marquer des messages, rédiger et modifier des brouillons, et envoyer un message.
 À partir du 1er février 2027, Google ne laisse plus aucun agent d’IA récupérer un fichier joint à un message ; vous l’enregistrez alors vous-même depuis Gmail.
-Dans Agenda, ils peuvent lister vos agendas et vos événements, lire un événement, trouver des créneaux où tout le monde est libre, et créer ou mettre à jour un événement.
-Aucune action ne supprime un événement d’agenda.
-Dans Drive, ils peuvent chercher dans vos fichiers, lire un fichier sous forme de texte et enregistrer un fichier dans le dossier d’une tâche, un document, une feuille de calcul ou une présentation Google étant exporté en PDF ou en fichier Office.
-Dans Docs, ils peuvent créer un document à partir d’un texte avec des titres, des listes, du gras et des liens, ajouter du texte à la fin d’un document et y remplacer des mots.
-Dans Sheets, ils peuvent lire les onglets ou les cellules d’une feuille de calcul, créer une feuille de calcul avec ses onglets et ses premières lignes, définir des cellules et ajouter des lignes après la dernière remplie.
-Aucune action ne supprime, ne déplace ni ne partage un fichier.
+Dans Agenda, ils peuvent lister vos événements et y chercher, lire un événement, trouver des créneaux où tout le monde est libre, créer ou mettre à jour un événement, y inviter quelqu’un et répondre à une invitation.
+Dans Drive, ils peuvent trouver vos fichiers, lire un fichier sous forme de texte et enregistrer un fichier dans le dossier d’une tâche, un document, une feuille de calcul ou une présentation Google étant exporté en PDF ou en fichier Office.
+Ils peuvent aussi voir qui peut ouvrir un fichier, ses commentaires et ses versions, créer, copier, renommer et déplacer des fichiers et des dossiers, importer une nouvelle version, partager un fichier, répondre à un commentaire et demander l’accès.
+Dans Docs, ils peuvent lire un document avec ses titres, ses listes et ses tableaux, en créer un à partir d’un texte avec des titres, des listes, du gras et des liens, ajouter du texte à la fin et y remplacer des mots.
+Dans Sheets, ils peuvent lire les onglets ou les cellules d’une feuille de calcul, créer une feuille de calcul avec ses onglets et ses premières lignes, définir des cellules et des formules, ajouter des lignes après la dernière remplie, ajouter, renommer et copier des onglets, et insérer des lignes ou des colonnes.
+Mettre du courrier ou un fichier à la corbeille, supprimer un événement et vider des cellules commencent sur **Désactivée**, et vous activez chacune vous-même.
+Une fois activée, l’action passe sur **Google demande** : pour vos propres courriers, fichiers, événements ou cellules, elle se fait donc sans question ; mettez-la sur **Vous demande** pour qu’on vous demande à chaque fois.
 
 Google vous demande lui-même avant que votre second ou votre équipage ne lise ou ne modifie ce que d’autres possèdent ou voient, comme un courrier d’un expéditeur extérieur, un document partagé ou un événement avec des invités.
 Les lectures et les modifications de Google commencent donc sur **Google demande** : Infinitary ne demande pas, et la question de Google est la seule.
 Les libellés, les brouillons et les modifications de vos propres événements, documents et feuilles de calcul passent alors sans question.
-Envoyer un message commence toujours sur **Vous demande**, donc Infinitary demande avant chaque envoi.
+Envoyer un message, inviter quelqu’un, répondre à une invitation, partager un fichier, répondre à un commentaire et demander l’accès commencent sur **Vous demande**, donc Infinitary demande avant chacune.
+Créer ou mettre à jour un événement avec des invités est une modification : là, seul Google demande.
 Mettez n’importe quelle action sur **Vous demande** pour qu’Infinitary demande aussi avant ; **Autoriser pour cette tâche** couvre alors un document ou une feuille de calcul.
 
 Quand Google demande, Infinitary affiche la question sur une carte qui nomme Gmail, Agenda, Drive, Docs ou Sheets comme demandeur, avec la raison donnée par votre second ou votre équipier, et chaque choix de Google sous forme de bouton, dans les mots de Google.

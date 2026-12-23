@@ -17,8 +17,8 @@ import { GOOGLE_SCOPES } from "./client";
  * INF-7012's approved plan, piece 2: Drive joins the Google row through
  * Google's Drive MCP server, with the captain's answers on INF-6447 - "All
  * of Drive, including folders", and "Keep Gmail and Calendar; Drive waits
- * for a new sign-in" for a sign-in that leaves Drive out. Its three actions
- * only read: search, read a file's text, and save one file into the task's
+ * for a new sign-in" for a sign-in that leaves Drive out. That piece's three
+ * actions only read: search, read a file's text, and save one file into the task's
  * hand-over folder; none deletes, moves or shares.
  *
  * Google is the stand-in (`tests/helpers/googleStandIn.ts`, its Drive

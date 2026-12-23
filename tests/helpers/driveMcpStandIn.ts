@@ -1,7 +1,6 @@
 /**
  * Google's Drive MCP server, as the Google stand-in serves it
- * (`googleStandIn.ts`): the four read tools the Google row calls and
- * create_file, which makes a new doc or sheet, by
+ * (`googleStandIn.ts`): each tool the Google row calls, by
  * Google's own name, input fields and answer shapes, as `tools/list` on
  * drivemcp.googleapis.com gave them (their `inputSchema` and
  * `outputSchema`), over the SDK's 2026-07-28 server. Every answer carries
@@ -18,8 +17,11 @@
  * Doc, Sheet or Slides deck downloads only as an export, and its content
  * comes base64-encoded. create_file makes one of Google's own types
  * named in `contentMimeType` with no content, and converts a text upload to
- * a Doc, as its description says; how Google's Markdown import reads the
- * text is assumed here (heading and bold marks dropped). Each tool answers
+ * a Doc unless told not to, as its description says; how Google's Markdown
+ * import reads the text is assumed here (heading and bold marks dropped).
+ * share_file only ever raises a person's role, comments come for Google's
+ * own types alone, and only a file with bytes of its own takes a new
+ * version; a folder takes no copy. Each tool answers
  * a key granted none of Drive's permissions Google's insufficient-scopes
  * refusal.
  */
@@ -47,6 +49,36 @@ export type StandInDriveFile = {
   tabs?: StandInTab[];
   /** Shared with the signed-in account to view only, so Docs refuses an edit to it. */
   viewOnly?: boolean;
+  /** A Google Doc's own structure, as the Docs API lists it; absent, a paragraph for each line of `text`. */
+  structure?: object[];
+  /** A Google Sheet's named ranges, as the Sheets API lists them. */
+  namedRanges?: object[];
+  description?: string;
+  createdTime?: string;
+  /** Who can open it besides its owner. */
+  access?: StandInAccess[];
+  /** Its earlier versions, oldest first. */
+  versions?: { id: string; modifiedTime: string; lastModifyingUserName: string }[];
+  comments?: StandInComment[];
+};
+
+/** One entry of a file's sharing, as get_file_permissions lists it. */
+export type StandInAccess = {
+  id: string;
+  type: "user" | "group" | "domain" | "anyone";
+  role: "reader" | "commenter" | "writer" | "owner";
+  emailAddress?: string;
+  displayName?: string;
+  expirationTime?: string;
+};
+
+type StandInPost = { postId: string; authorName: string; content: string; modifiedTime: string };
+/** A comment thread on a Doc, Sheet or Slides deck. */
+export type StandInComment = {
+  commentId: string;
+  headPost: StandInPost;
+  replies: StandInPost[];
+  status: "OPEN" | "RESOLVED";
 };
 
 /** One tab of a stand-in Google Sheet: its id, its name and its cells' values, row by row. */
@@ -54,10 +86,14 @@ export type StandInTab = {
   sheetId: number;
   title: string;
   rows: (string | number | boolean | null)[][];
+  hidden?: boolean;
+  frozenRows?: number;
 };
 
 export type DriveWorld = {
   files: Map<string, StandInDriveFile>;
+  /** The shared drives the person can open. */
+  sharedDrives: { id: string; name: string; createTime?: string }[];
   /** The signed-in account, the owner of a file create_file makes. */
   owner: () => string;
   /** The permissions the request's key was granted. */
@@ -239,14 +275,36 @@ export function driveMcpServer(world: DriveWorld): McpServer {
       inputSchema: z.strictObject({
         fileId: z.string(),
         excludeContentSnippets: z.boolean().optional(),
+        includeRichMetadata: z.boolean().optional(),
+        includeExternalityState: z.boolean().optional(),
       }),
       annotations: { readOnlyHint: true },
     },
-    async ({ fileId }) => {
+    async ({ fileId, includeRichMetadata, includeExternalityState }) => {
       const scope = scoped();
       if (scope) return scope;
       const file = find(fileId);
-      return file ? text(described(file)) : refused(`File not found: ${fileId}.`);
+      if (!file) return refused(`File not found: ${fileId}.`);
+      const lastVersion = file.versions?.at(-1);
+      return text({
+        ...described(file),
+        ...(file.description ? { description: file.description } : {}),
+        ...(file.createdTime ? { createdTime: file.createdTime } : {}),
+        capabilities: {
+          canEdit: !file.viewOnly,
+          canTrash: file.owner === world.owner(),
+          canAddChildren: file.mimeType === FOLDER && !file.viewOnly,
+        },
+        ...(includeRichMetadata
+          ? {
+              ...(lastVersion ? { lastModifyingUserName: lastVersion.lastModifyingUserName } : {}),
+              visibility: file.access?.length ? "SHARED" : "PRIVATE",
+            }
+          : {}),
+        ...(includeExternalityState
+          ? { externalityState: file.owner === world.owner() ? "NOT_EXTERNAL" : "OWNED_EXTERNALLY" }
+          : {}),
+      });
     },
   );
   server.registerTool(
@@ -256,12 +314,20 @@ export function driveMcpServer(world: DriveWorld): McpServer {
       inputSchema: z.strictObject({ fileId: z.string(), includeComments: z.boolean().optional() }),
       annotations: { readOnlyHint: true },
     },
-    async ({ fileId }) => {
+    async ({ fileId, includeComments }) => {
       const scope = scoped();
       if (scope) return scope;
       const file = find(fileId);
       if (!file) return refused(`File not found: ${fileId}.`);
-      const view = { title: file.title, viewUrl: described(file).viewUrl };
+      const view = {
+        title: file.title,
+        viewUrl: described(file).viewUrl,
+        ...(includeComments
+          ? EXPORTS_OF[file.mimeType]
+            ? { commentThreads: file.comments ?? [] }
+            : { commentsNotSupported: true }
+          : {}),
+      };
       return text(
         file.text === undefined
           ? { ...view, textFormattingNotSupported: true }
@@ -322,36 +388,290 @@ export function driveMcpServer(world: DriveWorld): McpServer {
       }),
       annotations: { readOnlyHint: false, openWorldHint: true },
     },
-    async ({ title, textContent, contentMimeType, parentId }) => {
+    async ({
+      title,
+      textContent,
+      base64Content,
+      contentMimeType,
+      disableConversionToGoogleType,
+      parentId,
+    }) => {
       const scope = scoped();
       if (scope) return scope;
-      if (parentId && world.files.get(parentId)?.mimeType !== FOLDER)
+      if (parentId && !folder(parentId)) return refused(`File not found: ${parentId}.`);
+      const bytes = bytesOf(textContent, base64Content);
+      if (bytes === "both") return refused(ONE_CONTENT);
+      if (bytes && !contentMimeType) return refused("contentMimeType is required with content.");
+      const type = contentMimeType ?? "";
+      let more: Partial<StandInDriveFile> & { mimeType: string };
+      if (bytes && textContent !== undefined && !disableConversionToGoogleType)
+        more = { mimeType: DOCUMENT, text: imported(textContent) };
+      else if (bytes)
+        more = {
+          mimeType: type,
+          bytes,
+          ...(textContent !== undefined ? { text: textContent } : {}),
+        };
+      else if (type === DOCUMENT) more = { mimeType: type, text: "" };
+      else if (type === SPREADSHEET)
+        more = { mimeType: type, tabs: [{ sheetId: 0, title: "Sheet1", rows: [] }] };
+      else if (type === FOLDER) more = { mimeType: type };
+      else return refused(`Cannot create a file of type ${type || "(none)"} without content.`);
+      return text(described(add(title, parentId, more)));
+    },
+  );
+  const folder = (id: string) => find(id)?.mimeType === FOLDER;
+  const add = (
+    title: string,
+    parentId: string | undefined,
+    more: Partial<StandInDriveFile> & { mimeType: string },
+  ): StandInDriveFile => {
+    const file: StandInDriveFile = {
+      ...more,
+      id: `1nEw${randomBytes(9).toString("base64url")}`,
+      title,
+      owner: world.owner(),
+      modifiedTime: new Date().toISOString(),
+      ...(parentId ? { parentId } : {}),
+    };
+    world.files.set(file.id, file);
+    return file;
+  };
+  /** A tool on one file: scoped, and refused in Google's words when there is no such file. */
+  const onFile = <Shape extends z.ZodRawShape>(
+    name: string,
+    fields: Shape,
+    readOnlyHint: boolean,
+    run: (
+      file: StandInDriveFile,
+      input: z.infer<z.ZodObject<Shape>>,
+    ) => CallToolResult | Promise<CallToolResult>,
+  ) =>
+    server.registerTool(
+      name,
+      {
+        outputSchema: ANSWER,
+        inputSchema: z.strictObject({ fileId: z.string(), ...fields }),
+        annotations: { readOnlyHint },
+      },
+      (async (input: { fileId: string }) => {
+        const scope = scoped();
+        if (scope) return scope;
+        const file = find(input.fileId);
+        return file
+          ? run(file, input as unknown as z.infer<z.ZodObject<Shape>>)
+          : refused(`File not found: ${input.fileId}.`);
+      }) as never,
+    );
+  const page = <Entry>(all: Entry[], pageSize = 10, pageToken = "0") => {
+    const from = Number(pageToken);
+    return {
+      entries: all.slice(from, from + pageSize),
+      ...(from + pageSize < all.length ? { nextPageToken: String(from + pageSize) } : {}),
+    };
+  };
+  server.registerTool(
+    "list_recent_files",
+    {
+      outputSchema: ANSWER,
+      inputSchema: z.strictObject({
+        orderBy: z.string().optional(),
+        pageSize: z.number().int().min(1).max(FILES_A_PAGE).optional(),
+        pageToken: z.string().optional(),
+        excludeContentSnippets: z.boolean().optional(),
+      }),
+      annotations: { readOnlyHint: true },
+    },
+    async ({ orderBy, pageSize, pageToken }) => {
+      const scope = scoped();
+      if (scope) return scope;
+      const listed = [...world.files.values()]
+        .filter((file) => !file.trashed && file.mimeType !== FOLDER)
+        .filter((file) => orderBy !== "lastModifiedByMe" || file.owner === world.owner())
+        .sort((a, b) => Date.parse(b.modifiedTime) - Date.parse(a.modifiedTime));
+      const { entries, ...next } = page(listed, pageSize, pageToken);
+      return text({ files: entries.map(described), ...next });
+    },
+  );
+  server.registerTool(
+    "list_shared_drives",
+    {
+      outputSchema: ANSWER,
+      inputSchema: z.strictObject({
+        query: z.string().optional(),
+        pageSize: z.number().int().min(1).max(FILES_A_PAGE).optional(),
+        pageToken: z.string().optional(),
+      }),
+      annotations: { readOnlyHint: true },
+    },
+    async ({ query, pageSize, pageToken }) => {
+      const scope = scoped();
+      if (scope) return scope;
+      const words = query && new RegExp(String.raw`^name contains ${QUOTED}$`).exec(query)?.[1];
+      if (query && words === undefined) return refused(`Invalid Value: ${query}`);
+      const listed = world.sharedDrives.filter((drive) =>
+        drive.name.toLowerCase().includes(unquote(words ?? "").toLowerCase()),
+      );
+      const { entries, ...next } = page(listed, pageSize, pageToken);
+      return text({ sharedDrives: entries, ...next });
+    },
+  );
+  onFile("get_file_permissions", {}, true, (file) =>
+    text({
+      permissions: [
+        { id: "owner", type: "user", role: "owner", emailAddress: file.owner },
+        ...(file.access ?? []),
+      ],
+    }),
+  );
+  onFile("list_file_revisions", {}, true, (file) =>
+    text({
+      revisions: (file.versions ?? []).map((version) => ({ ...version, mimeType: file.mimeType })),
+    }),
+  );
+  onFile(
+    "update_file",
+    { title: z.string().min(1).optional(), parentId: z.string().min(1).optional() },
+    false,
+    (file, { title, parentId }) => {
+      if (parentId && !folder(parentId) && !world.sharedDrives.some(({ id }) => id === parentId))
         return refused(`File not found: ${parentId}.`);
-      const made = (mimeType: string, more: Partial<StandInDriveFile>): StandInDriveFile => ({
-        id: `1nEw${randomBytes(9).toString("base64url")}`,
-        title,
-        mimeType,
-        owner: world.owner(),
-        modifiedTime: new Date().toISOString(),
-        ...(parentId ? { parentId } : {}),
-        ...more,
-      });
-      let file: StandInDriveFile;
-      if (textContent !== undefined) {
-        if (!contentMimeType) return refused("contentMimeType is required with content.");
-        file = made(DOCUMENT, { text: imported(textContent) });
-      } else if (contentMimeType === DOCUMENT) file = made(DOCUMENT, { text: "" });
-      else if (contentMimeType === SPREADSHEET)
-        file = made(SPREADSHEET, { tabs: [{ sheetId: 0, title: "Sheet1", rows: [] }] });
-      else
-        return refused(
-          `Cannot create a file of type ${contentMimeType ?? "(none)"} without content.`,
-        );
-      world.files.set(file.id, file);
+      if (title) file.title = title;
+      if (parentId) file.parentId = parentId;
       return text(described(file));
     },
   );
+  onFile(
+    "copy_file",
+    { title: z.string().optional(), parentId: z.string().optional() },
+    false,
+    (file, { title, parentId }) => {
+      if (file.mimeType === FOLDER) return refused("This file cannot be copied by the user.");
+      const { access, versions, comments, ...copied } = file;
+      return text(
+        described(add(title ?? `Copy of ${file.title}`, parentId ?? file.parentId, copied)),
+      );
+    },
+  );
+  onFile(
+    "upload_file_revision",
+    {
+      textContent: z.string().optional(),
+      base64Content: z.string().optional(),
+      contentMimeType: z.string(),
+    },
+    false,
+    (file, { textContent, base64Content, contentMimeType }) => {
+      if (file.mimeType.startsWith("application/vnd.google-apps."))
+        return refused("Only files with binary content can take a new revision.");
+      const bytes = bytesOf(textContent, base64Content);
+      if (!bytes || bytes === "both") return refused(ONE_CONTENT);
+      file.bytes = bytes;
+      file.mimeType = contentMimeType;
+      if (textContent !== undefined) file.text = textContent;
+      else delete file.text;
+      file.modifiedTime = new Date().toISOString();
+      const version = {
+        id: `0B${randomBytes(9).toString("base64url")}`,
+        modifiedTime: file.modifiedTime,
+        lastModifyingUserName: "Ada Park",
+      };
+      file.versions = [...(file.versions ?? []), version];
+      return text({ ...version, mimeType: contentMimeType });
+    },
+  );
+  onFile(
+    "share_file",
+    {
+      role: z.enum(["reader", "commenter", "writer"]),
+      emailAddress: z.string().optional(),
+      permissionId: z.literal("anyoneWithLink").optional(),
+      expirationTime: z.string().optional(),
+    },
+    false,
+    (file, { role, emailAddress, permissionId, expirationTime }) => {
+      if ((emailAddress === undefined) === (permissionId === undefined))
+        return refused("Exactly one of emailAddress, chatSpaceId, or permissionId is required.");
+      const ranks = ["reader", "commenter", "writer", "owner"];
+      const access = file.access ?? [];
+      const had = access.find((entry) =>
+        emailAddress ? entry.emailAddress === emailAddress : entry.type === "anyone",
+      );
+      if (had) {
+        if (ranks.indexOf(role) > ranks.indexOf(had.role)) had.role = role;
+        if (expirationTime) had.expirationTime = expirationTime;
+      } else
+        access.push({
+          id: permissionId ?? randomBytes(8).toString("hex"),
+          type: emailAddress ? "user" : "anyone",
+          role,
+          ...(emailAddress ? { emailAddress } : {}),
+          ...(expirationTime ? { expirationTime } : {}),
+        });
+      file.access = access;
+      return text(permissionId ? { shareableLink: described(file).viewUrl } : {});
+    },
+  );
+  const commented = (file: StandInDriveFile, commentId: string) =>
+    file.comments?.find((entry) => entry.commentId === commentId);
+  onFile(
+    "add_comment_reply",
+    { commentId: z.string(), replyContent: z.string().min(1) },
+    false,
+    (file, { commentId, replyContent }) => {
+      const thread = commented(file, commentId);
+      if (!thread) return refused(`Comment not found: ${commentId}.`);
+      const reply = {
+        postId: `AAAA${randomBytes(5).toString("base64url")}`,
+        authorName: "Ada Park",
+        content: replyContent,
+        modifiedTime: new Date().toISOString(),
+      };
+      thread.replies.push(reply);
+      return text(reply);
+    },
+  );
+  onFile(
+    "resolve_comment_thread",
+    { commentId: z.string(), operation: z.enum(["RESOLVE", "REOPEN"]) },
+    false,
+    (file, { commentId, operation }) => {
+      const thread = commented(file, commentId);
+      if (!thread) return refused(`Comment not found: ${commentId}.`);
+      thread.status = operation === "RESOLVE" ? "RESOLVED" : "OPEN";
+      return text({});
+    },
+  );
+  server.registerTool(
+    "request_access",
+    {
+      outputSchema: ANSWER,
+      inputSchema: z.strictObject({
+        fileId: z.string(),
+        role: z.enum(["reader", "commenter", "writer"]),
+        emailMessage: z.string().optional(),
+      }),
+      annotations: { readOnlyHint: false },
+    },
+    // The file is one the person cannot open, so it is not looked up among theirs.
+    async ({ fileId, role }) => scoped() ?? text({ fileId, role }),
+  );
+  onFile("trash_file", {}, false, (file) => {
+    if (file.owner !== world.owner())
+      return refused("The user does not have sufficient permissions for this file.");
+    file.trashed = true;
+    return text({});
+  });
   return server;
+}
+
+const ONE_CONTENT = "Either base64Content or textContent must be set, but not both.";
+
+/** An upload's bytes, from whichever of its two fields holds them. */
+function bytesOf(words: string | undefined, base64: string | undefined) {
+  if (words !== undefined && base64 !== undefined) return "both";
+  if (words !== undefined) return Buffer.from(words, "utf8");
+  return base64 === undefined ? undefined : Buffer.from(base64, "base64");
 }
 
 const FOLDER = "application/vnd.google-apps.folder";

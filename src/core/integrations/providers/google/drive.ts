@@ -1,14 +1,25 @@
 import { servedNumber } from "@shared/i18n/format";
+import * as m from "@shared/i18n/messages.generated";
 import { z } from "zod";
 import type { IntegrationActionSpec, IntegrationAnswer } from "../../binding";
+import {
+  commentScope,
+  copyFileScope,
+  googleFileScope,
+  moveFileScope,
+  newGoogleFileScope,
+  shareFileScope,
+} from "../../scopes";
+import { GOOGLE_GROUPS } from "./groups";
 import type { GoogleTool } from "./mcp";
 
 /**
- * Drive on the Google row (docs/integrations.md, "Google"): three actions,
- * all reads, through Drive's MCP server as the person's own sign-in. The
- * binding hands every call through a `GoogleTool`, which applies the
- * sign-in, renews it and reads Google's refusals, so nothing here sees a
- * key. No action deletes, trashes, moves or shares a file (INF-6447).
+ * Drive on the Google row (docs/integrations.md, "Google"), through Drive's
+ * MCP server as the person's own sign-in. The binding hands every call
+ * through a `GoogleTool`, which applies the sign-in, renews it and reads
+ * Google's refusals, so nothing here sees a key. Sharing a file, replying to
+ * a comment and asking for access reach other people, so each is a send;
+ * moving a file to the trash starts off, and no action deletes one for good.
  */
 
 /** Words Drive's MCP server answers about a file, as its search and metadata tools list them. */
@@ -22,6 +33,15 @@ type DriveFile = {
   viewUrl?: string;
   parentId?: string;
   sharedDriveId?: string;
+  description?: string;
+  createdTime?: string;
+  ownerName?: string;
+  lastModifyingUserName?: string;
+  lastModifyingUserEmail?: string;
+  lastCommentedTime?: string;
+  visibility?: string;
+  externalityState?: string;
+  capabilities?: { canEdit?: boolean; canTrash?: boolean; canAddChildren?: boolean };
 };
 
 // i18n-exempt: served to the crew, which stays English
@@ -94,10 +114,49 @@ export const DRIVE_READ_CHARS = 100_000;
  */
 export const DRIVE_SAVE_BYTES = 25 * 1024 * 1024;
 
+/** The most text one action writes to a Drive file, in characters: as much as read_file hands back. */
+export const DRIVE_WRITE_CHARS = 100_000;
+
+/** A file's or folder's new name: one line, which may hold a slash as Drive's own may. */
+// i18n-exempt: served to the crew, which stays English
+const fileNameSchema = z
+  .string()
+  .min(1)
+  .max(256)
+  .regex(/^[^\r\n]*$/, "one line, with no line breaks");
+// i18n-exempt: served to the crew, which stays English
+const commentIdSchema = z
+  .string()
+  .regex(/^[A-Za-z0-9_-]{1,256}$/, "a comment's id, as read_file_details with comments answers it");
+const roleSchema = z.enum(["reader", "commenter", "writer"]);
+const pageSchema = z.string().min(1).max(1024);
+/** What a new file or version holds: words as text, or any bytes in base64. */
+const contentFields = {
+  text: z.string().max(DRIVE_WRITE_CHARS).optional(),
+  base64: z.base64().min(1).max(DRIVE_WRITE_CHARS).optional(),
+  // i18n-exempt: served to the crew, which stays English
+  type: z
+    .string()
+    .regex(/^[a-z0-9][a-z0-9.+-]*\/[a-z0-9][a-z0-9.+-]*$/i, "a content type, such as text/csv")
+    .refine(
+      (type) => !type.toLowerCase().startsWith("application/vnd.google-apps."),
+      "an ordinary file's type; create_document and create_spreadsheet make Google's own",
+    ),
+};
+const oneContent = {
+  fits: (value: { text?: string; base64?: string }) =>
+    (value.text === undefined) !== (value.base64 === undefined),
+  // i18n-exempt: served to the crew, which stays English
+  otherwise: { message: "give the content as text or as base64, not both" },
+};
+
 export const DRIVE_ACTIONS: readonly IntegrationActionSpec[] = [
   {
     name: "search_files",
-    label: "Search Drive files",
+    get label() {
+      return m.integrationsGoogleActionSearchFiles();
+    },
+    group: GOOGLE_GROUPS.drive,
     effect: "reads",
     // i18n-exempt: served to the crew, which stays English
     description:
@@ -121,8 +180,27 @@ export const DRIVE_ACTIONS: readonly IntegrationActionSpec[] = [
       ),
   },
   {
+    name: "list_recent_files",
+    get label() {
+      return m.integrationsGoogleActionListRecentFiles();
+    },
+    group: GOOGLE_GROUPS.drive,
+    effect: "reads",
+    // i18n-exempt: served to the crew, which stays English
+    description:
+      "List the captain's newest Drive files. by orders them: recent (the last time each was opened or changed, when omitted), modified (by anyone) or modified_by_me. max is how many to list, up to 100; page continues from an answer's next_page, given with the same by. Each file comes with the facts search_files lists.",
+    input: z.strictObject({
+      by: z.enum(["recent", "modified", "modified_by_me"]).optional(),
+      max: z.number().int().min(1).max(FILES_A_PAGE),
+      page: pageSchema.optional(),
+    }),
+  },
+  {
     name: "read_file",
-    label: "Read a Drive file",
+    get label() {
+      return m.integrationsGoogleActionReadFile();
+    },
+    group: GOOGLE_GROUPS.drive,
     effect: "reads",
     // i18n-exempt: served to the crew, which stays English
     description: `Read one Drive file as text by its id: a Google Doc, Sheet or Slides deck, a PDF, an Office file, a text file or an image Google can read. The answer names the file and its link, and its text, cut after ${servedNumber(DRIVE_READ_CHARS)} characters, when cut says so. A file Google reads no text from answers so; save_file saves it whole.`,
@@ -130,7 +208,10 @@ export const DRIVE_ACTIONS: readonly IntegrationActionSpec[] = [
   },
   {
     name: "save_file",
-    label: "Save a Drive file",
+    get label() {
+      return m.integrationsGoogleActionSaveFile();
+    },
+    group: GOOGLE_GROUPS.drive,
     effect: "reads",
     delivers: "file",
     // i18n-exempt: served to the crew, which stays English
@@ -139,6 +220,240 @@ export const DRIVE_ACTIONS: readonly IntegrationActionSpec[] = [
       id: fileIdSchema,
       as: z.enum(["pdf", "docx", "xlsx", "pptx"]).optional(),
     }),
+  },
+  {
+    name: "read_file_details",
+    get label() {
+      return m.integrationsGoogleActionReadFileDetails();
+    },
+    group: GOOGLE_GROUPS.drive,
+    effect: "reads",
+    // i18n-exempt: served to the crew, which stays English
+    description:
+      "Read what Drive knows about one file or folder by its id, never its content: its name, type, size, link, folder, owner, who changed it last and when, who can open it, and what the captain may do with it. With comments true it also lists the comment threads of a Google Doc, Sheet or Slides deck, each with its comment id, author, text, replies and whether it is resolved, which reply_to_comment and resolve_comment take.",
+    input: z.strictObject({ id: fileIdSchema, comments: z.boolean().optional() }),
+  },
+  {
+    name: "list_file_permissions",
+    get label() {
+      return m.integrationsGoogleActionListFilePermissions();
+    },
+    group: GOOGLE_GROUPS.drive,
+    effect: "reads",
+    // i18n-exempt: served to the crew, which stays English
+    description:
+      "List who can open one Drive file or folder by its id: each person, group, organization or link with its role, and when the access ends if it does.",
+    input: z.strictObject({ id: fileIdSchema }),
+  },
+  {
+    name: "list_file_versions",
+    get label() {
+      return m.integrationsGoogleActionListFileVersions();
+    },
+    group: GOOGLE_GROUPS.drive,
+    effect: "reads",
+    // i18n-exempt: served to the crew, which stays English
+    description:
+      "List the kept versions of one Drive file by its id: when each was saved, by whom and its type.",
+    input: z.strictObject({ id: fileIdSchema }),
+  },
+  {
+    name: "list_shared_drives",
+    get label() {
+      return m.integrationsGoogleActionListSharedDrives();
+    },
+    group: GOOGLE_GROUPS.drive,
+    effect: "reads",
+    // i18n-exempt: served to the crew, which stays English
+    description:
+      "List the shared drives the captain can open, each with its id and name. name keeps those whose name contains the words; max is how many to list, up to 100; page continues from an answer's next_page, given with the same name. A shared drive's id works as a folder.",
+    input: z.strictObject({
+      name: searchWordsSchema.optional(),
+      max: z.number().int().min(1).max(FILES_A_PAGE),
+      page: pageSchema.optional(),
+    }),
+  },
+  {
+    name: "create_folder",
+    get label() {
+      return m.integrationsGoogleActionCreateFolder();
+    },
+    group: GOOGLE_GROUPS.drive,
+    effect: "changes",
+    scope: newGoogleFileScope("folder"),
+    // i18n-exempt: served to the crew, which stays English
+    description:
+      "Make a folder named name, at the top of My Drive or in folder, a folder's id. A folder made inside a shared one is open to the same people. The answer names its id and link.",
+    input: z.strictObject({ name: fileNameSchema, folder: fileIdSchema.optional() }),
+  },
+  {
+    name: "create_file",
+    get label() {
+      return m.integrationsGoogleActionCreateFile();
+    },
+    group: GOOGLE_GROUPS.drive,
+    effect: "changes",
+    scope: newGoogleFileScope("file"),
+    // i18n-exempt: served to the crew, which stays English
+    description: `Make an ordinary file in Drive named name, such as notes.txt or data.csv, at the top of My Drive or in folder, a folder's id. Give its content as text, or as base64 for any other bytes, up to ${servedNumber(DRIVE_WRITE_CHARS)} characters of either, and its content type as type, such as text/csv. The file keeps that type; create_document and create_spreadsheet make Google's own. A file made in a shared folder is open to the same people. The answer names its id and link.`,
+    input: z
+      .strictObject({
+        name: fileNameSchema,
+        ...contentFields,
+        folder: fileIdSchema.optional(),
+      })
+      .refine(oneContent.fits, oneContent.otherwise),
+  },
+  {
+    name: "rename_file",
+    get label() {
+      return m.integrationsGoogleActionRenameFile();
+    },
+    group: GOOGLE_GROUPS.drive,
+    effect: "changes",
+    scope: googleFileScope("file"),
+    // i18n-exempt: served to the crew, which stays English
+    description:
+      "Give one Drive file or folder a new name, by its id. Its link, content and sharing stay.",
+    input: z.strictObject({ id: fileIdSchema, name: fileNameSchema }),
+  },
+  {
+    name: "move_file",
+    get label() {
+      return m.integrationsGoogleActionMoveFile();
+    },
+    group: GOOGLE_GROUPS.drive,
+    effect: "changes",
+    scope: moveFileScope,
+    // i18n-exempt: served to the crew, which stays English
+    description:
+      "Move one Drive file or folder into folder, a folder's id, by its id. Who can open the folder it moves into can then open it, and who had access only through its old folder loses it, so read list_file_permissions on the folder first when others use either.",
+    input: z.strictObject({ id: fileIdSchema, folder: fileIdSchema }),
+  },
+  {
+    name: "copy_file",
+    get label() {
+      return m.integrationsGoogleActionCopyFile();
+    },
+    group: GOOGLE_GROUPS.drive,
+    effect: "changes",
+    scope: copyFileScope,
+    // i18n-exempt: served to the crew, which stays English
+    description:
+      "Copy one Drive file by its id. name names the copy (Copy of and the file's name when omitted) and folder, a folder's id, says where it goes (beside the file when omitted). The file itself is not changed. A folder cannot be copied. The answer names the copy's id and link.",
+    input: z.strictObject({
+      id: fileIdSchema,
+      name: fileNameSchema.optional(),
+      folder: fileIdSchema.optional(),
+    }),
+  },
+  {
+    name: "upload_file_version",
+    get label() {
+      return m.integrationsGoogleActionUploadFileVersion();
+    },
+    group: GOOGLE_GROUPS.drive,
+    effect: "changes",
+    scope: googleFileScope("file"),
+    // i18n-exempt: served to the crew, which stays English
+    description: `Replace the content of one ordinary Drive file by its id, as a new version; Drive keeps the earlier one, which list_file_versions lists. Give the content as text, or as base64 for any other bytes, up to ${servedNumber(DRIVE_WRITE_CHARS)} characters of either, and its content type as type. A Google Doc, Sheet or Slides deck takes no upload: its own actions change it.`,
+    input: z
+      .strictObject({ id: fileIdSchema, ...contentFields })
+      .refine(oneContent.fits, oneContent.otherwise),
+  },
+  {
+    name: "resolve_comment",
+    get label() {
+      return m.integrationsGoogleActionResolveComment();
+    },
+    group: GOOGLE_GROUPS.drive,
+    effect: "changes",
+    scope: commentScope,
+    // i18n-exempt: served to the crew, which stays English
+    description:
+      "Mark a comment thread on a Google Doc, Sheet or Slides deck as resolved, by the file's id and the comment's id as read_file_details lists it with comments true. With reopen true it opens a resolved one again. Nothing is deleted.",
+    input: z.strictObject({
+      id: fileIdSchema,
+      comment: commentIdSchema,
+      reopen: z.boolean().optional(),
+    }),
+  },
+  {
+    name: "share_file",
+    get label() {
+      return m.integrationsGoogleActionShareFile();
+    },
+    group: GOOGLE_GROUPS.drive,
+    effect: "sends",
+    scope: shareFileScope,
+    // i18n-exempt: served to the crew, which stays English
+    description:
+      "Share one Drive file or folder by its id. email names the person or group who gets access, or anyone_with_link true opens it to everyone who has its link; name exactly one. role is reader, commenter or writer. until, an RFC 3339 instant with its offset and at most a year away, ends a person's access then. Someone who already has more access keeps it. Its approval state controls whether the host asks before sharing.",
+    input: z
+      .strictObject({
+        id: fileIdSchema,
+        email: z.email().optional(),
+        anyone_with_link: z.literal(true).optional(),
+        role: roleSchema,
+        until: z.iso.datetime({ offset: true }).optional(),
+      })
+      .refine((v) => (v.email === undefined) !== (v.anyone_with_link === undefined), {
+        // i18n-exempt: served to the crew, which stays English
+        message: "name exactly one of email or anyone_with_link",
+      })
+      .refine((v) => v.until === undefined || v.email !== undefined, {
+        path: ["until"],
+        // i18n-exempt: served to the crew, which stays English
+        message: "only a person's or group's access can end by itself",
+      }),
+  },
+  {
+    name: "reply_to_comment",
+    get label() {
+      return m.integrationsGoogleActionReplyToComment();
+    },
+    group: GOOGLE_GROUPS.drive,
+    effect: "sends",
+    scope: commentScope,
+    // i18n-exempt: served to the crew, which stays English
+    description:
+      "Reply in a comment thread on a Google Doc, Sheet or Slides deck, by the file's id and the comment's id as read_file_details lists it with comments true. text is plain. Everyone who can see the file's comments can read it, and Google may email the people in the thread. Its approval state controls whether the host asks before replying.",
+    input: z.strictObject({
+      id: fileIdSchema,
+      comment: commentIdSchema,
+      text: z.string().trim().min(1).max(4096),
+    }),
+  },
+  {
+    name: "request_access",
+    get label() {
+      return m.integrationsGoogleActionRequestAccess();
+    },
+    group: GOOGLE_GROUPS.drive,
+    effect: "sends",
+    scope: googleFileScope("file"),
+    // i18n-exempt: served to the crew, which stays English
+    description:
+      "Ask the owner of a Drive file the captain cannot open for access, by the file's id. role is reader, commenter or writer, and message is an optional note in the email Google sends the owner. Its approval state controls whether the host asks before sending it.",
+    input: z.strictObject({
+      id: fileIdSchema,
+      role: roleSchema,
+      message: z.string().trim().min(1).max(2000).optional(),
+    }),
+  },
+  {
+    name: "trash_file",
+    get label() {
+      return m.integrationsGoogleActionTrashFile();
+    },
+    group: GOOGLE_GROUPS.drive,
+    effect: "changes",
+    scope: googleFileScope("file"),
+    startsOff: true,
+    // i18n-exempt: served to the crew, which stays English
+    description:
+      "Move one Drive file or folder to the trash by its id; a folder goes with everything in it. Drive deletes it for good after 30 days, and the captain can restore it in Drive before that.",
+    input: z.strictObject({ id: fileIdSchema }),
   },
 ];
 
@@ -179,6 +494,109 @@ function listed(file: DriveFile) {
   };
 }
 
+const nextPage = (body: Record<string, unknown>) =>
+  typeof body.nextPageToken === "string" && body.nextPageToken
+    ? { next_page: body.nextPageToken }
+    : {};
+
+/** What list_recent_files' by names, as Drive's own order. */
+const RECENT_BY = {
+  recent: "recency",
+  modified: "lastModified",
+  modified_by_me: "lastModifiedByMe",
+} as const;
+
+/** One entry of a file's sharing, as get_file_permissions lists it. */
+type DrivePermission = {
+  type?: string;
+  role?: string;
+  displayName?: string;
+  emailAddress?: string;
+  expirationTime?: string;
+  pendingOwner?: boolean;
+};
+type DriveRevision = {
+  id?: string;
+  modifiedTime?: string;
+  lastModifyingUserName?: string;
+  mimeType?: string;
+  pinned?: boolean;
+};
+type CommentPost = { authorName?: string; content?: string; modifiedTime?: string };
+
+/** One file's facts whole, as read_file_details answers them. */
+function detailed(file: DriveFile) {
+  const changedBy = file.lastModifyingUserName ?? file.lastModifyingUserEmail;
+  const can = file.capabilities;
+  return {
+    ...listed(file),
+    ...(file.parentId ? { folder: file.parentId } : {}),
+    ...(file.description ? { description: file.description } : {}),
+    ...(file.createdTime ? { created: file.createdTime } : {}),
+    ...(file.ownerName ? { owner_name: file.ownerName } : {}),
+    ...(changedBy ? { changed_by: changedBy } : {}),
+    ...(file.lastCommentedTime ? { last_comment: file.lastCommentedTime } : {}),
+    ...(file.visibility ? { visibility: file.visibility } : {}),
+    ...(file.externalityState ? { outside_organization: file.externalityState } : {}),
+    ...(can
+      ? {
+          captain_can: {
+            edit: can.canEdit === true,
+            trash: can.canTrash === true,
+            add_files: can.canAddChildren === true,
+          },
+        }
+      : {}),
+  };
+}
+
+const post = (entry: CommentPost | undefined) => ({
+  by: entry?.authorName,
+  at: entry?.modifiedTime,
+  text: entry?.content,
+});
+
+/**
+ * A file's comment threads. Drive hands them only beside the file's text,
+ * which read_file answers, so the text is left out here.
+ */
+async function commentThreads(drive: GoogleTool, id: string) {
+  const body = await drive("read_file_content", { fileId: id, includeComments: true });
+  if (body.commentsNotSupported === true)
+    // i18n-exempt: words served to the crew, which stay English
+    return { comments: [], note: "Drive lists comments only for Docs, Sheets and Slides decks." };
+  const threads =
+    (body.commentThreads as
+      | { commentId?: string; headPost?: CommentPost; replies?: CommentPost[]; status?: string }[]
+      | undefined) ?? [];
+  return {
+    comments: threads.map((thread) => ({
+      comment: thread.commentId,
+      ...post(thread.headPost),
+      replies: (thread.replies ?? []).map(post),
+      resolved: thread.status === "RESOLVED",
+    })),
+  };
+}
+
+type Content = { text?: string; base64?: string; type: string };
+
+/** A new file's or version's content as Drive's MCP server takes it. */
+function contentOf(content: Content): Record<string, unknown> {
+  return {
+    ...(content.base64 !== undefined
+      ? { base64Content: content.base64 }
+      : { textContent: content.text ?? "" }),
+    contentMimeType: content.type,
+  };
+}
+
+/** The file Drive made, by the id and link the crew goes on with. */
+function made(file: DriveFile, name: string | undefined): IntegrationAnswer {
+  if (!file.id) throw new Error("Google Drive made it but named no id for it.");
+  return answer({ ...listed(file), name: file.title ?? name });
+}
+
 /** The saved file's name: the file's own, with the export's ending when it lacks one. */
 function savedName(title: string | undefined, id: string, ending?: string): string {
   // A Drive title may hold a slash ("Budget 10/22"), which a folder would read as a path.
@@ -211,10 +629,206 @@ export async function runDriveAction(
       const files = (body.files as DriveFile[] | undefined) ?? [];
       return answer({
         files: files.map(listed),
-        ...(typeof body.nextPageToken === "string" && body.nextPageToken
-          ? { next_page: body.nextPageToken }
-          : {}),
+        ...nextPage(body),
       });
+    }
+    case "list_recent_files": {
+      const v = input as { by?: keyof typeof RECENT_BY; max: number; page?: string };
+      const body = await drive("list_recent_files", {
+        orderBy: RECENT_BY[v.by ?? "recent"],
+        pageSize: v.max,
+        excludeContentSnippets: true,
+        ...(v.page ? { pageToken: v.page } : {}),
+      });
+      return answer({
+        files: ((body.files as DriveFile[] | undefined) ?? []).map(listed),
+        ...nextPage(body),
+      });
+    }
+    case "read_file_details": {
+      const { id, comments } = input as { id: string; comments?: boolean };
+      const file = (await drive("get_file_metadata", {
+        fileId: id,
+        excludeContentSnippets: true,
+        includeRichMetadata: true,
+        includeExternalityState: true,
+      })) as DriveFile;
+      const threads = comments ? await commentThreads(drive, id) : {};
+      return answer({ ...detailed(file), ...threads });
+    }
+    case "list_file_permissions": {
+      const { id } = input as { id: string };
+      const body = await drive("get_file_permissions", { fileId: id });
+      const permissions = (body.permissions as DrivePermission[] | undefined) ?? [];
+      return answer({
+        id,
+        access: permissions.map((entry) => ({
+          type: entry.type,
+          ...(entry.displayName ? { name: entry.displayName } : {}),
+          ...(entry.emailAddress ? { email: entry.emailAddress } : {}),
+          role: entry.role,
+          ...(entry.expirationTime ? { until: entry.expirationTime } : {}),
+          ...(entry.pendingOwner ? { pending_owner: true } : {}),
+        })),
+      });
+    }
+    case "list_file_versions": {
+      const { id } = input as { id: string };
+      const body = await drive("list_file_revisions", { fileId: id });
+      const revisions = (body.revisions as DriveRevision[] | undefined) ?? [];
+      return answer({
+        id,
+        versions: revisions.map((entry) => ({
+          version: entry.id,
+          modified: entry.modifiedTime,
+          ...(entry.lastModifyingUserName ? { by: entry.lastModifyingUserName } : {}),
+          type: entry.mimeType,
+          ...(entry.pinned ? { kept_forever: true } : {}),
+        })),
+      });
+    }
+    case "list_shared_drives": {
+      const v = input as { name?: string; max: number; page?: string };
+      const body = await drive("list_shared_drives", {
+        // i18n-exempt: Drive's search words, which Google reads
+        ...(v.name ? { query: `name contains ${quoted(v.name)}` } : {}),
+        pageSize: v.max,
+        ...(v.page ? { pageToken: v.page } : {}),
+      });
+      const drives =
+        (body.sharedDrives as { id?: string; name?: string; createTime?: string }[] | undefined) ??
+        [];
+      return answer({
+        shared_drives: drives.map((entry) => ({
+          id: entry.id,
+          name: entry.name,
+          ...(entry.createTime ? { created: entry.createTime } : {}),
+        })),
+        ...nextPage(body),
+      });
+    }
+    case "create_folder": {
+      const v = input as { name: string; folder?: string };
+      return made(
+        await drive(
+          "create_file",
+          {
+            title: v.name,
+            contentMimeType: GOOGLE_TYPES.folder,
+            ...(v.folder ? { parentId: v.folder } : {}),
+          },
+          true,
+        ),
+        v.name,
+      );
+    }
+    case "create_file": {
+      const v = input as Content & { name: string; folder?: string };
+      return made(
+        await drive(
+          "create_file",
+          {
+            title: v.name,
+            ...contentOf(v),
+            // Without it Drive turns a text or CSV upload into a Google Doc or Sheet.
+            disableConversionToGoogleType: true,
+            ...(v.folder ? { parentId: v.folder } : {}),
+          },
+          true,
+        ),
+        v.name,
+      );
+    }
+    case "rename_file": {
+      const { id, name } = input as { id: string; name: string };
+      const file = await drive("update_file", { fileId: id, title: name }, true);
+      return answer(listed({ ...file, id }));
+    }
+    case "move_file": {
+      const { id, folder } = input as { id: string; folder: string };
+      const file = await drive("update_file", { fileId: id, parentId: folder }, true);
+      return answer({ ...listed({ ...file, id }), folder });
+    }
+    case "copy_file": {
+      const v = input as { id: string; name?: string; folder?: string };
+      return made(
+        await drive(
+          "copy_file",
+          {
+            fileId: v.id,
+            ...(v.name ? { title: v.name } : {}),
+            ...(v.folder ? { parentId: v.folder } : {}),
+          },
+          true,
+        ),
+        v.name,
+      );
+    }
+    case "upload_file_version": {
+      const v = input as Content & { id: string };
+      const revision = (await drive(
+        "upload_file_revision",
+        { fileId: v.id, ...contentOf(v) },
+        true,
+      )) as DriveRevision;
+      return answer({
+        id: v.id,
+        version: revision.id,
+        ...(revision.modifiedTime ? { modified: revision.modifiedTime } : {}),
+      });
+    }
+    case "resolve_comment": {
+      const v = input as { id: string; comment: string; reopen?: boolean };
+      const reopen = v.reopen === true;
+      await drive(
+        "resolve_comment_thread",
+        { fileId: v.id, commentId: v.comment, operation: reopen ? "REOPEN" : "RESOLVE" },
+        true,
+      );
+      return answer({ id: v.id, comment: v.comment, resolved: !reopen });
+    }
+    case "share_file": {
+      const v = input as { id: string; email?: string; role: string; until?: string };
+      const shared = await drive(
+        "share_file",
+        {
+          fileId: v.id,
+          role: v.role,
+          ...(v.email ? { emailAddress: v.email } : { permissionId: "anyoneWithLink" }),
+          ...(v.until ? { expirationTime: v.until } : {}),
+        },
+        true,
+      );
+      return answer({
+        id: v.id,
+        shared_with: v.email ?? "anyone with the link",
+        role: v.role,
+        ...(v.until ? { until: v.until } : {}),
+        ...(typeof shared.shareableLink === "string" ? { link: shared.shareableLink } : {}),
+      });
+    }
+    case "reply_to_comment": {
+      const v = input as { id: string; comment: string; text: string };
+      const reply = await drive(
+        "add_comment_reply",
+        { fileId: v.id, commentId: v.comment, replyContent: v.text },
+        true,
+      );
+      return answer({ id: v.id, comment: v.comment, reply: reply.postId });
+    }
+    case "request_access": {
+      const v = input as { id: string; role: string; message?: string };
+      await drive(
+        "request_access",
+        { fileId: v.id, role: v.role, ...(v.message ? { emailMessage: v.message } : {}) },
+        true,
+      );
+      return answer({ id: v.id, asked_for: v.role });
+    }
+    case "trash_file": {
+      const { id } = input as { id: string };
+      await drive("trash_file", { fileId: id }, true);
+      return answer({ id, trashed: true });
     }
     case "read_file": {
       const { id } = input as { id: string };

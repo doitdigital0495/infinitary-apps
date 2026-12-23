@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import * as m from "@shared/i18n/messages.generated";
 import { z } from "zod";
 import type {
   IntegrationActionSpec,
@@ -6,7 +7,8 @@ import type {
   IntegrationEventSpec,
   IntegrationLook,
 } from "../../binding";
-import { calendarScope } from "../../scopes";
+import { calendarEventScope, calendarScope, eventAnswerScope, invitationScope } from "../../scopes";
+import { GOOGLE_GROUPS } from "./groups";
 import type { GoogleTool } from "./mcp";
 
 /**
@@ -43,10 +45,15 @@ function ordered(value: { start?: z.infer<typeof moment>; end?: z.infer<typeof m
 }
 const destination = { calendar: calendarId.optional() };
 const notifications = z.enum(["none", "all", "externalOnly"]).optional();
+/** Google finds at most this many events a page by their words. */
+const EVENTS_FOUND_A_PAGE = 50;
 export const CALENDAR_ACTIONS: readonly IntegrationActionSpec[] = [
   {
     name: "list_calendars",
-    label: "List calendars",
+    get label() {
+      return m.integrationsGoogleActionListCalendars();
+    },
+    group: GOOGLE_GROUPS.calendar,
     effect: "reads",
     description:
       "List the calendars this Google account can reach, with their ids, names, time zones and descriptions. page continues next_page.",
@@ -54,7 +61,10 @@ export const CALENDAR_ACTIONS: readonly IntegrationActionSpec[] = [
   },
   {
     name: "list_events",
-    label: "List calendar events",
+    get label() {
+      return m.integrationsGoogleActionListEvents();
+    },
+    group: GOOGLE_GROUPS.calendar,
     effect: "reads",
     description:
       "List events in calendar (an id from list_calendars; primary when omitted). from and to are RFC 3339 instants with offsets; query searches Google's event text. Recurring events expand into occurrences. max is up to Google's 2500; page continues next_page.",
@@ -72,8 +82,27 @@ export const CALENDAR_ACTIONS: readonly IntegrationActionSpec[] = [
       }),
   },
   {
+    name: "search_events",
+    get label() {
+      return m.integrationsGoogleActionSearchEvents();
+    },
+    group: GOOGLE_GROUPS.calendar,
+    effect: "reads",
+    // i18n-exempt: served to the crew, which stays English
+    description:
+      "Find events in the captain's primary calendar by what they are about, in plain words, as Google's own search ranks them: query. max is how many to list, up to 50; page continues from an answer's next_page, given with the same query. list_events lists a time range or another calendar.",
+    input: z.strictObject({
+      query: z.string().trim().min(1).max(2048),
+      max: z.number().int().min(1).max(EVENTS_FOUND_A_PAGE),
+      page: z.string().min(1).optional(),
+    }),
+  },
+  {
     name: "read_event",
-    label: "Read a calendar event",
+    get label() {
+      return m.integrationsGoogleActionReadEvent();
+    },
+    group: GOOGLE_GROUPS.calendar,
     effect: "reads",
     description:
       "Read one event by its id and calendar (primary when omitted), including its times, attendees and recurrence.",
@@ -81,7 +110,10 @@ export const CALENDAR_ACTIONS: readonly IntegrationActionSpec[] = [
   },
   {
     name: "free_busy",
-    label: "Read calendar availability",
+    get label() {
+      return m.integrationsGoogleActionFreeBusy();
+    },
+    group: GOOGLE_GROUPS.calendar,
     effect: "reads",
     description:
       "Suggest free times between from and to (RFC 3339 instants with offsets) when everyone in people is free: email addresses, up to 50, the captain's own when omitted. Each free time lasts at least minutes (30 when omitted). No events change and no invitation is sent. The answer lists up to five free times, each with its start and end.",
@@ -96,7 +128,10 @@ export const CALENDAR_ACTIONS: readonly IntegrationActionSpec[] = [
   },
   {
     name: "create_event",
-    label: "Create a calendar event",
+    get label() {
+      return m.integrationsGoogleActionCreateEvent();
+    },
+    group: GOOGLE_GROUPS.calendar,
     effect: "changes",
     scope: calendarScope,
     description:
@@ -111,7 +146,10 @@ export const CALENDAR_ACTIONS: readonly IntegrationActionSpec[] = [
   },
   {
     name: "update_event",
-    label: "Update a calendar event",
+    get label() {
+      return m.integrationsGoogleActionUpdateEvent();
+    },
+    group: GOOGLE_GROUPS.calendar,
     effect: "changes",
     scope: calendarScope,
     description:
@@ -127,6 +165,57 @@ export const CALENDAR_ACTIONS: readonly IntegrationActionSpec[] = [
         ),
       send_updates: notifications,
     }),
+  },
+  {
+    name: "invite_to_event",
+    get label() {
+      return m.integrationsGoogleActionInviteToEvent();
+    },
+    group: GOOGLE_GROUPS.calendar,
+    effect: "sends",
+    scope: invitationScope,
+    // i18n-exempt: served to the crew, which stays English
+    description:
+      "Invite people to an event by its id and calendar (primary when omitted): guests are their email addresses. The guests already invited stay. send_updates is all by default, which emails the invitation; externalOnly emails only guests outside the captain's organization, and none adds them without an email. Its approval state controls whether the host asks before inviting.",
+    input: z.strictObject({
+      ...destination,
+      id: eventId,
+      guests: z.array(z.email()).min(1).max(100),
+      send_updates: notifications,
+    }),
+  },
+  {
+    name: "respond_to_event",
+    get label() {
+      return m.integrationsGoogleActionRespondToEvent();
+    },
+    group: GOOGLE_GROUPS.calendar,
+    effect: "sends",
+    scope: eventAnswerScope,
+    // i18n-exempt: served to the crew, which stays English
+    description:
+      "Answer an invitation as the captain, by the event's id and calendar (primary when omitted): accepted, declined or tentative, with an optional comment its organizer and guests can read. send_updates is all by default, which emails the answer; externalOnly emails only people outside the captain's organization, and none emails nobody. Its approval state controls whether the host asks before answering.",
+    input: z.strictObject({
+      ...destination,
+      id: eventId,
+      response: z.enum(["accepted", "declined", "tentative"]),
+      comment: z.string().min(1).max(2000).optional(),
+      send_updates: notifications,
+    }),
+  },
+  {
+    name: "delete_event",
+    get label() {
+      return m.integrationsGoogleActionDeleteEvent();
+    },
+    group: GOOGLE_GROUPS.calendar,
+    effect: "changes",
+    startsOff: true,
+    scope: calendarEventScope,
+    // i18n-exempt: served to the crew, which stays English
+    description:
+      "Delete an event by its id and calendar (primary when omitted). An id of one occurrence deletes that occurrence; the id of a recurring event deletes them all. Google Calendar keeps a deleted event in the calendar's trash for about 30 days, where the captain can restore it. send_updates is none by default, all to email the guests that it is cancelled, or externalOnly.",
+    input: z.strictObject({ ...destination, id: eventId, send_updates: notifications }),
   },
 ];
 
@@ -197,6 +286,9 @@ export async function runCalendarAction(
     minutes?: number;
     event: Details;
     changes: Details;
+    guests: string[];
+    response: string;
+    comment?: string;
     send_updates?: keyof typeof NOTIFICATIONS;
   };
   const where = v.calendar ? { calendarId: v.calendar } : {};
@@ -245,6 +337,49 @@ export async function runCalendarAction(
         ...(page ? { next_page: page } : {}),
       });
     }
+    case "search_events": {
+      const body = await calendar("search_events", {
+        query: v.query,
+        pageSize: v.max,
+        ...(v.page ? { pageToken: v.page } : {}),
+      });
+      return answer({
+        events: body.events ?? [],
+        ...(typeof body.nextPageToken === "string" && body.nextPageToken
+          ? { next_page: body.nextPageToken }
+          : {}),
+      });
+    }
+    case "invite_to_event":
+      return answer(
+        await calendar(
+          "update_event",
+          {
+            ...where,
+            eventId: v.id,
+            addedAttendees: v.guests.map((email) => ({ email })),
+            notificationLevel: NOTIFICATIONS[v.send_updates ?? "all"],
+          },
+          true,
+        ),
+      );
+    case "respond_to_event":
+      return answer(
+        await calendar(
+          "respond_to_event",
+          {
+            ...where,
+            eventId: v.id,
+            responseStatus: v.response,
+            ...(v.comment ? { responseComment: v.comment } : {}),
+            notificationLevel: NOTIFICATIONS[v.send_updates ?? "all"],
+          },
+          true,
+        ),
+      );
+    case "delete_event":
+      await calendar("delete_event", { ...where, eventId: v.id, ...notify }, true);
+      return answer({ id: v.id, deleted: true });
     case "read_event":
       return answer(await calendar("get_event", { ...where, eventId: v.id }));
     case "create_event": {

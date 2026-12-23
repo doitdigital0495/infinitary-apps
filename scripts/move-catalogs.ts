@@ -35,15 +35,27 @@ import {
 
 type Messages = Record<string, unknown>;
 
+/** One language's whole catalog passes Node's default limit of 1 MiB. */
+const MAX_GIT_OUTPUT = 64 * 1024 * 1024;
+
 const git = (root: string, args: string[], input?: string) =>
-  execFileSync("git", args, { cwd: root, encoding: "utf8", input, stdio: ["pipe", "pipe", "pipe"] });
+  execFileSync("git", args, {
+    cwd: root,
+    encoding: "utf8",
+    input,
+    stdio: ["pipe", "pipe", "pipe"],
+    maxBuffer: MAX_GIT_OUTPUT,
+  });
 
 /** A file's text at one stage of a stopped merge: 1 the common base, 2 ours, 3 theirs; undefined where that side has none. */
 function staged(root: string, path: string, stage: 1 | 2 | 3): string | undefined {
   try {
     return git(root, ["show", `:${stage}:${path}`]);
-  } catch {
-    return undefined;
+  } catch (error) {
+    // Only git's own exit says the side has no such file. A read that failed
+    // another way has no exit status, and read as absent it drops the change's words.
+    if (typeof (error as { status?: unknown }).status === "number") return undefined;
+    throw error;
   }
 }
 

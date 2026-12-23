@@ -1,16 +1,17 @@
 import { servedNumber } from "@shared/i18n/format";
+import * as m from "@shared/i18n/messages.generated";
 import { z } from "zod";
 import type { IntegrationActionSpec, IntegrationAnswer } from "../../binding";
 import { googleFileScope, newGoogleFileScope } from "../../scopes";
-import { answer, fileIdSchema } from "./drive";
+import { answer, DRIVE_READ_CHARS, fileIdSchema } from "./drive";
+import { GOOGLE_GROUPS } from "./groups";
 import { type GoogleTool, GoogleToolRefused } from "./mcp";
 
 /**
- * Docs on the Google row (docs/integrations.md, "Google"; INF-6447 piece 2):
- * make a Google Doc, add text at its end, and replace text in it. A new doc
- * is made by Drive's MCP server, which imports Markdown into a Doc; its text
- * changes through Docs' MCP server. Every action changes a file, so each
- * waits for the captain's approval; none deletes, moves or shares one.
+ * Docs on the Google row (docs/integrations.md, "Google"): read a Google
+ * Doc, make one, add text at its end, and replace text in it. A new doc is
+ * made by Drive's MCP server, which imports Markdown into a Doc; the rest
+ * goes through Docs' MCP server.
  */
 
 /** The most text one action writes, in characters: as much as read_file hands back. */
@@ -21,8 +22,22 @@ const writtenText = z.string().min(1).max(DOC_WRITE_CHARS);
 
 export const DOCS_ACTIONS: readonly IntegrationActionSpec[] = [
   {
+    name: "read_document",
+    get label() {
+      return m.integrationsGoogleActionReadDocument();
+    },
+    group: GOOGLE_GROUPS.docs,
+    effect: "reads",
+    // i18n-exempt: served to the crew, which stays English
+    description: `Read a Google Doc by its id as text, with its headings, lists and tables marked as in Markdown and the words exactly as the doc has them, which replace_in_document finds. Suggested edits nobody accepted are left out, and a doc with tabs answers its first. Cut after ${servedNumber(DRIVE_READ_CHARS)} characters, when cut says so; save_file keeps a long doc whole.`,
+    input: z.strictObject({ id: fileIdSchema }),
+  },
+  {
     name: "create_document",
-    label: "Create a Google Doc",
+    get label() {
+      return m.integrationsGoogleActionCreateDocument();
+    },
+    group: GOOGLE_GROUPS.docs,
     effect: "changes",
     scope: newGoogleFileScope("document"),
     // i18n-exempt: served to the crew, which stays English
@@ -35,7 +50,10 @@ export const DOCS_ACTIONS: readonly IntegrationActionSpec[] = [
   },
   {
     name: "append_to_document",
-    label: "Add to a Google Doc",
+    get label() {
+      return m.integrationsGoogleActionAppendToDocument();
+    },
+    group: GOOGLE_GROUPS.docs,
     effect: "changes",
     scope: googleFileScope("document"),
     // i18n-exempt: served to the crew, which stays English
@@ -45,7 +63,10 @@ export const DOCS_ACTIONS: readonly IntegrationActionSpec[] = [
   },
   {
     name: "replace_in_document",
-    label: "Replace text in a Google Doc",
+    get label() {
+      return m.integrationsGoogleActionReplaceInDocument();
+    },
+    group: GOOGLE_GROUPS.docs,
     effect: "changes",
     scope: googleFileScope("document"),
     // i18n-exempt: served to the crew, which stays English
@@ -65,6 +86,58 @@ const DOCUMENT = "application/vnd.google-apps.document";
 
 /** A doc's link, as Google's own editor opens it. */
 const docLink = (id: string) => `https://docs.google.com/document/d/${id}/edit`;
+
+/** The parts of the Docs API's document this app reads (documents.get). */
+type DocBlock = {
+  paragraph?: {
+    elements?: { textRun?: { content?: string } }[];
+    paragraphStyle?: { namedStyleType?: string };
+    bullet?: { nestingLevel?: number };
+  };
+  table?: { tableRows?: { tableCells?: { content?: DocBlock[] }[] }[] };
+  tableOfContents?: { content?: DocBlock[] };
+};
+
+/** A paragraph's own words; Docs ends every paragraph with a line break and breaks a line with VT. */
+const paragraphText = (paragraph: NonNullable<DocBlock["paragraph"]>) =>
+  (paragraph.elements ?? [])
+    .map((element) => element.textRun?.content ?? "")
+    .join("")
+    .replace(/\n$/, "")
+    .replaceAll("\v", "\n");
+
+/** A doc's blocks as lines of text, its headings, list items and tables marked as Markdown marks them. */
+function linesOf(blocks: readonly DocBlock[]): string[] {
+  return blocks.flatMap((block) => {
+    if (block.paragraph) {
+      const text = paragraphText(block.paragraph);
+      if (!text.trim()) return [""];
+      const style = block.paragraph.paragraphStyle?.namedStyleType ?? "";
+      const level = /^HEADING_([1-6])$/.exec(style)?.[1] ?? (style === "TITLE" ? "1" : undefined);
+      if (level) return [`${"#".repeat(Number(level))} ${text}`];
+      if (block.paragraph.bullet)
+        return [`${"  ".repeat(block.paragraph.bullet.nestingLevel ?? 0)}- ${text}`];
+      return [text];
+    }
+    if (block.table) {
+      const rows = (block.table.tableRows ?? []).map(
+        (row) =>
+          `| ${(row.tableCells ?? [])
+            .map((cell) =>
+              linesOf(cell.content ?? [])
+                .join(" ")
+                .replaceAll("\n", " ")
+                .replaceAll("|", "\\|")
+                .trim(),
+            )
+            .join(" | ")} |`,
+      );
+      const columns = block.table.tableRows?.[0]?.tableCells?.length ?? 0;
+      return [...rows.slice(0, 1), `|${" --- |".repeat(columns)}`, ...rows.slice(1)];
+    }
+    return linesOf(block.tableOfContents?.content ?? []);
+  });
+}
 
 /** Every value under `key` in update_doc's replies, which carry Docs' own answers with Google's notes. */
 function valuesOf(body: unknown, key: string): unknown[] {
@@ -101,6 +174,25 @@ export async function runDocsAction(
   input: unknown,
 ): Promise<IntegrationAnswer> {
   switch (action) {
+    case "read_document": {
+      const { id } = input as { id: string };
+      const body = await docs("read_doc", {
+        documentId: id,
+        suggestionsViewMode: "PREVIEW_WITHOUT_SUGGESTIONS",
+      });
+      const doc = (body.content ?? {}) as { title?: string; body?: { content?: DocBlock[] } };
+      if (!Array.isArray(doc.body?.content))
+        throw new Error("Google Docs answered no text for this doc. read_file may read it.");
+      const text = linesOf(doc.body.content).join("\n").trim();
+      const cut = text.length > DRIVE_READ_CHARS;
+      return answer({
+        id,
+        ...(doc.title ? { name: doc.title } : {}),
+        link: docLink(id),
+        text: cut ? text.slice(0, DRIVE_READ_CHARS) : text,
+        ...(cut ? { cut: true, characters: text.length } : {}),
+      });
+    }
     case "create_document": {
       const { title, text, folder } = input as { title: string; text: string; folder?: string };
       const made = await drive(

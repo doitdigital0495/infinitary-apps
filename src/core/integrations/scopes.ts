@@ -197,13 +197,69 @@ export function recipientsScope(input: unknown): IntegrationScope {
   return { key: JSON.stringify(all), words: `messages to ${all.join(", ")}` };
 }
 
+/** One Gmail message or conversation moved to the trash, by its id under `field`: a yes for one covers no other. */
+export function gmailItemScope(
+  kind: "message" | "conversation",
+  field: "id" | "thread",
+): (input: unknown) => IntegrationScope {
+  return (input) => {
+    const id = (input as Record<string, string>)[field] ?? "";
+    // i18n-exempt: a scope's English words, which the crew is told and a card's task line quotes
+    return { key: id, words: `the ${kind} ${id}` };
+  };
+}
+
+/** Guests invited to one event, by who they are and whom the invitation notifies. */
+export function invitationScope(input: unknown): IntegrationScope {
+  const {
+    calendar = "primary",
+    id,
+    guests,
+    send_updates = "all",
+  } = input as { calendar?: string; id: string; guests: string[]; send_updates?: string };
+  const all = [...new Set(guests.map((guest) => guest.trim().toLowerCase()))].sort();
+  return {
+    key: JSON.stringify([calendar, id, all, send_updates]),
+    // i18n-exempt: a scope's English words, which the crew is told and a card's task line quotes
+    words: `inviting ${all.join(", ")} to the event ${id} in the ${calendar} calendar, ${NOTIFIES[send_updates] ?? send_updates}`,
+  };
+}
+
+/** One event deleted, by whom the deletion notifies: a yes for one event covers no other. */
+export function calendarEventScope(input: unknown): IntegrationScope {
+  const {
+    calendar = "primary",
+    id,
+    send_updates = "none",
+  } = input as { calendar?: string; id: string; send_updates?: string };
+  return {
+    key: JSON.stringify([calendar, id, send_updates]),
+    // i18n-exempt: a scope's English words, which the crew is told and a card's task line quotes
+    words: `the event ${id} in the ${calendar} calendar, ${NOTIFIES[send_updates] ?? send_updates}`,
+  };
+}
+
+/** One answer to one event's invitation, by whom it notifies: a yes to accept covers no decline. */
+export function eventAnswerScope(input: unknown): IntegrationScope {
+  const {
+    calendar = "primary",
+    id,
+    response,
+    send_updates = "all",
+  } = input as { calendar?: string; id: string; response: string; send_updates?: string };
+  return {
+    key: JSON.stringify([calendar, id, response, send_updates]),
+    // i18n-exempt: a scope's English words, which the crew is told and a card's task line quotes
+    words: `answering ${response} to the event ${id} in the ${calendar} calendar, ${NOTIFIES[send_updates] ?? send_updates}`,
+  };
+}
+
 /**
- * A change to one Google Doc or Sheet, by its Drive id: one allowance
- * covers one document or one spreadsheet (INF-6447, as a calendar's covers
- * one calendar).
+ * A change to one Drive file, Google Doc or Sheet, by its Drive id: one
+ * allowance covers one file (INF-6447, as a calendar's covers one calendar).
  */
 export function googleFileScope(
-  kind: "document" | "spreadsheet",
+  kind: "file" | "document" | "spreadsheet",
 ): (input: unknown) => IntegrationScope {
   return (input) => {
     const { id } = input as { id: string };
@@ -212,9 +268,9 @@ export function googleFileScope(
   };
 }
 
-/** A new Google Doc or Sheet, by the Drive folder it is made in: the top of My Drive when none is named. */
+/** A new file, folder, Google Doc or Sheet, by the Drive folder it is made in: the top of My Drive when none is named. */
 export function newGoogleFileScope(
-  kind: "document" | "spreadsheet",
+  kind: "file" | "folder" | "document" | "spreadsheet",
 ): (input: unknown) => IntegrationScope {
   return (input) => {
     const { folder } = input as { folder?: string };
@@ -223,5 +279,61 @@ export function newGoogleFileScope(
       // i18n-exempt: a scope's English words, which the crew is told and a card's task line quotes
       words: folder ? `new ${kind}s in the Drive folder ${folder}` : `new ${kind}s in My Drive`,
     };
+  };
+}
+
+/** One Drive file moved into one folder: who can open the folder can open the file there. */
+export function moveFileScope(input: unknown): IntegrationScope {
+  const { id, folder } = input as { id: string; folder: string };
+  return {
+    key: JSON.stringify([id, folder]),
+    // i18n-exempt: a scope's English words, which the crew is told and a card's task line quotes
+    words: `moving the file ${id} into the Drive folder ${folder}`,
+  };
+}
+
+/** Copies of one Drive file, by the folder they go in: beside the file when none is named. */
+export function copyFileScope(input: unknown): IntegrationScope {
+  const { id, folder } = input as { id: string; folder?: string };
+  return {
+    key: JSON.stringify([id, folder ?? ""]),
+    // i18n-exempt: a scope's English words, which the crew is told and a card's task line quotes
+    words: `copies of the file ${id} ${folder ? `in the Drive folder ${folder}` : "beside it"}`,
+  };
+}
+
+/** One Drive file shared with one person, or anyone with its link, in one role until one time: a yes that ends covers no share that does not. */
+export function shareFileScope(input: unknown): IntegrationScope {
+  const { id, email, role, until } = input as {
+    id: string;
+    email?: string;
+    role: string;
+    until?: string;
+  };
+  const who = email?.trim().toLowerCase();
+  return {
+    key: JSON.stringify([id, who ?? null, role, until ?? null]),
+    // i18n-exempt: a scope's English words, which the crew is told and a card's task line quotes
+    words: `sharing the file ${id} with ${who ?? "anyone with the link"} as ${role}${until ? ` until ${until}` : ""}`,
+  };
+}
+
+/** Replies in one comment thread of one Drive file. */
+export function commentScope(input: unknown): IntegrationScope {
+  const { id, comment } = input as { id: string; comment: string };
+  return {
+    key: JSON.stringify([id, comment]),
+    // i18n-exempt: a scope's English words, which the crew is told and a card's task line quotes
+    words: `the comment ${comment} on the file ${id}`,
+  };
+}
+
+/** One tab copied into one spreadsheet, its own when none is named. */
+export function copyTabScope(input: unknown): IntegrationScope {
+  const { id, to } = input as { id: string; to?: string };
+  return {
+    key: JSON.stringify([id, to ?? id]),
+    // i18n-exempt: a scope's English words, which the crew is told and a card's task line quotes
+    words: `tabs copied from the spreadsheet ${id} into ${to && to !== id ? `the spreadsheet ${to}` : "itself"}`,
   };
 }

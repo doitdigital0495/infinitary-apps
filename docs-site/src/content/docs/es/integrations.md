@@ -7,7 +7,7 @@ source:
   "#github-gitlab-github-enterprise-and-bitbucket":
     "b04272ea2607adcb"
   "#google-gmail-calendar-drive-docs-and-sheets":
-    "c18e5e1e9d926033"
+    "2a981e7aeb5ac728"
   "#banks":
     "cf0703054743e7e2"
   "#clickup":
@@ -153,19 +153,21 @@ En esos dos últimos casos sigues con la sesión iniciada, y no hace falta volve
 
 En tu iPhone o iPad, la fila de Google se configura de la misma forma: eliges el archivo de cliente, o pegas su contenido.
 
-Con Google conectado, tu primer oficial y tu tripulación pueden buscar y leer tu correo, guardar un adjunto en la carpeta de una tarea, etiquetar o archivar un mensaje, redactar un mensaje y enviar uno.
+Con Google conectado, tu primer oficial y tu tripulación pueden buscar en tu correo, leer un mensaje o una conversación entera, guardar un adjunto en la carpeta de una tarea, etiquetar, destacar, archivar o marcar mensajes, escribir y cambiar borradores, y enviar un mensaje.
 A partir del 1 de febrero de 2027, Google no deja que ningún agente de IA obtenga un archivo adjunto a un mensaje, así que desde entonces lo guardas tú desde Gmail.
-En Calendar pueden enumerar tus calendarios y eventos, leer un evento, encontrar horarios en los que todos están libres, y crear o actualizar un evento.
-Ninguna acción elimina un evento del calendario.
-En Drive pueden buscar tus archivos, leer un archivo como texto y guardar un archivo en la carpeta de una tarea, con un documento, una hoja de cálculo o una presentación de Google exportados como PDF o como archivo de Office.
-En Documentos pueden crear un documento a partir de texto con títulos, listas, negrita y enlaces, agregar texto al final de un documento y reemplazar palabras en él.
-En Hojas de cálculo pueden leer las pestañas o las celdas de una hoja, crear una hoja con sus pestañas y primeras filas, establecer celdas y agregar filas después de la última con datos.
-Ninguna acción elimina, mueve ni comparte un archivo.
+En Calendar pueden enumerar y buscar tus eventos, leer un evento, encontrar horarios en los que todos están libres, crear o actualizar un evento, invitar a alguien y responder a una invitación.
+En Drive pueden encontrar tus archivos, leer un archivo como texto y guardar un archivo en la carpeta de una tarea, con un documento, una hoja de cálculo o una presentación de Google exportados como PDF o como archivo de Office.
+También pueden ver quién puede abrir un archivo, sus comentarios y sus versiones, crear, copiar, renombrar y mover archivos y carpetas, subir una versión nueva, compartir un archivo, responder a un comentario y pedir acceso.
+En Documentos pueden leer un documento con sus títulos, listas y tablas, crear uno a partir de texto con títulos, listas, negrita y enlaces, agregar texto al final y reemplazar palabras en él.
+En Hojas de cálculo pueden leer las pestañas o las celdas de una hoja, crear una hoja con sus pestañas y primeras filas, establecer celdas y fórmulas, agregar filas después de la última con datos, agregar, renombrar y copiar pestañas, e insertar filas o columnas.
+Mover correo o un archivo a la papelera, eliminar un evento y vaciar celdas empiezan en **Desactivada**, y tú activas cada una.
+Una vez activada, funciona en **Pregunta Google**, así que con tu propio correo, archivo, evento o celdas se hace sin preguntar; ponla en **Te pregunta** para que se te pregunte cada vez.
 
 Google te pregunta por su cuenta antes de que tu primer oficial o tu tripulación lean o cambien lo que otros poseen o ven, como un correo de un remitente externo, un documento compartido o un evento con invitados.
 Por eso las lecturas y los cambios de Google empiezan en **Pregunta Google**: Infinitary no pregunta, y la pregunta de Google es la única.
 Las etiquetas, los borradores y los cambios en tus propios eventos, documentos y hojas se hacen entonces sin preguntar.
-Enviar un mensaje sigue empezando en **Te pregunta**, así que Infinitary pregunta antes de cada envío.
+Enviar un mensaje, invitar a alguien, responder a una invitación, compartir un archivo, responder a un comentario y pedir acceso empiezan en **Te pregunta**, así que Infinitary pregunta antes de cada una.
+Crear o actualizar un evento con invitados es un cambio, así que ahí solo pregunta Google.
 Pon cualquier acción en **Te pregunta** para que Infinitary también pregunte antes; entonces **Permitir para esta tarea** abarca un documento o una hoja.
 
 Cuando Google pregunta, Infinitary muestra la pregunta en una tarjeta que nombra a Gmail, Calendar, Drive, Documentos u Hojas de cálculo como quien pregunta, con el motivo que dio tu primer oficial o tu tripulante, y con cada opción de Google como un botón propio, en las palabras de Google.

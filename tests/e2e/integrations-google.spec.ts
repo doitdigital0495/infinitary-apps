@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { copyFileSync, existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, type Locator, test } from "@playwright/test";
 import { eventsWords } from "@shared/automation";
@@ -10,11 +10,13 @@ import {
   GOOGLE_CLIENT_SETUP_PAGE,
   GOOGLE_CLIENTS_PAGE,
   GOOGLE_DATA_KEPT,
+  INTEGRATION_APPROVAL_WORDS,
   INTEGRATION_KIND_NAMES,
   INTEGRATION_NOTICES,
   INTEGRATION_RULE_WORDS,
   INTEGRATIONS_BROWSER_SIGN_IN_WORDS,
   INTEGRATIONS_WORDS,
+  integrationApprovalsTitle,
 } from "@shared/integrations";
 import { fenced, fencedSpans } from "@shared/outsideData";
 import { outsideDataDeletedNote, SAVED_OUTSIDE_DATA_WORDS } from "@shared/savedOutsideData";
@@ -42,17 +44,33 @@ import {
 } from "../helpers/googleStandIn";
 import { scratchDir } from "../helpers/scratchDirs";
 import { waitForFirstmateIdle } from "./crew";
+import { cardBody } from "./frames";
+import { leaveSettings } from "./handoverCards";
 import { openActionGroups } from "./integrationActions";
 import { type LaunchedApp, launchApp, SHORT_TICK } from "./launch";
+import { resizeWindow } from "./layout";
+import { SPAWN_PROMPT_MARKER } from "./mockProvider";
+import { heroShot, regionShot } from "./pictures";
+import { promptInput } from "./prompt";
 import { readSavedData } from "./savedData";
 import {
   AUTOMATION_EVENTS_ANSWER,
   type AutomationEventsSeen,
   automationEvents,
 } from "./scenarios/automationEvents";
+import {
+  type GOOGLE_CREW_COMMANDS,
+  GOOGLE_CREW_FILE,
+  GOOGLE_CREW_GUEST,
+  GOOGLE_CREW_MARKER,
+  googleCrew,
+} from "./scenarios/googleCrew";
 import { launchSecrets, type SecretsJourneyGlobal } from "./secretsHarness";
 import { settingRow, settingsSection } from "./settings";
-import { focusOn, pressKey, runFromSearch, typeInto } from "./windowKeys";
+import { showCard, shownCard } from "./stack";
+import { focusOn, pressKey, runFromSearch, typeInto, typeToOption } from "./windowKeys";
+
+const evidenceDir = process.env.INFINITARY_TASK_EVIDENCE_DIR;
 
 /**
  * INF-784, piece 5 of the accepted integrations plan: "a journey on
@@ -858,6 +876,13 @@ test("Calendar shares the Google row and a calendar selected by keys fires Autom
   const actions = connections.locator('[data-integration-actions="google"]');
   await openActionGroups(actions);
   for (const action of CALENDAR_ACTIONS) {
+    // Deleting an event starts off (INA-426's plan).
+    if (action.startsOff) {
+      await expect(
+        actions.locator(`[data-integration-action="${action.name}"] [data-integration-rule]`),
+      ).toHaveAttribute("data-integration-rule", "never");
+      continue;
+    }
     await expect(
       actions.locator(`[data-integration-action="${action.name}"] [data-integration-rule]`),
     ).toHaveText(
@@ -923,4 +948,203 @@ test("Calendar shares the Google row and a calendar selected by keys fires Autom
   expect(seen.turns[0]).not.toContain("Private appointment");
   expect(seen.turns[0]).not.toContain(shoot.description);
   expect(seen.turns[0]).toContain(CALENDAR_CHANGED_EVENT.label);
+});
+
+/**
+ * INA-426's approved plan, from the captain's ask for connections with far
+ * more, far finer actions: Google's 67 actions in six named groups, whose
+ * sends, invitations, replies and shares ask the captain and whose trash,
+ * delete and clear start off.
+ *
+ * - Promised result: by keys, the Google row draws the six groups with all
+ *   67 actions, a search finds one, and a group's Always allowed leaves its
+ *   delete off. A crewmate then reads a file's details with no card, is
+ *   refused the trash, which is off, and its share reaches Google once, only
+ *   after the captain's click, while an access request the captain unticks
+ *   on the same card never does.
+ * - Data: the stand-in Google's one Doc, shared with nobody.
+ * - Completion signal: the list the window reads, the approval card, then
+ *   the stand-in's own record of the calls it got.
+ * - Platform prerequisites: none beyond the hermetic launcher with
+ *   disposable Secrets; no real sign-in.
+ * - Shared resources: none.
+ */
+test("Google's actions sit in six groups by keys, and a crewmate's share waits for the captain while the trash stays off", async () => {
+  test.setTimeout(3 * 60_000);
+  google = await startGoogleStandIn();
+  const stand = google;
+  stand.files.set(GOOGLE_CREW_FILE, {
+    id: GOOGLE_CREW_FILE,
+    title: "October shoot shot list",
+    mimeType: "application/vnd.google-apps.document",
+    owner: STAND_IN_ACCOUNT,
+    modifiedTime: "2026-10-20T17:12:00.000Z",
+    text: "Roof at 6am, then the courtyard.",
+  });
+  const called = (tool: string) => stand.calls("drive").filter((one) => one.tool === tool);
+  launched = await launchSecrets({
+    userDataDir: scratchDir("infinitary-google-actions-"),
+    withMockProvider: true,
+    scenarios: [googleCrew],
+    env: {
+      ...SHORT_TICK,
+      INFINITARY_GOOGLE_CLIENT_ID: STAND_IN_CLIENT_ID,
+      INFINITARY_GOOGLE_CLIENT_SECRET: STAND_IN_CLIENT_SECRET,
+      INFINITARY_GOOGLE_URL: stand.base,
+    },
+  });
+  const { app, page } = launched;
+  await app.evaluate(({ shell }) => {
+    shell.openExternal = async (url: string) => {
+      await fetch(url);
+    };
+  });
+  await resizeWindow(app, page, { width: 1280, height: 1000 });
+  const rules = () =>
+    page.evaluate(async () => {
+      const view = await window.infinitary.integrations.list();
+      const row = view.integrations.find((one) => one.id === "google");
+      return Object.fromEntries(row?.actions.map(({ name, rule }) => [name, rule]) ?? []);
+    });
+
+  await test.step("the row draws six groups, and each opens to its own actions", async () => {
+    await runFromSearch(app, page, "settings.integrations");
+    const tab = settingsSection(page, "integrations");
+    await pressKey(tab.locator('[data-integration-add="google"] button'), "Enter");
+    await acceptGoogleNotice(tab);
+    const row = tab.locator('[data-integration-row="google"]');
+    await expect(row).toContainText(STAND_IN_ACCOUNT);
+    const actions = tab.locator('[data-integration-actions="google"]');
+    const groups = actions.locator("[data-integration-group]");
+    await expect(groups).toHaveCount(6);
+    if (evidenceDir) {
+      await regionShot(actions, join(evidenceDir, "google-groups-after.png"));
+      await heroShot(app, page, {
+        region: actions,
+        anchors: [tab.locator('[data-integration-toggle="google"]')],
+        name: "google-named-actions",
+      });
+    }
+    await openActionGroups(actions);
+    const drawn = await groups.evaluateAll((all) =>
+      all.map((one) => [
+        one.getAttribute("data-integration-group"),
+        one.querySelectorAll("[data-integration-action]").length,
+      ]),
+    );
+    expect(drawn).toEqual([
+      ["gmail_read", 7],
+      ["gmail_change", 16],
+      ["calendar", 10],
+      ["drive", 19],
+      ["docs", 4],
+      ["sheets", 11],
+    ]);
+    const shareRule = actions.locator('[data-integration-action="share_file"]');
+    await expect(shareRule.locator("[data-integration-rule]")).toHaveText(
+      INTEGRATION_RULE_WORDS.ask,
+    );
+    for (const name of [
+      "trash_message",
+      "trash_thread",
+      "delete_event",
+      "trash_file",
+      "clear_cells",
+    ])
+      await expect(
+        actions.locator(`[data-integration-action="${name}"]`).getByRole("switch"),
+      ).not.toBeChecked();
+    if (evidenceDir)
+      for (const id of ["gmail_change", "drive"])
+        await regionShot(
+          actions.locator(`[data-integration-group="${id}"]`),
+          join(evidenceDir, `google-group-${id}-after.png`),
+        );
+  });
+
+  await test.step("a search finds one action, and Always allowed for a group leaves its delete off", async () => {
+    const tab = settingsSection(page, "integrations");
+    const actions = tab.locator('[data-integration-actions="google"]');
+    const find = actions.getByRole("searchbox", { name: m.settingsIntegrationsActionFind() });
+    await pressKey(find, "Shift");
+    await typeInto(find, "invitation");
+    await expect(actions.locator("[data-integration-action]")).toHaveCount(1);
+    await expect(actions.locator('[data-integration-action="respond_to_event"]')).toBeVisible();
+    await page.keyboard.press("Escape");
+    const choice = actions
+      .locator('[data-integration-group="calendar"]')
+      .getByRole("combobox")
+      .first();
+    await typeToOption(choice, "allow");
+    await expect.poll(async () => (await rules()).invite_to_event).toBe("allow");
+    expect(await rules()).toMatchObject({
+      respond_to_event: "allow",
+      delete_event: "never",
+      send_message: "ask",
+      share_file: "ask",
+      trash_file: "never",
+    });
+  });
+
+  const transcript = join(scratchDir("infinitary-google-crew-"), "transcript.txt");
+  const answers = () =>
+    Object.fromEntries(
+      (existsSync(transcript) ? readFileSync(transcript, "utf8") : "")
+        .split(/^\$ /m)
+        .slice(1)
+        .map((part) => [part.slice(0, part.indexOf("\n")), part.slice(part.indexOf("\n") + 1)]),
+    ) as Partial<Record<keyof typeof GOOGLE_CREW_COMMANDS, string>>;
+
+  await test.step("the crewmate reads with no card, and the trash does not run", async () => {
+    await leaveSettings(page);
+    const input = promptInput(page);
+    await input.click();
+    await input.fill(`${SPAWN_PROMPT_MARKER} ${GOOGLE_CREW_MARKER} ${transcript}`);
+    await input.press("Enter");
+    await expect.poll(() => answers().access ?? "", { timeout: 60_000 }).toContain("approval card");
+    const { details, trash } = answers();
+    expect(details).toContain("October shoot shot list");
+    expect(trash).toContain("trash_file is off");
+    expect(called("trash_file")).toEqual([]);
+    expect(stand.files.get(GOOGLE_CREW_FILE)?.trashed).toBeFalsy();
+  });
+
+  await test.step("one card holds both asks: the ticked share reaches Google once, and the unticked request never does", async () => {
+    expect(called("share_file")).toEqual([]);
+    const title = integrationApprovalsTitle(2, INTEGRATION_KIND_NAMES.google);
+    await showCard(page, title);
+    const card = shownCard(page, title);
+    const rows = cardBody(page, title).locator("[data-inf-ask-row]");
+    await expect(rows).toHaveCount(2);
+    if (evidenceDir) {
+      await resizeWindow(app, page, { width: 1280, height: 1240 });
+      await pressKey(card.locator('[data-card-size-toggle="maximize"]'), "Enter");
+      await regionShot(card, join(evidenceDir, "google-share-card-after.png"));
+    }
+    const access = rows
+      .filter({ hasText: m.integrationsGoogleActionRequestAccess() })
+      .getByRole("checkbox");
+    await pressKey(access, " ");
+    await expect(access).not.toBeChecked();
+    await pressKey(
+      card.getByRole("button", { name: INTEGRATION_APPROVAL_WORDS.once, exact: true }),
+      "Enter",
+    );
+    await expect
+      .poll(() => called("share_file").map(({ args }) => args), { timeout: 30_000 })
+      .toEqual([
+        expect.objectContaining({
+          fileId: GOOGLE_CREW_FILE,
+          emailAddress: GOOGLE_CREW_GUEST,
+          role: "commenter",
+        }),
+      ]);
+    await expect
+      .poll(() =>
+        page.evaluate(async () => (await window.infinitary.cards.list()).map((one) => one.title)),
+      )
+      .not.toContain(title);
+    expect(called("request_access")).toEqual([]);
+    if (evidenceDir) copyFileSync(transcript, join(evidenceDir, "google-crew-transcript.txt"));
+  });
 });

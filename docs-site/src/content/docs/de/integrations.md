@@ -7,7 +7,7 @@ source:
   "#github-gitlab-github-enterprise-and-bitbucket":
     "b04272ea2607adcb"
   "#google-gmail-calendar-drive-docs-and-sheets":
-    "c18e5e1e9d926033"
+    "2a981e7aeb5ac728"
   "#banks":
     "cf0703054743e7e2"
   "#clickup":
@@ -153,19 +153,21 @@ In diesen beiden letzten Fällen bleibst du angemeldet, und nichts muss neu eing
 
 Auf deinem iPhone oder iPad richtest du die Verbindung in der Google-Zeile genauso ein: Du wählst die Client-Datei aus oder fügst ihren Inhalt ein.
 
-Mit verbundenem Google können dein erster Offizier und deine Crew deine Mails durchsuchen und lesen, einen Anhang im Ordner einer Aufgabe speichern, eine Nachricht beschriften oder archivieren, eine Nachricht entwerfen und eine senden.
+Mit verbundenem Google können dein erster Offizier und deine Crew deine Mails durchsuchen, eine Nachricht oder eine ganze Unterhaltung lesen, einen Anhang im Ordner einer Aufgabe speichern, Nachrichten beschriften, mit einem Stern versehen, archivieren oder markieren, Entwürfe schreiben und ändern und eine Nachricht senden.
 Ab dem 1. Februar 2027 lässt Google keinen KI-Agenten mehr eine an eine Nachricht angehängte Datei abrufen; von da an speicherst du sie selbst aus Gmail.
-Im Kalender können sie deine Kalender und Termine auflisten, einen Termin lesen, Zeiten finden, zu denen alle frei sind, und einen Termin anlegen oder ändern.
-Keine Aktion löscht einen Kalendertermin.
-In Drive können sie deine Dateien durchsuchen, eine Datei als Text lesen und eine Datei im Ordner einer Aufgabe speichern, ein Google-Dokument, eine Tabelle oder eine Präsentation als PDF oder als Office-Datei exportiert.
-In Docs können sie ein Dokument aus Text mit Überschriften, Listen, Fettdruck und Links erstellen, Text am Ende eines Dokuments anfügen und Wörter darin ersetzen.
-In Tabellen können sie die Tabellenblätter oder Zellen einer Tabelle lesen, eine Tabelle mit ihren Tabellenblättern und ersten Zeilen erstellen, Zellen setzen und Zeilen nach der letzten gefüllten anfügen.
-Keine Aktion löscht, verschiebt oder teilt eine Datei.
+Im Kalender können sie deine Termine auflisten und durchsuchen, einen Termin lesen, Zeiten finden, zu denen alle frei sind, einen Termin anlegen oder ändern, jemanden dazu einladen und eine Einladung beantworten.
+In Drive können sie deine Dateien finden, eine Datei als Text lesen und eine Datei im Ordner einer Aufgabe speichern, ein Google-Dokument, eine Tabelle oder eine Präsentation als PDF oder als Office-Datei exportiert.
+Sie können auch sehen, wer eine Datei öffnen kann, dazu ihre Kommentare und Versionen, Dateien und Ordner anlegen, kopieren, umbenennen und verschieben, eine neue Version hochladen, eine Datei teilen, auf einen Kommentar antworten und Zugriff anfragen.
+In Docs können sie ein Dokument mit seinen Überschriften, Listen und Tabellen lesen, eines aus Text mit Überschriften, Listen, Fettdruck und Links erstellen, Text an seinem Ende anfügen und Wörter darin ersetzen.
+In Tabellen können sie die Tabellenblätter oder Zellen einer Tabelle lesen, eine Tabelle mit ihren Tabellenblättern und ersten Zeilen erstellen, Zellen und Formeln setzen, Zeilen nach der letzten gefüllten anfügen, Tabellenblätter hinzufügen, umbenennen und kopieren und Zeilen oder Spalten einfügen.
+Mails oder eine Datei in den Papierkorb zu legen, einen Termin zu löschen und Zellen zu leeren beginnt bei **Aus**, und du schaltest jede dieser Aktionen selbst ein.
+Eingeschaltet läuft sie bei **Google fragt**, also bei deinen eigenen Mails, Dateien, Terminen oder Zellen ohne Rückfrage; stell sie auf **Fragt dich**, um jedes Mal gefragt zu werden.
 
 Google fragt dich selbst, bevor dein erster Offizier oder deine Crew liest oder ändert, was anderen gehört oder was andere sehen, etwa eine Mail von einem externen Absender, ein geteiltes Dokument oder einen Termin mit Gästen.
 Deshalb beginnen die Lese- und Änderungsaktionen von Google bei **Google fragt**: Infinitary fragt nicht, und die Frage von Google ist die einzige.
 Labels, Entwürfe und Änderungen an deinen eigenen Terminen, Dokumenten und Tabellen laufen dann ohne Rückfrage.
-Eine Nachricht zu senden beginnt weiterhin bei **Fragt dich**, also fragt Infinitary vor jedem Senden.
+Eine Nachricht zu senden, jemanden einzuladen, eine Einladung zu beantworten, eine Datei zu teilen, auf einen Kommentar zu antworten und Zugriff anzufragen beginnt bei **Fragt dich**, also fragt Infinitary jedes Mal vorher.
+Einen Termin mit Gästen anzulegen oder zu ändern ist eine Änderung, dort fragt also nur Google.
 Stell eine Aktion auf **Fragt dich**, damit auch Infinitary vorher fragt; **Für diese Aufgabe erlauben** gilt dann für ein Dokument oder eine Tabelle.
 
 Wenn Google fragt, zeigt Infinitary die Frage auf einer Karte, die Gmail, Kalender, Drive, Docs oder Tabellen als Fragenden nennt, mit dem Grund, den dein erster Offizier oder dein Crewmitglied angegeben hat, und mit jeder von Googles Antwortmöglichkeiten als eigener Schaltfläche, in Googles Worten.

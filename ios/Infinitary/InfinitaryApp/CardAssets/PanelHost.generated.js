@@ -79299,6 +79299,2083 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Signed in to ${name}.`;
   }
+  function integrationsGoogleActionAddTab() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إضافة ورقة إلى جدول بيانات Google`;
+      case "de":
+        return `Tabellenblatt zu einer Google-Tabelle hinzufügen`;
+      case "es":
+        return `Añadir una pestaña a una hoja de cálculo de Google`;
+      case "fr":
+        return `Ajouter un onglet dans Google Sheets`;
+      case "ja":
+        return `Google スプレッドシートにシートを追加`;
+      case "ko":
+        return `Google 스프레드시트에 시트 추가`;
+      case "pt-BR":
+        return `Adicionar uma aba a uma planilha Google`;
+      case "ru":
+        return `Добавление листа в таблицу Google`;
+      case "vi":
+        return `Thêm trang vào Google Trang tính`;
+      case "zh-Hans":
+        return `在 Google 表格中添加工作表`;
+      case "zh-Hant":
+        return `在 Google 試算表新增工作表`;
+      case "en-XA":
+        return `[Åðð á ţáƀ ţö á Ĝööĝļé Šĥééţ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Add a tab to a Google Sheet‬`;
+    }
+    return `Add a tab to a Google Sheet`;
+  }
+  function integrationsGoogleActionAppendRows() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إضافة صفوف إلى جدول بيانات Google`;
+      case "de":
+        return `Zeilen an eine Google-Tabelle anhängen`;
+      case "es":
+        return `Añadir filas a una hoja de cálculo de Google`;
+      case "fr":
+        return `Ajouter des lignes dans Google Sheets`;
+      case "ja":
+        return `Google スプレッドシートに行を追加`;
+      case "ko":
+        return `Google 스프레드시트에 행 추가`;
+      case "pt-BR":
+        return `Adicionar linhas a uma planilha Google`;
+      case "ru":
+        return `Добавление строк в таблицу Google`;
+      case "vi":
+        return `Thêm hàng vào Google Trang tính`;
+      case "zh-Hans":
+        return `在 Google 表格中添加行`;
+      case "zh-Hant":
+        return `在 Google 試算表新增列`;
+      case "en-XA":
+        return `[Åðð ŕöŵš ţö á Ĝööĝļé Šĥééţ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Add rows to a Google Sheet‬`;
+    }
+    return `Add rows to a Google Sheet`;
+  }
+  function integrationsGoogleActionAppendToDocument() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إضافة نص إلى مستند Google`;
+      case "de":
+        return `Text an ein Google-Dokument anhängen`;
+      case "es":
+        return `Añadir texto a un documento de Google`;
+      case "fr":
+        return `Ajouter du texte à un document Google Docs`;
+      case "ja":
+        return `Google ドキュメントに追記`;
+      case "ko":
+        return `Google 문서에 내용 추가`;
+      case "pt-BR":
+        return `Adicionar texto a um documento Google`;
+      case "ru":
+        return `Добавление текста в документ Google`;
+      case "vi":
+        return `Thêm nội dung vào Google Tài liệu`;
+      case "zh-Hans":
+        return `在 Google 文档末尾添加内容`;
+      case "zh-Hant":
+        return `在 Google 文件末尾加入內容`;
+      case "en-XA":
+        return `[Åðð ţö á Ĝööĝļé Ðöç ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Add to a Google Doc‬`;
+    }
+    return `Add to a Google Doc`;
+  }
+  function integrationsGoogleActionArchiveMessage() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أرشفة رسالة`;
+      case "de":
+        return `Nachricht archivieren`;
+      case "es":
+        return `Archivar un mensaje`;
+      case "fr":
+        return `Archiver un message`;
+      case "ja":
+        return `メッセージをアーカイブ`;
+      case "ko":
+        return `메시지 보관`;
+      case "pt-BR":
+        return `Arquivar uma mensagem`;
+      case "ru":
+        return `Архивация письма`;
+      case "vi":
+        return `Lưu trữ thư`;
+      case "zh-Hans":
+        return `归档邮件`;
+      case "zh-Hant":
+        return `封存郵件`;
+      case "en-XA":
+        return `[Åŕçĥîṽé á ɱéššáĝé ~~~~~~]`;
+      case "ar-XB":
+        return `‮Archive a message‬`;
+    }
+    return `Archive a message`;
+  }
+  function integrationsGoogleActionClearCells() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إفراغ خلايا في جدول بيانات Google`;
+      case "de":
+        return `Zellen in einer Google-Tabelle leeren`;
+      case "es":
+        return `Vaciar celdas en una hoja de cálculo de Google`;
+      case "fr":
+        return `Vider des cellules dans Google Sheets`;
+      case "ja":
+        return `Google スプレッドシートのセルを空にする`;
+      case "ko":
+        return `Google 스프레드시트의 셀 비우기`;
+      case "pt-BR":
+        return `Limpar células em uma planilha Google`;
+      case "ru":
+        return `Очистка ячеек в таблице Google`;
+      case "vi":
+        return `Xóa nội dung ô trong Google Trang tính`;
+      case "zh-Hans":
+        return `清空 Google 表格中的单元格`;
+      case "zh-Hant":
+        return `清空 Google 試算表的儲存格`;
+      case "en-XA":
+        return `[Çļéáŕ çéļļš îñ á Ĝööĝļé Šĥééţ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Clear cells in a Google Sheet‬`;
+    }
+    return `Clear cells in a Google Sheet`;
+  }
+  function integrationsGoogleActionCopyFile() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نسخ ملف في Drive`;
+      case "de":
+        return `Drive-Datei kopieren`;
+      case "es":
+        return `Copiar un archivo de Drive`;
+      case "fr":
+        return `Copier un fichier Drive`;
+      case "ja":
+        return `ドライブのファイルをコピー`;
+      case "ko":
+        return `드라이브 파일 복사`;
+      case "pt-BR":
+        return `Copiar um arquivo do Drive`;
+      case "ru":
+        return `Копирование файла на Диске`;
+      case "vi":
+        return `Sao chép tệp Drive`;
+      case "zh-Hans":
+        return `复制云端硬盘文件`;
+      case "zh-Hant":
+        return `複製雲端硬碟檔案`;
+      case "en-XA":
+        return `[Çöþý á Ðŕîṽé ƒîļé ~~~~~~]`;
+      case "ar-XB":
+        return `‮Copy a Drive file‬`;
+    }
+    return `Copy a Drive file`;
+  }
+  function integrationsGoogleActionCopyTab() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نسخ ورقة في جدول بيانات Google`;
+      case "de":
+        return `Tabellenblatt in einer Google-Tabelle kopieren`;
+      case "es":
+        return `Copiar una pestaña de una hoja de cálculo de Google`;
+      case "fr":
+        return `Copier un onglet dans Google Sheets`;
+      case "ja":
+        return `Google スプレッドシートのシートをコピー`;
+      case "ko":
+        return `Google 스프레드시트의 시트 복사`;
+      case "pt-BR":
+        return `Copiar uma aba de uma planilha Google`;
+      case "ru":
+        return `Копирование листа в таблице Google`;
+      case "vi":
+        return `Sao chép trang trong Google Trang tính`;
+      case "zh-Hans":
+        return `复制 Google 表格中的工作表`;
+      case "zh-Hant":
+        return `複製 Google 試算表的工作表`;
+      case "en-XA":
+        return `[Çöþý á ţáƀ îñ á Ĝööĝļé Šĥééţ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Copy a tab in a Google Sheet‬`;
+    }
+    return `Copy a tab in a Google Sheet`;
+  }
+  function integrationsGoogleActionCreateDocument() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إنشاء مستند Google`;
+      case "de":
+        return `Google-Dokument erstellen`;
+      case "es":
+        return `Crear un documento de Google`;
+      case "fr":
+        return `Créer un document Google Docs`;
+      case "ja":
+        return `Google ドキュメントを作成`;
+      case "ko":
+        return `Google 문서 만들기`;
+      case "pt-BR":
+        return `Criar um documento Google`;
+      case "ru":
+        return `Создание документа Google`;
+      case "vi":
+        return `Tạo Google Tài liệu`;
+      case "zh-Hans":
+        return `创建 Google 文档`;
+      case "zh-Hant":
+        return `建立 Google 文件`;
+      case "en-XA":
+        return `[Çŕéáţé á Ĝööĝļé Ðöç ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Create a Google Doc‬`;
+    }
+    return `Create a Google Doc`;
+  }
+  function integrationsGoogleActionCreateEvent() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إنشاء حدث في التقويم`;
+      case "de":
+        return `Kalendertermin erstellen`;
+      case "es":
+        return `Crear un evento del calendario`;
+      case "fr":
+        return `Créer un événement dans l’agenda`;
+      case "ja":
+        return `カレンダーの予定を作成`;
+      case "ko":
+        return `캘린더 일정 만들기`;
+      case "pt-BR":
+        return `Criar um evento na agenda`;
+      case "ru":
+        return `Создание мероприятия в календаре`;
+      case "vi":
+        return `Tạo sự kiện trên lịch`;
+      case "zh-Hans":
+        return `创建日历活动`;
+      case "zh-Hant":
+        return `建立日曆活動`;
+      case "en-XA":
+        return `[Çŕéáţé á çáļéñðáŕ éṽéñţ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Create a calendar event‬`;
+    }
+    return `Create a calendar event`;
+  }
+  function integrationsGoogleActionCreateFile() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إنشاء ملف في Drive`;
+      case "de":
+        return `Drive-Datei erstellen`;
+      case "es":
+        return `Crear un archivo en Drive`;
+      case "fr":
+        return `Créer un fichier dans Drive`;
+      case "ja":
+        return `ドライブにファイルを作成`;
+      case "ko":
+        return `드라이브 파일 만들기`;
+      case "pt-BR":
+        return `Criar um arquivo no Drive`;
+      case "ru":
+        return `Создание файла на Диске`;
+      case "vi":
+        return `Tạo tệp trên Drive`;
+      case "zh-Hans":
+        return `在云端硬盘创建文件`;
+      case "zh-Hant":
+        return `在雲端硬碟建立檔案`;
+      case "en-XA":
+        return `[Çŕéáţé á Ðŕîṽé ƒîļé ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Create a Drive file‬`;
+    }
+    return `Create a Drive file`;
+  }
+  function integrationsGoogleActionCreateFolder() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إنشاء مجلد في Drive`;
+      case "de":
+        return `Drive-Ordner erstellen`;
+      case "es":
+        return `Crear una carpeta en Drive`;
+      case "fr":
+        return `Créer un dossier dans Drive`;
+      case "ja":
+        return `ドライブにフォルダを作成`;
+      case "ko":
+        return `드라이브 폴더 만들기`;
+      case "pt-BR":
+        return `Criar uma pasta no Drive`;
+      case "ru":
+        return `Создание папки на Диске`;
+      case "vi":
+        return `Tạo thư mục trên Drive`;
+      case "zh-Hans":
+        return `在云端硬盘创建文件夹`;
+      case "zh-Hant":
+        return `在雲端硬碟建立資料夾`;
+      case "en-XA":
+        return `[Çŕéáţé á Ðŕîṽé ƒöļðéŕ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Create a Drive folder‬`;
+    }
+    return `Create a Drive folder`;
+  }
+  function integrationsGoogleActionCreateLabel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إنشاء تصنيف`;
+      case "de":
+        return `Label erstellen`;
+      case "es":
+        return `Crear una etiqueta`;
+      case "fr":
+        return `Créer un libellé`;
+      case "ja":
+        return `ラベルを作成`;
+      case "ko":
+        return `라벨 만들기`;
+      case "pt-BR":
+        return `Criar um marcador`;
+      case "ru":
+        return `Создание ярлыка`;
+      case "vi":
+        return `Tạo nhãn`;
+      case "zh-Hans":
+        return `创建标签`;
+      case "zh-Hant":
+        return `建立標籤`;
+      case "en-XA":
+        return `[Çŕéáţé á ļáƀéļ ~~~~~]`;
+      case "ar-XB":
+        return `‮Create a label‬`;
+    }
+    return `Create a label`;
+  }
+  function integrationsGoogleActionCreateSpreadsheet() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إنشاء جدول بيانات Google`;
+      case "de":
+        return `Google-Tabelle erstellen`;
+      case "es":
+        return `Crear una hoja de cálculo de Google`;
+      case "fr":
+        return `Créer une feuille de calcul Google Sheets`;
+      case "ja":
+        return `Google スプレッドシートを作成`;
+      case "ko":
+        return `Google 스프레드시트 만들기`;
+      case "pt-BR":
+        return `Criar uma planilha Google`;
+      case "ru":
+        return `Создание таблицы Google`;
+      case "vi":
+        return `Tạo Google Trang tính`;
+      case "zh-Hans":
+        return `创建 Google 表格`;
+      case "zh-Hant":
+        return `建立 Google 試算表`;
+      case "en-XA":
+        return `[Çŕéáţé á Ĝööĝļé Šĥééţ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Create a Google Sheet‬`;
+    }
+    return `Create a Google Sheet`;
+  }
+  function integrationsGoogleActionDeleteEvent() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حذف حدث من التقويم`;
+      case "de":
+        return `Kalendertermin löschen`;
+      case "es":
+        return `Eliminar un evento del calendario`;
+      case "fr":
+        return `Supprimer un événement de l’agenda`;
+      case "ja":
+        return `カレンダーの予定を削除`;
+      case "ko":
+        return `캘린더 일정 삭제`;
+      case "pt-BR":
+        return `Excluir um evento da agenda`;
+      case "ru":
+        return `Удаление мероприятия из календаря`;
+      case "vi":
+        return `Xóa sự kiện trên lịch`;
+      case "zh-Hans":
+        return `删除日历活动`;
+      case "zh-Hant":
+        return `刪除日曆活動`;
+      case "en-XA":
+        return `[Ðéļéţé á çáļéñðáŕ éṽéñţ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Delete a calendar event‬`;
+    }
+    return `Delete a calendar event`;
+  }
+  function integrationsGoogleActionDraftMessage() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كتابة مسودة رسالة`;
+      case "de":
+        return `Nachricht entwerfen`;
+      case "es":
+        return `Preparar un borrador`;
+      case "fr":
+        return `Préparer un brouillon`;
+      case "ja":
+        return `メッセージを下書き`;
+      case "ko":
+        return `메시지 초안 작성`;
+      case "pt-BR":
+        return `Preparar um rascunho`;
+      case "ru":
+        return `Подготовка черновика`;
+      case "vi":
+        return `Soạn thư nháp`;
+      case "zh-Hans":
+        return `起草邮件`;
+      case "zh-Hant":
+        return `撰寫郵件草稿`;
+      case "en-XA":
+        return `[Ðŕáƒţ á ɱéššáĝé ~~~~~]`;
+      case "ar-XB":
+        return `‮Draft a message‬`;
+    }
+    return `Draft a message`;
+  }
+  function integrationsGoogleActionFreeBusy() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة أوقات الانشغال في التقويم`;
+      case "de":
+        return `Freie und belegte Zeiten lesen`;
+      case "es":
+        return `Leer la disponibilidad del calendario`;
+      case "fr":
+        return `Lire les disponibilités de l’agenda`;
+      case "ja":
+        return `カレンダーの空き時間を確認`;
+      case "ko":
+        return `캘린더의 비는 시간 확인`;
+      case "pt-BR":
+        return `Ler a disponibilidade da agenda`;
+      case "ru":
+        return `Просмотр занятости в календаре`;
+      case "vi":
+        return `Xem thời gian rảnh trên lịch`;
+      case "zh-Hans":
+        return `查看日历忙闲时间`;
+      case "zh-Hant":
+        return `查看日曆的空閒時間`;
+      case "en-XA":
+        return `[Ŕéáð çáļéñðáŕ áṽáîļáƀîļîţý ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Read calendar availability‬`;
+    }
+    return `Read calendar availability`;
+  }
+  function integrationsGoogleActionInsertRowsOrColumns() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إدراج صفوف أو أعمدة في جدول بيانات Google`;
+      case "de":
+        return `Zeilen oder Spalten in eine Google-Tabelle einfügen`;
+      case "es":
+        return `Insertar filas o columnas en una hoja de cálculo de Google`;
+      case "fr":
+        return `Insérer des lignes ou des colonnes dans Google Sheets`;
+      case "ja":
+        return `Google スプレッドシートに行や列を挿入`;
+      case "ko":
+        return `Google 스프레드시트에 행 또는 열 삽입`;
+      case "pt-BR":
+        return `Inserir linhas ou colunas em uma planilha Google`;
+      case "ru":
+        return `Вставка строк или столбцов в таблицу Google`;
+      case "vi":
+        return `Chèn hàng hoặc cột vào Google Trang tính`;
+      case "zh-Hans":
+        return `在 Google 表格中插入行或列`;
+      case "zh-Hant":
+        return `在 Google 試算表插入列或欄`;
+      case "en-XA":
+        return `[Îñšéŕţ ŕöŵš öŕ çöļûɱñš îñ á Ĝööĝļé Šĥééţ ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Insert rows or columns in a Google Sheet‬`;
+    }
+    return `Insert rows or columns in a Google Sheet`;
+  }
+  function integrationsGoogleActionInviteToEvent() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `دعوة أشخاص إلى حدث`;
+      case "de":
+        return `Personen zu einem Termin einladen`;
+      case "es":
+        return `Invitar a personas a un evento`;
+      case "fr":
+        return `Inviter des personnes à un événement`;
+      case "ja":
+        return `予定に人を招待`;
+      case "ko":
+        return `일정에 사람 초대`;
+      case "pt-BR":
+        return `Convidar pessoas para um evento`;
+      case "ru":
+        return `Приглашение людей на мероприятие`;
+      case "vi":
+        return `Mời người khác tham dự sự kiện`;
+      case "zh-Hans":
+        return `邀请他人参加活动`;
+      case "zh-Hant":
+        return `邀請他人參加活動`;
+      case "en-XA":
+        return `[Îñṽîţé þéöþļé ţö áñ éṽéñţ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Invite people to an event‬`;
+    }
+    return `Invite people to an event`;
+  }
+  function integrationsGoogleActionLabelMessage() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تصنيف رسالة أو أرشفتها`;
+      case "de":
+        return `Nachricht mit Label versehen oder archivieren`;
+      case "es":
+        return `Etiquetar o archivar un mensaje`;
+      case "fr":
+        return `Ajouter un libellé à un message ou l’archiver`;
+      case "ja":
+        return `メッセージにラベルを付ける、アーカイブする`;
+      case "ko":
+        return `메시지에 라벨 지정 또는 보관`;
+      case "pt-BR":
+        return `Marcar ou arquivar uma mensagem`;
+      case "ru":
+        return `Ярлык для письма или его архивация`;
+      case "vi":
+        return `Gắn nhãn hoặc lưu trữ thư`;
+      case "zh-Hans":
+        return `给邮件加标签或归档`;
+      case "zh-Hant":
+        return `為郵件加標籤或封存`;
+      case "en-XA":
+        return `[Ļáƀéļ öŕ áŕçĥîṽé á ɱéššáĝé ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Label or archive a message‬`;
+    }
+    return `Label or archive a message`;
+  }
+  function integrationsGoogleActionListCalendars() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سرد التقاويم`;
+      case "de":
+        return `Kalender auflisten`;
+      case "es":
+        return `Ver los calendarios`;
+      case "fr":
+        return `Lister les agendas`;
+      case "ja":
+        return `カレンダーの一覧`;
+      case "ko":
+        return `캘린더 목록 보기`;
+      case "pt-BR":
+        return `Listar agendas`;
+      case "ru":
+        return `Список календарей`;
+      case "vi":
+        return `Liệt kê lịch`;
+      case "zh-Hans":
+        return `列出日历`;
+      case "zh-Hant":
+        return `列出日曆`;
+      case "en-XA":
+        return `[Ļîšţ çáļéñðáŕš ~~~~~]`;
+      case "ar-XB":
+        return `‮List calendars‬`;
+    }
+    return `List calendars`;
+  }
+  function integrationsGoogleActionListDrafts() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سرد المسودات`;
+      case "de":
+        return `Entwürfe auflisten`;
+      case "es":
+        return `Ver los borradores`;
+      case "fr":
+        return `Lister les brouillons`;
+      case "ja":
+        return `下書きの一覧`;
+      case "ko":
+        return `임시보관 메일 목록 보기`;
+      case "pt-BR":
+        return `Listar rascunhos`;
+      case "ru":
+        return `Список черновиков`;
+      case "vi":
+        return `Liệt kê thư nháp`;
+      case "zh-Hans":
+        return `列出草稿`;
+      case "zh-Hant":
+        return `列出草稿`;
+      case "en-XA":
+        return `[Ļîšţ ðŕáƒţš ~~~~]`;
+      case "ar-XB":
+        return `‮List drafts‬`;
+    }
+    return `List drafts`;
+  }
+  function integrationsGoogleActionListEvents() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سرد أحداث التقويم`;
+      case "de":
+        return `Kalendertermine auflisten`;
+      case "es":
+        return `Ver los eventos del calendario`;
+      case "fr":
+        return `Lister les événements de l’agenda`;
+      case "ja":
+        return `カレンダーの予定の一覧`;
+      case "ko":
+        return `캘린더 일정 목록 보기`;
+      case "pt-BR":
+        return `Listar eventos da agenda`;
+      case "ru":
+        return `Список мероприятий календаря`;
+      case "vi":
+        return `Liệt kê sự kiện trên lịch`;
+      case "zh-Hans":
+        return `列出日历活动`;
+      case "zh-Hant":
+        return `列出日曆活動`;
+      case "en-XA":
+        return `[Ļîšţ çáļéñðáŕ éṽéñţš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮List calendar events‬`;
+    }
+    return `List calendar events`;
+  }
+  function integrationsGoogleActionListFilePermissions() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سرد من يمكنه فتح ملف في Drive`;
+      case "de":
+        return `Auflisten, wer eine Drive-Datei öffnen kann`;
+      case "es":
+        return `Ver quién puede abrir un archivo de Drive`;
+      case "fr":
+        return `Lister qui peut ouvrir un fichier Drive`;
+      case "ja":
+        return `ドライブのファイルを開ける人の一覧`;
+      case "ko":
+        return `드라이브 파일을 열 수 있는 사람 보기`;
+      case "pt-BR":
+        return `Listar quem pode abrir um arquivo do Drive`;
+      case "ru":
+        return `Список тех, кто может открыть файл на Диске`;
+      case "vi":
+        return `Xem ai mở được tệp Drive`;
+      case "zh-Hans":
+        return `列出谁能打开云端硬盘文件`;
+      case "zh-Hant":
+        return `列出誰能開啟雲端硬碟檔案`;
+      case "en-XA":
+        return `[Ļîšţ ŵĥö çáñ öþéñ á Ðŕîṽé ƒîļé ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮List who can open a Drive file‬`;
+    }
+    return `List who can open a Drive file`;
+  }
+  function integrationsGoogleActionListFileVersions() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سرد إصدارات ملف في Drive`;
+      case "de":
+        return `Versionen einer Drive-Datei auflisten`;
+      case "es":
+        return `Ver las versiones de un archivo de Drive`;
+      case "fr":
+        return `Lister les versions d’un fichier Drive`;
+      case "ja":
+        return `ドライブのファイルの版の一覧`;
+      case "ko":
+        return `드라이브 파일 버전 목록 보기`;
+      case "pt-BR":
+        return `Listar as versões de um arquivo do Drive`;
+      case "ru":
+        return `Список версий файла на Диске`;
+      case "vi":
+        return `Liệt kê các phiên bản của tệp Drive`;
+      case "zh-Hans":
+        return `列出云端硬盘文件的版本`;
+      case "zh-Hant":
+        return `列出雲端硬碟檔案的版本`;
+      case "en-XA":
+        return `[Ļîšţ á Ðŕîṽé ƒîļé'š ṽéŕšîöñš ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮List a Drive file's versions‬`;
+    }
+    return `List a Drive file's versions`;
+  }
+  function integrationsGoogleActionListLabels() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سرد التصنيفات`;
+      case "de":
+        return `Labels auflisten`;
+      case "es":
+        return `Ver las etiquetas`;
+      case "fr":
+        return `Lister les libellés`;
+      case "ja":
+        return `ラベルの一覧`;
+      case "ko":
+        return `라벨 목록 보기`;
+      case "pt-BR":
+        return `Listar marcadores`;
+      case "ru":
+        return `Список ярлыков`;
+      case "vi":
+        return `Liệt kê nhãn`;
+      case "zh-Hans":
+        return `列出标签`;
+      case "zh-Hant":
+        return `列出標籤`;
+      case "en-XA":
+        return `[Ļîšţ ļáƀéļš ~~~~]`;
+      case "ar-XB":
+        return `‮List labels‬`;
+    }
+    return `List labels`;
+  }
+  function integrationsGoogleActionListRecentFiles() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سرد أحدث ملفات Drive`;
+      case "de":
+        return `Neueste Drive-Dateien auflisten`;
+      case "es":
+        return `Ver los archivos recientes de Drive`;
+      case "fr":
+        return `Lister les fichiers Drive récents`;
+      case "ja":
+        return `最近使ったドライブのファイルの一覧`;
+      case "ko":
+        return `최근 드라이브 파일 목록 보기`;
+      case "pt-BR":
+        return `Listar arquivos recentes do Drive`;
+      case "ru":
+        return `Список недавних файлов на Диске`;
+      case "vi":
+        return `Liệt kê tệp Drive gần đây`;
+      case "zh-Hans":
+        return `列出最近的云端硬盘文件`;
+      case "zh-Hant":
+        return `列出最近的雲端硬碟檔案`;
+      case "en-XA":
+        return `[Ļîšţ ŕéçéñţ Ðŕîṽé ƒîļéš ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮List recent Drive files‬`;
+    }
+    return `List recent Drive files`;
+  }
+  function integrationsGoogleActionListSharedDrives() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سرد مساحات التخزين السحابي المشتركة`;
+      case "de":
+        return `Geteilte Ablagen auflisten`;
+      case "es":
+        return `Ver las unidades compartidas`;
+      case "fr":
+        return `Lister les Drive partagés`;
+      case "ja":
+        return `共有ドライブの一覧`;
+      case "ko":
+        return `공유 드라이브 목록 보기`;
+      case "pt-BR":
+        return `Listar drives compartilhados`;
+      case "ru":
+        return `Список общих дисков`;
+      case "vi":
+        return `Liệt kê bộ nhớ dùng chung`;
+      case "zh-Hans":
+        return `列出共享云端硬盘`;
+      case "zh-Hant":
+        return `列出共用雲端硬碟`;
+      case "en-XA":
+        return `[Ļîšţ šĥáŕéð ðŕîṽéš ~~~~~~]`;
+      case "ar-XB":
+        return `‮List shared drives‬`;
+    }
+    return `List shared drives`;
+  }
+  function integrationsGoogleActionMarkRead() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `وضع علامة مقروءة على رسالة`;
+      case "de":
+        return `Nachricht als gelesen markieren`;
+      case "es":
+        return `Marcar un mensaje como leído`;
+      case "fr":
+        return `Marquer un message comme lu`;
+      case "ja":
+        return `メッセージを既読にする`;
+      case "ko":
+        return `메시지를 읽음으로 표시`;
+      case "pt-BR":
+        return `Marcar uma mensagem como lida`;
+      case "ru":
+        return `Пометка письма прочитанным`;
+      case "vi":
+        return `Đánh dấu thư là đã đọc`;
+      case "zh-Hans":
+        return `将邮件标为已读`;
+      case "zh-Hant":
+        return `將郵件標為已讀`;
+      case "en-XA":
+        return `[Ṁáŕķ á ɱéššáĝé áš ŕéáð ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Mark a message as read‬`;
+    }
+    return `Mark a message as read`;
+  }
+  function integrationsGoogleActionMarkSpam() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `وضع علامة رسالة غير مرغوب فيها`;
+      case "de":
+        return `Nachricht als Spam markieren`;
+      case "es":
+        return `Marcar un mensaje como spam`;
+      case "fr":
+        return `Marquer un message comme spam`;
+      case "ja":
+        return `メッセージを迷惑メールにする`;
+      case "ko":
+        return `메시지를 스팸으로 신고`;
+      case "pt-BR":
+        return `Marcar uma mensagem como spam`;
+      case "ru":
+        return `Отправка письма в спам`;
+      case "vi":
+        return `Đánh dấu thư là thư rác`;
+      case "zh-Hans":
+        return `将邮件标为垃圾邮件`;
+      case "zh-Hant":
+        return `將郵件標為垃圾郵件`;
+      case "en-XA":
+        return `[Ṁáŕķ á ɱéššáĝé áš šþáɱ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Mark a message as spam‬`;
+    }
+    return `Mark a message as spam`;
+  }
+  function integrationsGoogleActionMarkUnread() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `وضع علامة غير مقروءة على رسالة`;
+      case "de":
+        return `Nachricht als ungelesen markieren`;
+      case "es":
+        return `Marcar un mensaje como no leído`;
+      case "fr":
+        return `Marquer un message comme non lu`;
+      case "ja":
+        return `メッセージを未読にする`;
+      case "ko":
+        return `메시지를 읽지 않음으로 표시`;
+      case "pt-BR":
+        return `Marcar uma mensagem como não lida`;
+      case "ru":
+        return `Пометка письма непрочитанным`;
+      case "vi":
+        return `Đánh dấu thư là chưa đọc`;
+      case "zh-Hans":
+        return `将邮件标为未读`;
+      case "zh-Hant":
+        return `將郵件標為未讀`;
+      case "en-XA":
+        return `[Ṁáŕķ á ɱéššáĝé áš ûñŕéáð ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Mark a message as unread‬`;
+    }
+    return `Mark a message as unread`;
+  }
+  function integrationsGoogleActionMoveFile() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نقل ملف في Drive`;
+      case "de":
+        return `Drive-Datei verschieben`;
+      case "es":
+        return `Mover un archivo de Drive`;
+      case "fr":
+        return `Déplacer un fichier Drive`;
+      case "ja":
+        return `ドライブのファイルを移動`;
+      case "ko":
+        return `드라이브 파일 이동`;
+      case "pt-BR":
+        return `Mover um arquivo do Drive`;
+      case "ru":
+        return `Перемещение файла на Диске`;
+      case "vi":
+        return `Di chuyển tệp Drive`;
+      case "zh-Hans":
+        return `移动云端硬盘文件`;
+      case "zh-Hant":
+        return `移動雲端硬碟檔案`;
+      case "en-XA":
+        return `[Ṁöṽé á Ðŕîṽé ƒîļé ~~~~~~]`;
+      case "ar-XB":
+        return `‮Move a Drive file‬`;
+    }
+    return `Move a Drive file`;
+  }
+  function integrationsGoogleActionReadDocument() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة مستند Google`;
+      case "de":
+        return `Google-Dokument lesen`;
+      case "es":
+        return `Leer un documento de Google`;
+      case "fr":
+        return `Lire un document Google Docs`;
+      case "ja":
+        return `Google ドキュメントを読む`;
+      case "ko":
+        return `Google 문서 읽기`;
+      case "pt-BR":
+        return `Ler um documento Google`;
+      case "ru":
+        return `Чтение документа Google`;
+      case "vi":
+        return `Đọc Google Tài liệu`;
+      case "zh-Hans":
+        return `读取 Google 文档`;
+      case "zh-Hant":
+        return `讀取 Google 文件`;
+      case "en-XA":
+        return `[Ŕéáð á Ĝööĝļé Ðöç ~~~~~~]`;
+      case "ar-XB":
+        return `‮Read a Google Doc‬`;
+    }
+    return `Read a Google Doc`;
+  }
+  function integrationsGoogleActionReadDraft() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة مسودة`;
+      case "de":
+        return `Entwurf lesen`;
+      case "es":
+        return `Leer un borrador`;
+      case "fr":
+        return `Lire un brouillon`;
+      case "ja":
+        return `下書きを読む`;
+      case "ko":
+        return `임시보관 메일 읽기`;
+      case "pt-BR":
+        return `Ler um rascunho`;
+      case "ru":
+        return `Чтение черновика`;
+      case "vi":
+        return `Đọc thư nháp`;
+      case "zh-Hans":
+        return `读取草稿`;
+      case "zh-Hant":
+        return `讀取草稿`;
+      case "en-XA":
+        return `[Ŕéáð á ðŕáƒţ ~~~~]`;
+      case "ar-XB":
+        return `‮Read a draft‬`;
+    }
+    return `Read a draft`;
+  }
+  function integrationsGoogleActionReadEvent() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة حدث في التقويم`;
+      case "de":
+        return `Kalendertermin lesen`;
+      case "es":
+        return `Leer un evento del calendario`;
+      case "fr":
+        return `Lire un événement de l’agenda`;
+      case "ja":
+        return `カレンダーの予定を読む`;
+      case "ko":
+        return `캘린더 일정 읽기`;
+      case "pt-BR":
+        return `Ler um evento da agenda`;
+      case "ru":
+        return `Чтение мероприятия календаря`;
+      case "vi":
+        return `Đọc sự kiện trên lịch`;
+      case "zh-Hans":
+        return `读取日历活动`;
+      case "zh-Hant":
+        return `讀取日曆活動`;
+      case "en-XA":
+        return `[Ŕéáð á çáļéñðáŕ éṽéñţ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Read a calendar event‬`;
+    }
+    return `Read a calendar event`;
+  }
+  function integrationsGoogleActionReadFile() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة ملف في Drive`;
+      case "de":
+        return `Drive-Datei lesen`;
+      case "es":
+        return `Leer un archivo de Drive`;
+      case "fr":
+        return `Lire un fichier Drive`;
+      case "ja":
+        return `ドライブのファイルを読む`;
+      case "ko":
+        return `드라이브 파일 읽기`;
+      case "pt-BR":
+        return `Ler um arquivo do Drive`;
+      case "ru":
+        return `Чтение файла на Диске`;
+      case "vi":
+        return `Đọc tệp trên Drive`;
+      case "zh-Hans":
+        return `读取云端硬盘文件`;
+      case "zh-Hant":
+        return `讀取雲端硬碟檔案`;
+      case "en-XA":
+        return `[Ŕéáð á Ðŕîṽé ƒîļé ~~~~~~]`;
+      case "ar-XB":
+        return `‮Read a Drive file‬`;
+    }
+    return `Read a Drive file`;
+  }
+  function integrationsGoogleActionReadFileDetails() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة تفاصيل ملف في Drive`;
+      case "de":
+        return `Details einer Drive-Datei lesen`;
+      case "es":
+        return `Leer los detalles de un archivo de Drive`;
+      case "fr":
+        return `Lire les détails d’un fichier Drive`;
+      case "ja":
+        return `ドライブのファイルの詳細を読む`;
+      case "ko":
+        return `드라이브 파일 세부정보 읽기`;
+      case "pt-BR":
+        return `Ler os detalhes de um arquivo do Drive`;
+      case "ru":
+        return `Чтение сведений о файле на Диске`;
+      case "vi":
+        return `Đọc thông tin chi tiết của tệp Drive`;
+      case "zh-Hans":
+        return `读取云端硬盘文件的详细信息`;
+      case "zh-Hant":
+        return `讀取雲端硬碟檔案的詳細資料`;
+      case "en-XA":
+        return `[Ŕéáð á Ðŕîṽé ƒîļé'š ðéţáîļš ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Read a Drive file's details‬`;
+    }
+    return `Read a Drive file's details`;
+  }
+  function integrationsGoogleActionReadMessage() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة رسالة`;
+      case "de":
+        return `Nachricht lesen`;
+      case "es":
+        return `Leer un mensaje`;
+      case "fr":
+        return `Lire un message`;
+      case "ja":
+        return `メッセージを読む`;
+      case "ko":
+        return `메시지 읽기`;
+      case "pt-BR":
+        return `Ler uma mensagem`;
+      case "ru":
+        return `Чтение письма`;
+      case "vi":
+        return `Đọc thư`;
+      case "zh-Hans":
+        return `读取邮件`;
+      case "zh-Hant":
+        return `讀取郵件`;
+      case "en-XA":
+        return `[Ŕéáð á ɱéššáĝé ~~~~~]`;
+      case "ar-XB":
+        return `‮Read a message‬`;
+    }
+    return `Read a message`;
+  }
+  function integrationsGoogleActionReadSheet() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة جدول بيانات Google`;
+      case "de":
+        return `Google-Tabelle lesen`;
+      case "es":
+        return `Leer una hoja de cálculo de Google`;
+      case "fr":
+        return `Lire une feuille de calcul Google Sheets`;
+      case "ja":
+        return `Google スプレッドシートを読む`;
+      case "ko":
+        return `Google 스프레드시트 읽기`;
+      case "pt-BR":
+        return `Ler uma planilha Google`;
+      case "ru":
+        return `Чтение таблицы Google`;
+      case "vi":
+        return `Đọc Google Trang tính`;
+      case "zh-Hans":
+        return `读取 Google 表格`;
+      case "zh-Hant":
+        return `讀取 Google 試算表`;
+      case "en-XA":
+        return `[Ŕéáð á Ĝööĝļé Šĥééţ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Read a Google Sheet‬`;
+    }
+    return `Read a Google Sheet`;
+  }
+  function integrationsGoogleActionReadSheetDetails() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة بنية جدول بيانات Google`;
+      case "de":
+        return `Aufbau einer Google-Tabelle lesen`;
+      case "es":
+        return `Leer cómo está organizada una hoja de cálculo de Google`;
+      case "fr":
+        return `Lire l’organisation d’une feuille de calcul Google Sheets`;
+      case "ja":
+        return `Google スプレッドシートの構成を読む`;
+      case "ko":
+        return `Google 스프레드시트 구성 읽기`;
+      case "pt-BR":
+        return `Ler como uma planilha Google está organizada`;
+      case "ru":
+        return `Чтение структуры таблицы Google`;
+      case "vi":
+        return `Đọc cách bố trí của Google Trang tính`;
+      case "zh-Hans":
+        return `读取 Google 表格的结构`;
+      case "zh-Hant":
+        return `讀取 Google 試算表的架構`;
+      case "en-XA":
+        return `[Ŕéáð ĥöŵ á Ĝööĝļé Šĥééţ îš šéţ ûþ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Read how a Google Sheet is set up‬`;
+    }
+    return `Read how a Google Sheet is set up`;
+  }
+  function integrationsGoogleActionReadThread() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة محادثة`;
+      case "de":
+        return `Unterhaltung lesen`;
+      case "es":
+        return `Leer una conversación`;
+      case "fr":
+        return `Lire une conversation`;
+      case "ja":
+        return `スレッドを読む`;
+      case "ko":
+        return `대화 읽기`;
+      case "pt-BR":
+        return `Ler uma conversa`;
+      case "ru":
+        return `Чтение цепочки писем`;
+      case "vi":
+        return `Đọc chuỗi thư`;
+      case "zh-Hans":
+        return `读取会话`;
+      case "zh-Hant":
+        return `讀取會話群組`;
+      case "en-XA":
+        return `[Ŕéáð á çöñṽéŕšáţîöñ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Read a conversation‬`;
+    }
+    return `Read a conversation`;
+  }
+  function integrationsGoogleActionRenameFile() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إعادة تسمية ملف في Drive`;
+      case "de":
+        return `Drive-Datei umbenennen`;
+      case "es":
+        return `Cambiar el nombre de un archivo de Drive`;
+      case "fr":
+        return `Renommer un fichier Drive`;
+      case "ja":
+        return `ドライブのファイル名を変更`;
+      case "ko":
+        return `드라이브 파일 이름 바꾸기`;
+      case "pt-BR":
+        return `Renomear um arquivo do Drive`;
+      case "ru":
+        return `Переименование файла на Диске`;
+      case "vi":
+        return `Đổi tên tệp Drive`;
+      case "zh-Hans":
+        return `重命名云端硬盘文件`;
+      case "zh-Hant":
+        return `重新命名雲端硬碟檔案`;
+      case "en-XA":
+        return `[Ŕéñáɱé á Ðŕîṽé ƒîļé ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Rename a Drive file‬`;
+    }
+    return `Rename a Drive file`;
+  }
+  function integrationsGoogleActionRenameTab() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إعادة تسمية ورقة في جدول بيانات Google`;
+      case "de":
+        return `Tabellenblatt in einer Google-Tabelle umbenennen`;
+      case "es":
+        return `Cambiar el nombre de una pestaña en una hoja de cálculo de Google`;
+      case "fr":
+        return `Renommer un onglet dans Google Sheets`;
+      case "ja":
+        return `Google スプレッドシートのシート名を変更`;
+      case "ko":
+        return `Google 스프레드시트의 시트 이름 바꾸기`;
+      case "pt-BR":
+        return `Renomear uma aba em uma planilha Google`;
+      case "ru":
+        return `Переименование листа в таблице Google`;
+      case "vi":
+        return `Đổi tên trang trong Google Trang tính`;
+      case "zh-Hans":
+        return `重命名 Google 表格中的工作表`;
+      case "zh-Hant":
+        return `重新命名 Google 試算表的工作表`;
+      case "en-XA":
+        return `[Ŕéñáɱé á ţáƀ îñ á Ĝööĝļé Šĥééţ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Rename a tab in a Google Sheet‬`;
+    }
+    return `Rename a tab in a Google Sheet`;
+  }
+  function integrationsGoogleActionReplaceInDocument() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `استبدال نص في مستند Google`;
+      case "de":
+        return `Text in einem Google-Dokument ersetzen`;
+      case "es":
+        return `Reemplazar texto en un documento de Google`;
+      case "fr":
+        return `Remplacer du texte dans un document Google Docs`;
+      case "ja":
+        return `Google ドキュメントの文字を置き換え`;
+      case "ko":
+        return `Google 문서에서 텍스트 바꾸기`;
+      case "pt-BR":
+        return `Substituir texto em um documento Google`;
+      case "ru":
+        return `Замена текста в документе Google`;
+      case "vi":
+        return `Thay thế văn bản trong Google Tài liệu`;
+      case "zh-Hans":
+        return `替换 Google 文档中的文字`;
+      case "zh-Hant":
+        return `取代 Google 文件中的文字`;
+      case "en-XA":
+        return `[Ŕéþļáçé ţéẋţ îñ á Ĝööĝļé Ðöç ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Replace text in a Google Doc‬`;
+    }
+    return `Replace text in a Google Doc`;
+  }
+  function integrationsGoogleActionReplyToComment() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الرد على تعليق`;
+      case "de":
+        return `Auf einen Kommentar antworten`;
+      case "es":
+        return `Responder a un comentario`;
+      case "fr":
+        return `Répondre à un commentaire`;
+      case "ja":
+        return `コメントに返信`;
+      case "ko":
+        return `댓글에 답글 달기`;
+      case "pt-BR":
+        return `Responder a um comentário`;
+      case "ru":
+        return `Ответ на комментарий`;
+      case "vi":
+        return `Trả lời bình luận`;
+      case "zh-Hans":
+        return `回复评论`;
+      case "zh-Hant":
+        return `回覆留言`;
+      case "en-XA":
+        return `[Ŕéþļý ţö á çöɱɱéñţ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Reply to a comment‬`;
+    }
+    return `Reply to a comment`;
+  }
+  function integrationsGoogleActionRequestAccess() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `طلب الوصول إلى ملف في Drive`;
+      case "de":
+        return `Zugriff auf eine Drive-Datei anfragen`;
+      case "es":
+        return `Pedir acceso a un archivo de Drive`;
+      case "fr":
+        return `Demander l’accès à un fichier Drive`;
+      case "ja":
+        return `ドライブのファイルへのアクセスをリクエスト`;
+      case "ko":
+        return `드라이브 파일 액세스 요청`;
+      case "pt-BR":
+        return `Pedir acesso a um arquivo do Drive`;
+      case "ru":
+        return `Запрос доступа к файлу на Диске`;
+      case "vi":
+        return `Xin quyền truy cập tệp Drive`;
+      case "zh-Hans":
+        return `申请云端硬盘文件的访问权限`;
+      case "zh-Hant":
+        return `要求雲端硬碟檔案的存取權`;
+      case "en-XA":
+        return `[Åšķ ƒöŕ áççéšš ţö á Ðŕîṽé ƒîļé ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Ask for access to a Drive file‬`;
+    }
+    return `Ask for access to a Drive file`;
+  }
+  function integrationsGoogleActionResolveComment() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حل تعليق أو إعادة فتحه`;
+      case "de":
+        return `Kommentar als erledigt markieren oder wieder öffnen`;
+      case "es":
+        return `Resolver o reabrir un comentario`;
+      case "fr":
+        return `Résoudre ou rouvrir un commentaire`;
+      case "ja":
+        return `コメントを解決、または再開`;
+      case "ko":
+        return `댓글 해결 또는 다시 열기`;
+      case "pt-BR":
+        return `Resolver ou reabrir um comentário`;
+      case "ru":
+        return `Закрытие или повторное открытие комментария`;
+      case "vi":
+        return `Đánh dấu bình luận là đã giải quyết hoặc mở lại`;
+      case "zh-Hans":
+        return `将评论标为已解决或重新打开`;
+      case "zh-Hant":
+        return `將留言標為已解決或重新開啟`;
+      case "en-XA":
+        return `[Ŕéšöļṽé öŕ ŕéöþéñ á çöɱɱéñţ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Resolve or reopen a comment‬`;
+    }
+    return `Resolve or reopen a comment`;
+  }
+  function integrationsGoogleActionRespondToEvent() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الرد على دعوة`;
+      case "de":
+        return `Einladung beantworten`;
+      case "es":
+        return `Responder a una invitación`;
+      case "fr":
+        return `Répondre à une invitation`;
+      case "ja":
+        return `招待に返答`;
+      case "ko":
+        return `초대에 응답`;
+      case "pt-BR":
+        return `Responder a um convite`;
+      case "ru":
+        return `Ответ на приглашение`;
+      case "vi":
+        return `Trả lời lời mời`;
+      case "zh-Hans":
+        return `回复邀请`;
+      case "zh-Hant":
+        return `回覆邀請`;
+      case "en-XA":
+        return `[Åñšŵéŕ áñ îñṽîţáţîöñ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Answer an invitation‬`;
+    }
+    return `Answer an invitation`;
+  }
+  function integrationsGoogleActionRestoreMessage() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `استعادة رسالة من المهملات`;
+      case "de":
+        return `Nachricht aus dem Papierkorb zurückholen`;
+      case "es":
+        return `Recuperar un mensaje de la papelera`;
+      case "fr":
+        return `Récupérer un message de la corbeille`;
+      case "ja":
+        return `ゴミ箱からメッセージを戻す`;
+      case "ko":
+        return `휴지통에서 메시지 되돌리기`;
+      case "pt-BR":
+        return `Recuperar uma mensagem da lixeira`;
+      case "ru":
+        return `Возврат письма из корзины`;
+      case "vi":
+        return `Đưa thư trở lại từ thùng rác`;
+      case "zh-Hans":
+        return `从回收站恢复邮件`;
+      case "zh-Hant":
+        return `從垃圾桶還原郵件`;
+      case "en-XA":
+        return `[Ɓŕîñĝ á ɱéššáĝé ƀáçķ ƒŕöɱ ţĥé ţŕášĥ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Bring a message back from the trash‬`;
+    }
+    return `Bring a message back from the trash`;
+  }
+  function integrationsGoogleActionSaveAttachment() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حفظ مرفق`;
+      case "de":
+        return `Anhang speichern`;
+      case "es":
+        return `Guardar un archivo adjunto`;
+      case "fr":
+        return `Enregistrer une pièce jointe`;
+      case "ja":
+        return `添付ファイルを保存`;
+      case "ko":
+        return `첨부파일 저장`;
+      case "pt-BR":
+        return `Salvar um anexo`;
+      case "ru":
+        return `Сохранение вложения`;
+      case "vi":
+        return `Lưu tệp đính kèm`;
+      case "zh-Hans":
+        return `保存附件`;
+      case "zh-Hant":
+        return `儲存附件`;
+      case "en-XA":
+        return `[Šáṽé áñ áţţáçĥɱéñţ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Save an attachment‬`;
+    }
+    return `Save an attachment`;
+  }
+  function integrationsGoogleActionSaveFile() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حفظ ملف من Drive`;
+      case "de":
+        return `Drive-Datei speichern`;
+      case "es":
+        return `Guardar un archivo de Drive`;
+      case "fr":
+        return `Enregistrer un fichier Drive`;
+      case "ja":
+        return `ドライブのファイルを保存`;
+      case "ko":
+        return `드라이브 파일 저장`;
+      case "pt-BR":
+        return `Salvar um arquivo do Drive`;
+      case "ru":
+        return `Сохранение файла с Диска`;
+      case "vi":
+        return `Lưu tệp từ Drive`;
+      case "zh-Hans":
+        return `保存云端硬盘文件`;
+      case "zh-Hant":
+        return `儲存雲端硬碟檔案`;
+      case "en-XA":
+        return `[Šáṽé á Ðŕîṽé ƒîļé ~~~~~~]`;
+      case "ar-XB":
+        return `‮Save a Drive file‬`;
+    }
+    return `Save a Drive file`;
+  }
+  function integrationsGoogleActionSearchEvents() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `البحث في أحداث التقويم`;
+      case "de":
+        return `Kalendertermine suchen`;
+      case "es":
+        return `Buscar eventos del calendario`;
+      case "fr":
+        return `Rechercher des événements dans l’agenda`;
+      case "ja":
+        return `カレンダーの予定を検索`;
+      case "ko":
+        return `캘린더 일정 검색`;
+      case "pt-BR":
+        return `Buscar eventos da agenda`;
+      case "ru":
+        return `Поиск мероприятий календаря`;
+      case "vi":
+        return `Tìm sự kiện trên lịch`;
+      case "zh-Hans":
+        return `搜索日历活动`;
+      case "zh-Hant":
+        return `搜尋日曆活動`;
+      case "en-XA":
+        return `[Šéáŕçĥ çáļéñðáŕ éṽéñţš ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Search calendar events‬`;
+    }
+    return `Search calendar events`;
+  }
+  function integrationsGoogleActionSearchFiles() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `البحث في ملفات Drive`;
+      case "de":
+        return `Drive-Dateien suchen`;
+      case "es":
+        return `Buscar archivos de Drive`;
+      case "fr":
+        return `Rechercher des fichiers Drive`;
+      case "ja":
+        return `ドライブのファイルを検索`;
+      case "ko":
+        return `드라이브 파일 검색`;
+      case "pt-BR":
+        return `Buscar arquivos do Drive`;
+      case "ru":
+        return `Поиск файлов на Диске`;
+      case "vi":
+        return `Tìm tệp trên Drive`;
+      case "zh-Hans":
+        return `搜索云端硬盘文件`;
+      case "zh-Hant":
+        return `搜尋雲端硬碟檔案`;
+      case "en-XA":
+        return `[Šéáŕçĥ Ðŕîṽé ƒîļéš ~~~~~~]`;
+      case "ar-XB":
+        return `‮Search Drive files‬`;
+    }
+    return `Search Drive files`;
+  }
+  function integrationsGoogleActionSearchMail() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `البحث في البريد`;
+      case "de":
+        return `E-Mails suchen`;
+      case "es":
+        return `Buscar correos`;
+      case "fr":
+        return `Rechercher des e-mails`;
+      case "ja":
+        return `メールを検索`;
+      case "ko":
+        return `메일 검색`;
+      case "pt-BR":
+        return `Buscar e-mails`;
+      case "ru":
+        return `Поиск писем`;
+      case "vi":
+        return `Tìm thư`;
+      case "zh-Hans":
+        return `搜索邮件`;
+      case "zh-Hant":
+        return `搜尋郵件`;
+      case "en-XA":
+        return `[Šéáŕçĥ ɱáîļ ~~~~]`;
+      case "ar-XB":
+        return `‮Search mail‬`;
+    }
+    return `Search mail`;
+  }
+  function integrationsGoogleActionSendMessage() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إرسال رسالة`;
+      case "de":
+        return `Nachricht senden`;
+      case "es":
+        return `Enviar un mensaje`;
+      case "fr":
+        return `Envoyer un message`;
+      case "ja":
+        return `メッセージを送信`;
+      case "ko":
+        return `메시지 보내기`;
+      case "pt-BR":
+        return `Enviar uma mensagem`;
+      case "ru":
+        return `Отправка письма`;
+      case "vi":
+        return `Gửi thư`;
+      case "zh-Hans":
+        return `发送邮件`;
+      case "zh-Hant":
+        return `傳送郵件`;
+      case "en-XA":
+        return `[Šéñð á ɱéššáĝé ~~~~~]`;
+      case "ar-XB":
+        return `‮Send a message‬`;
+    }
+    return `Send a message`;
+  }
+  function integrationsGoogleActionShareFile() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مشاركة ملف في Drive`;
+      case "de":
+        return `Drive-Datei teilen`;
+      case "es":
+        return `Compartir un archivo de Drive`;
+      case "fr":
+        return `Partager un fichier Drive`;
+      case "ja":
+        return `ドライブのファイルを共有`;
+      case "ko":
+        return `드라이브 파일 공유`;
+      case "pt-BR":
+        return `Compartilhar um arquivo do Drive`;
+      case "ru":
+        return `Открытие доступа к файлу на Диске`;
+      case "vi":
+        return `Chia sẻ tệp Drive`;
+      case "zh-Hans":
+        return `共享云端硬盘文件`;
+      case "zh-Hant":
+        return `共用雲端硬碟檔案`;
+      case "en-XA":
+        return `[Šĥáŕé á Ðŕîṽé ƒîļé ~~~~~~]`;
+      case "ar-XB":
+        return `‮Share a Drive file‬`;
+    }
+    return `Share a Drive file`;
+  }
+  function integrationsGoogleActionStarMessage() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تمييز رسالة بنجمة`;
+      case "de":
+        return `Nachricht mit Stern markieren`;
+      case "es":
+        return `Destacar un mensaje`;
+      case "fr":
+        return `Ajouter une étoile à un message`;
+      case "ja":
+        return `メッセージにスターを付ける`;
+      case "ko":
+        return `메시지에 별표 표시`;
+      case "pt-BR":
+        return `Marcar uma mensagem com estrela`;
+      case "ru":
+        return `Пометка письма звёздочкой`;
+      case "vi":
+        return `Gắn dấu sao cho thư`;
+      case "zh-Hans":
+        return `给邮件加星标`;
+      case "zh-Hant":
+        return `為郵件加星號`;
+      case "en-XA":
+        return `[Šţáŕ á ɱéššáĝé ~~~~~]`;
+      case "ar-XB":
+        return `‮Star a message‬`;
+    }
+    return `Star a message`;
+  }
+  function integrationsGoogleActionTrashFile() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نقل ملف في Drive إلى المهملات`;
+      case "de":
+        return `Drive-Datei in den Papierkorb legen`;
+      case "es":
+        return `Mover un archivo de Drive a la papelera`;
+      case "fr":
+        return `Mettre un fichier Drive à la corbeille`;
+      case "ja":
+        return `ドライブのファイルをゴミ箱に移動`;
+      case "ko":
+        return `드라이브 파일을 휴지통으로 이동`;
+      case "pt-BR":
+        return `Mover um arquivo do Drive para a lixeira`;
+      case "ru":
+        return `Перемещение файла на Диске в корзину`;
+      case "vi":
+        return `Chuyển tệp Drive vào thùng rác`;
+      case "zh-Hans":
+        return `将云端硬盘文件移至回收站`;
+      case "zh-Hant":
+        return `將雲端硬碟檔案移至垃圾桶`;
+      case "en-XA":
+        return `[Ṁöṽé á Ðŕîṽé ƒîļé ţö ţĥé ţŕášĥ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Move a Drive file to the trash‬`;
+    }
+    return `Move a Drive file to the trash`;
+  }
+  function integrationsGoogleActionTrashMessage() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نقل رسالة إلى المهملات`;
+      case "de":
+        return `Nachricht in den Papierkorb legen`;
+      case "es":
+        return `Mover un mensaje a la papelera`;
+      case "fr":
+        return `Mettre un message à la corbeille`;
+      case "ja":
+        return `メッセージをゴミ箱に移動`;
+      case "ko":
+        return `메시지를 휴지통으로 이동`;
+      case "pt-BR":
+        return `Mover uma mensagem para a lixeira`;
+      case "ru":
+        return `Перемещение письма в корзину`;
+      case "vi":
+        return `Chuyển thư vào thùng rác`;
+      case "zh-Hans":
+        return `将邮件移至回收站`;
+      case "zh-Hant":
+        return `將郵件移至垃圾桶`;
+      case "en-XA":
+        return `[Ṁöṽé á ɱéššáĝé ţö ţĥé ţŕášĥ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Move a message to the trash‬`;
+    }
+    return `Move a message to the trash`;
+  }
+  function integrationsGoogleActionTrashThread() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نقل محادثة إلى المهملات`;
+      case "de":
+        return `Unterhaltung in den Papierkorb legen`;
+      case "es":
+        return `Mover una conversación a la papelera`;
+      case "fr":
+        return `Mettre une conversation à la corbeille`;
+      case "ja":
+        return `スレッドをゴミ箱に移動`;
+      case "ko":
+        return `대화를 휴지통으로 이동`;
+      case "pt-BR":
+        return `Mover uma conversa para a lixeira`;
+      case "ru":
+        return `Перемещение цепочки писем в корзину`;
+      case "vi":
+        return `Chuyển chuỗi thư vào thùng rác`;
+      case "zh-Hans":
+        return `将会话移至回收站`;
+      case "zh-Hant":
+        return `將會話群組移至垃圾桶`;
+      case "en-XA":
+        return `[Ṁöṽé á çöñṽéŕšáţîöñ ţö ţĥé ţŕášĥ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Move a conversation to the trash‬`;
+    }
+    return `Move a conversation to the trash`;
+  }
+  function integrationsGoogleActionUnlabelMessage() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إزالة تصنيفات من رسالة`;
+      case "de":
+        return `Labels einer Nachricht entfernen`;
+      case "es":
+        return `Quitar etiquetas de un mensaje`;
+      case "fr":
+        return `Retirer des libellés d’un message`;
+      case "ja":
+        return `メッセージのラベルを外す`;
+      case "ko":
+        return `메시지에서 라벨 제거`;
+      case "pt-BR":
+        return `Remover marcadores de uma mensagem`;
+      case "ru":
+        return `Снятие ярлыков с письма`;
+      case "vi":
+        return `Gỡ nhãn khỏi thư`;
+      case "zh-Hans":
+        return `移除邮件的标签`;
+      case "zh-Hant":
+        return `移除郵件的標籤`;
+      case "en-XA":
+        return `[Ŕéɱöṽé ļáƀéļš ƒŕöɱ á ɱéššáĝé ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Remove labels from a message‬`;
+    }
+    return `Remove labels from a message`;
+  }
+  function integrationsGoogleActionUnmarkSpam() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إخراج رسالة من الرسائل غير المرغوب فيها`;
+      case "de":
+        return `Nachricht aus dem Spam holen`;
+      case "es":
+        return `Sacar un mensaje de spam`;
+      case "fr":
+        return `Sortir un message du spam`;
+      case "ja":
+        return `迷惑メールから戻す`;
+      case "ko":
+        return `스팸에서 메시지 꺼내기`;
+      case "pt-BR":
+        return `Tirar uma mensagem do spam`;
+      case "ru":
+        return `Возврат письма из спама`;
+      case "vi":
+        return `Đưa thư ra khỏi mục thư rác`;
+      case "zh-Hans":
+        return `将邮件移出垃圾邮件`;
+      case "zh-Hant":
+        return `將郵件移出垃圾郵件`;
+      case "en-XA":
+        return `[Ţáķé á ɱéššáĝé öûţ öƒ šþáɱ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Take a message out of spam‬`;
+    }
+    return `Take a message out of spam`;
+  }
+  function integrationsGoogleActionUpdateCells() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تحديث خلايا في جدول بيانات Google`;
+      case "de":
+        return `Zellen in einer Google-Tabelle ändern`;
+      case "es":
+        return `Actualizar celdas en una hoja de cálculo de Google`;
+      case "fr":
+        return `Modifier des cellules dans Google Sheets`;
+      case "ja":
+        return `Google スプレッドシートのセルを更新`;
+      case "ko":
+        return `Google 스프레드시트의 셀 수정`;
+      case "pt-BR":
+        return `Atualizar células em uma planilha Google`;
+      case "ru":
+        return `Изменение ячеек в таблице Google`;
+      case "vi":
+        return `Cập nhật ô trong Google Trang tính`;
+      case "zh-Hans":
+        return `更新 Google 表格中的单元格`;
+      case "zh-Hant":
+        return `更新 Google 試算表的儲存格`;
+      case "en-XA":
+        return `[Ûþðáţé çéļļš îñ á Ĝööĝļé Šĥééţ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Update cells in a Google Sheet‬`;
+    }
+    return `Update cells in a Google Sheet`;
+  }
+  function integrationsGoogleActionUpdateDraft() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغيير مسودة`;
+      case "de":
+        return `Entwurf ändern`;
+      case "es":
+        return `Cambiar un borrador`;
+      case "fr":
+        return `Modifier un brouillon`;
+      case "ja":
+        return `下書きを変更`;
+      case "ko":
+        return `초안 변경`;
+      case "pt-BR":
+        return `Alterar um rascunho`;
+      case "ru":
+        return `Изменение черновика`;
+      case "vi":
+        return `Sửa thư nháp`;
+      case "zh-Hans":
+        return `更改草稿`;
+      case "zh-Hant":
+        return `變更草稿`;
+      case "en-XA":
+        return `[Çĥáñĝé á ðŕáƒţ ~~~~~]`;
+      case "ar-XB":
+        return `‮Change a draft‬`;
+    }
+    return `Change a draft`;
+  }
+  function integrationsGoogleActionUpdateEvent() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تحديث حدث في التقويم`;
+      case "de":
+        return `Kalendertermin ändern`;
+      case "es":
+        return `Actualizar un evento del calendario`;
+      case "fr":
+        return `Modifier un événement de l’agenda`;
+      case "ja":
+        return `カレンダーの予定を更新`;
+      case "ko":
+        return `캘린더 일정 수정`;
+      case "pt-BR":
+        return `Atualizar um evento da agenda`;
+      case "ru":
+        return `Изменение мероприятия в календаре`;
+      case "vi":
+        return `Cập nhật sự kiện trên lịch`;
+      case "zh-Hans":
+        return `更新日历活动`;
+      case "zh-Hant":
+        return `更新日曆活動`;
+      case "en-XA":
+        return `[Ûþðáţé á çáļéñðáŕ éṽéñţ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Update a calendar event‬`;
+    }
+    return `Update a calendar event`;
+  }
+  function integrationsGoogleActionUpdateFormulas() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ضبط صيغ في جدول بيانات Google`;
+      case "de":
+        return `Formeln in einer Google-Tabelle setzen`;
+      case "es":
+        return `Poner fórmulas en una hoja de cálculo de Google`;
+      case "fr":
+        return `Écrire des formules dans Google Sheets`;
+      case "ja":
+        return `Google スプレッドシートに数式を設定`;
+      case "ko":
+        return `Google 스프레드시트에 수식 입력`;
+      case "pt-BR":
+        return `Definir fórmulas em uma planilha Google`;
+      case "ru":
+        return `Запись формул в таблицу Google`;
+      case "vi":
+        return `Đặt công thức trong Google Trang tính`;
+      case "zh-Hans":
+        return `在 Google 表格中设置公式`;
+      case "zh-Hant":
+        return `在 Google 試算表設定公式`;
+      case "en-XA":
+        return `[Šéţ ƒöŕɱûļáš îñ á Ĝööĝļé Šĥééţ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Set formulas in a Google Sheet‬`;
+    }
+    return `Set formulas in a Google Sheet`;
+  }
+  function integrationsGoogleActionUpdateLabel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغيير تصنيف`;
+      case "de":
+        return `Label ändern`;
+      case "es":
+        return `Cambiar una etiqueta`;
+      case "fr":
+        return `Modifier un libellé`;
+      case "ja":
+        return `ラベルを変更`;
+      case "ko":
+        return `라벨 변경`;
+      case "pt-BR":
+        return `Alterar um marcador`;
+      case "ru":
+        return `Изменение ярлыка`;
+      case "vi":
+        return `Đổi nhãn`;
+      case "zh-Hans":
+        return `更改标签`;
+      case "zh-Hant":
+        return `變更標籤`;
+      case "en-XA":
+        return `[Çĥáñĝé á ļáƀéļ ~~~~~]`;
+      case "ar-XB":
+        return `‮Change a label‬`;
+    }
+    return `Change a label`;
+  }
+  function integrationsGoogleActionUploadFileVersion() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `رفع إصدار جديد من ملف في Drive`;
+      case "de":
+        return `Neue Version einer Drive-Datei hochladen`;
+      case "es":
+        return `Subir una versión nueva de un archivo de Drive`;
+      case "fr":
+        return `Importer une nouvelle version d’un fichier Drive`;
+      case "ja":
+        return `ドライブのファイルの新しい版をアップロード`;
+      case "ko":
+        return `드라이브 파일의 새 버전 업로드`;
+      case "pt-BR":
+        return `Enviar uma nova versão de um arquivo do Drive`;
+      case "ru":
+        return `Загрузка новой версии файла на Диск`;
+      case "vi":
+        return `Tải lên phiên bản mới của tệp Drive`;
+      case "zh-Hans":
+        return `上传云端硬盘文件的新版本`;
+      case "zh-Hant":
+        return `上傳雲端硬碟檔案的新版本`;
+      case "en-XA":
+        return `[Ûþļöáð á ñéŵ ṽéŕšîöñ öƒ á Ðŕîṽé ƒîļé ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Upload a new version of a Drive file‬`;
+    }
+    return `Upload a new version of a Drive file`;
+  }
   function integrationsGoogleAgentOn() {
     switch (currentLanguage()) {
       case "ar":
@@ -79670,6 +81747,192 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮A new Google sign-in, kept in Secrets and the app's memory‬`;
     }
     return `A new Google sign-in, kept in Secrets and the app's memory`;
+  }
+  function integrationsGoogleGroupCalendar() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التقويم`;
+      case "de":
+        return `Kalender`;
+      case "es":
+        return `Calendar`;
+      case "fr":
+        return `Agenda`;
+      case "ja":
+        return `カレンダー`;
+      case "ko":
+        return `캘린더`;
+      case "pt-BR":
+        return `Agenda`;
+      case "ru":
+        return `Календарь`;
+      case "vi":
+        return `Lịch`;
+      case "zh-Hans":
+        return `日历`;
+      case "zh-Hant":
+        return `日曆`;
+      case "en-XA":
+        return `[Çáļéñðáŕ ~~~]`;
+      case "ar-XB":
+        return `‮Calendar‬`;
+    }
+    return `Calendar`;
+  }
+  function integrationsGoogleGroupDocs() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المستندات`;
+      case "de":
+        return `Docs`;
+      case "es":
+        return `Documentos`;
+      case "fr":
+        return `Docs`;
+      case "ja":
+        return `ドキュメント`;
+      case "ko":
+        return `문서`;
+      case "pt-BR":
+        return `Documentos`;
+      case "ru":
+        return `Документы`;
+      case "vi":
+        return `Tài liệu`;
+      case "zh-Hans":
+        return `文档`;
+      case "zh-Hant":
+        return `文件`;
+      case "en-XA":
+        return `[Ðöçš ~~]`;
+      case "ar-XB":
+        return `‮Docs‬`;
+    }
+    return `Docs`;
+  }
+  function integrationsGoogleGroupDrive() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `Drive`;
+      case "de":
+        return `Drive`;
+      case "es":
+        return `Drive`;
+      case "fr":
+        return `Drive`;
+      case "ja":
+        return `ドライブ`;
+      case "ko":
+        return `드라이브`;
+      case "pt-BR":
+        return `Drive`;
+      case "ru":
+        return `Диск`;
+      case "vi":
+        return `Drive`;
+      case "zh-Hans":
+        return `云端硬盘`;
+      case "zh-Hant":
+        return `雲端硬碟`;
+      case "en-XA":
+        return `[Ðŕîṽé ~~]`;
+      case "ar-XB":
+        return `‮Drive‬`;
+    }
+    return `Drive`;
+  }
+  function integrationsGoogleGroupGmailChange() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `Gmail: التغيير والإرسال`;
+      case "de":
+        return `Gmail: ändern und senden`;
+      case "es":
+        return `Gmail: cambiar y enviar`;
+      case "fr":
+        return `Gmail : modifier et envoyer`;
+      case "ja":
+        return `Gmail：変更と送信`;
+      case "ko":
+        return `Gmail: 변경 및 보내기`;
+      case "pt-BR":
+        return `Gmail: alterar e enviar`;
+      case "ru":
+        return `Gmail: изменения и отправка`;
+      case "vi":
+        return `Gmail: thay đổi và gửi`;
+      case "zh-Hans":
+        return `Gmail：更改和发送`;
+      case "zh-Hant":
+        return `Gmail：變更和傳送`;
+      case "en-XA":
+        return `[Ĝɱáîļ: çĥáñĝé áñð šéñð ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Gmail: change and send‬`;
+    }
+    return `Gmail: change and send`;
+  }
+  function integrationsGoogleGroupGmailRead() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `Gmail: القراءة`;
+      case "de":
+        return `Gmail: lesen`;
+      case "es":
+        return `Gmail: leer`;
+      case "fr":
+        return `Gmail : lire`;
+      case "ja":
+        return `Gmail：読む`;
+      case "ko":
+        return `Gmail: 읽기`;
+      case "pt-BR":
+        return `Gmail: ler`;
+      case "ru":
+        return `Gmail: чтение`;
+      case "vi":
+        return `Gmail: đọc`;
+      case "zh-Hans":
+        return `Gmail：读取`;
+      case "zh-Hant":
+        return `Gmail：讀取`;
+      case "en-XA":
+        return `[Ĝɱáîļ: ŕéáð ~~~~]`;
+      case "ar-XB":
+        return `‮Gmail: read‬`;
+    }
+    return `Gmail: read`;
+  }
+  function integrationsGoogleGroupSheets() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جداول البيانات`;
+      case "de":
+        return `Tabellen`;
+      case "es":
+        return `Hojas de cálculo`;
+      case "fr":
+        return `Sheets`;
+      case "ja":
+        return `スプレッドシート`;
+      case "ko":
+        return `스프레드시트`;
+      case "pt-BR":
+        return `Planilhas`;
+      case "ru":
+        return `Таблицы`;
+      case "vi":
+        return `Trang tính`;
+      case "zh-Hans":
+        return `表格`;
+      case "zh-Hant":
+        return `試算表`;
+      case "en-XA":
+        return `[Šĥééţš ~~]`;
+      case "ar-XB":
+        return `‮Sheets‬`;
+    }
+    return `Sheets`;
   }
   function integrationsGoogleNotOnYet(input2) {
     formatNumber(input2.count);
@@ -230054,6 +232317,73 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsEboekhoudenTokenHint,
     integrationsEboekhoudenTokenPlaceholder,
     integrationsForgeSignedIn,
+    integrationsGoogleActionAddTab,
+    integrationsGoogleActionAppendRows,
+    integrationsGoogleActionAppendToDocument,
+    integrationsGoogleActionArchiveMessage,
+    integrationsGoogleActionClearCells,
+    integrationsGoogleActionCopyFile,
+    integrationsGoogleActionCopyTab,
+    integrationsGoogleActionCreateDocument,
+    integrationsGoogleActionCreateEvent,
+    integrationsGoogleActionCreateFile,
+    integrationsGoogleActionCreateFolder,
+    integrationsGoogleActionCreateLabel,
+    integrationsGoogleActionCreateSpreadsheet,
+    integrationsGoogleActionDeleteEvent,
+    integrationsGoogleActionDraftMessage,
+    integrationsGoogleActionFreeBusy,
+    integrationsGoogleActionInsertRowsOrColumns,
+    integrationsGoogleActionInviteToEvent,
+    integrationsGoogleActionLabelMessage,
+    integrationsGoogleActionListCalendars,
+    integrationsGoogleActionListDrafts,
+    integrationsGoogleActionListEvents,
+    integrationsGoogleActionListFilePermissions,
+    integrationsGoogleActionListFileVersions,
+    integrationsGoogleActionListLabels,
+    integrationsGoogleActionListRecentFiles,
+    integrationsGoogleActionListSharedDrives,
+    integrationsGoogleActionMarkRead,
+    integrationsGoogleActionMarkSpam,
+    integrationsGoogleActionMarkUnread,
+    integrationsGoogleActionMoveFile,
+    integrationsGoogleActionReadDocument,
+    integrationsGoogleActionReadDraft,
+    integrationsGoogleActionReadEvent,
+    integrationsGoogleActionReadFile,
+    integrationsGoogleActionReadFileDetails,
+    integrationsGoogleActionReadMessage,
+    integrationsGoogleActionReadSheet,
+    integrationsGoogleActionReadSheetDetails,
+    integrationsGoogleActionReadThread,
+    integrationsGoogleActionRenameFile,
+    integrationsGoogleActionRenameTab,
+    integrationsGoogleActionReplaceInDocument,
+    integrationsGoogleActionReplyToComment,
+    integrationsGoogleActionRequestAccess,
+    integrationsGoogleActionResolveComment,
+    integrationsGoogleActionRespondToEvent,
+    integrationsGoogleActionRestoreMessage,
+    integrationsGoogleActionSaveAttachment,
+    integrationsGoogleActionSaveFile,
+    integrationsGoogleActionSearchEvents,
+    integrationsGoogleActionSearchFiles,
+    integrationsGoogleActionSearchMail,
+    integrationsGoogleActionSendMessage,
+    integrationsGoogleActionShareFile,
+    integrationsGoogleActionStarMessage,
+    integrationsGoogleActionTrashFile,
+    integrationsGoogleActionTrashMessage,
+    integrationsGoogleActionTrashThread,
+    integrationsGoogleActionUnlabelMessage,
+    integrationsGoogleActionUnmarkSpam,
+    integrationsGoogleActionUpdateCells,
+    integrationsGoogleActionUpdateDraft,
+    integrationsGoogleActionUpdateEvent,
+    integrationsGoogleActionUpdateFormulas,
+    integrationsGoogleActionUpdateLabel,
+    integrationsGoogleActionUploadFileVersion,
     integrationsGoogleAgentOn,
     integrationsGoogleAgentRefused,
     integrationsGoogleAgentRefusedDetail,
@@ -230066,6 +232396,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsGoogleExchangeOperation,
     integrationsGoogleExchangeReason,
     integrationsGoogleExchangeResult,
+    integrationsGoogleGroupCalendar,
+    integrationsGoogleGroupDocs,
+    integrationsGoogleGroupDrive,
+    integrationsGoogleGroupGmailChange,
+    integrationsGoogleGroupGmailRead,
+    integrationsGoogleGroupSheets,
     integrationsGoogleNotOnYet,
     integrationsGoogleOpenCloud,
     integrationsGoogleServiceCalendar,
@@ -236636,6 +238972,73 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsEboekhoudenTokenHint": [],
     "integrationsEboekhoudenTokenPlaceholder": [],
     "integrationsForgeSignedIn": ["name"],
+    "integrationsGoogleActionAddTab": [],
+    "integrationsGoogleActionAppendRows": [],
+    "integrationsGoogleActionAppendToDocument": [],
+    "integrationsGoogleActionArchiveMessage": [],
+    "integrationsGoogleActionClearCells": [],
+    "integrationsGoogleActionCopyFile": [],
+    "integrationsGoogleActionCopyTab": [],
+    "integrationsGoogleActionCreateDocument": [],
+    "integrationsGoogleActionCreateEvent": [],
+    "integrationsGoogleActionCreateFile": [],
+    "integrationsGoogleActionCreateFolder": [],
+    "integrationsGoogleActionCreateLabel": [],
+    "integrationsGoogleActionCreateSpreadsheet": [],
+    "integrationsGoogleActionDeleteEvent": [],
+    "integrationsGoogleActionDraftMessage": [],
+    "integrationsGoogleActionFreeBusy": [],
+    "integrationsGoogleActionInsertRowsOrColumns": [],
+    "integrationsGoogleActionInviteToEvent": [],
+    "integrationsGoogleActionLabelMessage": [],
+    "integrationsGoogleActionListCalendars": [],
+    "integrationsGoogleActionListDrafts": [],
+    "integrationsGoogleActionListEvents": [],
+    "integrationsGoogleActionListFilePermissions": [],
+    "integrationsGoogleActionListFileVersions": [],
+    "integrationsGoogleActionListLabels": [],
+    "integrationsGoogleActionListRecentFiles": [],
+    "integrationsGoogleActionListSharedDrives": [],
+    "integrationsGoogleActionMarkRead": [],
+    "integrationsGoogleActionMarkSpam": [],
+    "integrationsGoogleActionMarkUnread": [],
+    "integrationsGoogleActionMoveFile": [],
+    "integrationsGoogleActionReadDocument": [],
+    "integrationsGoogleActionReadDraft": [],
+    "integrationsGoogleActionReadEvent": [],
+    "integrationsGoogleActionReadFile": [],
+    "integrationsGoogleActionReadFileDetails": [],
+    "integrationsGoogleActionReadMessage": [],
+    "integrationsGoogleActionReadSheet": [],
+    "integrationsGoogleActionReadSheetDetails": [],
+    "integrationsGoogleActionReadThread": [],
+    "integrationsGoogleActionRenameFile": [],
+    "integrationsGoogleActionRenameTab": [],
+    "integrationsGoogleActionReplaceInDocument": [],
+    "integrationsGoogleActionReplyToComment": [],
+    "integrationsGoogleActionRequestAccess": [],
+    "integrationsGoogleActionResolveComment": [],
+    "integrationsGoogleActionRespondToEvent": [],
+    "integrationsGoogleActionRestoreMessage": [],
+    "integrationsGoogleActionSaveAttachment": [],
+    "integrationsGoogleActionSaveFile": [],
+    "integrationsGoogleActionSearchEvents": [],
+    "integrationsGoogleActionSearchFiles": [],
+    "integrationsGoogleActionSearchMail": [],
+    "integrationsGoogleActionSendMessage": [],
+    "integrationsGoogleActionShareFile": [],
+    "integrationsGoogleActionStarMessage": [],
+    "integrationsGoogleActionTrashFile": [],
+    "integrationsGoogleActionTrashMessage": [],
+    "integrationsGoogleActionTrashThread": [],
+    "integrationsGoogleActionUnlabelMessage": [],
+    "integrationsGoogleActionUnmarkSpam": [],
+    "integrationsGoogleActionUpdateCells": [],
+    "integrationsGoogleActionUpdateDraft": [],
+    "integrationsGoogleActionUpdateEvent": [],
+    "integrationsGoogleActionUpdateFormulas": [],
+    "integrationsGoogleActionUpdateLabel": [],
+    "integrationsGoogleActionUploadFileVersion": [],
     "integrationsGoogleAgentOn": [],
     "integrationsGoogleAgentRefused": [],
     "integrationsGoogleAgentRefusedDetail": [],
@@ -236648,6 +239051,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsGoogleExchangeOperation": [],
     "integrationsGoogleExchangeReason": [],
     "integrationsGoogleExchangeResult": [],
+    "integrationsGoogleGroupCalendar": [],
+    "integrationsGoogleGroupDocs": [],
+    "integrationsGoogleGroupDrive": [],
+    "integrationsGoogleGroupGmailChange": [],
+    "integrationsGoogleGroupGmailRead": [],
+    "integrationsGoogleGroupSheets": [],
     "integrationsGoogleNotOnYet": ["count"],
     "integrationsGoogleOpenCloud": [],
     "integrationsGoogleServiceCalendar": [],

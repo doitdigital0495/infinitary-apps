@@ -1669,7 +1669,7 @@ describe("one action shown whole names its required inputs", () => {
       ]);
     }
     expect(service.roster().flatMap(({ groups }) => (groups ? [groups] : []))).toEqual([
-      expect.arrayContaining([expect.objectContaining({ group: "read" })]),
+      expect.arrayContaining([expect.objectContaining({ group: "gmail_read" })]),
       [{ group: "read", actions: 3, allow: 0, ask: 3, never: 0 }],
       [{ group: "read", actions: 1, allow: 0, ask: 1, never: 0 }],
     ]);

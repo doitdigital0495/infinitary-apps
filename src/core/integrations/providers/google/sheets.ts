@@ -1,16 +1,17 @@
 import { servedNumber } from "@shared/i18n/format";
+import * as m from "@shared/i18n/messages.generated";
 import { z } from "zod";
 import type { IntegrationActionSpec, IntegrationAnswer } from "../../binding";
-import { googleFileScope, newGoogleFileScope } from "../../scopes";
+import { copyTabScope, googleFileScope, newGoogleFileScope } from "../../scopes";
 import { answer, DRIVE_READ_CHARS, fileIdSchema } from "./drive";
-import { GoogleAsksToConfirm, type GoogleTool } from "./mcp";
+import { GOOGLE_GROUPS } from "./groups";
+import { GoogleAsksToConfirm, type GoogleTool, GoogleToolRefused } from "./mcp";
 
 /**
- * Sheets on the Google row (docs/integrations.md, "Google"; INF-6447 piece
- * 2): read a spreadsheet's tabs or a range, make a spreadsheet, set cells
- * and add rows. A new spreadsheet is made by Drive's MCP server; everything
- * else goes through Sheets' MCP server. Every change waits for the
- * captain's approval; no action deletes, clears, moves or shares.
+ * Sheets on the Google row (docs/integrations.md, "Google"). A new
+ * spreadsheet is made by Drive's MCP server; everything else goes through
+ * Sheets' MCP server. Emptying cells starts off, and no action deletes a
+ * tab, a row or a column.
  */
 
 /** The most rows one change writes, and cells in a row: a few thousand rows of a working tracker. */
@@ -18,6 +19,9 @@ const MOST_ROWS = 5_000;
 const MOST_CELLS_A_ROW = 200;
 /** The most tabs a new spreadsheet is made with. */
 const MOST_TABS = 20;
+/** The most rows or columns one insert adds, and ranges one clear empties. */
+const MOST_INSERTED = 1_000;
+const MOST_RANGES = 20;
 
 // i18n-exempt: served to the crew, which stays English
 const oneLine = (most: number) =>
@@ -32,19 +36,55 @@ const tabSchema = oneLine(100);
 const cell = z.union([z.string().max(50_000), z.number().finite(), z.boolean(), z.null()]);
 const rowsSchema = z.array(z.array(cell).max(MOST_CELLS_A_ROW)).min(1).max(MOST_ROWS);
 type Rows = z.infer<typeof rowsSchema>;
+/** Rows of formulas. Null leaves a cell as it is. */
+const formulasSchema = z
+  .array(
+    z
+      .array(
+        z.union([
+          // i18n-exempt: served to the crew, which stays English
+          z
+            .string()
+            .max(50_000)
+            .regex(/^=[\s\S]/, "a formula, starting with ="),
+          z.null(),
+        ]),
+      )
+      .max(MOST_CELLS_A_ROW),
+  )
+  .min(1)
+  .max(MOST_ROWS);
 
 export const SHEETS_ACTIONS: readonly IntegrationActionSpec[] = [
   {
     name: "read_sheet",
-    label: "Read a Google Sheet",
+    get label() {
+      return m.integrationsGoogleActionReadSheet();
+    },
+    group: GOOGLE_GROUPS.sheets,
     effect: "reads",
     // i18n-exempt: served to the crew, which stays English
     description: `Read a Google Sheet by its id. Without range, the answer lists its tabs, each with its rows and columns. With range in A1 notation (Budget!A1:D40; the first tab when no tab is named), it answers the cells' values as the sheet shows them, row by row, with empty trailing cells left out, cut after ${servedNumber(DRIVE_READ_CHARS)} characters, when cut says so.`,
     input: z.strictObject({ id: fileIdSchema, range: rangeSchema.optional() }),
   },
   {
+    name: "read_sheet_details",
+    get label() {
+      return m.integrationsGoogleActionReadSheetDetails();
+    },
+    group: GOOGLE_GROUPS.sheets,
+    effect: "reads",
+    // i18n-exempt: served to the crew, which stays English
+    description:
+      "Read how a Google Sheet is set up by its id, never its cells: its name, link, language and time zone, each tab in order with its rows, columns, frozen rows and columns and whether it is hidden, and its named ranges in A1 notation.",
+    input: z.strictObject({ id: fileIdSchema }),
+  },
+  {
     name: "create_spreadsheet",
-    label: "Create a Google Sheet",
+    get label() {
+      return m.integrationsGoogleActionCreateSpreadsheet();
+    },
+    group: GOOGLE_GROUPS.sheets,
     effect: "changes",
     scope: newGoogleFileScope("spreadsheet"),
     // i18n-exempt: served to the crew, which stays English
@@ -64,7 +104,10 @@ export const SHEETS_ACTIONS: readonly IntegrationActionSpec[] = [
   },
   {
     name: "update_cells",
-    label: "Update cells in a Google Sheet",
+    get label() {
+      return m.integrationsGoogleActionUpdateCells();
+    },
+    group: GOOGLE_GROUPS.sheets,
     effect: "changes",
     scope: googleFileScope("spreadsheet"),
     // i18n-exempt: served to the crew, which stays English
@@ -79,7 +122,10 @@ export const SHEETS_ACTIONS: readonly IntegrationActionSpec[] = [
   },
   {
     name: "append_rows",
-    label: "Add rows to a Google Sheet",
+    get label() {
+      return m.integrationsGoogleActionAppendRows();
+    },
+    group: GOOGLE_GROUPS.sheets,
     effect: "changes",
     scope: googleFileScope("spreadsheet"),
     // i18n-exempt: served to the crew, which stays English
@@ -96,6 +142,110 @@ export const SHEETS_ACTIONS: readonly IntegrationActionSpec[] = [
         // i18n-exempt: served to the crew, which stays English
         message: "name exactly one of tab or range",
       }),
+  },
+  {
+    name: "update_formulas",
+    get label() {
+      return m.integrationsGoogleActionUpdateFormulas();
+    },
+    group: GOOGLE_GROUPS.sheets,
+    effect: "changes",
+    scope: googleFileScope("spreadsheet"),
+    // i18n-exempt: served to the crew, which stays English
+    description:
+      "Set formulas in a range of a Google Sheet by its id: range in A1 notation (Budget!D2:D4) and rows of formulas from its top left cell, each starting with = (=B2*C2), or null to leave a cell as it is. update_cells sets values. The answer names the range changed and how many cells.",
+    input: z.strictObject({
+      id: fileIdSchema,
+      range: rangeSchema,
+      formulas: formulasSchema,
+    }),
+  },
+  {
+    name: "add_tab",
+    get label() {
+      return m.integrationsGoogleActionAddTab();
+    },
+    group: GOOGLE_GROUPS.sheets,
+    effect: "changes",
+    scope: googleFileScope("spreadsheet"),
+    // i18n-exempt: served to the crew, which stays English
+    description:
+      "Add an empty tab named name to a Google Sheet by its id, after its last tab. A name the sheet already has is refused.",
+    input: z.strictObject({ id: fileIdSchema, name: tabSchema }),
+  },
+  {
+    name: "rename_tab",
+    get label() {
+      return m.integrationsGoogleActionRenameTab();
+    },
+    group: GOOGLE_GROUPS.sheets,
+    effect: "changes",
+    scope: googleFileScope("spreadsheet"),
+    // i18n-exempt: served to the crew, which stays English
+    description:
+      "Give one tab of a Google Sheet a new name, by the sheet's id and the tab's name now. Formulas that name the tab follow it.",
+    input: z.strictObject({ id: fileIdSchema, tab: tabSchema, name: tabSchema }),
+  },
+  {
+    name: "copy_tab",
+    get label() {
+      return m.integrationsGoogleActionCopyTab();
+    },
+    group: GOOGLE_GROUPS.sheets,
+    effect: "changes",
+    scope: copyTabScope,
+    // i18n-exempt: served to the crew, which stays English
+    description:
+      "Copy one tab of a Google Sheet, by the sheet's id and the tab's name, into the same sheet, or into another when to names that sheet's id. The tab itself is not changed. The answer names the copy, which Google calls Copy of and the tab's name; rename_tab gives it another.",
+    input: z.strictObject({
+      id: fileIdSchema,
+      tab: tabSchema,
+      to: fileIdSchema.optional(),
+    }),
+  },
+  {
+    name: "insert_rows_or_columns",
+    get label() {
+      return m.integrationsGoogleActionInsertRowsOrColumns();
+    },
+    group: GOOGLE_GROUPS.sheets,
+    effect: "changes",
+    scope: googleFileScope("spreadsheet"),
+    // i18n-exempt: served to the crew, which stays English
+    description: `Insert empty rows or columns into one tab of a Google Sheet, by the sheet's id and the tab's name. before is the row number (12) or column letter (C) they go in front of; count is how many, up to ${servedNumber(MOST_INSERTED)}, one when omitted. What is there moves down or right, formulas follow it, and nothing is overwritten.`,
+    input: z
+      .strictObject({
+        id: fileIdSchema,
+        tab: tabSchema,
+        what: z.enum(["rows", "columns"]),
+        // i18n-exempt: served to the crew, which stays English
+        before: z
+          .string()
+          .regex(/^([1-9]\d{0,7}|[A-Za-z]{1,3})$/, "a row number or a column letter"),
+        count: z.number().int().min(1).max(MOST_INSERTED).optional(),
+      })
+      .refine((v) => /^\d/.test(v.before) === (v.what === "rows"), {
+        path: ["before"],
+        // i18n-exempt: served to the crew, which stays English
+        message: "a row number for rows, a column letter for columns",
+      }),
+  },
+  {
+    name: "clear_cells",
+    get label() {
+      return m.integrationsGoogleActionClearCells();
+    },
+    group: GOOGLE_GROUPS.sheets,
+    effect: "changes",
+    scope: googleFileScope("spreadsheet"),
+    startsOff: true,
+    // i18n-exempt: served to the crew, which stays English
+    description:
+      "Empty the cells of one or more ranges of a Google Sheet by its id: ranges in A1 notation (Budget!B2:D4), up to 20. Values and formulas go; formatting, rows and columns stay. A tab's name alone empties the whole tab. The captain can bring them back from the sheet's version history. The answer names the ranges emptied.",
+    input: z.strictObject({
+      id: fileIdSchema,
+      ranges: z.array(rangeSchema).min(1).max(MOST_RANGES),
+    }),
   },
 ];
 
@@ -134,6 +284,81 @@ async function setCells(
         );
   return sheets("update_formulas", { spreadsheetId: id, range, formulas }, true);
 }
+
+type Tab = {
+  sheetId?: number;
+  title?: string;
+  hidden?: boolean;
+  gridProperties?: {
+    rowCount?: number;
+    columnCount?: number;
+    frozenRowCount?: number;
+    frozenColumnCount?: number;
+  };
+};
+/** A block of cells as Sheets counts it: from zero, its end left out, and a side it leaves out unbounded. */
+type GridRange = {
+  sheetId?: number;
+  startRowIndex?: number;
+  endRowIndex?: number;
+  startColumnIndex?: number;
+  endColumnIndex?: number;
+};
+
+/** A spreadsheet's tabs in order. */
+const tabsOf = (sheet: Record<string, unknown>): Tab[] =>
+  ((sheet.sheets as { properties?: Tab }[] | undefined) ?? []).map((tab) => tab.properties ?? {});
+
+/** A tab by its name, as Sheets reads one: capitals make no difference. Google's JSON leaves out an id of zero. */
+async function tabIdOf(sheets: GoogleTool, id: string, name: string): Promise<number> {
+  const sheet = contentOf(
+    await sheets("get_spreadsheet", {
+      spreadsheetId: id,
+      fields: ["sheets.properties.sheetId", "sheets.properties.title"],
+    }),
+  );
+  const tabs = tabsOf(sheet);
+  const tab =
+    tabs.find((entry) => entry.title === name) ??
+    tabs.find((entry) => entry.title?.toLowerCase() === name.toLowerCase());
+  if (!tab)
+    throw new GoogleToolRefused(
+      // i18n-exempt: words served to the crew, which stay English
+      `The sheet has no tab named ${name}. Its tabs: ${tabs.map((entry) => entry.title).join(", ")}.`,
+    );
+  return tab.sheetId ?? 0;
+}
+
+/** A column's letters from its place, counted from zero. */
+function columnName(index: number): string {
+  const letter = String.fromCharCode(65 + (index % 26));
+  return index < 26 ? letter : columnName(Math.floor(index / 26) - 1) + letter;
+}
+
+/** A column's place from its letters, counted from zero. */
+const columnIndex = (letters: string) =>
+  [...letters.toUpperCase()].reduce((sum, letter) => sum * 26 + letter.charCodeAt(0) - 64, 0) - 1;
+
+/** A named range in A1 notation, as every range input here takes one. */
+function a1Of(range: GridRange, tabs: readonly Tab[]): string | undefined {
+  const tab = tabs.find((entry) => (entry.sheetId ?? 0) === (range.sheetId ?? 0));
+  if (tab?.title === undefined) return undefined;
+  const { endRowIndex, endColumnIndex } = range;
+  const rows = tab.gridProperties?.rowCount ?? 1;
+  const columns = tab.gridProperties?.columnCount ?? 1;
+  const from = `${columnName(range.startColumnIndex ?? 0)}${(range.startRowIndex ?? 0) + 1}`;
+  const to = `${columnName((endColumnIndex ?? columns) - 1)}${endRowIndex ?? rows}`;
+  return `${quotedTab(tab.title)}!${from === to ? from : `${from}:${to}`}`;
+}
+
+/** What a change to cells did, by Google's own count. */
+const changedCells = (id: string, done: Record<string, unknown>) =>
+  answer({
+    id,
+    ...(typeof done.updatedRange === "string" ? { range: done.updatedRange } : {}),
+    ...(typeof done.updatedCells === "number" ? { cells: done.updatedCells } : {}),
+    link: sheetLink(id),
+  });
 
 /** The rows that fit in the answer's characters, and whether any were left out. */
 function fitting(values: unknown[][]): { values: unknown[][]; cut: boolean } {
@@ -176,22 +401,141 @@ export async function runSheetsAction(
           ],
         }),
       );
-      const tabs = (Array.isArray(sheet.sheets) ? sheet.sheets : []) as {
-        properties?: {
-          title?: string;
-          gridProperties?: { rowCount?: number; columnCount?: number };
-        };
-      }[];
       const title = (sheet.properties as { title?: unknown } | undefined)?.title;
       return answer({
         id,
         ...(typeof title === "string" ? { name: title } : {}),
         link: sheetLink(id),
-        tabs: tabs.map((tab) => ({
-          name: tab.properties?.title,
-          rows: tab.properties?.gridProperties?.rowCount ?? 0,
-          columns: tab.properties?.gridProperties?.columnCount ?? 0,
+        tabs: tabsOf(sheet).map((tab) => ({
+          name: tab.title,
+          rows: tab.gridProperties?.rowCount ?? 0,
+          columns: tab.gridProperties?.columnCount ?? 0,
         })),
+      });
+    }
+    case "read_sheet_details": {
+      const { id } = input as { id: string };
+      const sheet = contentOf(
+        await sheets("get_spreadsheet", {
+          spreadsheetId: id,
+          fields: ["properties", "sheets.properties", "namedRanges"],
+        }),
+      );
+      const about = (sheet.properties ?? {}) as {
+        title?: string;
+        locale?: string;
+        timeZone?: string;
+      };
+      const tabs = tabsOf(sheet);
+      const named = (sheet.namedRanges as { name?: string; range?: GridRange }[] | undefined) ?? [];
+      return answer({
+        id,
+        ...(about.title ? { name: about.title } : {}),
+        link: sheetLink(id),
+        ...(about.locale ? { language: about.locale } : {}),
+        ...(about.timeZone ? { time_zone: about.timeZone } : {}),
+        tabs: tabs.map((tab) => ({
+          name: tab.title,
+          rows: tab.gridProperties?.rowCount ?? 0,
+          columns: tab.gridProperties?.columnCount ?? 0,
+          frozen_rows: tab.gridProperties?.frozenRowCount ?? 0,
+          frozen_columns: tab.gridProperties?.frozenColumnCount ?? 0,
+          ...(tab.hidden ? { hidden: true } : {}),
+        })),
+        named_ranges: named.map((entry) => ({
+          name: entry.name,
+          range: entry.range && a1Of(entry.range, tabs),
+        })),
+      });
+    }
+    case "update_formulas": {
+      const v = input as { id: string; range: string; formulas: (string | null)[][] };
+      const done = contentOf(
+        await sheets(
+          "update_formulas",
+          { spreadsheetId: v.id, range: v.range, formulas: v.formulas },
+          true,
+        ),
+      );
+      return changedCells(v.id, done);
+    }
+    case "add_tab": {
+      const v = input as { id: string; name: string };
+      await sheets(
+        "update_spreadsheet",
+        { spreadsheetId: v.id, requests: [{ addSheet: { properties: { title: v.name } } }] },
+        true,
+      );
+      return answer({ id: v.id, tab: v.name, link: sheetLink(v.id) });
+    }
+    case "rename_tab": {
+      const v = input as { id: string; tab: string; name: string };
+      const sheetId = await tabIdOf(sheets, v.id, v.tab);
+      await sheets(
+        "update_spreadsheet",
+        {
+          spreadsheetId: v.id,
+          requests: [
+            { updateSheetProperties: { properties: { sheetId, title: v.name }, fields: "title" } },
+          ],
+        },
+        true,
+      );
+      return answer({ id: v.id, tab: v.name, was: v.tab, link: sheetLink(v.id) });
+    }
+    case "copy_tab": {
+      const v = input as { id: string; tab: string; to?: string };
+      const sheetId = await tabIdOf(sheets, v.id, v.tab);
+      const to = v.to ?? v.id;
+      const copy = contentOf(
+        await sheets(
+          "copy_sheet_to_another_spreadsheet",
+          { spreadsheetId: v.id, sheetId, destinationSpreadsheetId: to },
+          true,
+        ),
+      ) as Tab;
+      return answer({ id: to, tab: copy.title, link: sheetLink(to) });
+    }
+    case "insert_rows_or_columns": {
+      const v = input as {
+        id: string;
+        tab: string;
+        what: "rows" | "columns";
+        before: string;
+        count?: number;
+      };
+      const count = v.count ?? 1;
+      const startIndex = v.what === "rows" ? Number(v.before) - 1 : columnIndex(v.before);
+      const sheetId = await tabIdOf(sheets, v.id, v.tab);
+      await sheets(
+        "insert_dimension",
+        {
+          spreadsheetId: v.id,
+          sheetId,
+          dimension: v.what === "rows" ? "ROWS" : "COLUMNS",
+          startIndex,
+          endIndex: startIndex + count,
+        },
+        true,
+      );
+      return answer({
+        id: v.id,
+        tab: v.tab,
+        inserted: count,
+        what: v.what,
+        before: v.before,
+        link: sheetLink(v.id),
+      });
+    }
+    case "clear_cells": {
+      const v = input as { id: string; ranges: string[] };
+      const done = contentOf(
+        await sheets("batch_clear_values", { spreadsheetId: v.id, ranges: v.ranges }, true),
+      );
+      return answer({
+        id: v.id,
+        cleared: Array.isArray(done.clearedRanges) ? done.clearedRanges : v.ranges,
+        link: sheetLink(v.id),
       });
     }
     case "create_spreadsheet": {
@@ -254,7 +598,7 @@ export async function runSheetsAction(
         return answer({
           ...named,
           // i18n-exempt: words served to the crew, which stay English
-          incomplete: `The spreadsheet was made, but its tabs and rows were not all added: ${error instanceof Error ? error.message : String(error)} update_cells and append_rows can fill the tabs it has; a missing tab is added in Google Sheets.`,
+          incomplete: `The spreadsheet was made, but its tabs and rows were not all added: ${error instanceof Error ? error.message : String(error)} update_cells and append_rows can fill the tabs it has; add_tab adds a missing tab.`,
         });
       }
       return answer({
@@ -265,13 +609,10 @@ export async function runSheetsAction(
     }
     case "update_cells": {
       const v = input as { id: string; range: string; rows: Rows; entered?: "typed" | "exact" };
-      const done = contentOf(await setCells(sheets, v.id, v.range, v.rows, v.entered ?? "typed"));
-      return answer({
-        id: v.id,
-        ...(typeof done.updatedRange === "string" ? { range: done.updatedRange } : {}),
-        ...(typeof done.updatedCells === "number" ? { cells: done.updatedCells } : {}),
-        link: sheetLink(v.id),
-      });
+      return changedCells(
+        v.id,
+        contentOf(await setCells(sheets, v.id, v.range, v.rows, v.entered ?? "typed")),
+      );
     }
     case "append_rows": {
       const v = input as { id: string; tab?: string; range?: string; rows: Rows };
