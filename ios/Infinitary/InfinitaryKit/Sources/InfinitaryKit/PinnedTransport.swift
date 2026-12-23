@@ -13,8 +13,11 @@ public final class PinnedTransport: NSObject, URLSessionDelegate, URLSessionTask
     private let answeredPreflight = Mutex(false)
     /// True once a candidate answered the non-mutating preflight and the one-use pairing POST started on it.
     public var preflightAnswered: Bool { answeredPreflight.withLock { $0 } }
-    private enum Opening { case waiting([CheckedContinuation<Void, Error>]), opened, failed }
+    private enum Opening { case waiting([CheckedContinuation<Void, Error>]), opened, failed, closing }
     private let opening = Mutex(Opening.waiting([]))
+    private let madeSocket = Mutex(false)
+    /// How long `close()` waits for an unanswered upgrade; a test shortens it before the transport has a socket.
+    var closeLimit: Duration = ReadOnlySession.dialLimit
 
     public enum Purpose { case pairing, connection }
 
@@ -43,7 +46,35 @@ public final class PinnedTransport: NSObject, URLSessionDelegate, URLSessionTask
         session = URLSession(configuration: config, delegate: self, delegateQueue: nil)
     }
 
-    public func close() { session.invalidateAndCancel(); settle(opened: false) }
+    private enum CloseStep { case now, pending, afterUpgrade([CheckedContinuation<Void, Error>]) }
+
+    /// Ends the session at once, unless a WebSocket upgrade is still unanswered. Cancelling while the reply is on its
+    /// way can leave URLSession opening the socket after the cancel and never closing its connection (seen on
+    /// macOS 27), so the upgrade is left to finish and the session ends then, or after `closeLimit` without a reply.
+    public func close() {
+        let upgrading = madeSocket.withLock { $0 }
+        let step: CloseStep = opening.withLock { state in
+            switch state {
+            case .closing: return .pending
+            case .waiting(let waiters) where upgrading:
+                state = .closing
+                return .afterUpgrade(waiters)
+            default: return .now
+            }
+        }
+        switch step {
+        case .now: session.invalidateAndCancel(); settle(opened: false)
+        case .pending: break
+        case .afterUpgrade(let waiters):
+            for waiter in waiters { waiter.resume(throwing: PhoneError.unavailable) }
+            let session: URLSession = self.session
+            let limit = closeLimit
+            Task {
+                try? await Task.sleep(for: limit)
+                session.invalidateAndCancel()
+            }
+        }
+    }
 
     /// INF-2157: returns once this transport's socket is a WebSocket: the pinned TLS, the phone's key and the upgrade
     /// all passed. Throws once it failed or was closed first; cancelling the wait closes the transport.
@@ -53,7 +84,7 @@ public final class PinnedTransport: NSObject, URLSessionDelegate, URLSessionTask
                 let settled: Bool? = opening.withLock { state in
                     switch state {
                     case .opened: return true
-                    case .failed: return false
+                    case .failed, .closing: return false
                     case .waiting(let waiters): state = .waiting(waiters + [continuation]); return nil
                     }
                 }
@@ -62,21 +93,24 @@ public final class PinnedTransport: NSObject, URLSessionDelegate, URLSessionTask
         } onCancel: { close() }
     }
 
-    private func settle(opened: Bool) {
-        let waiters: [CheckedContinuation<Void, Error>] = opening.withLock { state in
-            guard case .waiting(let waiters) = state else { return [] }
+    /// False when `close()` is waiting for this upgrade, so the caller ends the session.
+    @discardableResult private func settle(opened: Bool) -> Bool {
+        let (waiters, closing): ([CheckedContinuation<Void, Error>], Bool) = opening.withLock { state in
+            if case .closing = state { return ([], true) }
+            guard case .waiting(let waiters) = state else { return ([], false) }
             state = opened ? .opened : .failed
-            return waiters
+            return (waiters, false)
         }
         for waiter in waiters { opened ? waiter.resume() : waiter.resume(throwing: PhoneError.unavailable) }
+        return !closing
     }
 
     public func urlSession(_ session: URLSession, webSocketTask: URLSessionWebSocketTask, didOpenWithProtocol protocol: String?) {
-        settle(opened: true)
+        if !settle(opened: true) { session.invalidateAndCancel() }
     }
 
     public func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
-        settle(opened: false)
+        if !settle(opened: false) { session.invalidateAndCancel() }
     }
 
     public func pair(_ link: JoinLink, name: String, routes: [String]? = nil) async throws -> JoinedMac {
@@ -165,6 +199,7 @@ public final class PinnedTransport: NSObject, URLSessionDelegate, URLSessionTask
     public func socket(at address: String, path: String, maxFrameBytes: Int) throws -> URLSessionWebSocketTask {
         let socket = session.webSocketTask(with: try JoinLink.url(address, path: path, websocket: true))
         socket.maximumMessageSize = maxFrameBytes
+        madeSocket.withLock { $0 = true }
         socket.resume()
         return socket
     }
