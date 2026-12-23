@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "windows-folder-check-powershell-7",
+      "kind": "fix",
+      "area": "other",
+      "title": "On Windows, the app opens when you start it from PowerShell 7",
+      "body": "Started from PowerShell 7, the app could stop with a window saying it could not check its data folder. It now opens, and the folder is kept private to your account just as strictly.",
+      "noPicture": "Only a window that no longer appears changes; the window itself keeps its look and words.",
+      "noDocsSite": "The docs site does not describe starting the app from a command line on Windows.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

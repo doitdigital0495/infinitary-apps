@@ -36,6 +36,7 @@ import {
 import { z } from "zod";
 import { hostEnv } from "../hostEnv";
 import { hostPlatform } from "../platform";
+import { powershellEnv } from "../windowsPowerShell";
 
 /**
  * Where an administrator's policy is read from (docs/managed-policy.md,
@@ -145,26 +146,6 @@ export type PolicyIo = {
 function absent(error: unknown): boolean {
   const code = (error as NodeJS.ErrnoException | undefined)?.code;
   return code === "ENOENT" || code === "ENOTDIR";
-}
-
-/**
- * The environment Windows PowerShell reads the registry in: the host's, less
- * what a standard user could set to change its answer without an
- * administrator - the .NET profiler variables, which load a DLL of their
- * choosing into it, and a module path that would choose where its cmdlets
- * load from, pinned to Windows' own modules folder.
- */
-export function powershellEnv(env: NodeJS.ProcessEnv, powershell: string): NodeJS.ProcessEnv {
-  const kept: NodeJS.ProcessEnv = {};
-  for (const [name, value] of Object.entries(env)) {
-    const upper = name.toUpperCase();
-    if (upper.startsWith("COR_") || upper.startsWith("COMPLUS_") || upper === "PSMODULEPATH")
-      continue;
-    kept[name] = value;
-  }
-  // i18n-exempt: a folder name Windows gives, never words shown to a person
-  kept.PSModulePath = win32.join(win32.dirname(powershell), "Modules");
-  return kept;
 }
 
 export function systemPolicyIo(): PolicyIo {

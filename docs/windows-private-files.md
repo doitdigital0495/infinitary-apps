@@ -44,6 +44,8 @@ Lists travel as security descriptor strings (SDDL), a closed form that names acc
 SDDL writes the PC's own built-in Administrator by a two-letter name (`LA`) whose number differs on every PC, so each PowerShell run answers that number and the judgment reads `LA` as that account in the descriptors the same run read (`readAnsweredList`).
 A person signed in as the built-in Administrator, as a hosted Windows Server runner is, finds `LA` in their own access entries and as the owner of folders Windows made for them, such as their temporary folder; a folder they made themselves may be owned by the Administrators group (`BA`) instead, an owner that already keeps a folder theirs.
 The built-in Guest's name (`LG`) stays as written, so a Guest's folders read as another account's.
+It starts without the .NET profiler variables and with its module path pinned to Windows' own modules folder (`powershellEnv`, `src/core/windowsPowerShell.ts`), as the policy reader's does.
+An app started from PowerShell 7 inherits that shell's module path, whose `Get-Acl` Windows PowerShell cannot load, and a module planted in an inherited path could answer a list the folder does not have.
 The folders and lists travel to PowerShell as JSON in its environment, never quoted into its script.
 Its answer comes back as plain ASCII JSON, every other letter escaped, since Windows PowerShell prints in the console's old code page; each answer is matched to what was asked by its order, never by the path printed back.
 A run that only reads ends after a minute; a run that writes a list has no limit, since Windows hands the list down to every file the folder holds, working copies included, and ending it part way would leave some with their old lists.
