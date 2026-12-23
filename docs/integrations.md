@@ -281,6 +281,7 @@ An action takes a `path` of its own, `method` where its paths take more than one
   A path the server could read another way, such as one with a dot segment or a doubled slash, is refused, and so is a body that holds two actions' work, such as closing an issue while relabeling it.
   Only GitLab takes an encoded slash, which it writes in a project's path, a branch's or tag's name and a file's path; every other host's path is refused with one.
   A commit's removals must be seen to be judged, so GitLab's `actions` list goes in the body, never the query, and a GitHub tree needs its `base_tree`, without which it drops every file it leaves out.
+  A JSON body names a field plainly: `actions[]` beside `actions` is refused, since the host reads only the second.
 - **Removals start off** (`startsOff`), as does every path of `other_delete`.
   Undoing a setting is part of the action that sets it, such as taking a person off an issue or removing a ruleset.
 - **Merges and default-branch moves are refused** before any card, whatever action names them: they belong to the merge card.

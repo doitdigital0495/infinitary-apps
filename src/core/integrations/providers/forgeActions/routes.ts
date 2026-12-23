@@ -263,26 +263,25 @@ function fieldsOf(
   }
   if (parsed !== null && typeof parsed === "object" && !Array.isArray(parsed)) {
     for (const [name, value] of Object.entries(parsed)) {
-      const field = fieldName(name);
-      // Which of the two a host takes is its own choice, so neither is judged alone.
-      if (inQuery.has(field))
+      // A host leaves `actions[]` in JSON unread, so it must never stand in for the `actions` beside it.
+      const field = /^(\w+)(?:\[\w*\])+$/.exec(name)?.[1];
+      if (field !== undefined)
         // i18n-exempt: words served to the crew, which stay English
-        return { refused: `${field} is in both the path and body. Give it once.` };
-      fields.set(field, value);
+        return { refused: `Write ${name} as ${field} in the JSON body. Nothing was sent.` };
+      // Which of the two a host takes is its own choice, so neither is judged alone.
+      if (inQuery.has(name))
+        // i18n-exempt: words served to the crew, which stay English
+        return { refused: `${name} is in both the path and body. Give it once.` };
+      fields.set(name, value);
     }
   }
   return { fields, inQuery };
 }
 
-/** `assignee_ids[]` and `position[line]` are the fields `assignee_ids` and `position`. */
-function fieldName(name: string): string {
-  return /^(\w+)(?:\[\w*\])+$/.exec(name)?.[1] ?? name;
-}
-
 /**
- * A query's field as GitLab's own parser reads it: a bracket left open or put
- * first still names the field, so `[state_event]` and `actions[][action` are
- * `state_event` and `actions`.
+ * A query's field as GitLab's own parser reads it: `assignee_ids[]` is
+ * `assignee_ids`, and a bracket left open or put first still names the field,
+ * so `[state_event]` and `actions[][action` are `state_event` and `actions`.
  */
 function queryFieldName(name: string): string {
   return /^[[\]]*([^[\]]+)/.exec(name)?.[1] ?? name;

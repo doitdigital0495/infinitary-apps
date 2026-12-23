@@ -551,6 +551,35 @@ describe("one request that would do two actions' work", () => {
     },
   );
 
+  it.each([
+    [
+      "gitlab",
+      "commit_files",
+      "POST /projects/7/repository/commits",
+      { actions: [{ action: "delete" }], "actions[]": [{ action: "create" }] },
+      "Write actions[] as actions",
+    ],
+    [
+      "github",
+      "commit_file",
+      `POST ${R}/git/trees`,
+      { base_tree: "t", tree: [{ path: "a", sha: null }], "tree[]": [{ path: "b", sha: "b1" }] },
+      "Write tree[] as tree",
+    ],
+    [
+      "gitlab",
+      "reopen_issue",
+      "PUT /projects/7/issues/1",
+      { state_event: "close", "state_event[]": "reopen" },
+      "Write state_event[] as state_event",
+    ],
+  ] as const)(
+    "%s %s cannot hide a field behind its bracketed name",
+    (dialect, action, call, body, words) => {
+      expect(through(dialect, action, callOf(call, body))).toContain(words);
+    },
+  );
+
   it("refuses a whole label list, a field given twice and a GitLab quick action", () => {
     expect(
       through(
