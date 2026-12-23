@@ -140,6 +140,9 @@ A task that moved from the first mate's computer to another began with a folder 
 
 `TaskTempFiles` runs a pass at start-up, once an hour, each time a task closes, and when a work computer comes back into reach.
 Its first pass reads every closed task; a later one reads only the closes since the last pass and the tasks it could not clear.
+In the same close-time pass (and on a work computer's `inf:session:clean-temp`), the app also removes each closed task's ephemeral session folders — `sessions/staged/`, legacy shared staging folders, and `sessions/antigravity/` — without touching any `.jsonl` transcript, without following symbolic links (notably `antigravity-oauth-token`), without moving them into `kept-files/`, and without removing a folder held by a live session or a reopened task.
+Each session also removes its own `sessions/staged/<uuid>/` folder when released (`src/core/session/stagingFolders.ts`).
+If a closed Antigravity task is reopened, its conversation starts fresh cleanly while keeping its earlier `.jsonl` transcript intact.
 The Settings purge still removes the whole folder with the record.
 The same purge removes the first mate's own transcripts: `firstmate/sessions/`, `firstmate/claude/` (the Claude seat's copies and sidecars) and a retired `supervision/sessions/` directory if one remains.
 The Claude client's own copies under `~/.claude/projects/`, and under `projects/` in each Claude account's own folder, stay; the client sweeps those after 30 days (`docs/claude-client.md`).

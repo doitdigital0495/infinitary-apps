@@ -1793,6 +1793,11 @@
       "why": "reads a Claude account's folder"
     },
     {
+      "from": "tasks",
+      "to": "session",
+      "why": "removes unheld staged skills and Antigravity session folders when a task closes"
+    },
+    {
       "from": "update",
       "to": "shared",
       "why": "reads update words and channels"

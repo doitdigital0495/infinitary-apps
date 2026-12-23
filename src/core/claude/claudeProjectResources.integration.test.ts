@@ -331,10 +331,10 @@ describe("a Claude crewmate's working copy", () => {
     expect(existsSync(marker)).toBe(false);
   });
 
-  it("stages the skills beside its record, linked and never copied, and leaves them in place", async () => {
+  it("stages the skills beside its record, linked and never copied, and removes its staged folder on release", async () => {
     const crewmate = box();
-    // INF-2054: each session stages into a folder of its own, and the next
-    // removes an ended session's folder and what earlier versions shared.
+    // INF-2054 + SCR-1779: each session stages into a folder of its own,
+    // sweeping what earlier versions shared, and removes its own folder when released.
     const shared = join(crewmate.recordDir, CLAUDE_PROJECT_SKILLS_DIR);
     mkdirSync(join(shared, "skills"), { recursive: true });
     const staged = () =>
@@ -344,22 +344,24 @@ describe("a Claude crewmate's working copy", () => {
     loadsASkillThenRuns("project:rivet-release", "true");
     const session = await crewmate.factory.open(crewmate.spec);
     await session.prompt("Count the rivets.");
-    session.dispose();
-    await session.closed();
     const [first, ...others] = staged();
     expect(others).toEqual([]);
     expect(existsSync(shared)).toBe(false);
     const link = join(first ?? "", "skills", "rivet-release");
     expect(lstatSync(link).isSymbolicLink()).toBe(true);
     expect(readFileSync(join(link, "SKILL.md"), "utf8")).toContain("The body of rivet-release.");
+    session.dispose();
+    await session.closed();
+    expect(existsSync(join(crewmate.recordDir, STAGED_FOLDER))).toBe(false);
     loadsASkillThenRuns("project:rivet-release", "true");
     const again = await crewmate.factory.open(crewmate.spec);
     await again.prompt("Count them again.");
-    again.dispose();
-    await again.closed();
     const [second, ...more] = staged();
     expect(more).toEqual([]);
     expect(second).not.toBe(first);
+    again.dispose();
+    await again.closed();
+    expect(existsSync(join(crewmate.recordDir, STAGED_FOLDER))).toBe(false);
     expect(existsSync(join(crewmate.cwd, ".claude", "skills", "rivet-design", "SKILL.md"))).toBe(
       true,
     );
@@ -583,8 +585,6 @@ it("lists a turned-on plugin's skills under its name with its own files reachabl
   const first = api.requests.length;
   const session = await crewmate.factory.open(crewmate.spec);
   await session.prompt("Scan with the plugin.");
-  session.dispose();
-  await session.closed();
   const [opening, loaded] = api.requests.slice(first);
   expect(opening?.raw).toContain("claude-security:claude-security");
   for (const part of ["scan-verifier", 'claude-security:scan\\"', "scanner", OUTSIDE_THE_PLUGIN])
@@ -597,6 +597,9 @@ it("lists a turned-on plugin's skills under its name with its own files reachabl
     expect(existsSync(crewmate.ran(name)), name).toBe(false);
   expect(filesFromOutside(join(crewmate.recordDir, STAGED_FOLDER))).toEqual([]);
   expect(existsSync(join(dirname(script as string), "..", "tools", "render_report.py"))).toBe(true);
+  session.dispose();
+  await session.closed();
+  expect(existsSync(join(crewmate.recordDir, STAGED_FOLDER))).toBe(false);
   console.info("Claude plugin skill loaded:", loaded?.raw?.slice(0, 2000));
 });
 

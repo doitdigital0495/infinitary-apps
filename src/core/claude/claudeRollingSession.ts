@@ -982,11 +982,11 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     if (this.life === "retired") return;
     this.life = "retired";
     this.unregister();
-    // Its client has exited: the next session of the task removes the folder.
-    this.staging?.release();
+    const releaseStaging = this.staging?.release();
     void this.record
       .settled()
       .then(() => this.record.refreshMirror(this.id))
+      .then(() => releaseStaging)
       .then(() => {
         // The session's record is final: its parsed entries are no longer read.
         this.record.release(this.id);

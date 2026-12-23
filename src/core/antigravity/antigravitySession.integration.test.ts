@@ -4,6 +4,7 @@ import {
   mkdirSync,
   readFileSync,
   realpathSync,
+  rmSync,
   statSync,
   writeFileSync,
 } from "node:fs";
@@ -1101,6 +1102,36 @@ describe("an Antigravity crewmate", () => {
     await expect(
       run.factory.open({ ...run.spec, binding: { backend: "claude", accountId: "a" } }),
     ).rejects.toThrow("cannot open a claude session");
+  });
+
+  // Goal (SCR-1779 part 3): a closed Antigravity task loses sessions/antigravity/
+  // on close; reopening it starts a fresh conversation cleanly without error and
+  // keeps the earlier .jsonl transcript intact.
+  it("starts cleanly on a reopened task after sessions/antigravity was removed on close", async () => {
+    const run = setUp({
+      turns: [[{ say: "First close." }], [{ say: "Fresh reopen." }]],
+    });
+    const first = await run.start();
+    await first.prompt("Start work.");
+    const firstId = first.sessionId;
+    const firstTranscript = join(run.recordDir, `${firstId}.jsonl`);
+    expect(existsSync(firstTranscript)).toBe(true);
+    expect(existsSync(join(run.recordDir, "antigravity"))).toBe(true);
+
+    open.splice(open.indexOf(first), 1);
+    first.dispose();
+    await first.closed();
+
+    // Simulate close-time cleanup removing sessions/antigravity/ while keeping .jsonl.
+    rmSync(join(run.recordDir, "antigravity"), { recursive: true, force: true });
+    expect(existsSync(join(run.recordDir, "antigravity"))).toBe(false);
+
+    const reopened = await run.start({ mode: "resume", sessionId: firstId });
+    await reopened.prompt("Continue after reopen.");
+    expect(reopened.sessionId).toBeTruthy();
+    expect(existsSync(join(run.recordDir, "antigravity"))).toBe(true);
+    expect(existsSync(firstTranscript)).toBe(true);
+    expect(existsSync(join(run.recordDir, `${reopened.sessionId}.jsonl`))).toBe(true);
   });
 });
 
