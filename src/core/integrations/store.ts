@@ -1,15 +1,5 @@
 import { createHash } from "node:crypto";
-import {
-  closeSync,
-  fstatSync,
-  mkdirSync,
-  openSync,
-  readFileSync,
-  renameSync,
-  type Stats,
-  statSync,
-  writeFileSync,
-} from "node:fs";
+import fs, { mkdirSync, readFileSync, renameSync, type Stats, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import {
@@ -255,60 +245,11 @@ const rawPlaceKeepsSchema = z.record(z.string(), z.array(z.unknown()));
 const ruleMarksSchema = z.record(z.string(), z.record(z.string(), z.string()));
 const chosenAsksSchema = z.record(z.string(), z.array(z.string()));
 
-type FileStamp = { mtimeMs: number; ctimeMs: number; size: number; ino: number; mode: number };
-type CachedFile<T> = { stamp: FileStamp; value: T };
-
-function sameStamp(a: FileStamp, b: Stats): boolean {
-  return (
-    a.mtimeMs === b.mtimeMs &&
-    a.ctimeMs === b.ctimeMs &&
-    a.size === b.size &&
-    a.ino === b.ino &&
-    a.mode === b.mode
-  );
-}
-
-function cloneStringRecordMap(
-  value: Record<string, Record<string, string>>,
-): Record<string, Record<string, string>> {
-  const out: Record<string, Record<string, string>> = {};
-  for (const [ref, actions] of Object.entries(value)) out[ref] = { ...actions };
-  return out;
-}
-
-function clonePlaces(
-  value: Record<string, Record<string, IntegrationPlaceGrant[]>>,
-): Record<string, Record<string, IntegrationPlaceGrant[]>> {
-  const out: Record<string, Record<string, IntegrationPlaceGrant[]>> = {};
-  for (const [ref, actions] of Object.entries(value)) {
-    const copied: Record<string, IntegrationPlaceGrant[]> = {};
-    for (const [action, grants] of Object.entries(actions))
-      copied[action] = grants.map((grant) => ({
-        ...grant,
-        ...(grant.forge ? { forge: { ...grant.forge } } : {}),
-      }));
-    out[ref] = copied;
-  }
-  return out;
-}
-
-function clonePlaceKeeps(
-  value: Record<string, IntegrationPlaceKeep[]>,
-): Record<string, IntegrationPlaceKeep[]> {
-  const out: Record<string, IntegrationPlaceKeep[]> = {};
-  for (const [ref, entries] of Object.entries(value))
-    out[ref] = entries.map((entry) => ({ ...entry }));
-  return out;
-}
-
-function cloneStringArrayMap(value: Record<string, string[]>): Record<string, string[]> {
-  const out: Record<string, string[]> = {};
-  for (const [ref, names] of Object.entries(value)) out[ref] = [...names];
-  return out;
-}
+const fileStamp = (stat: Stats): string =>
+  `${stat.mtimeMs}:${stat.ctimeMs}:${stat.size}:${stat.ino}:${stat.mode}`;
 
 export class IntegrationSettingsStore {
-  private readonly fileCache = new Map<string, CachedFile<unknown>>();
+  private readonly fileCache = new Map<string, { stamp: string; value: unknown }>();
 
   constructor(readonly root: string) {}
 
@@ -461,13 +402,7 @@ export class IntegrationSettingsStore {
 
   /** INF-950: connection-bound grants live beside the older strict settings file. */
   approvals(): Record<string, Record<string, string>> {
-    return this.readCached(
-      APPROVALS_FILE,
-      (text) => approvalsSchema.parse(JSON.parse(text)),
-      cloneStringRecordMap,
-      () => ({}),
-      () => ({}),
-    );
+    return this.readCached(APPROVALS_FILE, (text) => approvalsSchema.parse(JSON.parse(text)));
   }
 
   writeApprovals(value: Record<string, Record<string, string>>): void {
@@ -483,25 +418,19 @@ export class IntegrationSettingsStore {
    * not fit loses only itself, never the others the next write keeps.
    */
   places(): Record<string, Record<string, IntegrationPlaceGrant[]>> {
-    return this.readCached(
-      PLACES_FILE,
-      (text) => {
-        const saved = rawPlacesSchema.parse(JSON.parse(text));
-        const places: Record<string, Record<string, IntegrationPlaceGrant[]>> = {};
-        for (const [ref, actions] of Object.entries(saved))
-          for (const [action, grants] of Object.entries(actions)) {
-            const kept = grants.flatMap((grant) => {
-              const read = placeGrantSchema.safeParse(grant);
-              return read.success ? [read.data] : [];
-            });
-            if (kept.length) places[ref] = { ...(places[ref] ?? {}), [action]: kept };
-          }
-        return places;
-      },
-      clonePlaces,
-      () => ({}),
-      () => ({}),
-    );
+    return this.readCached(PLACES_FILE, (text) => {
+      const saved = rawPlacesSchema.parse(JSON.parse(text));
+      const places: Record<string, Record<string, IntegrationPlaceGrant[]>> = {};
+      for (const [ref, actions] of Object.entries(saved))
+        for (const [action, grants] of Object.entries(actions)) {
+          const kept = grants.flatMap((grant) => {
+            const read = placeGrantSchema.safeParse(grant);
+            return read.success ? [read.data] : [];
+          });
+          if (kept.length) places[ref] = { ...(places[ref] ?? {}), [action]: kept };
+        }
+      return places;
+    });
   }
 
   /**
@@ -510,24 +439,18 @@ export class IntegrationSettingsStore {
    * on its own, so one that does not fit loses only itself.
    */
   placeKeeps(): Record<string, IntegrationPlaceKeep[]> {
-    return this.readCached(
-      PLACE_KEEPS_FILE,
-      (text) => {
-        const saved = rawPlaceKeepsSchema.parse(JSON.parse(text));
-        const keeps: Record<string, IntegrationPlaceKeep[]> = {};
-        for (const [ref, entries] of Object.entries(saved)) {
-          const kept = entries.flatMap((entry) => {
-            const read = placeKeepSchema.safeParse(entry);
-            return read.success ? [read.data] : [];
-          });
-          if (kept.length) keeps[ref] = kept;
-        }
-        return keeps;
-      },
-      clonePlaceKeeps,
-      () => ({}),
-      () => ({}),
-    );
+    return this.readCached(PLACE_KEEPS_FILE, (text) => {
+      const saved = rawPlaceKeepsSchema.parse(JSON.parse(text));
+      const keeps: Record<string, IntegrationPlaceKeep[]> = {};
+      for (const [ref, entries] of Object.entries(saved)) {
+        const kept = entries.flatMap((entry) => {
+          const read = placeKeepSchema.safeParse(entry);
+          return read.success ? [read.data] : [];
+        });
+        if (kept.length) keeps[ref] = kept;
+      }
+      return keeps;
+    });
   }
 
   /** Whether a choice would read back as kept; one that would not is never written. */
@@ -573,13 +496,7 @@ export class IntegrationSettingsStore {
    * as none, which ends every allowance chosen under a mark.
    */
   ruleMarks(): Record<string, Record<string, string>> {
-    return this.readCached(
-      RULE_MARKS_FILE,
-      (text) => ruleMarksSchema.parse(JSON.parse(text)),
-      cloneStringRecordMap,
-      () => ({}),
-      () => ({}),
-    );
+    return this.readCached(RULE_MARKS_FILE, (text) => ruleMarksSchema.parse(JSON.parse(text)));
   }
 
   writeRuleMarks(value: Record<string, Record<string, string>>): void {
@@ -597,8 +514,6 @@ export class IntegrationSettingsStore {
     return this.readCached(
       CHOSEN_ASKS_FILE,
       (text) => chosenAsksSchema.parse(JSON.parse(text)),
-      cloneStringArrayMap,
-      () => ({}),
       () => undefined,
     );
   }
@@ -608,57 +523,45 @@ export class IntegrationSettingsStore {
   }
 
   /**
-   * Cache a parsed grant file by its stat stamp (mtimeMs, ctimeMs, size, ino)
-   * and invalidate on every writeFile call so in-process revocations and
-   * external edits take effect immediately. Clones on return so caller
-   * mutations cannot corrupt the cached snapshot; unreadable files are never
-   * cached.
+   * Cache a parsed grant file by `fileStamp` (mtimeMs, ctimeMs, size, ino, mode)
+   * and drop it on every `writeFile` call so in-process revocations and external
+   * edits take effect immediately. Clones on return so caller mutations cannot
+   * corrupt the cached snapshot; missing and unreadable files are never cached.
    */
-  private readCached<T, E>(
+  private readCached<T, E = T>(
     name: string,
     parse: (text: string) => T,
-    clone: (value: T) => T,
-    onMissing: () => T,
-    onError: () => E,
+    onError: () => E = () => ({}) as E,
   ): T | E {
     const file = join(this.root, name);
-    let stat: Stats;
+    let stamp: string;
     try {
-      stat = statSync(file);
+      stamp = fileStamp(fs.statSync(file));
     } catch (error) {
       this.fileCache.delete(name);
-      if (error instanceof Error && "code" in error && error.code === "ENOENT") return onMissing();
+      if (error instanceof Error && "code" in error && error.code === "ENOENT") return {} as T;
       return onError();
     }
-    const cached = this.fileCache.get(name) as CachedFile<T> | undefined;
-    if (cached && sameStamp(cached.stamp, stat)) return clone(cached.value);
+    const cached = this.fileCache.get(name);
+    if (cached && cached.stamp === stamp) return structuredClone(cached.value as T);
     let text: string;
-    let readStat: Stats;
+    let readStamp: string;
     let fd: number | undefined;
     try {
-      fd = openSync(file, "r");
-      readStat = fstatSync(fd);
-      text = readFileSync(fd, "utf8");
+      fd = fs.openSync(file, "r");
+      readStamp = fileStamp(fs.fstatSync(fd));
+      text = fs.readFileSync(fd, "utf8");
     } catch (error) {
       this.fileCache.delete(name);
-      if (error instanceof Error && "code" in error && error.code === "ENOENT") return onMissing();
+      if (error instanceof Error && "code" in error && error.code === "ENOENT") return {} as T;
       return onError();
     } finally {
-      if (fd !== undefined) closeSync(fd);
+      if (fd !== undefined) fs.closeSync(fd);
     }
     try {
       const value = parse(text);
-      this.fileCache.set(name, {
-        stamp: {
-          mtimeMs: readStat.mtimeMs,
-          ctimeMs: readStat.ctimeMs,
-          size: readStat.size,
-          ino: readStat.ino,
-          mode: readStat.mode,
-        },
-        value,
-      });
-      return clone(value);
+      this.fileCache.set(name, { stamp: readStamp, value });
+      return structuredClone(value);
     } catch {
       this.fileCache.delete(name);
       return onError();
@@ -667,7 +570,6 @@ export class IntegrationSettingsStore {
 
   /** Write whole, never readable by anyone else even mid-write. */
   private writeFile(name: string, value: unknown): void {
-    this.fileCache.delete(name);
     try {
       mkdirSync(this.root, { recursive: true, mode: 0o700 });
       const file = join(this.root, name);

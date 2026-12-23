@@ -1,4 +1,4 @@
-import { chmodSync, unlinkSync, writeFileSync } from "node:fs";
+import fs, { chmodSync, unlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { IntegrationPlaceGrant } from "@shared/writeAsk";
 import { describe, expect, it, vi } from "vitest";
@@ -251,34 +251,67 @@ describe("IntegrationSettingsStore grant cache invalidation (INA-574)", () => {
       ],
     });
 
+    const openSpy = vi.spyOn(fs, "openSync");
     const approvalsSpy = vi.spyOn(store, "approvals");
     const chosenAsksSpy = vi.spyOn(store, "chosenAsks");
     const placeKeepsSpy = vi.spyOn(store, "placeKeeps");
+    const opensOf = (filename: string) =>
+      openSpy.mock.calls.filter(([path]) => String(path).endsWith(filename)).length;
 
-    const view = service.view();
-    expect(view.integrations[0]?.actions).toHaveLength(450);
-    // rows() runs reconcileRows (1 approvals + 1 chosenAsks) and keeps.prune (1 placeKeeps);
-    // viewOf() adds at most 1 call to each across all 450 actions (never 450).
-    expect(approvalsSpy.mock.calls.length).toBeLessThanOrEqual(2);
-    expect(chosenAsksSpy.mock.calls.length).toBeLessThanOrEqual(2);
-    expect(placeKeepsSpy.mock.calls.length).toBeLessThanOrEqual(2);
+    try {
+      const view = service.view();
+      expect(view.integrations[0]?.actions).toHaveLength(450);
+      // Cold pass: each grant file is opened from disk at most once across all 450 actions.
+      expect(opensOf("action-approvals.json")).toBe(1);
+      expect(opensOf("chosen-asks.json")).toBe(1);
+      expect(opensOf("place-keeps.json")).toBe(1);
+      // rows() reads once for reconciliation/pruning and viewOf() reads once for all 450 actions.
+      expect(approvalsSpy.mock.calls.length).toBeLessThanOrEqual(2);
+      expect(chosenAsksSpy.mock.calls.length).toBeLessThanOrEqual(2);
+      expect(placeKeepsSpy.mock.calls.length).toBeLessThanOrEqual(2);
 
-    // Direct call to viewOf via a second check: verify action rules are still accurate.
-    const viewActions = view.integrations[0]?.actions ?? [];
-    expect(viewActions[0]?.rule).toBe("allow"); // granted in approvals
-    expect(viewActions[1]?.placeKept?.asker).toBe("Google");
-    expect(viewActions[212]?.rule).toBe("allow"); // reads + asksItself, not in chosenAsks
-    expect(viewActions[213]?.rule).toBe("ask"); // changes, not granted
+      // Verify action rules computed from the single-read snapshot.
+      const viewActions = view.integrations[0]?.actions ?? [];
+      expect(viewActions[0]?.rule).toBe("allow"); // granted in approvals
+      expect(viewActions[1]?.placeKept?.asker).toBe("Google");
+      expect(viewActions[212]?.rule).toBe("allow"); // reads + asksItself, not in chosenAsks
+      expect(viewActions[213]?.rule).toBe("ask"); // changes, not granted
 
-    approvalsSpy.mockClear();
-    chosenAsksSpy.mockClear();
-    placeKeepsSpy.mockClear();
+      openSpy.mockClear();
+      approvalsSpy.mockClear();
+      chosenAsksSpy.mockClear();
+      placeKeepsSpy.mockClear();
 
-    const shown = service.show("Google");
-    expect("actions" in shown && Array.isArray(shown.actions)).toBe(true);
-    // rows() + viewOf() + lens() => at most 3 calls total across 450 actions (never 450+).
-    expect(approvalsSpy.mock.calls.length).toBeLessThanOrEqual(3);
-    expect(chosenAsksSpy.mock.calls.length).toBeLessThanOrEqual(3);
-    expect(placeKeepsSpy.mock.calls.length).toBeLessThanOrEqual(2);
+      // Warm pass through roster(): 0 disk opens (proves cache hits) and O(1) store reads.
+      const roster = service.roster();
+      const googleEntry = roster.find((entry) => entry.id === "google");
+      expect(googleEntry).toBeDefined();
+      expect(opensOf("action-approvals.json")).toBe(0);
+      expect(opensOf("chosen-asks.json")).toBe(0);
+      expect(opensOf("place-keeps.json")).toBe(0);
+      expect(approvalsSpy.mock.calls.length).toBeLessThanOrEqual(3);
+      expect(chosenAsksSpy.mock.calls.length).toBeLessThanOrEqual(3);
+      expect(placeKeepsSpy.mock.calls.length).toBeLessThanOrEqual(2);
+
+      openSpy.mockClear();
+      approvalsSpy.mockClear();
+      chosenAsksSpy.mockClear();
+      placeKeepsSpy.mockClear();
+
+      // Warm pass through show(): 0 disk opens (proves cache hits) and O(1) store reads.
+      const shown = service.show("Google");
+      expect("actions" in shown && Array.isArray(shown.actions)).toBe(true);
+      expect(opensOf("action-approvals.json")).toBe(0);
+      expect(opensOf("chosen-asks.json")).toBe(0);
+      expect(opensOf("place-keeps.json")).toBe(0);
+      expect(approvalsSpy.mock.calls.length).toBeLessThanOrEqual(3);
+      expect(chosenAsksSpy.mock.calls.length).toBeLessThanOrEqual(3);
+      expect(placeKeepsSpy.mock.calls.length).toBeLessThanOrEqual(2);
+    } finally {
+      openSpy.mockRestore();
+      approvalsSpy.mockRestore();
+      chosenAsksSpy.mockRestore();
+      placeKeepsSpy.mockRestore();
+    }
   });
 });
