@@ -91,7 +91,7 @@ async function askPolkit(
     // card names the exact use; the installed policy supplies the native message.
     "--allow-user-interaction",
   ];
-  // Ending pkcheck takes it off the bus, and polkit then withdraws its agent's prompt.
+  // Ending pkcheck takes it off the bus, and polkit then tells the authentication agent to cancel.
   const { code } = await runPolkit(found.pkcheck, args, 0, signal);
   return code === 0;
 }

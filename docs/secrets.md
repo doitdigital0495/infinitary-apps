@@ -807,7 +807,7 @@ When it cannot start, ends or does not answer, the main process takes that readi
 A reading's command has ten seconds to answer.
 Everyone who asks while a reading is under way shares it, and its answer is kept for five seconds, whichever way it went (`READING_KEPT_MS`).
 A confirmation is never shared or kept: the main process asks polkit for each one, without the readings' ten seconds, and one that does not confirm makes the next reading ask again, even where an earlier reading is still on its way.
-A prompt ends with its confirmation's window, 300 seconds at most, since a later password could approve nothing (`LocalApprovals`); ending `pkcheck` takes it off the system bus, and polkit withdraws the agent's dialog.
+A prompt ends with its confirmation's window, 300 seconds at most, since a later password could approve nothing (`LocalApprovals`); ending `pkcheck` takes it off the system bus, and polkit then tells the agent to cancel, at which a desktop agent closes its dialog.
 The macOS and Windows adapters cannot close their dialog, so there the window's end only counts the answer as none.
 While a use card's answer waits on the prompt, a card says "Waiting for your password on" that computer (`SecretPrompts`).
 It takes the pressed card's place on the stage (`holdsPlace`).
