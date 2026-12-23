@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "browser-clickable-boxes",
+      "kind": "fix",
+      "title": "A crewmate can click boxes and icons a site does not mark as buttons",
+      "body": "Some sites draw a control as a plain box or icon, such as a magnifying glass that opens a list. A crewmate's browser read those as text and could not click them. It now can, so a form that depends on one no longer stops its task.",
+      "area": "crewmates",
+      "noPicture": "Nothing on screen changes: the crewmate can click page elements it only read as text before.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -900,7 +900,8 @@ export class CrewmateCommands {
     const more = passage.omitted > 0 ? `\n(${passage.omitted} more characters not shown.)` : "";
     const lead = [
       `Full text of ${labelOf(entry)}:`,
-      passage.text || "(This line has no text.)",
+      // A clickable element's words are what it holds, which only its ref names.
+      passage.text || entry.name || "(This line has no text.)",
       ...extra,
     ].join("\n");
     return answer(browser, `${lead}${more}`, { kind: "around", ref: entry.ref });

@@ -44,9 +44,14 @@ export type PageSnapshot = {
       attributes?: number[][];
       /** Index of each node's parent in this list, or -1 for a root. */
       parentIndex?: number[];
+      /** The nodes that answer a mouse click: a handler, or an element that acts on its own. */
+      isClickable?: { index?: number[] };
     };
-    /** The laid-out nodes: each one's index in `nodes`, and its box on the page. */
-    layout?: { nodeIndex?: number[]; bounds?: number[][] };
+    /**
+     * The laid-out nodes: each one's index in `nodes`, its box on the page,
+     * and the styles the host asked for (`CLICK_STYLES`), as string indexes.
+     */
+    layout?: { nodeIndex?: number[]; bounds?: number[][]; styles?: number[][] };
     /** How far the document is scrolled, in the page's own pixels. */
     scrollOffsetX?: number;
     scrollOffsetY?: number;

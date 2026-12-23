@@ -216,6 +216,28 @@ A longer passage is marked cut short and names a ref, and `infinitary-browser-ax
 A wait for words, and a search, read the whole passage, not only the cut line.
 A `time` or `relative-time` element shows its machine-readable `datetime`, and a title tooltip is named on its line.
 
+### Clickable elements with no role
+
+Many pages make a box or an icon clickable without giving it a control's role, so the accessibility tree reads it as plain text.
+The host's page snapshot says which elements answer a mouse click and how each is styled, and `applyClicks` (`src/core/browser/clickable.ts`) marks two kinds: one the page draws with a pointer cursor, counted where that cursor starts since what it holds inherits it, and one that only has a click handler.
+Each gets a ref like any control's:
+
+- A box that holds one short piece of text reads as one line in place of that text: `clickable "Pick an open item" [g3:e5]`.
+- An icon with no words shows its class names, as the page's own hint of what it is: `clickable [g3:e6] (class: icon-search)`.
+- A pointer-cursor box that holds more, such as a heading and a passage, or over 200 characters, takes a line of its own above what it holds.
+- A row, a list item, a heading or a picture carries the ref on the line it already has.
+
+The outline stays short, so these get none (`clickablesOf`):
+
+- a wrapper of a control, of a field or of another clickable element: only the innermost one gets a ref, and its click reaches the handlers around it too;
+- an element with only a handler that holds more than one short piece of text, such as a list or a whole app: it listens for clicks on what it holds. Neither does an app's root right under the page's body, nor the page itself;
+- a label whose field is on the page, since that field has a ref; a label of a hidden field, such as a checkbox the page draws itself, gets one;
+- an element that is hidden, has no size or takes no pointer input, and a part of the page someone types in.
+
+Chromium leaves some of these out of the accessibility tree: an inline box that says nothing itself, and an icon drawn as a background or marked `aria-hidden`.
+The host puts each back where the page has it (`withUnread`), but nothing inside a part the page hides with `aria-hidden`, as when a dialog covers the page.
+One inside a human check carries the check as its controls do, so the crewmate's commands refuse it ("Frames").
+
 ## Frames
 
 A frame's own document reads beneath the frame's line, one level in, by the same rules as the page's: its controls carry refs in the page's book, and the crewmate clicks, types and fills them as any other.
@@ -1115,6 +1137,7 @@ It also holds every line of a long page with its words and whether the window sh
 `tests/e2e/task-browser-frames.spec.ts` drives the real core and Electron host on a page whose form sits in a frame from another site: the frame reads under its site's line, the crewmate types into its field and sends it with Enter, the page believes it is in front, and a passkey request in the frame ends as not allowed before a second passes on the frame's own clock, with its notice.
 `wheelScroll.test.ts` holds that a wheel does not return until that scroller's scroll has ended, and that a page already at that edge does not wait.
 `tests/e2e/task-browser-actions.spec.ts` exercises the real core delegate and Electron host in the hermetic launcher: hover reveals a menu, two fields hold their values, real pointer input drops an item, edge scrolls reach their content, and a crop photographs one element.
+Its second case opens a page shaped as a booking form whose picker is a box and an icon with only a click handler: it holds the exact outline, so nothing else on the page carries a ref, clicks each with real input, and brings the choice back from the window it opens; `clickable.test.ts` holds each rule on a page of its own.
 `tests/e2e/task-browser-file-request.spec.ts` does the same for a page that asks for a file: the crewmate's press on a site's own file button opens no picker and leaves every page window hidden, `upload` refuses a file outside the working copy or through a link out of it and attaches one inside it, printing answers without opening anything, and while the captain holds the page their press on the same button takes the app's picker's file and their press on a color field opens no picker.
 `taskBrowsers.reading.test.ts` also holds a same-page action answering only changed lines, a no-change action, and a fresh inspection recovering the full window.
 `window.test.ts` holds the windows: a page that fits whole with no map, a repeated passage folded at its depth, a cut within its bound with its map and next lines, reading on from a line and past the end, a search past the cut within the smaller bound and stepping to the next match, a search reading a whole cut passage, the lines on screen with the skipped lines named, the top when nothing could be placed, the part around a passage, and a small page shown whole around its words.

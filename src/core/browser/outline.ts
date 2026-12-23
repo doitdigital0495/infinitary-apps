@@ -4,7 +4,9 @@
  * per heading, piece of text and control. Each control the crewmate can use
  * carries a ref (`g3:e5`) that its commands take: it names its page's book
  * (`g3`) as well as the control (`e5`), so it is refused anywhere but on the
- * page that gave it, never used on another page's element. A ref stays the
+ * page that gave it, never used on another page's element. An element the
+ * page makes clickable without a control's role carries one too, under the
+ * word `clickable` (`clickable.ts`). A ref stays the
  * same for the same element until the page moves to a new address,
  * including a move that does not load a new document.
  *
@@ -25,6 +27,7 @@
 
 import { cutText } from "@shared/textCut";
 import { hideKeys } from "../keyFormats";
+import { type Clickable, clickablesOf } from "./clickable";
 import { browserCommand } from "./commandWords";
 import type { DiagnosticsList } from "./diagnostics";
 
@@ -335,6 +338,10 @@ const FRAMES = new Set([
 
 /** Named only, a group or region is a frame too; unnamed it says nothing. */
 const NAMED_FRAMES = new Set(["group", "region"]);
+
+/** What a clickable element with no role of its own reads as: on its line, and where a ref is named. */
+const CLICKABLE = "clickable";
+const CLICKABLE_ENTRY = "clickable element";
 
 /** Nodes that never say anything a reader needs. */
 const SILENT = new Set(["InlineTextBox", "ListMarker", "LineBreak", "MenuListPopup"]);
@@ -665,6 +672,21 @@ export function outlinePage(
   let linkKeys = false;
   const seen = new Set<string>();
   const marks = marksById(nodes);
+  const framed = (node: BrowserNode): boolean =>
+    FRAMES.has(node.role) || (NAMED_FRAMES.has(node.role) && node.name !== "");
+  const clickables = clickablesOf(nodes, {
+    control: (node) =>
+      Boolean(node.properties.editable) ||
+      (!node.ignored && node.target !== undefined && CONTROLS.has(node.role)),
+    shape: (node) =>
+      !node.ignored &&
+      (framed(node) || (LEAVES.has(node.role) && node.role !== "image" && node.role !== "img")),
+  });
+  /** A clickable element's ref as its line carries it. */
+  const clickRef = (node: BrowserNode, clickable: Clickable, check: string | undefined): string => {
+    const role = LEAVES.has(node.role) || framed(node) ? node.role : CLICKABLE_ENTRY;
+    return `[${refs.refFor(node.target as number, role, squash(clickable.name), check)}]`;
+  };
 
   const emit = (
     depth: number,
@@ -706,6 +728,9 @@ export function outlinePage(
     if (name) parts.push(quoted(name));
     if (node.target !== undefined && CONTROLS.has(node.role)) {
       parts.push(`[${refs.refFor(node.target, node.role, name, check)}]`);
+    } else {
+      const clickable = clickables.get(node.id);
+      if (clickable) parts.push(clickRef(node, clickable, check));
     }
     const value = node.value === undefined ? "" : String(node.value);
     let line = parts.join(" ");
@@ -756,6 +781,14 @@ export function outlinePage(
     return text;
   };
 
+  /** The clickable elements beneath a node that reads as one line. */
+  const clickablesIn = (node: BrowserNode): string[] =>
+    node.childIds.flatMap((id) => {
+      if (clickables.has(id)) return [id];
+      const child = byId.get(id);
+      return child ? clickablesIn(child) : [];
+    });
+
   // `check` is the human check a node sits in, whose controls only the captain uses.
   const walk = (id: string, depth: number, shown?: boolean, check?: string): void => {
     const node = byId.get(id);
@@ -800,6 +833,25 @@ export function outlinePage(
       }
       return;
     }
+    const clickable = clickables.get(node.id);
+    if (clickable && (node.ignored || !(LEAVES.has(node.role) || framed(node)))) {
+      const { name, whole } = clickable;
+      let line = CLICKABLE;
+      if (whole && name) line += ` ${quoted(name)}`;
+      line += ` ${clickRef(node, clickable, check)}`;
+      if (!name && !marks.get(node.id)?.title && node.properties.classes) {
+        line += ` (class: ${node.properties.classes})`;
+      }
+      const states = stateWords(node);
+      if (states.length > 0) line += ` (${states.join(", ")})`;
+      emit(depth, line + annotation(node, marks), CLICKABLE, onScreen);
+      if (whole && name) words.push(name);
+      for (const child of node.childIds) {
+        if (whole) fold(child);
+        else walk(child, depth + 1, onScreen, check);
+      }
+      return;
+    }
     if (node.ignored) {
       for (const child of node.childIds) walk(child, depth, onScreen, check);
       return;
@@ -819,6 +871,10 @@ export function outlinePage(
         node.name ? flat(node.name) : undefined,
       );
       if (node.role === "combobox" || node.role === "listbox") return;
+      // A heading may hold what the page makes clickable: each is a line of its own.
+      if (!CONTROLS.has(node.role)) {
+        for (const id of clickablesIn(node)) walk(id, depth + 1, onScreen, check);
+      }
       // A control's own text is its name; mark the rest read so it is not repeated.
       for (const child of node.childIds) fold(child);
       return;
@@ -842,9 +898,10 @@ export function outlinePage(
       if (lines.length === at && line) line.text += " (shows nothing to read)";
       return;
     }
-    const framed = FRAMES.has(node.role) || (NAMED_FRAMES.has(node.role) && node.name);
-    if (framed) {
-      emit(depth, node.name ? `${node.role} ${quoted(node.name)}` : node.role, node.role, onScreen);
+    if (framed(node)) {
+      const named = node.name ? `${node.role} ${quoted(node.name)}` : node.role;
+      const ref = clickable ? ` ${clickRef(node, clickable, check)}` : "";
+      emit(depth, `${named}${ref}`, node.role, onScreen);
       for (const child of node.childIds) walk(child, depth + 1, onScreen, check);
       return;
     }
