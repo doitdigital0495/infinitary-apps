@@ -4,7 +4,11 @@ import { defineConfig } from "electron-vite";
 import type { Plugin } from "vite";
 import { asciiSourcePlugin } from "./scripts/ascii-source";
 import { brandPlugin } from "./scripts/brand-vite";
-import { buildFseventsdRestartHelper, buildLoadSupervisor } from "./scripts/build-load-supervisor";
+import {
+  buildFseventsdRestartHelper,
+  buildGitGate,
+  buildLoadSupervisor,
+} from "./scripts/build-load-supervisor";
 import { BUNDLED_PACKAGES, bundledPackagesPlugin } from "./scripts/bundled-packages";
 import { frameLibPlugin } from "./scripts/frame-lib";
 import { writeCompiledMessages } from "./scripts/generate-messages";
@@ -132,6 +136,7 @@ export default defineConfig({
         buildStart: () => {
           buildLoadSupervisor();
           buildFseventsdRestartHelper();
+          buildGitGate();
         },
       },
       bundledPackagesPlugin(__dirname),

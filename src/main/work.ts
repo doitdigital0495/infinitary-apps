@@ -11,7 +11,7 @@ import { fseventsdHelperPath } from "@core/placed/fseventsdAutoRestart";
 import { dataFolderRefusal } from "@core/storage/dataFolderRefusal";
 import { keepDataFolderPrivate } from "@core/storage/ownerOnly";
 import { configureWindowsGit, findWindowsGit } from "@core/windowsGit";
-import { installGitStarter } from "@core/workspace/gitProcess";
+import { gitGateLocation, installGitStarter } from "@core/workspace/gitProcess";
 import { settingFrom } from "@shared/envSettings";
 import { app } from "electron";
 import { hostPlatform } from "../core/platform";
@@ -231,6 +231,11 @@ export async function runWorkMode(args: readonly string[], mainDir: string): Pro
   installGitStarter(
     // i18n-exempt: Electron utility process service name
     createSetAsideProcessSpawner(join(mainDir, "gitStarterProcess.js"), "Infinitary Git"),
+    gitGateLocation({
+      packaged: app.isPackaged,
+      appDir: app.getAppPath(),
+      resourcesDir: process.resourcesPath,
+    }),
   );
 
   const standbyLock = isolated

@@ -17,7 +17,6 @@
   dbus,
   expat,
   git,
-  perl,
   glib,
   gtk3,
   libdrm,
@@ -121,14 +120,12 @@ stdenv.mkDerivation {
     # the store holds no setuid helper and no AppArmor profile.
     rm -f "$out/lib/infinitary/resources/apparmor-profile"
     # git: Linux ships no git of its own; the app's crew works through this one.
-    # perl: holds each git back until the app can end it (src/core/workspace/gitRun.ts).
     # Xvfb: running work for another computer, the app draws its hidden
     # windows on a display of its own.
     makeWrapper "$out/lib/infinitary/infinitary" "$out/bin/infinitary" \
       --prefix PATH : ${
         lib.makeBinPath [
           git
-          perl
           xdg-utils
           xvfb
         ]

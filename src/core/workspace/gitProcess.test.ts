@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { buffer, text } from "node:stream/consumers";
 import { gunzipSync } from "node:zlib";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
-import { bundleGitStarter } from "../../../tests/helpers/gitStarterBundle";
+import { buildTestGitGate, bundleGitStarter } from "../../../tests/helpers/gitStarterBundle";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { homeSourceOf } from "../devices/sourceArchive";
 import type { HostChildSpawner } from "../host";
@@ -15,15 +15,16 @@ import * as platform from "../platform";
 import { forkChildProcess } from "../sql/forkChildProcess";
 import { git, writeGitBlob } from "./git";
 import { installGitStarter, runGitProcess, STARTER_GRACE_MS, streamGitProcess } from "./gitProcess";
-import { gateFor } from "./gitRun";
 
 // The intent (INA-427): git starts from a process of its own, behaves as one
 // started by the app did, and that process is started again if it ends.
 
 let spawner: HostChildSpawner;
 let starters: number[];
+let gate: string;
 
 beforeAll(async () => {
+  gate = buildTestGitGate();
   const forked = forkChildProcess(await bundleGitStarter());
   spawner = {
     spawn: () => {
@@ -35,7 +36,7 @@ beforeAll(async () => {
 }, 60_000);
 beforeEach(() => {
   starters = [];
-  installGitStarter(spawner);
+  installGitStarter(spawner, gate);
 });
 const hosts: Server[] = [];
 const connections: Socket[] = [];
@@ -143,34 +144,25 @@ it("hands the program behind the gate the environment a direct start gives it", 
   expect(throughStarter).toBe(await run([], { env }, "/usr/bin/env"));
 });
 
-// INA-427: a Mac's own perl holds git back whatever the PATH holds; elsewhere
-// a PATH with no perl leaves the start to the app.
+// INA-427: the app's own program holds git back, whatever the PATH holds; a
+// build without it leaves the start to the app.
 it.skipIf(process.platform === "win32")(
-  "starts git from a PATH with no perl: by the starter on a Mac, by the app elsewhere",
+  "starts git by the starter on a PATH holding git alone, and by the app with no gate",
   async () => {
-    const path = scratchDir("infinitary-no-perl-");
+    const path = scratchDir("infinitary-only-git-");
     symlinkSync(
       (await run(["-c", "alias.which=!command -v git", "which"])).trim(),
       join(path, "git"),
     );
     const parent = ["-c", "alias.parent=!/bin/ps -o ppid= -p $PPID", "parent"];
     const env = { ...hostEnv(), PATH: path };
-    const startedBy = () => (platform.hostPlatform() === "darwin" ? starters[0] : process.pid);
-    await expect(run(parent, { env }).then(Number)).resolves.toBe(startedBy());
+    await expect(run(parent, { env }).then(Number)).resolves.toBe(starters[0]);
     const streamed = streamGitProcess("git", parent, { env });
-    await expect(text(streamed.stream).then(Number)).resolves.toBe(startedBy());
+    await expect(text(streamed.stream).then(Number)).resolves.toBe(starters[0]);
+    installGitStarter(spawner, join(path, "no-gate"));
+    await expect(run(parent, { env }).then(Number)).resolves.toBe(process.pid);
   },
 );
-
-// INA-427: a Mac's perl is found off the PATH; no other system's is.
-it.skipIf(process.platform === "win32")("looks past a PATH with no perl on a Mac alone", () => {
-  const path = scratchDir("infinitary-gate-");
-  symlinkSync("/bin/sh", join(path, "git"));
-  const at = vi.spyOn(platform, "hostPlatform").mockReturnValue("linux");
-  expect(gateFor("git", path)).toBeUndefined();
-  at.mockReturnValue("darwin");
-  expect(gateFor("git", path)).toBe("/usr/bin/perl");
-});
 
 /** A starter that answers a run, once told to, that nothing can hold it back. */
 function ungating() {
@@ -344,7 +336,7 @@ it.skipIf(process.platform === "win32")(
     const reported = new Promise<number>((resolve) => {
       heard = resolve;
     });
-    installGitStarter({
+    const unheard: HostChildSpawner = {
       spawn: () => {
         const child = spawner.spawn();
         return {
@@ -357,7 +349,8 @@ it.skipIf(process.platform === "win32")(
             }),
         };
       },
-    });
+    };
+    installGitStarter(unheard, gate);
     const ran = join(scratchDir("infinitary-git-held-"), "ran");
     const failure = failureOf(run(["-c", `alias.mark=!touch '${ran}'`, "mark"]));
     const pid = await reported;

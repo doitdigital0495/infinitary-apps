@@ -1,7 +1,8 @@
 import { afterAll, beforeAll, expect, it } from "vitest";
-import { bundleGitStarter } from "../../../../tests/helpers/gitStarterBundle";
+import { buildTestGitGate, bundleGitStarter } from "../../../../tests/helpers/gitStarterBundle";
 import { scratchDir } from "../../../../tests/helpers/scratchDirs";
 import { unread } from "../../batches/stackReplay";
+import type { HostChildSpawner } from "../../host";
 import { hostEnv } from "../../hostEnv";
 import { forkChildProcess } from "../../sql/forkChildProcess";
 import { git } from "../../workspace/git";
@@ -17,7 +18,7 @@ let cut: "every run" | "the push unasked" | "the push" | "nothing" = "every run"
 beforeAll(async () => {
   const forked = forkChildProcess(await bundleGitStarter());
   // The starter ends as soon as it is asked for anything.
-  installGitStarter({
+  const starting: HostChildSpawner = {
     spawn: () => {
       const child = forked.spawn();
       const pushes = new Set<number>();
@@ -37,7 +38,8 @@ beforeAll(async () => {
         },
       };
     },
-  });
+  };
+  installGitStarter(starting, buildTestGitGate());
 }, 60_000);
 afterAll(() => installGitStarter(undefined));
 

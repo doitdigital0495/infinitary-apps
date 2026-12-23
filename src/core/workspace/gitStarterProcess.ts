@@ -125,7 +125,7 @@ port.listen((message) => {
     return;
   }
   // Looked up here, since a folder of the search path may be slow to answer.
-  const gate = gateFor(file, message.env.PATH, message.cwd);
+  const gate = gateFor(message.gate, file, message.env.PATH, message.cwd);
   if (!gate) {
     port.send({ type: "ungated", id });
     return;

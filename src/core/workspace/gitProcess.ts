@@ -1,3 +1,4 @@
+import { join } from "node:path";
 import { PassThrough, type Readable } from "node:stream";
 import type { HostChildProcess, HostChildSpawner } from "../host";
 import { windowsJobs } from "../placed/windowsProcesses";
@@ -113,14 +114,25 @@ export function streamGitProcess(
   return { stream, done: ended, stop: () => stop() };
 }
 
+/** Where this build keeps the program that holds each git back: beside the load supervisor. */
+export function gitGateLocation(app: {
+  packaged: boolean;
+  appDir: string;
+  resourcesDir: string;
+}): string {
+  const folder = app.packaged ? app.resourcesDir : join(app.appDir, "vendor");
+  return join(folder, "load-bin", "infinitary-git-gate");
+}
+
 /**
  * Hands every later start to a process `spawner` makes, started with the
  * first of them and again with the first after it ends; `undefined` starts
- * git from this process.
+ * git from this process. `gate` is the program it holds each git back with
+ * on a Mac and Linux (`gitGateLocation`).
  */
-export function installGitStarter(spawner: HostChildSpawner | undefined): void {
+export function installGitStarter(spawner: HostChildSpawner | undefined, gate?: string): void {
   starter?.close();
-  starter = spawner ? new GitStarter(spawner) : undefined;
+  starter = spawner ? new GitStarter(spawner, gate) : undefined;
 }
 
 let starter: GitStarter | undefined;
@@ -168,7 +180,10 @@ class GitStarter {
   private child: Child | undefined;
   private nextId = 0;
 
-  constructor(private readonly spawner: HostChildSpawner) {}
+  constructor(
+    private readonly spawner: HostChildSpawner,
+    private readonly gate: string | undefined,
+  ) {}
 
   run(
     file: string,
@@ -207,6 +222,7 @@ class GitStarter {
         args,
         streamed: sink !== undefined,
         ...options,
+        ...(this.gate && hostPlatform() !== "win32" ? { gate: this.gate } : {}),
       });
       child.runs.set(id, {
         cmd,

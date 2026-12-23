@@ -74,7 +74,7 @@ NixOS has no `/bin/bash`, so a crewmate's commands (`posixBash` in `src/core/job
 A Claude crewmate's crew shell also looks in NixOS's system profile and on the search path, in its own order (`docs/claude-client.md`, "A crewmate's shell").
 Nix has no way to say that one package replaces another: `nix-env` refuses to install the Infinitary package beside Firstmate 3000's, whose `firstmate-3000` command it shares, until `nix-env -e` takes the older one away.
 Omarchy is Arch with its own desktop, so it takes the Arch recipe.
-The Nix package builds against nixpkgs' own libraries with `autoPatchelfHook`, and its wrapper puts its own git on the search path, with the perl that holds each git back until the app can end it (`src/core/workspace/gitRun.ts`).
+The Nix package builds against nixpkgs' own libraries with `autoPatchelfHook`, and its wrapper puts its own git on the search path.
 Never edit a rendered copy by hand.
 
 ## Git

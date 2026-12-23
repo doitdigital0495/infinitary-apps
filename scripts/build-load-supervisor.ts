@@ -20,6 +20,11 @@ export function compileLoadSupervisor(out: string, universal = false): void {
   compileNative("scripts/load-supervisor.c", out, universal);
 }
 
+/** The program that holds each git back until the app can end it (scripts/git-gate.c). */
+export function compileGitGate(out: string, universal = false): void {
+  compileNative("scripts/git-gate.c", out, universal);
+}
+
 function compileNative(source: string, out: string, universal: boolean): void {
   mkdirSync(dirname(out), { recursive: true });
   const minimum = /^\s+minimumSystemVersion:\s*"([\d.]+)"/m.exec(
@@ -50,6 +55,12 @@ export function buildLoadSupervisor(): void {
   // in a Windows job of its own with no supervisor (docs/heavy-runs.md, "On Windows").
   if (process.platform === "win32") return;
   buildNative("scripts/load-supervisor.c", "infinitary-load-supervisor", process.platform === "darwin");
+}
+
+/** Ships in `load-bin` too; the process that starts git runs it by path. Windows needs none. */
+export function buildGitGate(): void {
+  if (process.platform === "win32") return;
+  buildNative("scripts/git-gate.c", "infinitary-git-gate", process.platform === "darwin");
 }
 
 /**
