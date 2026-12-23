@@ -961,7 +961,7 @@ const LEDGER: { rule: string; home: Home; says: string }[] = [
   },
   {
     rule: "a spawn's override_speed is update_task's crew_speed",
-    home: { guide: "spawn-fields" },
+    home: { tool: "spawn_crewmate" },
     says: "override_speed: As update_task.crew_speed.",
   },
   {
