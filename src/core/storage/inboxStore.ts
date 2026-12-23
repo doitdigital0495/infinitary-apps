@@ -379,16 +379,20 @@ type Lane = {
 /** What a waiting row says, without its delivery state. */
 export type FreshGuidance = Pick<InboxRow, "id" | "facts" | "text">;
 
-/** One row `freshGuidance` reads: its message, and what its two bounds are asked of. */
-type FreshRow = { id: number; recipient: string; payload: string; attempts: number; moved: number };
+/** One row `freshGuidance` reads: its message, and when it moved. */
+type FreshRow = { id: number; recipient: string; payload: string; moved: number };
 
-/** One lane's `freshGuidance` rows, or every lane's. */
+/** One lane's `freshGuidance` rows, or every lane's but those named, a JSON list. */
 const freshRows = (of: "one" | "every") =>
   // i18n-exempt: SQL, never shown
-  `SELECT id, recipient, payload, attempts, ${LAST_MOVED} AS moved
-   FROM inbox ${of === "every" ? "INDEXED BY inbox_lanes WHERE" : "WHERE recipient = ? AND"}
-     delivered_at IS NULL AND escalated_at IS NULL AND stuck_at IS NULL
-     AND ${LAST_MOVED} > ? AND ${NOT_CRASH_HELD}`;
+  `SELECT id, recipient, payload, ${LAST_MOVED} AS moved
+   FROM inbox ${
+     of === "every"
+       ? "INDEXED BY inbox_lanes WHERE recipient NOT IN (SELECT value FROM json_each(?))"
+       : "WHERE recipient = ?"
+}
+     AND delivered_at IS NULL AND escalated_at IS NULL AND stuck_at IS NULL
+     AND attempts < ? AND ${LAST_MOVED} > ? AND ${NOT_CRASH_HELD}`;
 
 export class InboxStore {
   private readonly serviceRecipients = new Set([FIRSTMATE_RECIPIENT, SUPERVISION_RECIPIENT]);
@@ -443,8 +447,8 @@ export class InboxStore {
     | {
         lanes: BatchedReads<Lane>;
         fresh: BatchedReads<FreshRow[]>;
-        /** The time the shared fresh rows were read after. */
-        freshSince: number;
+        /** What the shared fresh rows were read with. */
+        freshOf: { maxAttempts: number; since: number };
       }
     | undefined;
 
@@ -455,7 +459,11 @@ export class InboxStore {
    */
   readProjection<T>(read: () => T): T {
     if (this.projection) return read();
-    this.projection = { lanes: new BatchedReads(), fresh: new BatchedReads(), freshSince: 0 };
+    this.projection = {
+      lanes: new BatchedReads(),
+      fresh: new BatchedReads(),
+      freshOf: { maxAttempts: 0, since: 0 },
+    };
     try {
       return read();
     } finally {
@@ -1100,25 +1108,27 @@ export class InboxStore {
   }
 
   private freshGuidance(recipient: string, maxAttempts: number, since: number): FreshGuidance[] {
-    const shared = this.sharing();
+    // The shared rows leave the service lanes out, so one of those reads its own.
+    const shared = this.isServiceRecipient(recipient) ? undefined : this.sharing();
     const every = shared?.fresh.forKey(recipient, () => {
-      shared.freshSince = since;
-      return this.everyFreshRow(since);
+      shared.freshOf = { maxAttempts, since };
+      return this.everyFreshRow(maxAttempts, since);
     });
     // The clock moves on during a pass, so a later asker's `since` is later and its rows are among
-    // the shared ones. One that asks further back reads its own.
+    // the shared ones. One that asks further back, or with another limit, reads its own.
     const rows =
-      every && shared && since >= shared.freshSince
-        ? (every.get(recipient) ?? [])
-        : (prepared(this.db, freshRows("one")).all(recipient, since) as FreshRow[]);
-    return rows
-      .filter((row) => row.moved > since && row.attempts < maxAttempts)
-      .map((row) => ({ id: row.id, ...decodeWake(row.payload) }));
+      every && shared?.freshOf.maxAttempts === maxAttempts && since >= shared.freshOf.since
+        ? (every.get(recipient) ?? []).filter((row) => row.moved > since)
+        : (prepared(this.db, freshRows("one")).all(recipient, maxAttempts, since) as FreshRow[]);
+    return rows.map((row) => ({ id: row.id, ...decodeWake(row.payload) }));
   }
 
-  private everyFreshRow(since: number): Map<string, FreshRow[]> {
+  /** Every task's fresh rows: a pass over the crew never asks for a service's, so none is copied. */
+  private everyFreshRow(maxAttempts: number, since: number): Map<string, FreshRow[]> {
     const lanes = new Map<string, FreshRow[]>();
-    for (const row of prepared(this.db, freshRows("every")).all(since) as FreshRow[]) {
+    const services = JSON.stringify([...this.serviceRecipients]);
+    const read = prepared(this.db, freshRows("every"));
+    for (const row of read.all(services, maxAttempts, since) as FreshRow[]) {
       const lane = lanes.get(row.recipient);
       if (lane) lane.push(row);
       else lanes.set(row.recipient, [row]);

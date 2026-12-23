@@ -39,13 +39,13 @@ The former public `recordDelivery` field bag is private; fixture injection of ol
 A pass over many tasks asks the same few facts of each, so inside one projection these are read for all of them in one statement (`BatchedReads`, `src/core/storage/batchedReads.ts`, INA-462):
 
 - what each inbox lane says of itself, stuck or in an outage (`InboxStore.readProjection`);
-- the guidance each lane still has to deliver that moved in the last while (`InboxStore.deliverable` with `since`), its messages alone;
+- the guidance each task's lane still has to deliver that moved in the last while (`InboxStore.deliverable` with `since`), its messages alone, never those of a service's own lane;
 - the live parts of each parent (`TaskStore.listLiveChildren`);
 - each active task's newest report time and declared wait (`TaskTurns.newestReportWait`).
 
 The first task asked is read alone and the second one asked reads them all, so a projection about a single task never pays for the rest.
 A write to the inbox or a task inside the projection clears what that write could have moved, and the next task asked starts over; the inbox is never read from a shared reading inside a transaction, whose rollback would leave it wrong, nor while an update's `inbox_lanes` index is still being built, since without it each shared reading walks the whole inbox.
-The board's slot facts leave each routing row's saved facts unread, since they run past 100 KB a row; only `DecisionStore.latestChosen`, a single task's read, says whether its model was named.
+The board's slot lookup (`DecisionStore.latestChosenSlots`) leaves each routing row's saved facts unread, since they run past 100 KB a row, so it does not say whether a model was named; the choice a reopened task starts from (`DecisionStore.latestChosen`) does.
 
 ## The kept copy
 

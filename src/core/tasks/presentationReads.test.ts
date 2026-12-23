@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import { freshDatabase, statementsRun } from "../../../tests/helpers/database";
-import { INBOX_ATTEMPT_MAX, InboxStore } from "../storage/inboxStore";
+import { freshDatabase, rowsRead, statementsRun } from "../../../tests/helpers/database";
+import { FIRSTMATE_RECIPIENT, INBOX_ATTEMPT_MAX, InboxStore } from "../storage/inboxStore";
 import { setPendingQueryIndexes } from "../storage/indexReadiness";
 import { seedTask } from "./seedTask";
 import { TaskService } from "./taskService";
@@ -169,6 +169,42 @@ it("reads the lanes, live parts and reports of twelve crewmates in as many state
     const twelve = pass(ids(12));
     expect(three.length).toBeGreaterThan(0);
     expect(twelve).toEqual(three);
+  } finally {
+    db.close();
+  }
+});
+
+it("copies no message the pass drops: none out of attempts, none on a service's own lane", () => {
+  const { db, inbox, at, crewmate } = world();
+  try {
+    inbox.reserveServiceRecipient("corrections");
+    const ids = ["invoices", "orders", "refunds"];
+    for (const id of ids) {
+      crewmate(id);
+      at(2, () => inbox.enqueue(id, "Use the new column order."));
+    }
+    const fresh = (id: string) =>
+      inbox.deliverable(id, INBOX_ATTEMPT_MAX, SINCE).map((row) => row.text);
+    const pass = () =>
+      rowsRead(db, () =>
+        inbox.readProjection(() => {
+          for (const id of ids) expect(fresh(id)).toEqual(["Use the new column order."]);
+        }),
+      );
+    // The first crewmate's own message, then all three crewmates' at once.
+    expect(pass()).toBe(4);
+
+    for (const id of ids)
+      at(2, () => inbox.spend(inbox.enqueue(id, "Try once more."), INBOX_ATTEMPT_MAX));
+    for (const service of [FIRSTMATE_RECIPIENT, "corrections"])
+      at(2, () => inbox.enqueue(service, "The export is late."));
+    expect(pass()).toBe(4);
+
+    // Left out of the shared read, a service still reads its own lane.
+    inbox.readProjection(() => {
+      for (const id of ids) fresh(id);
+      expect(fresh("corrections")).toEqual(["The export is late."]);
+    });
   } finally {
     db.close();
   }
