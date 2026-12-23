@@ -204,6 +204,15 @@ test("each task's status moves on its own while several work at once: guidance h
           row?.status === "active" ? row.workPosture : row?.status,
         ]),
       );
+    /**
+     * A write redraws its own row at once and the whole crew's in a later pass, so a poll of the rows
+     * can pass before one task's guidance shows on another. The counts read every task in one
+     * projection when asked, so they are asked once the rows match, never polled.
+     */
+    const workingAndIdle = async () => {
+      const { working, idle } = await page.evaluate(() => window.infinitary.crew.counts());
+      return { working, idle };
+    };
     const idOf = async (name: PosturedTask) => {
       const id = (await crew())[name]?.id;
       if (!id) throw new Error(`No row for ${CREW_POSTURES[name]}`);
@@ -273,12 +282,14 @@ test("each task's status moves on its own while several work at once: guidance h
     await expect
       .poll(postures, { timeout: 30_000 })
       .toEqual({ vendor: waiting, sheet: held, release: settled, part: working });
+    expect(await workingAndIdle()).toEqual({ working: 2, idle: 2 });
 
     // Another lane is served, and its declared wait ends, while that one still waits.
     await steer("vendor", VENDOR_GUIDANCE);
     await expect
       .poll(postures, { timeout: 30_000 })
       .toEqual({ vendor: settled, sheet: held, release: settled, part: working });
+    expect(await workingAndIdle()).toEqual({ working: 2, idle: 2 });
     expect(await reports("vendor")).toContain(appliedReport(VENDOR_GUIDANCE));
     await page.screenshot({ path: test.info().outputPath("crew-postures-held.png") });
 
