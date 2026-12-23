@@ -1185,7 +1185,7 @@ describe("reopening after a work computer restarts, when the task's model left e
     const record = home.tasks.get(taskId);
     if (!record) throw new Error("no task record");
 
-    expect(await home.placed.deleteOutside(record, DUE)).toBe("waiting");
+    expect(await home.placed.deleteOutside(record, DUE)).toBe("unasked");
     expect(asked.map((entry) => entry.channel)).not.toContain("inf:session:delete-outside");
     answer.open();
     await steered;
@@ -1282,7 +1282,7 @@ describe("reopening after a work computer restarts, when the task's model left e
     expect(said(sent[0])).toContain(DUE_NOTE);
     expect(said(sent[0])).not.toContain(SECRET);
 
-    await expect.poll(() => home.placed.deleteOutside(record, DUE)).not.toBe("waiting");
+    await expect.poll(() => home.placed.deleteOutside(record, DUE)).not.toBe("unasked");
     expect(filesHolding(here, SECRET)).toEqual([]);
   });
 
@@ -1431,7 +1431,7 @@ describe("reopening after a work computer restarts, when the task's model left e
     if (!record) throw new Error("no task record");
     const letGo = vi.spyOn(home.supervisor, "placedLetGo");
     const streaming = vi.spyOn(PlacedSession.prototype, "isStreaming").mockReturnValue(false);
-    expect(await home.placed.deleteOutside(record, DUE)).toBe("waiting");
+    expect(await home.placed.deleteOutside(record, DUE)).toBe("unasked");
     streaming.mockRestore();
     expect(home.placed.refusedHeld(taskId)).toBe(false);
     const requests = api.requests.length;
@@ -1542,7 +1542,7 @@ describe("reopening after a work computer restarts, when the task's model left e
     const record = home.tasks.get(taskId);
     if (!record) throw new Error("no task record");
 
-    expect(await home.placed.deleteOutside(record, DUE)).toBe("waiting");
+    expect(await home.placed.deleteOutside(record, DUE)).toBe("unasked");
     expect(letGo).not.toHaveBeenCalled();
     expect(api.requests.length).toBe(requests);
     checked.open();

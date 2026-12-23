@@ -46,8 +46,8 @@ export type OutsideReach = {
  * outside"): this Mac's copy of its callbacks' answers first, then that
  * computer's files, and this Mac's copy of each it changed, whole. `files`
  * are files from outside due in its hand-over folder there. A computer out
- * of reach or without the change, or an open there unanswered, waits for
- * a later pass; one no longer on the list leaves this Mac's copy to the
+ * of reach or without the change, or an open there unanswered (`unasked`),
+ * waits for a later pass; one no longer on the list leaves this Mac's copy to the
  * caller (`gone`). This Mac opens the conversation again, routed, or, on
  * an older computer that opens it by itself, lets its own go first.
  */
@@ -70,13 +70,13 @@ export async function deleteOutside(
   // An open there unanswered, or one here not yet accepted (still refused), is not to let go.
   const [live, refused] = [heldSession(placed), reach.refusedHeld(placed.task)];
   if (placed.asking > 0 || placed.adopting || placed.cleaning || (live && refused))
-    return "waiting";
+    return "unasked";
   // An older computer reopens it unchecked: never reattached to (`refusedThere`), let go first.
   const older = !reach.listsChange(deviceId, REATTACH_ONLY_OPEN);
   if (older) reach.refuseHeld(placed.task, true);
   // Only a session held, only at once: one left for a turn's end would wake its words first.
   if (older && live && !live.isStreaming()) reach.host()?.letGo?.(placed.task, true);
-  if (older && heldSession(placed)) return reach.refuseHeld(placed.task, refused), "waiting";
+  if (older && heldSession(placed)) return reach.refuseHeld(placed.task, refused), "unasked";
   // Opens there wait for its answer, and words to it for the reopen it asks too.
   let cleaned: (open: boolean | Promise<boolean>) => void = () => {};
   const gate = new Promise<boolean>((done) => (cleaned = done));

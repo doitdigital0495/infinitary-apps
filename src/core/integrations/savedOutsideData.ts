@@ -57,14 +57,17 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 /**
  * What one placed task's visit came to (`SavedOutsideDataOptions.placed`):
  * its conversation there and this Mac's copy changed or held nothing due,
- * it is working, its computer is no longer on the list (`gone`, so this
- * Mac's copy is all there is), or it follows once its computer is back in
- * reach or updated.
+ * it is working (`waiting`, which that computer answers after it removed the
+ * files named), this Mac could not ask that computer yet (`unasked`, so
+ * those files are still there), its computer is no longer on the list
+ * (`gone`, so this Mac's copy is all there is), or it follows once its
+ * computer is back in reach or updated.
  */
 export type PlacedOutsideVisit =
   | "changed"
   | "unchanged"
   | "waiting"
+  | "unasked"
   | "gone"
   | { computer: string; until: "reach" | "update" };
 
@@ -97,8 +100,8 @@ export type SavedOutsideDataOptions = {
    * A task whose conversation a computer that runs work holds: what is due
    * goes there, by that computer, and from this Mac's copy of its record
    * (`PlacedSessions.deleteOutside`), with the files from outside due in
-   * its hand-over folder there, by kept name. Any answer but `gone` or a
-   * later one means that computer removed them.
+   * its hand-over folder there, by kept name. Any answer but `gone`,
+   * `unasked` or a later one means that computer removed them.
    */
   placed: (
     record: TaskRecord,
@@ -319,6 +322,7 @@ export class SavedOutsideData {
       if (record.deviceId) {
         // Its conversation is on the computer that runs it: that computer replaces it there.
         const there = await this.options.placed(record, due, dueSaved);
+        if (there === "unasked") return "waiting";
         if (typeof there === "string" && there !== "gone")
           this.options.reads.removed(reader, dueSaved);
         if (there !== "gone") return there;
