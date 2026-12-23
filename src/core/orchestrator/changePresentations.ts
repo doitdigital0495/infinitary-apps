@@ -38,6 +38,7 @@ import {
   type ForgeChange,
   ForgeWriteError,
   neutralizePipelineAttestation,
+  PROJECT_TEXT_WITH_AROUND,
   PresentationAroundError,
   pipelineAttestationSection,
   placeProjectText,
@@ -55,7 +56,7 @@ import {
   replacePresentationRegion,
   replaceProjectText,
   sameAroundPresentation,
-  showsProjectText,
+  standingProjectText,
   storyAlone,
 } from "../forge";
 import { type RecordSectionLookup, recordFallbackWords } from "../forge/recordSections";
@@ -938,22 +939,40 @@ export class ChangePresentations {
   }
 
   /**
-   * Said when the description lacks the published story's project text. The record cannot tell lines
-   * a person took away from lines a home before INA-534 recorded and never sent, so they are named
-   * and never added again.
+   * What a publication says of the story's project text beside it. Missing lines are named and never
+   * added again: the record cannot tell lines a person took away from lines a home before INA-534
+   * recorded and never sent. Earlier lines a story no longer names stay, so they are named too.
    */
-  missingProjectText(taskId: string, forge: Forge, branch: string, change: ForgeChange): string {
+  projectTextNote(
+    taskId: string,
+    forge: Forge,
+    branch: string,
+    change: ForgeChange,
+  ): { missing: boolean; said: string } {
     const record = this.options.tasks.delivery.changePresentation(taskId, branch);
     const published = record?.published;
-    const story = record?.revisions.find((saved) => saved.revision === published?.revision);
+    if (!record || !published || !hasChangeRequests(forge.kind))
+      return { missing: false, said: "" };
     const quickActions = changeRequestHost(forge.kind)?.quickActions ?? false;
-    return !hasChangeRequests(forge.kind) ||
-      showsProjectText(change.body ?? "", story?.projectText ?? "", taskId, quickActions, [
-        published?.region,
-      ])
-      ? ""
-      : // i18n-exempt: a crewmate's tool answer, served to a model.
-        `The description lacks the story's projectText. The app has it on record as published, so it did not add it again. If it belongs there, call ${appTool("open_change")} with the same presentation and around: from is the passage it replaces, or empty when nothing surrounds the story, and to is the projectText.`;
+    const standing = (text: string) =>
+      standingProjectText(change.body ?? "", text, taskId, quickActions, [published.region]);
+    const story = record.revisions.find((saved) => saved.revision === published.revision);
+    if (story?.projectText.trim())
+      return standing(story.projectText) !== undefined
+        ? { missing: false, said: "" }
+        : {
+            missing: true,
+            // i18n-exempt: a crewmate's tool answer, served to a model.
+            said: `The description lacks the story's projectText. The app has it on record as published, so it did not add it again. If it belongs there, call ${appTool("open_change")} with the same presentation and around: ${PROJECT_TEXT_WITH_AROUND}`,
+          };
+    const kept = standing(publishedProjectText(record));
+    return {
+      missing: false,
+      said: kept
+        ? // i18n-exempt: a crewmate's tool answer, served to a model.
+          `The story names no projectText, so the lines published before still stand around it:\n${kept}\nTo take them away, call ${appTool("open_change")} with the same presentation and around: from is those lines and to is empty.`
+        : "",
+    };
   }
 
   /**

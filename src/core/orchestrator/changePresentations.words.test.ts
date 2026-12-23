@@ -168,6 +168,21 @@ describe("a republished story's own project text", () => {
     expect(changed.body).toBe(`${REPAIRS}\n\n${region}`);
   });
 
+  // INA-612's review: the advice named the passage a person wrote as the one to replace.
+  it("says how to keep a person's note where its lines are gone", async () => {
+    const { at, prepare, region, edit } = await opened();
+    const note = "A person's note.";
+    edit(CLOSES, note);
+    const revision = await prepare(REPAIRS);
+    await expect(at.publish(revision)).rejects.toThrow(
+      /empty when nothing surrounds the story[\s\S]*beside every word of that passage someone else wrote/,
+    );
+    const around = { from: note, to: `${REPAIRS}\n\n${note}` };
+    expect((await at.publish(revision, undefined, around)).body).toBe(
+      `${REPAIRS}\n\n${note}\n\n${region}`,
+    );
+  });
+
   it("does not take the unchanged story as proof that a lost write of its lines landed", async () => {
     const { at, prepare, region } = await opened();
     const revision = await prepare(REPAIRS);

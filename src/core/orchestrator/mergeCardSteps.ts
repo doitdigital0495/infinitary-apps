@@ -511,10 +511,10 @@ export class MergeCardSteps {
             ? MERGE_CARD_WORDS.batchConfirmed(branch)
             : `${open ? "Published the story on" : "Opened"} ${changeWords(forge, read)}${open ? "" : " with the story"} and read it back.`,
       );
-      const missing = onBranch(read)
+      const text = onBranch(read)
         ? ""
-        : presentations.missingProjectText(taskId, forge, changeBranch, read);
-      if (missing) did.push(missing);
+        : presentations.projectTextNote(taskId, forge, changeBranch, read).said;
+      if (text) did.push(text);
     }
     return { did, ready: { revision: shown, title, head, ...target } };
   }

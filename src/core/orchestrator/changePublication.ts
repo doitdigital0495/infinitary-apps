@@ -896,15 +896,16 @@ export class ChangePublication {
         // INF-717: a renamed change says its new title, the story's.
         const renamed =
           existing && changeTitle(forge.kind, change) !== changeTitle(forge.kind, existing);
+        const text = presentations.projectTextNote(taskId, forge, branch, change);
         described = [
           carried,
           input.around
             ? `Changed the words around the story: ${place} shows them, and the story is as published.`
-            : presentations.missingProjectText(taskId, forge, branch, change) ||
-              (existing && hasChangeRequests(forge.kind)
-                ? // i18n-exempt: a crewmate's tool answer, served to a model.
-                  `Its description now shows presentation ${input.presentation}.`
-                : ""),
+            : existing && !text.missing && hasChangeRequests(forge.kind)
+              ? // i18n-exempt: a crewmate's tool answer, served to a model.
+                `Its description now shows presentation ${input.presentation}.`
+              : "",
+          text.said,
           renamed ? `Its title now reads "${changeTitle(forge.kind, change)}", the story's.` : "",
         ]
           .filter(Boolean)

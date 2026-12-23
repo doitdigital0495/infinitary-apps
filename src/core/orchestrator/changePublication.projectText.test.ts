@@ -57,6 +57,27 @@ describe("what a publication says of a story's project text", () => {
     );
   });
 
+  // INA-612's review: a dropped "Closes" line read as gone while the merge would still act on it.
+  it("names the earlier lines a story without any leaves standing", async () => {
+    const at = await published((story) => [
+      story,
+      { ...story, revision: 2, projectText: LINES },
+      { ...story, revision: 3 },
+    ]);
+    await at.service.publication.open(TASK, { title, presentation: 2 });
+    const without = { title, presentation: 3 };
+    const said = await at.service.publication.open(TASK, without);
+    expect(said).toContain("Its description now shows presentation 3.");
+    expect(said).toContain(`published before still stand around it:\n${LINES}\n`);
+    expect(at.forge.change?.body).toMatch(/^Closes #12\n\n## Why\n/);
+    const taken = await at.service.publication.open(TASK, {
+      ...without,
+      around: { from: LINES, to: "" },
+    });
+    expect(taken).not.toContain("still stand");
+    expect(at.forge.change?.body).not.toContain(LINES);
+  });
+
   it("says on the merge card's way that lines a person took away are missing", async () => {
     const { at, story } = await deliveringFromAnotherBranch();
     const words = { ...story, title: "feat: share the story", projectText: LINES };

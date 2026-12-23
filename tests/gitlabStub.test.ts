@@ -688,6 +688,27 @@ describe("a saved story through the real GitLab forge and the stand-in", () => {
         publication: { state: "confirmed", revision },
         published: { state: "confirmed", revision, number: 1 },
       });
+      // INA-534: the lines GitLab removed are neither missing nor a person's edit, and only the
+      // opening runs a template's quick actions.
+      expect(service.projectTextNote(TASK, at.forge, STORY_BRANCH, opened)).toEqual({
+        missing: false,
+        said: "",
+      });
+      const later = await service.prepare(
+        TASK,
+        await at.stage({ ...at.draft, why: ["/merge"], projectText: "Closes #30\n/label ~late" }),
+        at.forge,
+      );
+      const changed = await service.publish(
+        TASK,
+        later,
+        at.forge,
+        STORY_BRANCH,
+        "feat: carry the evidence",
+      );
+      expect(changed.body?.startsWith("Closes #30\n\\/label ~late\n\n")).toBe(true);
+      expect(changed.body).not.toContain("Closes #24");
+      expect(at.gitlab.quickActions()).toEqual(["/label ~evidence"]);
     } finally {
       at.db.close();
     }
