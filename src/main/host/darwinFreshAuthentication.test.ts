@@ -90,4 +90,22 @@ describe("macOS fresh authentication after a failed confirmation", () => {
     expect(await authentication?.confirm("Allow reading GITHUB_TOKEN for this task")).toBe(true);
     expect(state.evaluated).toEqual(["Allow reading GITHUB_TOKEN for this task"]);
   });
+
+  // Intent: INA-554 - a wait that ends behind another dialog opens none of its own.
+  it("opens no dialog for a wait that ended while it was queued", async () => {
+    const { koffi, state } = fakeObjectiveC();
+    vi.resetModules();
+    vi.doMock("koffi", () => ({ default: koffi }));
+    vi.doMock("../../core/platform", () => ({ hostPlatform: () => "darwin" }));
+    const { createDarwinFreshAuthentication: create } = await import("./darwinFreshAuthentication");
+    const authentication = create();
+    const cancel = new AbortController();
+
+    const first = authentication?.confirm("first");
+    const second = authentication?.confirm("second", cancel.signal);
+    cancel.abort();
+    expect(await first).toBe(true);
+    expect(await second).toBe(false);
+    expect(state.evaluated).toEqual(["first"]);
+  });
 });

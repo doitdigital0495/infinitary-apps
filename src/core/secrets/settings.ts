@@ -199,6 +199,8 @@ type Offer = {
   ) => Promise<void>;
   place: "card" | "settings" | "keep" | "controller";
   kind?: SecretUseAnswer;
+  /** Puts the card these passes were drawn on back up, its passes unchanged. */
+  again?: () => void;
   ask?: string;
   /** A Settings question's window (`askingWindow`): only that window spends its passes. */
   window?: string;
@@ -1427,13 +1429,13 @@ export class SecretsSettings {
         group,
         run: action.run,
         place: "card",
-        ...(action.kind ? { kind: action.kind } : {}),
+        ...(action.kind ? { kind: action.kind, again: () => this.options.raise(shown) } : {}),
       });
     const id = card ?? `card-secrets-${group}`;
     // A use a task asked for is its crewmate's to talk over: a reply under
     // the card reaches it, and the head names its task.
     const asker = taskId ? this.options.taskTitle?.(taskId) : undefined;
-    this.options.raise({
+    const shown: Parameters<typeof this.options.raise>[0] = {
       id,
       title,
       body,
@@ -1448,7 +1450,8 @@ export class SecretsSettings {
           : { variant: "ghost" as const }),
         effect: { kind: "host" as const, op: "secrets-decision" as const, arg: action.id },
       })),
-    });
+    };
+    this.options.raise(shown);
   }
 
   private askInPlace(
@@ -1523,13 +1526,9 @@ export class SecretsSettings {
     // own key and confirmation (`inf:secrets:decide`), never this computer's:
     // the pass stays unspent and the use keeps waiting.
     if (offer.kind && offer.kind !== "deny" && askingView()) {
-      // That window took the card down at its press.
-      const card = `card-secrets-${offer.group}`;
-      if (!this.owner || this.useCards.on(card).length === 0) return;
-      const unspent = [...this.offers].filter(([, one]) => one.group === offer.group);
-      await this.cardDrawing.drawCard(this.owner, card, SECRET_APPROVAL_CARD_WORDS.unconfirmed);
-      // The drawing mints new passes; the ones this press named were not spent.
-      for (const [pass, one] of unspent) this.offers.set(pass, one);
+      // That window took the card down at its press. Drawing it anew would
+      // wait, and a decision taken meanwhile must not find its card back up.
+      offer.again?.();
       return;
     }
     for (const [key, sibling] of this.offers)

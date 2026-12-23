@@ -5919,7 +5919,7 @@
     <string name="secretsStopSharingBody">Infinitary перестанет передавать этот элемент 1Password вашей команде. Сам элемент останется в 1Password.</string>
     <string name="secretsStopSharingTitle">Прекратить доступ к %1$s?</string>
     <string name="secretsStoppedSharing">Доступ из 1Password прекращён.</string>
-    <string name="secretsWaitingBody">Ответьте на запрос, который система открыла на компьютере «%1$s». Он закроется не позднее чем через 5 минут.</string>
+    <string name="secretsWaitingBody">Ответьте на запрос, который система открыла на компьютере «%1$s». Не позднее чем через 5 минут вернётся карточка запроса. В Linux запрос при этом закрывается.</string>
     <string name="secretsWaitingTitle">Ожидается ваш пароль на компьютере «%1$s»</string>
     <string name="secretsWindowAdded">Компьютер %1$s добавил %2$s в Секреты.</string>
     <string name="secretsWindowApprover">Компьютер %1$s подтвердил, что %2$s одобряет использование Секретов.</string>

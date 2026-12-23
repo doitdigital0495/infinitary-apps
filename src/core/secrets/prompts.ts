@@ -19,7 +19,7 @@ export type SecretPrompting = <T>(
  * uses still waits or Infinitary stops.
  */
 export class SecretPrompts {
-  private readonly open = new Map<AbortController, readonly string[]>();
+  private readonly open = new Map<AbortController, { card: string; requests: readonly string[] }>();
   private stopped = false;
 
   constructor(
@@ -42,28 +42,34 @@ export class SecretPrompts {
   ): Promise<T> {
     const end = new AbortController();
     const card = `${SECRET_PROMPT_CARD}${requests[0]}`;
-    this.open.set(end, requests);
+    this.open.set(end, { card, requests });
     if (this.stopped || !requests.some(this.host.waits)) end.abort();
     else if (canConfirm) this.raise(card, requests);
+    let answer: T;
     try {
-      const answer = await confirm(end.signal);
-      // A stopping app leaves the press unanswered, so the next start says nothing ran.
-      if (this.stopped) return new Promise<T>(() => {});
-      return answer;
+      answer = await confirm(end.signal);
     } finally {
       this.open.delete(end);
-      this.host.withdraw(card, PROMPT_CLOSED);
+      // `stop` already took the card down, while the record could still be written.
+      if (!this.stopped) this.host.withdraw(card, PROMPT_CLOSED);
     }
+    // A stopping app leaves the press unanswered, so the next start says nothing ran.
+    if (this.stopped) return new Promise<T>(() => {});
+    return answer;
   }
 
   /** Ends each prompt none of whose uses still waits. */
   settle(): void {
-    for (const [end, requests] of this.open) if (!requests.some(this.host.waits)) end.abort();
+    for (const [end, { requests }] of this.open)
+      if (!requests.some(this.host.waits)) end.abort();
   }
 
   stop(): void {
     this.stopped = true;
-    for (const end of this.open.keys()) end.abort();
+    for (const [end, { card }] of this.open) {
+      end.abort();
+      this.host.withdraw(card, PROMPT_CLOSED);
+    }
   }
 
   private raise(card: string, requests: readonly string[]): void {

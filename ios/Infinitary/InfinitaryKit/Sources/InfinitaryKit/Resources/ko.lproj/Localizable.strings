@@ -4770,7 +4770,7 @@
 "secretsStopSharingBody" = "Infinitary는 이 1Password 항목을 크루와 더 이상 공유하지 않습니다. 항목은 1Password에 그대로 유지됩니다.";
 "secretsStopSharingTitle" = "%1$@ 공유를 중지할까요?";
 "secretsStoppedSharing" = "1Password 공유가 중지되었습니다.";
-"secretsWaitingBody" = "%1$@에서 시스템이 연 확인 창에 응답하세요. 창은 늦어도 5분 뒤에 닫힙니다.";
+"secretsWaitingBody" = "%1$@에서 시스템이 연 확인 창에 응답하세요. 늦어도 5분 뒤에는 요청 카드가 다시 나타나요. Linux에서는 확인 창도 닫혀요.";
 "secretsWaitingTitle" = "%1$@에서 암호를 기다리는 중";
 "secretsWindowAdded" = "%1$@에서 비밀 정보에 %2$@을(를) 추가했습니다.";
 "secretsWindowApprover" = "%1$@에서 %2$@이(가) 비밀 정보 사용을 승인하도록 확인했습니다.";

@@ -3990,7 +3990,7 @@
   {"said":{"m":"secretsStopSharingBody"},"words":"Infinitary will stop sharing this 1Password item with your crew. The item stays in 1Password."},
   {"said":{"m":"secretsStopSharingTitle","a":{"name":"‹name›"}},"words":"Stop sharing ‹name›?"},
   {"said":{"m":"secretsStoppedSharing"},"words":"Stopped sharing from 1Password."},
-  {"said":{"m":"secretsWaitingBody","a":{"computer":"‹computer›"}},"words":"Answer the prompt your system opened on ‹computer›. It closes after at most 5 minutes."},
+  {"said":{"m":"secretsWaitingBody","a":{"computer":"‹computer›"}},"words":"Answer the prompt your system opened on ‹computer›. After at most 5 minutes the request's card comes back. On Linux the prompt also closes."},
   {"said":{"m":"secretsWaitingTitle","a":{"computer":"‹computer›"}},"words":"Waiting for your password on ‹computer›"},
   {"said":{"m":"secretsWindowAdded","a":{"computer":"‹computer›","secret":"‹secret›"}},"words":"‹computer› added ‹secret› to Secrets."},
   {"said":{"m":"secretsWindowApprover","a":{"computer":"‹computer›","device":"‹device›"}},"words":"‹computer› confirmed that ‹device› approves Secrets uses."},

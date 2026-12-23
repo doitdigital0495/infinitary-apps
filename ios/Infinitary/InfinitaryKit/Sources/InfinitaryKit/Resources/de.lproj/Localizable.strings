@@ -4770,7 +4770,7 @@
 "secretsStopSharingBody" = "Infinitary teilt diesen 1Password-Eintrag nicht mehr mit deiner Crew. Der Eintrag bleibt in 1Password.";
 "secretsStopSharingTitle" = "Freigabe für %1$@ beenden?";
 "secretsStoppedSharing" = "Freigabe aus 1Password beendet.";
-"secretsWaitingBody" = "Beantworte die Abfrage, die dein System auf %1$@ geöffnet hat. Sie schließt sich nach höchstens 5 Minuten.";
+"secretsWaitingBody" = "Beantworte die Abfrage, die dein System auf %1$@ geöffnet hat. Nach höchstens 5 Minuten kommt die Karte der Anfrage zurück. Unter Linux schließt sich außerdem die Abfrage.";
 "secretsWaitingTitle" = "Warten auf dein Passwort auf %1$@";
 "secretsWindowAdded" = "%1$@ hat %2$@ zu Geheimnisse hinzugefügt.";
 "secretsWindowApprover" = "%1$@ hat bestätigt, dass %2$@ Nutzungen von Geheimnisse freigibt.";

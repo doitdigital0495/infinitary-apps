@@ -189,7 +189,7 @@ async function home() {
 
 const until = (check: () => unknown) => vi.waitFor(check, { timeout: 10_000 });
 
-describe("a system password prompt an Allow opened", () => {
+describe.skipIf(process.platform !== "linux")("a system password prompt an Allow opened", () => {
   it("says where the password is awaited until an accepted one starts the program", async () => {
     const h = await home();
     const request = await h.app.ask("a");
@@ -266,18 +266,21 @@ describe("a system password prompt an Allow opened", () => {
     h.app.press();
     await h.os.shown(1);
     h.app.secrets.dispose();
+    // Already gone as dispose returns: a quit or a home move copies the record right after.
+    expect(h.titles()).toEqual([]);
     await until(() => expect(h.os.open(1)).toBe(false));
     h.start();
     await until(() => expect(h.titles()).toEqual([SECRET_APPROVAL_CARD_WORDS.cutOffTitle]));
     expect(await h.ran()).toBe(0);
   });
 
-  it("keeps the card up when an Allow comes from another computer's window", async () => {
+  it("puts the same card back when an Allow comes from another computer's window", async () => {
     const h = await home();
     const request = await h.app.ask("a");
     const pass = h.app.take(SECRETS_WORDS.once);
     await asAView(() => h.app.decide(pass), { view: "paired-laptop" });
-    expect(h.app.useCard()?.body).toContain(SECRET_APPROVAL_CARD_WORDS.unconfirmed);
+    const back = h.app.useCard()?.actions.map((action) => action.effect);
+    expect(back).toContainEqual(expect.objectContaining({ arg: pass }));
     expect(await h.app.state(request)).toBe("waiting");
   });
 });

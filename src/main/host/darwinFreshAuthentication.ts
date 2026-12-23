@@ -17,7 +17,12 @@ const BIOMETRICS = 1;
 
 type LocalAuthentication = {
   canEvaluate(policy: number): boolean;
-  evaluate(policy: number, reason: string, interactionNotAllowed: boolean): Promise<boolean>;
+  evaluate(
+    policy: number,
+    reason: string,
+    interactionNotAllowed: boolean,
+    signal?: AbortSignal,
+  ): Promise<boolean>;
 };
 
 export type DarwinAuthenticationOptions = {
@@ -49,9 +54,10 @@ export function createDarwinFreshAuthentication(
         return false;
       }
     },
-    confirm: async (reason) => {
+    confirm: async (reason, signal) => {
       try {
-        return await bound.evaluate(policy, reason, options.interactionNotAllowed === true);
+        const never = options.interactionNotAllowed === true;
+        return await bound.evaluate(policy, reason, never, signal);
       } catch {
         return false;
       }
@@ -162,8 +168,11 @@ function bindLocalAuthentication(): LocalAuthentication {
         release(made);
       }
     },
-    evaluate: (policy, reason, interactionNotAllowed) => {
-      const turn = queue.then(() => evaluateOnce(policy, reason, interactionNotAllowed));
+    evaluate: (policy, reason, interactionNotAllowed, signal) => {
+      // A wait that ended while an earlier dialog was up opens none of its own.
+      const turn = queue.then(
+        () => !signal?.aborted && evaluateOnce(policy, reason, interactionNotAllowed),
+      );
       // A turn that failed answers its own caller; the next one still asks.
       queue = turn.catch(() => undefined);
       return turn;

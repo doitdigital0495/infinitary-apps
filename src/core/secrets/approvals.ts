@@ -74,11 +74,14 @@ export class LocalApprovals {
     signal?: AbortSignal,
   ): Promise<LocalProof[] | undefined> {
     const live = () => subjects.every(({ expires }) => this.now() < expires);
-    if (!this.authentication || subjects.length === 0 || !live()) return undefined;
+    const over = () => signal?.aborted === true || !live();
+    if (!this.authentication || subjects.length === 0 || over()) return undefined;
     // A computer that cannot confirm the person (polkit with no registered
     // action, as under an AppImage) may still show a dialog-less refusal that
     // reads as a declined confirmation; asking it would only repeat that.
     if (!(await this.available())) return undefined;
+    // That reading takes time: the window or the request may have ended meanwhile.
+    if (over()) return undefined;
     const limit = new AbortController();
     const timer = setTimeout(
       () => limit.abort(),
@@ -87,13 +90,12 @@ export class LocalApprovals {
     const end = signal ? AbortSignal.any([signal, limit.signal]) : limit.signal;
     let confirmed = false;
     try {
-      if (!end.aborted) {
-        const ended = new Promise<false>((resolve) => {
-          end.addEventListener("abort", () => resolve(false), { once: true });
-        });
-        confirmed =
-          (await Promise.race([this.authentication.confirm(reason, end), ended])) === true;
-      }
+      const ended = new Promise<false>((resolve) => {
+        end.addEventListener("abort", () => resolve(false), { once: true });
+      });
+      // A dialog left open may still fail after the wait ended, when nothing else listens.
+      const answered = this.authentication.confirm(reason, end).catch(() => false);
+      confirmed = (await Promise.race([answered, ended])) === true;
     } catch {
       // A failed or cancelled confirmation reveals nothing and approves nothing.
     } finally {

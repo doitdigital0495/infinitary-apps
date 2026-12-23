@@ -109,6 +109,21 @@ describe("Windows fresh authentication", () => {
   });
 });
 
+// Intent: INA-554 - a wait that ends behind another dialog opens none of its own.
+describe("a Windows confirmation whose wait ended while it was queued", () => {
+  it("opens no dialog", async () => {
+    const { api, asked } = windows({ availability: undefined, password: true });
+    const confirm = createWindowsFreshAuthentication({}, api);
+    const cancel = new AbortController();
+    const first = confirm?.confirm("first");
+    const second = confirm?.confirm("second", cancel.signal);
+    cancel.abort();
+    expect(await first).toBe(true);
+    expect(await second).toBe(false);
+    expect(asked).toEqual(["password:first"]);
+  });
+});
+
 describe("the Windows Runtime ids", () => {
   it("derives a parameterized interface's id as Windows does", () => {
     // IAsyncOperation<bool>, as windows.foundation.h publishes it.

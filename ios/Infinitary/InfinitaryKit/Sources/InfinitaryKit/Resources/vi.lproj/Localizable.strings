@@ -4770,7 +4770,7 @@
 "secretsStopSharingBody" = "Infinitary sẽ ngừng chia sẻ mục 1Password này với đội của bạn. Mục này vẫn ở nguyên trong 1Password.";
 "secretsStopSharingTitle" = "Ngừng chia sẻ %1$@?";
 "secretsStoppedSharing" = "Đã ngừng chia sẻ từ 1Password.";
-"secretsWaitingBody" = "Trả lời hộp thoại mà hệ thống đã mở trên %1$@. Hộp thoại đóng sau tối đa 5 phút.";
+"secretsWaitingBody" = "Trả lời hộp thoại mà hệ thống đã mở trên %1$@. Sau tối đa 5 phút, thẻ của yêu cầu sẽ quay lại. Trên Linux, hộp thoại cũng đóng lại.";
 "secretsWaitingTitle" = "Đang chờ mật khẩu của bạn trên %1$@";
 "secretsWindowAdded" = "%1$@ đã thêm %2$@ vào Bí mật.";
 "secretsWindowApprover" = "%1$@ đã xác nhận %2$@ được duyệt các lần dùng Bí mật.";

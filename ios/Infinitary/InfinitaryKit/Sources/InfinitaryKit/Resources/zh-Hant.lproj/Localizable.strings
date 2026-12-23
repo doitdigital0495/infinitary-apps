@@ -4770,7 +4770,7 @@
 "secretsStopSharingBody" = "Infinitary 將停止與你的船員分享此 1Password 項目。該項目仍保留在 1Password 中。";
 "secretsStopSharingTitle" = "停止分享 %1$@？";
 "secretsStoppedSharing" = "已停止從 1Password 分享。";
-"secretsWaitingBody" = "請回應系統在%1$@上開啟的確認視窗。該視窗最多 5 分鐘後關閉。";
+"secretsWaitingBody" = "請回應系統在%1$@上開啟的確認視窗。最多 5 分鐘後，請求的卡片會重新出現。在 Linux 上，該視窗也會關閉。";
 "secretsWaitingTitle" = "正在等待你在%1$@上輸入密碼";
 "secretsWindowAdded" = "%1$@ 在機密中新增了 %2$@。";
 "secretsWindowApprover" = "%1$@ 確認了 %2$@ 可以核准機密的使用。";

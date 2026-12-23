@@ -130381,33 +130381,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const computer = input2.computer;
     switch (currentLanguage()) {
       case "ar":
-        return `أجب عن المطالبة التي فتحها نظامك على ${computer}. تُغلق بعد 5 دقائق على الأكثر.`;
+        return `أجب عن المطالبة التي فتحها نظامك على ${computer}. بعد 5 دقائق على الأكثر تعود بطاقة الطلب. وعلى Linux تُغلق المطالبة أيضًا.`;
       case "de":
-        return `Beantworte die Abfrage, die dein System auf ${computer} geöffnet hat. Sie schließt sich nach höchstens 5 Minuten.`;
+        return `Beantworte die Abfrage, die dein System auf ${computer} geöffnet hat. Nach höchstens 5 Minuten kommt die Karte der Anfrage zurück. Unter Linux schließt sich außerdem die Abfrage.`;
       case "es":
-        return `Responde al aviso que tu sistema abrió en ${computer}. Se cierra como máximo a los 5 minutos.`;
+        return `Responde al aviso que tu sistema abrió en ${computer}. Como máximo a los 5 minutos vuelve la tarjeta de la solicitud. En Linux, además, el aviso se cierra.`;
       case "fr":
-        return `Répondez à la demande que votre système a ouverte sur ${computer}. Elle se ferme au bout de 5 minutes au plus.`;
+        return `Répondez à la demande que votre système a ouverte sur ${computer}. Au bout de 5 minutes au plus, la carte de la demande revient. Sous Linux, la demande du système se ferme aussi.`;
       case "ja":
-        return `${computer}でシステムが開いた確認画面に応答してください。画面は遅くとも5分で閉じます。`;
+        return `${computer}でシステムが開いた確認画面に応答してください。遅くとも5分後に依頼のカードが戻ります。Linuxでは確認画面も閉じます。`;
       case "ko":
-        return `${computer}에서 시스템이 연 확인 창에 응답하세요. 창은 늦어도 5분 뒤에 닫힙니다.`;
+        return `${computer}에서 시스템이 연 확인 창에 응답하세요. 늦어도 5분 뒤에는 요청 카드가 다시 나타나요. Linux에서는 확인 창도 닫혀요.`;
       case "pt-BR":
-        return `Responda ao aviso que o sistema abriu em ${computer}. Ele se fecha em no máximo 5 minutos.`;
+        return `Responda ao aviso que o sistema abriu em ${computer}. Em no máximo 5 minutos o cartão do pedido volta. No Linux, o aviso também se fecha.`;
       case "ru":
-        return `Ответьте на запрос, который система открыла на компьютере «${computer}». Он закроется не позднее чем через 5 минут.`;
+        return `Ответьте на запрос, который система открыла на компьютере «${computer}». Не позднее чем через 5 минут вернётся карточка запроса. В Linux запрос при этом закрывается.`;
       case "vi":
-        return `Trả lời hộp thoại mà hệ thống đã mở trên ${computer}. Hộp thoại đóng sau tối đa 5 phút.`;
+        return `Trả lời hộp thoại mà hệ thống đã mở trên ${computer}. Sau tối đa 5 phút, thẻ của yêu cầu sẽ quay lại. Trên Linux, hộp thoại cũng đóng lại.`;
       case "zh-Hans":
-        return `请回应系统在${computer}上打开的确认窗口。该窗口最多 5 分钟后关闭。`;
+        return `请回应系统在${computer}上打开的确认窗口。最多 5 分钟后，请求的卡片会重新出现。在 Linux 上，该窗口也会关闭。`;
       case "zh-Hant":
-        return `請回應系統在${computer}上開啟的確認視窗。該視窗最多 5 分鐘後關閉。`;
+        return `請回應系統在${computer}上開啟的確認視窗。最多 5 分鐘後，請求的卡片會重新出現。在 Linux 上，該視窗也會關閉。`;
       case "en-XA":
-        return `[Åñšŵéŕ ţĥé þŕöɱþţ ýöûŕ šýšţéɱ öþéñéð öñ ${computer}. Îţ çļöšéš áƒţéŕ áţ ɱöšţ 5 ɱîñûţéš. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Åñšŵéŕ ţĥé þŕöɱþţ ýöûŕ šýšţéɱ öþéñéð öñ ${computer}. Åƒţéŕ áţ ɱöšţ 5 ɱîñûţéš ţĥé ŕéǫûéšţ'š çáŕð çöɱéš ƀáçķ. Öñ Ļîñûẋ ţĥé þŕöɱþţ áļšö çļöšéš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Answer the prompt your system opened on ‬${computer}‮. It closes after at most 5 minutes.‬`;
+        return `‮Answer the prompt your system opened on ‬${computer}‮. After at most 5 minutes the request's card comes back. On Linux the prompt also closes.‬`;
     }
-    return `Answer the prompt your system opened on ${computer}. It closes after at most 5 minutes.`;
+    return `Answer the prompt your system opened on ${computer}. After at most 5 minutes the request's card comes back. On Linux the prompt also closes.`;
   }
   function secretsWaitingTitle(input2) {
     const computer = input2.computer;

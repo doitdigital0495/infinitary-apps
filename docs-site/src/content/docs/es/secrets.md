@@ -140,7 +140,9 @@ Una línea encima de los botones dice hasta dónde llega cada uno.
 
 Cada permiso te pide confirmar primero: en una Mac con Touch ID o tu contraseña, en Linux con tu contraseña, y en Windows con Windows Hello o tu contraseña de Windows.
 Donde Windows Hello está configurado, Windows te pide tu cara, tu huella o tu PIN en lugar de tu contraseña.
-Mientras tu ordenador espera tu contraseña, una tarjeta lo dice. El aviso se cierra como máximo a los 5 minutos; si la solicitud sigue esperando, su tarjeta vuelve.
+Mientras tu ordenador espera tu contraseña, una tarjeta lo dice.
+La espera termina como máximo a los 5 minutos y, si la solicitud sigue esperando, su tarjeta vuelve.
+En Linux, además, el aviso se cierra.
 Lo que recibe un secreto puede guardarlo.
 Permitir nunca aprueba una acción aparte, como desplegar o enviar algo.
 El tripulante se entera de cuándo empieza su programa, para seguir trabajando, y de si la ejecución terminó, nunca de lo que imprimió.

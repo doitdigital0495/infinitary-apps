@@ -5537,7 +5537,7 @@
     <string name="secretsStopSharingBody">Infinitary will stop sharing this 1Password item with your crew. The item stays in 1Password.</string>
     <string name="secretsStopSharingTitle">Stop sharing %1$s?</string>
     <string name="secretsStoppedSharing">Stopped sharing from 1Password.</string>
-    <string name="secretsWaitingBody">Answer the prompt your system opened on %1$s. It closes after at most 5 minutes.</string>
+    <string name="secretsWaitingBody">Answer the prompt your system opened on %1$s. After at most 5 minutes the request\'s card comes back. On Linux the prompt also closes.</string>
     <string name="secretsWaitingTitle">Waiting for your password on %1$s</string>
     <string name="secretsWindowAdded">%1$s added %2$s to Secrets.</string>
     <string name="secretsWindowApprover">%1$s confirmed that %2$s approves Secrets uses.</string>

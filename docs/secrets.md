@@ -813,7 +813,7 @@ While a use card's answer waits on the prompt, a card says "Waiting for your pas
 It takes the pressed card's place on the stage (`holdsPlace`).
 The prompt also ends once none of the card's uses it answers still waits, as after a cancel, and when Infinitary quits, which leaves the press marked for the note below; a process that is killed cannot end its prompt.
 A prompt that ends unconfirmed brings the use card back.
-An Allow that reaches the pass from another computer's window spends nothing and draws the card again.
+An Allow that reaches the pass from another computer's window spends nothing and puts the same card back.
 The trusted app card names the exact use; the native dialog uses the installed policy's fixed message because polkit refuses request details from an ordinary app process.
 The app does not acquire root privileges or grant itself action-owner authority to supply those details.
 The [Linux packages](linux-packages.md#secrets-confirmation) carry the polkit policy, whose active-session default is `auth_self`, with inactive and other sessions refused.
