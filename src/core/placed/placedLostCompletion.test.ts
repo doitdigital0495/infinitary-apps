@@ -8,7 +8,7 @@ import { api, model, placedWorldHooks, world } from "../../../tests/helpers/plac
 // event of the task: it never caught up again, over any restart of either app,
 // and its messages stayed held. Real home, computer, paired connection and Pi;
 // only the model endpoint stands in.
-// Integration: three app starts over loopback, inside the placed world's 10 s budget.
+// Integration: four app starts over loopback, inside the placed world's 10 s budget.
 vi.setConfig({ testTimeout: 10_000 });
 vi.mock("../utilityQos", async (importOriginal) =>
   (await import("../../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),

@@ -43,7 +43,8 @@ Normal compaction, including Claude's compact summary, does not reset counts.
 
 The consumer accepts each stream's durable sequence in order and ignores a number it already has.
 A skipped number is gone for good, since the numbered events before it arrived in order: the consumer deletes the task's operation rows, goes on from the number that came and logs the skip.
-Refusing it instead would refuse every later event of the task, which then never catches up with its home (INA-512); the cost of going on is at most one missed or late notice.
+Refusing it instead would refuse every later event of the task, which then never catches up with its home (INA-512).
+Going on costs notices, for every operation of the task: one in mid-streak can have its notice missed or late, and one that already sent its notice can send another under a new identity.
 Its transaction commits the processed sequence, affected operation row, notice identity and the inbox's once-named wake together.
 The work-side source acknowledges its pending observation only after its downstream owner has kept it: on the home once its transaction commits, on a work computer once the numbered outbox has synced it to disk (`SessionHostOutbox.onDisk`).
 A crash before then hands the observation on again under its own number, so no number is lost and the same notice identity is retried without incrementing counts or rehashing pictures.

@@ -54,8 +54,10 @@ export class TaskRepetitionStore {
    *
    * A skipped number is gone for good: the numbered events before this one
    * arrived in order, so nothing supplies it later. Refusing it would refuse
-   * every later event of the task too, so the task's counts start over and it
-   * goes on, at the cost of one missed or late repetition notice.
+   * every later event of the task too, so the task goes on with every one of
+   * its operations' counts started over. Each operation in mid-streak can have
+   * its notice missed or late, and one that already sent its notice can send
+   * another, under a new identity.
    */
   consume(task: string, event: ToolObservation, enqueue: (notice: RepetitionNotice) => void): void {
     const skipped = this.db.transaction(() => {
