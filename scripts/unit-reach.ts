@@ -90,6 +90,7 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
     readers: [
       "src/core/helper/sessionHost.test.ts",
       "src/core/helper/sessionHostCardFiles.test.ts",
+      "src/core/helper/sessionHostCompletions.test.ts",
       "src/core/helper/sessionHostDeadlines.test.ts",
       "src/core/helper/sessionHostOutbox.test.ts",
       "src/core/helper/sessionHostRestarts.test.ts",
@@ -355,6 +356,7 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
       "src/core/placed/placedComputers.test.ts",
       "src/core/placed/placedCutOff.test.ts",
       "src/core/placed/placedJobs.test.ts",
+      "src/core/placed/placedLostCompletion.test.ts",
       "src/core/placed/placedLostStarts.test.ts",
       "src/core/placed/placedModelLabel.test.ts",
       "src/core/placed/placedOutside.test.ts",

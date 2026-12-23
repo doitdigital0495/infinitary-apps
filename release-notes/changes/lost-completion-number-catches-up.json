@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "lost-completion-number-catches-up",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "A task on another computer catches up after that computer stops suddenly",
+      "body": "When a computer that runs your work stopped suddenly in the middle of a task, such as in a power cut, the task could stay marked as out of reach although its computer was connected, and your messages to it waited. It now catches up, reads your messages and goes on with its files as they were. A task already stuck this way catches up once your first mate's computer has this update.",
+      "noPicture": "No view looks different: a task that stayed out of reach catches up again.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -51,19 +51,25 @@ export class TaskRepetitionStore {
    * Position, one operation, notice identity and inbox enqueue commit together.
    * The callback must queue through the existing inbox, on this database.
    * Throwing before commit leaves the work computer's fact unacknowledged.
+   *
+   * A skipped number is gone for good: the numbered events before this one
+   * arrived in order, so nothing supplies it later. Refusing it would refuse
+   * every later event of the task too, so the task goes on with every one of
+   * its operations' counts started over. Each operation in mid-streak can have
+   * its notice missed or late, and one that already sent its notice can send
+   * another, under a new identity.
    */
   consume(task: string, event: ToolObservation, enqueue: (notice: RepetitionNotice) => void): void {
-    this.db.transaction(() => {
+    const skipped = this.db.transaction(() => {
       const last = prepared(
         this.db,
         "SELECT sequence FROM task_repetition_cursors WHERE task_id = ? AND stream = ?",
       ).get(task, event.stream) as { sequence: number } | undefined;
-      if (event.sequence <= (last?.sequence ?? 0)) return;
-      if (event.sequence !== (last?.sequence ?? 0) + 1)
-        throw new Error("Completion source has an ordering gap");
-      if (event.fact.kind === "guidance") {
+      const missing = event.sequence - (last?.sequence ?? 0) - 1;
+      if (missing < 0) return 0;
+      if (missing > 0 || event.fact.kind === "guidance")
         prepared(this.db, "DELETE FROM task_repetitions WHERE task_id = ?").run(task);
-      } else {
+      if (event.fact.kind === "completed") {
         const fact = event.fact;
         const previous = prepared(
           this.db,
@@ -116,6 +122,11 @@ export class TaskRepetitionStore {
         `INSERT INTO task_repetition_cursors VALUES (?, ?, ?)
         ON CONFLICT (task_id, stream) DO UPDATE SET sequence = excluded.sequence`,
       ).run(task, event.stream, event.sequence);
+      return missing;
     })();
+    if (skipped > 0)
+      console.warn(
+        `[repetition] ${task} went on without ${skipped} lost completion number(s) before ${event.sequence}; its repetition counts start over`,
+      );
   }
 }

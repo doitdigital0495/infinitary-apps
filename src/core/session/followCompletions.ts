@@ -8,7 +8,8 @@ import type { ModelSession, SessionEvent } from "./session";
  * Observe the complete durable source on the computer running the session,
  * never the display events or a remote copy. Pi persists after its display
  * notification, so one microtask reads that appended suffix. Claude refreshes
- * its incremental copy before reading. A failed delivery stays in the outbox.
+ * its incremental copy before reading. A failed delivery stays in the outbox,
+ * and so does one `onDisk` has not said is on disk (`SessionCompletionStore`).
  */
 export async function followCompletions(
   session: ModelSession,
@@ -16,6 +17,7 @@ export async function followCompletions(
   now: () => number,
   local = true,
   journalPath?: string,
+  onDisk?: () => Promise<void>,
 ): Promise<() => Promise<void>> {
   if (!local) {
     const unsubscribe = session.subscribe(listener);
@@ -43,7 +45,7 @@ export async function followCompletions(
     // directories or indexes for a session that has not written anything.
     if (!store) {
       if (!existsSync(path) && !existsSync(journal)) return;
-      store = new SessionCompletionStore(journal, now);
+      store = new SessionCompletionStore(journal, now, onDisk);
       store.activate(initial, baseline);
     }
     if (recovering) {
