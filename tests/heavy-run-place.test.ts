@@ -13,6 +13,7 @@ import {
   heavyRunWords,
   journeyRunNeeds,
   LOCAL_RUN_MAX_PROCESSORS,
+  passOwnPlace,
   takeHeavyRunPlace,
   vitestRunNeeds,
 } from "../scripts/heavy-run-place";
@@ -718,6 +719,17 @@ process.stdin.resume();
       maxWorkers: 1,
     });
     expect(vitestArgsSize(["--maxWorkers=50%"], repoRoot).maxWorkers).toBeUndefined();
+  });
+
+  // INA-521: only a passed hold lets a Vitest child skip the line's check of a declaration.
+  it("passes on only a place the run asked for, never a caller's hold it rides", () => {
+    const close = () => {};
+    const needs = { processors: 1, memoryMib: 2048 };
+    expect(passOwnPlace({ close, hold: "h1", needs })).toEqual({
+      INFINITARY_LOAD_HOLD: "h1",
+      INFINITARY_HEAVY_RUN_PASSED_HOLD: "h1",
+    });
+    expect(passOwnPlace({ close, hold: "h1" })).toEqual({});
   });
 
   it("a nested repo check, or a vitest run under a passed hold, rides INFINITARY_LOAD_HOLD without asking the line, saying when an outside wrapper holds it", async () => {
