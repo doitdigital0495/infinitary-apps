@@ -86,7 +86,7 @@ export type BoardCache = {
   window: BoardWindow;
   /** A shown closed row still holds a computer move (`BoardReads.recheckMoves`). */
   closedMoves: boolean;
-  /** What the rows read from the cards (`cardsKeyOf`). */
+  /** The card facts the kept rows were compared on (`cardsKeyOf`). */
   cardsKey: string;
   /** The edges touching a shown row, by `edgeKey`. */
   links: Map<string, TaskLink>;
@@ -385,7 +385,7 @@ export function refresh(
 }
 
 /**
- * Whether nothing a row reads could have moved since the cache was built:
+ * Whether nothing a kept row is compared on moved since the cache was built:
  * no row written, no host fact to read again on a row the board owns, the
  * same card facts, and no row in or out of the week by the clock alone.
  * A computer's load moving leaves the live rows to the presentation pass,
@@ -402,9 +402,11 @@ function unmoved(reads: BoardReads, cache: BoardCache, cutoff: number, cardsKey:
 }
 
 /**
- * Every card fact the board's rows and graph read (`minimizedOf`, `graphOf`,
+ * The card facts a kept row is compared on (`minimizedOf`, `graphOf`,
  * `cardFactsOf`), in stack order, since the first ready decision on a task is
  * the one its row names. A fact one of those starts to read belongs here too.
+ * `viewOf` also reads `shownAs` and `answerNoteForTask`, which `cardFactsOf`
+ * leaves out and so does this: a move of one of those alone rebuilds no row.
  */
 function cardsKeyOf(options: BoardReads["options"], cards: readonly Card[]): string {
   return JSON.stringify([

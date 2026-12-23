@@ -3,10 +3,10 @@ import { setup } from "../../../tests/helpers/cardServiceHarness";
 import { seedTask } from "../tasks/seedTask";
 
 /**
- * INA-465: the card service alone tells the board that a card moved
- * (`presentationChanged`), which is what asks for a presentation pass. INA-462
- * found every card broadcast asking for one, moved or not; without that catch-all,
- * a change the stack compares must reach the board on every path a card takes.
+ * INA-465: a broadcast of the stack asks for a presentation pass only when the
+ * stack moved (`presentationChanged`). INA-462 found every one asking, moved or
+ * not; without that catch-all, a change the stack compares must reach the board
+ * on every path a card takes. A thread's broadcast asks for its own pass.
  */
 
 const note = {

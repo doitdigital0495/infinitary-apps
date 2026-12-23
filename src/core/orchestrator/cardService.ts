@@ -1537,8 +1537,9 @@ export class CardService {
    * readings on a record with 34 open cards held the main thread about a
    * quarter of a second (INF-6958). An immediate runs before the board's
    * coalescing timer, so the board push still sees this turn's mark.
-   * This is the one place a card asks for a presentation pass, so a
-   * broadcast that moved nothing asks for none.
+   * A broadcast of the stack asks for a presentation pass only through this
+   * comparison, so one that moved nothing asks for none; a thread's
+   * broadcast (`broadcastThread`) is not compared here and asks by itself.
    */
   private comparePresentation(): void {
     if (this.presentationCheck) return;
