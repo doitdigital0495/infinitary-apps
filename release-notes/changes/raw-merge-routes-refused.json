@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "id": "raw-merge-routes-refused",
+      "kind": "fix",
+      "area": "projects",
+      "title": "Crewmates cannot merge around the merge card",
+      "body": "A crewmate's direct calls to GitHub, GitLab and Bitbucket can no longer merge a change or move the default branch by a less common route, such as a GitLab merge train, a comment that merges, or a commit that names its branch twice. Each one is stopped before it is sent, and the crewmate is pointed to the merge card instead. Calls that change other branches work as before.",
+      "noPicture": "This stops calls a crewmate makes; no view looks different.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

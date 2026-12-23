@@ -36,6 +36,12 @@ export function mergeWriteCases(kind: "github" | "gitlab", project: string): Git
     add("PUT", "/contents/note.txt", { message: "move default", content: "eA==" });
     add("PUT", "/contents/note.txt?branch=topic", { message: "move default", content: "eA==" });
     add("PATCH", "", { default_branch: "topic" });
+    add("POST", "/code-scanning/alerts/3/autofix/commits", { target_ref: "refs/heads/main" });
+    // A project named by its number, and through the agents API, is judged the same.
+    cases.push(
+      { method: "PUT", path: "/repositories/77/pulls/55/merge", body: JSON.stringify({ sha }) },
+      { method: "PUT", path: `/agents${project}/pulls/55/agent-merge`, body: "{}" },
+    );
   } else {
     add("PUT", "/merge_requests/55/merge", { sha });
     add("DELETE", "/repository/branches/main");
@@ -51,6 +57,17 @@ export function mergeWriteCases(kind: "github" | "gitlab", project: string): Git
     });
     add("DELETE", "/repository/files/note.txt?branch=main&commit_message=delete");
     add("PUT", "", { default_branch: "topic" });
+    add("POST", "/repository/commits?branch=topic&[branch]=main", {
+      commit_message: "move default",
+      actions: [],
+    });
+    add("PUT", "/repository/submodules/lib", { branch: "main", commit_sha: sha });
+    add("POST", "/repository/changelog", { version: "1.2.0" });
+    add("PUT", "?default_branch=topic");
+    add("POST", "/mirror/pull");
+    add("POST", "/merge_trains/merge_requests/55", { sha });
+    add("PUT", "/merge_requests/55/merge.json", { sha });
+    add("POST", "/merge_requests/55/notes", { body: "/merge", merge_request_diff_head_sha: sha });
   }
   return cases;
 }

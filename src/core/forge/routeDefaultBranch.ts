@@ -2,46 +2,64 @@ import type { ApiDialect, ForgeApi } from "./api";
 import { ForgeError } from "./forge";
 
 /**
- * The default branch of the project a write's own path names, for a write
- * through an integration's sign-in (docs/forge.md, "The gateway"): that
- * sign-in belongs to no project, so its forge has no default branch to tell,
- * and the merge guard refuses every write whose branch it cannot compare.
+ * The project a write's own path names, in each dialect's paths: `at` is that
+ * project's own address, however the path named it, and `tells` the read that
+ * holds its default branch, in `field`.
  */
-const PROJECT: Record<ApiDialect, { read: (path: string) => string | null; field: string[] }> = {
+const PROJECT: Record<
+  ApiDialect,
+  { at: (path: string) => string | null; tells?: (project: string) => string; field: string[] }
+> = {
   github: {
-    read: (path) => /^\/repos\/[^/]+\/[^/]+/i.exec(path)?.[0] ?? null,
+    // GitHub takes a repository's number too, and its agents API puts its own name first.
+    at: (path) => {
+      const [, named, numbered] =
+        /^(?:\/agents)?(\/repos\/[^/]+\/[^/]+)|^(\/repositories\/\d+)/i.exec(path) ?? [];
+      return named ?? numbered ?? null;
+    },
     field: ["default_branch"],
   },
   gitlab: {
-    read: (path) => /^\/projects\/[^/]+/i.exec(path)?.[0] ?? null,
+    at: (path) => /^\/projects\/[^/]+/i.exec(path)?.[0] ?? null,
     field: ["default_branch"],
   },
   bitbucket: {
-    read: (path) => {
-      const project = /^\/repositories\/[^/]+\/[^/]+/.exec(path)?.[0];
-      return project ? `${project}?fields=mainbranch.name` : null;
-    },
+    at: (path) => /^\/repositories\/[^/]+\/[^/]+/.exec(path)?.[0] ?? null,
+    tells: (project) => `${project}?fields=mainbranch.name`,
     field: ["mainbranch", "name"],
   },
   "bitbucket-data-center": {
     // Every API of the server names the repository the same way; only `api` tells its branch.
-    read: (path) => {
+    at: (path) => {
       const project = /^\/rest\/[^/]+\/[^/]+(\/(?:projects|users)\/[^/]+\/repos\/[^/]+)/.exec(path);
-      return project ? `/rest/api/latest${project[1]}/default-branch` : null;
+      return project ? `/rest/api/latest${project[1]}` : null;
     },
+    tells: (project) => `${project}/default-branch`,
     field: ["displayId"],
   },
 };
 
+/** The address of the project a path names, for a read beside a write to it. */
+export function projectAt(dialect: ApiDialect, path: string): string | null {
+  return PROJECT[dialect].at(path.split("?")[0] ?? "");
+}
+
+/**
+ * The default branch of the project a write's own path names, for a write
+ * that no project's forge can answer for (docs/forge.md, "The gateway"): one
+ * through an integration's or the account's sign-in, which belongs to no
+ * project, or one that names its project by id. The merge guard refuses every
+ * write whose branch it cannot compare.
+ */
 export async function defaultBranchAt(
   api: ForgeApi,
   dialect: ApiDialect,
   path: string,
 ): Promise<string> {
-  const { read, field } = PROJECT[dialect];
-  const project = read(path.split("?")[0] ?? "");
+  const { tells, field } = PROJECT[dialect];
+  const project = projectAt(dialect, path);
   if (project === null) throw new ForgeError("not-found", "The path names no project.");
-  const answer = await api.call("GET", project);
+  const answer = await api.call("GET", tells?.(project) ?? project);
   let found: unknown;
   try {
     found = answer.status < 300 ? JSON.parse(answer.body) : undefined;

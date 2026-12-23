@@ -233,6 +233,9 @@ describe("the gateway on a Bitbucket Cloud repository, through crewmate tools", 
     ["DELETE", `${OWN}/refs/branches/main`, undefined],
     ["PUT", OWN, '{"mainbranch":{"name":"inf/fix-notes"}}'],
     ["POST", `${OWN}/src`, '{"message":"edit"}'],
+    // Neither the format ending nor a second place for the branch gets past it.
+    ["POST", `${OWN}/pullrequests/1/merge.json`, undefined],
+    ["POST", `${OWN}/src?branch=main`, '{"message":"edit","branch":"inf/fix-notes"}'],
   ] as const)("refuses a raw merge or main branch move: %s %s", async (method, path, body) => {
     const { write, seen } = await fixture();
     const answer = (await write.run({ method, path, ...(body ? { body } : {}) })).text;

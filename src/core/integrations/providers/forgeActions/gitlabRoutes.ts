@@ -439,7 +439,7 @@ export const GITLAB_ROUTES: ForgeRoutes = {
         "Change an issue at PUT /projects/{id}/issues/{issue_iid}, where each action's fields are its own.",
     },
     {
-      // Both commit to a branch the merge guard does not read, the default one included.
+      // Both commit to a branch, and `commit_files` owns the one route a commit takes here.
       routes: [`PUT ${P}/repository/submodules/{path...}`, `POST ${P}/repository/changelog`],
       why: () =>
         // i18n-exempt: words served to the crew, which stay English

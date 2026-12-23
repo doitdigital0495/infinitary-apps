@@ -23,6 +23,7 @@ export function routeWorkingBranches(
 ): () => Promise<readonly string[]> {
   return async () => {
     const named = repoNamedIn(path);
+    const byId = kindNamedById(path);
     const live = tasks?.listLive() ?? [];
     const names = repos.list().flatMap((repo) => {
       const into = live
@@ -33,6 +34,12 @@ export function routeWorkingBranches(
         (name): name is string => !!name,
       );
       if (branches.length === 0) return [];
+      // A route can name the project by an id. That id is not the origin path,
+      // and this guard does not read the project, so every registered working
+      // branch of that kind is protected on that write. The kind comes from
+      // the saved host: forgeOf without the known hosts reads GitLab on a
+      // company's own server as plain Git.
+      if (byId && repo.host?.kind === byId) return branches;
       const parsed = forgeOf(repo.origin);
       if (named) {
         if (!parsed.name || parsed.name.toLowerCase() !== named.name.toLowerCase()) return [];
@@ -41,27 +48,33 @@ export function routeWorkingBranches(
         const same = owner === askedOwner || owner.endsWith(`/${askedOwner}`);
         return same ? branches : [];
       }
-      // A GitLab route can name the project by number. That number is not the
-      // origin path, and this guard does not read the project, so every
-      // registered GitLab working branch is protected on that write. The kind
-      // comes from the saved host: forgeOf without the known hosts reads
-      // GitLab on a company's own server as plain Git.
-      return gitlabProjectNumber(path) && repo.host?.kind === "gitlab" ? branches : [];
+      return [];
     });
     return [...new Set(names)];
   };
 }
 
-/** GitLab's `/projects/123/...`, not Bitbucket Data Center's `/projects/{key}/repos/{slug}`. */
-function gitlabProjectNumber(path: string): boolean {
+/**
+ * The kind of host whose path names a project by an id: GitLab's
+ * `/projects/123/...`, not Bitbucket Data Center's `/projects/{key}/repos/{slug}`,
+ * GitHub's `/repositories/123/...`, and Bitbucket's ids in braces.
+ */
+function kindNamedById(path: string): "github" | "gitlab" | "bitbucket" | undefined {
   const parts = path.split("?")[0]?.split("/").filter(Boolean).map(decodePart) ?? [];
+  const lead = parts[0]?.toLowerCase();
+  if (lead === "repositories") {
+    if (parts[1]?.startsWith("{") || parts[2]?.startsWith("{")) return "bitbucket";
+    return /^\d+$/.test(parts[1] ?? "") ? "github" : undefined;
+  }
   const at = parts.findIndex((part) => part.toLowerCase() === "projects");
   const id = at >= 0 ? parts[at + 1] : undefined;
-  return Boolean(id && /^\d+$/.test(id) && parts[at + 2]?.toLowerCase() !== "repos");
+  return id && /^\d+$/.test(id) && parts[at + 2]?.toLowerCase() !== "repos" ? "gitlab" : undefined;
 }
 
 function repoNamedIn(path: string): { owner: string; name: string } | undefined {
   const parts = path.split("?")[0]?.split("/").filter(Boolean).map(decodePart) ?? [];
+  // GitHub's agents API puts its own name before the repository's path.
+  if (parts[0]?.toLowerCase() === "agents") parts.shift();
   const lead = parts[0]?.toLowerCase();
   if ((lead === "repos" || lead === "repositories") && parts[1] && parts[2])
     return { owner: parts[1], name: parts[2] };

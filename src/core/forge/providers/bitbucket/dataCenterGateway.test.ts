@@ -97,6 +97,10 @@ async function fixture() {
       json({ size: 0, limit: 25, start: 0, isLastPage: true, values: [] });
     } else if (url.pathname === `${OWN}/pull-requests/1/comments` && req.method === "POST") {
       json({ id: 4417, version: 0, text: "read" }, 201);
+    } else if (url.pathname === `${OWN}/pull-requests/1` && req.method === "GET") {
+      json(pullRequest(1));
+    } else if (url.pathname === `${OWN}/pull-requests/2` && req.method === "GET") {
+      json({ ...pullRequest(2), fromRef: { id: "refs/heads/main", latestCommit: "0f9e8d7c6b5a" } });
     } else if (url.pathname === `${OWN}/redirect`) {
       res.writeHead(302, { location: "https://elsewhere.example/" });
       res.end();
@@ -240,11 +244,30 @@ describe("the gateway on a Bitbucket Data Center repository, through crewmate to
       '{"name":"refs/heads/main"}',
     ],
     ["PUT", `${OWN}/browse/README.md`, '{"message":"edit","content":"x"}'],
+    ["POST", `${OWN}/pull-requests/1/merge.json`, undefined],
+    ["POST", "/rest/sync/latest/projects/PRJ/repos/app", '{"enabled":true}'],
   ] as const)("refuses a raw merge or main branch move: %s %s", async (method, path, body) => {
     const { write, seen } = await fixture();
     const answer = (await write.run({ method, path, ...(body ? { body } : {}) })).text;
     expect(answer).toContain("requires the merge card");
     expect(seen).toEqual([]);
+  });
+
+  it("refuses a merge behind a semicolon, and a suggestion on a pull request from the main branch", async () => {
+    const { write, seen } = await fixture();
+    expect(
+      (await write.run({ method: "POST", path: `${OWN}/pull-requests/1/merge;v=1` })).text,
+    ).toContain("%3B");
+    const suggestion = (number: number) =>
+      write.run({
+        method: "POST",
+        path: `${OWN}/pull-requests/${number}/comments/12/apply-suggestion`,
+        body: '{"suggestionIndex":0}',
+      });
+    expect((await suggestion(2)).text).toContain("requires the merge card");
+    expect(seen.filter((request) => request.method !== "GET")).toEqual([]);
+    expect((await suggestion(1)).text).not.toContain("(refused)");
+    expect(seen.filter((request) => request.method !== "GET")).toHaveLength(1);
   });
 
   it.each([
