@@ -61,6 +61,7 @@ import {
   SECRET_BRING_WORDS,
   SECRETS_COMMAND,
 } from "../secrets/commandWords";
+import { SecretHandoffs } from "../secrets/handoffs";
 import { ProtectedSecrets } from "../secrets/protected";
 import { SecretsSettings } from "../secrets/settings";
 import { seedTask } from "../tasks/seedTask";
@@ -735,13 +736,35 @@ describe("the Secrets command on a computer that runs work", () => {
   // computer's call for the values waited here when its connection closed, and
   // the Allow gave them to it: the use read as under way with nobody told. An
   // Allow pressed as that computer came back did the same, until the home had
-  // read that it started again.
+  // read that it started again. A restart read once the use had started but
+  // before its values were offered left them waiting for a take that could
+  // no longer come, so `held` pins that order rather than leaving it to speed.
   it.each([
-    { pressed: "while its computer is out of reach", back: false },
-    { pressed: "as its computer comes back, before its restart is read here", back: true },
+    { pressed: "while its computer is out of reach", back: false, held: false },
+    {
+      pressed: "as its computer comes back, before its restart is read here",
+      back: true,
+      held: false,
+    },
+    {
+      pressed: "as its computer comes back, its restart read here before the values are offered",
+      back: true,
+      held: true,
+    },
   ])(
     "gives an allowed use's values to no call from a closed connection, pressed $pressed, and says it can no longer start",
-    async ({ back }) => {
+    async ({ back, held }) => {
+      // The use has started and its values are about to be offered to that computer.
+      const offering = deferred<void>();
+      if (held) {
+        const hand = SecretHandoffs.prototype.hand;
+        const offer = vi.spyOn(SecretHandoffs.prototype, "hand");
+        offer.mockImplementation(async function (this: SecretHandoffs, ...values) {
+          await offering.promise;
+          return hand.apply(this, values);
+        });
+        stops.push(() => offer.mockRestore());
+      }
       const raised: Omit<Card, "author" | "priority" | "status" | "createdAt">[] = [];
       const settings = new SecretsSettings({
         open: (initialize) =>
@@ -768,6 +791,7 @@ describe("the Secrets command on a computer that runs work", () => {
         expectedRevision: null,
         environment: "Staging",
       });
+      const gone = vi.spyOn(settings, "elsewhereGone");
       const take = vi.spyOn(settings, "take");
       const at = await world(undefined, {
         jobs: true,
@@ -821,6 +845,10 @@ describe("the Secrets command on a computer that runs work", () => {
       // That computer starts again and follows nothing from before, which ends a use it never collected unsent.
       if (!back) await at.restartComputer();
       restartRead.resolve();
+      if (held) {
+        await expect.poll(() => gone.mock.calls.length).toBeGreaterThan(0);
+        offering.resolve();
+      }
       await allowed;
       expect(await states()).toEqual(["unavailable"]);
       await expect
