@@ -858,7 +858,9 @@ it.each([
   const { line, shell, runs } = await computerLine();
   line.observe(reading, null);
   const dir = scratchDir("infinitary-heavy-mktemp-");
-  const [count, made, release] = ["count", "made", "release"].map((name) => join(dir, name));
+  const count = join(dir, "count");
+  const made = join(dir, "made");
+  const release = join(dir, "release");
   writeFileSync(
     join(dir, "mktemp"),
     `#!/bin/sh
