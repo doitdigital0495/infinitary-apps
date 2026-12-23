@@ -1525,8 +1525,11 @@ export class SecretsSettings {
     if (offer.kind && offer.kind !== "deny" && askingView()) {
       // That window took the card down at its press.
       const card = `card-secrets-${offer.group}`;
-      if (this.owner && this.useCards.on(card).length > 0)
-        await this.cardDrawing.drawCard(this.owner, card, SECRET_APPROVAL_CARD_WORDS.unconfirmed);
+      if (!this.owner || this.useCards.on(card).length === 0) return;
+      const unspent = [...this.offers].filter(([, one]) => one.group === offer.group);
+      await this.cardDrawing.drawCard(this.owner, card, SECRET_APPROVAL_CARD_WORDS.unconfirmed);
+      // The drawing mints new passes; the ones this press named were not spent.
+      for (const [pass, one] of unspent) this.offers.set(pass, one);
       return;
     }
     for (const [key, sibling] of this.offers)
