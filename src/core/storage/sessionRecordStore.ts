@@ -83,8 +83,8 @@ const PREFIX_CHECK_BYTES = 4096;
 
 /**
  * A copy's lines, parsed once and extended as the copy grows: a rolling
- * session is never re-read or re-parsed whole at a turn's end. Each line is
- * kept as an `IndexedEntry`, never parsed whole.
+ * session is never re-read or re-parsed whole at a turn's end. What is kept
+ * of each line is an `IndexedEntry`, never its words.
  */
 type ParsedCopy = {
   entries: IndexedEntry[];
