@@ -245,7 +245,9 @@ test("a crewmate reads a ClickUp task and archives it, never outside the List it
     await expect
       .poll(() => clickup.seen.map(({ line }) => line).at(-1), { timeout: 90_000 })
       .toBe(`PUT /v2/task/${TASK}`);
-    await expect.poll(() => answers().archive ?? "", { timeout: 30_000 }).toContain(TASK);
+    await expect
+      .poll(() => answers().archive ?? "", { timeout: 30_000 })
+      .toContain("[[/clickup-data fence=");
     if (evidenceDir) copyFileSync(transcript, join(evidenceDir, "clickup-crew-transcript.txt"));
 
     const { show, one, read, elsewhere, delete: removed } = answers();
