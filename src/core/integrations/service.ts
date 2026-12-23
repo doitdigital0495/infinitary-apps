@@ -130,6 +130,12 @@ export {
 /** A placed call (`IntegrationsService.insideJob`) with its connection and action as checked again. */
 type Placed = PlacedCall & { row: Row; view: IntegrationView; spec: IntegrationActionSpec };
 
+/** One pass's read of the approval files needed to evaluate every action of a row. */
+type RuleSnapshot = {
+  approvals: Record<string, Record<string, string>>;
+  chosenAsks?: { chosenAsks: Record<string, string[]> | undefined };
+};
+
 /** What a crewmate hears of an integration ask the captain answered Not now. */
 // i18n-exempt: words served to the crew, which stay English
 export const NOT_NOW_WHY = "The captain chose Not now. Nothing ran.";
@@ -232,8 +238,9 @@ export class IntegrationsService {
 
   /** The captain's rules, as every caller but an unsafe data reader reads them. */
   private lens(row: Row): ActionLens {
+    const snapshot = this.ruleSnapshot(row);
     return {
-      rule: (spec) => integrationRule(this.allowed(row, spec), this.isEnabled(row, spec)),
+      rule: (spec) => integrationRule(this.allowed(row, spec, snapshot), this.isEnabled(row, spec)),
       rules: integrationRuleSchema.options,
       denied: (spec) => this.mcpDenied(row, spec),
     };
@@ -640,8 +647,14 @@ export class IntegrationsService {
    * read. Every change or send waits, whatever its rule, and no allowance
    * for the rest of a task covers a reader.
    */
-  private runsForReader(row: Row, spec: IntegrationActionSpec): boolean {
-    return spec.effect === "reads" && row.binding.kind !== "mcp" && this.granted(row, spec);
+  private runsForReader(
+    row: Row,
+    spec: IntegrationActionSpec,
+    approvals?: Record<string, Record<string, string>>,
+  ): boolean {
+    return (
+      spec.effect === "reads" && row.binding.kind !== "mcp" && this.granted(row, spec, approvals)
+    );
   }
 
   /**
@@ -1022,13 +1035,29 @@ Do not repeat this call; read ${name} to check what happened first.`
     );
   }
 
-  private allowed(row: Row, spec: IntegrationActionSpec): boolean {
-    return this.granted(row, spec) || placeAsks(this.options.store, row, spec);
+  private ruleSnapshot(row: Row): RuleSnapshot {
+    return {
+      approvals: this.options.store.approvals(),
+      ...(row.binding.asksItself
+        ? { chosenAsks: { chosenAsks: this.options.store.chosenAsks() } }
+        : {}),
+    };
+  }
+
+  private allowed(row: Row, spec: IntegrationActionSpec, snapshot?: RuleSnapshot): boolean {
+    return (
+      this.granted(row, spec, snapshot?.approvals) ||
+      placeAsks(this.options.store, row, spec, snapshot?.chosenAsks)
+    );
   }
 
   /** The captain saved Always allow for this action as it now reads. */
-  private granted(row: Row, spec: IntegrationActionSpec): boolean {
-    return this.options.store.approvals()[row.ref]?.[spec.name] === actionSignature(spec);
+  private granted(
+    row: Row,
+    spec: IntegrationActionSpec,
+    approvals: Record<string, Record<string, string>> = this.options.store.approvals(),
+  ): boolean {
+    return approvals[row.ref]?.[spec.name] === actionSignature(spec);
   }
 
   private grant(row: Row, spec: IntegrationActionSpec, allowed: boolean): void {
@@ -1151,11 +1180,14 @@ Do not repeat this call; read ${name} to check what happened first.`
         return { text: READER_WORDS.forge, refused: "refused" };
       return row;
     };
-    const lens = (row: Row): ActionLens => ({
-      ...this.lens(row),
-      rule: (spec) => this.readerRule(row, spec),
-      rules: READER_RULES,
-    });
+    const lens = (row: Row): ActionLens => {
+      const approvals = this.options.store.approvals();
+      return {
+        rule: (spec) => this.readerRule(row, spec, approvals),
+        rules: READER_RULES,
+        denied: (spec) => this.mcpDenied(row, spec),
+      };
+    };
     return {
       list: async () =>
         this.rows()
@@ -1181,11 +1213,15 @@ Do not repeat this call; read ${name} to check what happened first.`
   }
 
   /** An action's rule as it holds for an unsafe data reader (`runsForReader`). */
-  private readerRule(row: Row, spec: IntegrationActionSpec): ReaderRule {
+  private readerRule(
+    row: Row,
+    spec: IntegrationActionSpec,
+    approvals?: Record<string, Record<string, string>>,
+  ): ReaderRule {
     // A file-saving action is refused for a reader (`fileRefusal`) whatever the captain set.
     if (spec.delivers === "file") return "closed";
     if (!this.isEnabled(row, spec)) return integrationRule(false, false);
-    return integrationRule(this.runsForReader(row, spec), true);
+    return integrationRule(this.runsForReader(row, spec, approvals), true);
   }
 
   /**
@@ -1624,6 +1660,8 @@ Do not repeat this call; read ${name} to check what happened first.`
     actionEnabled(row.settings, spec, row.startsOffOn);
 
   private viewOf(row: Row): IntegrationView {
+    const snapshot = this.ruleSnapshot(row);
+    const placeKeeps = this.options.store.placeKeeps();
     return {
       id: row.connection.id,
       kind: row.binding.kind,
@@ -1641,13 +1679,13 @@ Do not repeat this call; read ${name} to check what happened first.`
       ...(row.binding.asksItself ? { asker: row.binding.asksItself.name } : {}),
       actions: row.connection.actions.map((spec) => {
         const enabled = this.isEnabled(row, spec);
-        const kept = this.keeps.keptFor(row.ref, spec.name);
+        const kept = this.keeps.keptFor(row.ref, spec.name, placeKeeps);
         return {
           name: spec.name,
           label: spec.label,
           effect: spec.effect,
           enabled,
-          rule: integrationRule(this.allowed(row, spec), enabled),
+          rule: integrationRule(this.allowed(row, spec, snapshot), enabled),
           ...(spec.group ? { group: spec.group } : {}),
           ...(spec.startsOff ? { startsOff: true as const } : {}),
           ...(kept ? { placeKept: { asker: kept.asker, label: kept.label, at: kept.at } } : {}),

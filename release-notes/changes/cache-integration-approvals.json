@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "cache-integration-approvals",
+      "kind": "fix",
+      "area": "settings",
+      "title": "Faster integration list when many actions are connected",
+      "body": "Listing or viewing connected integrations used to reread and recheck the saved approval files from disk for every single action, holding up the window briefly when many actions were present. The app now keeps those files in memory while unchanged on disk and reuses one snapshot across an integration's actions, while still applying rule changes and external edits immediately.",
+      "noPicture": "The fix changes how integration approval files are read in the background, not how any view looks.",
+      "noDocsSite": "No docs site page describes how the app reads integration approval files from disk.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

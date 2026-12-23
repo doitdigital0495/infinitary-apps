@@ -33,9 +33,10 @@ export function placeAsks(
   store: IntegrationSettingsStore,
   row: PlaceRow,
   spec: IntegrationActionSpec,
+  snapshot?: { chosenAsks: Record<string, string[]> | undefined },
 ): boolean {
   if (!row.binding.asksItself?.effects.includes(spec.effect)) return false;
-  const chosen = store.chosenAsks();
+  const chosen = snapshot ? snapshot.chosenAsks : store.chosenAsks();
   return chosen !== undefined && !chosenHere(row, chosen[row.ref]).includes(spec.name);
 }
 
