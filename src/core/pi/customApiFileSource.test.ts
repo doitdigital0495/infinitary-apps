@@ -1,14 +1,31 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { CustomFileConnection } from "@shared/customApiFile";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { CustomApiFileSource } from "./customApiFileSource";
+import { CustomApiFileSource, UNWATCHED_READ_MS } from "./customApiFileSource";
+
+/** The system's own watch, unless a test refuses it or lets it succeed without ever firing. */
+const system = vi.hoisted(() => ({ watch: "real" as "real" | "refused" | "silent" }));
+vi.mock("node:fs", async (original) => {
+  const fs = await original<typeof import("node:fs")>();
+  return {
+    ...fs,
+    watch: (...args: Parameters<typeof fs.watch>) => {
+      if (system.watch === "refused")
+        throw Object.assign(new Error("too many open files"), { code: "EMFILE" });
+      if (system.watch === "silent") return { on: () => {}, close: () => {} };
+      return fs.watch(...args);
+    },
+  };
+});
 
 const fixture = readFileSync(join(__dirname, "fixtures", "connectionFile.json"), "utf8");
 const sources: CustomApiFileSource[] = [];
 afterEach(() => {
   for (const source of sources.splice(0)) source.close();
+  system.watch = "real";
+  vi.useRealTimers();
 });
 
 function source(watchRetryMs?: number) {
@@ -87,6 +104,39 @@ it("picks up a file whose folder appears only after it was chosen", async () => 
   delete edited.providers["my-local-server"];
   writeFileSync(path, JSON.stringify(edited));
   await expect.poll(() => applied.at(-1), { timeout: 5000 }).toEqual(["my-provider"]);
+});
+
+// The goal of the fix: an edit is picked up within seconds even while the
+// system refuses to watch the file's folder.
+it("applies an edit within seconds while the folder cannot be watched, and only an edit", async () => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  system.watch = "refused";
+  const path = join(scratchDir("connection-file-"), "models.json");
+  writeFileSync(path, fixture);
+  const { source: file, applied } = source(UNWATCHED_READ_MS / 2);
+  await file.set(path);
+  expect(applied).toEqual([["my-provider", "my-local-server"]]);
+
+  // Two timers wait again, the watch's retry and the next read, once a read has ended.
+  const readOnce = async () => {
+    vi.advanceTimersByTime(UNWATCHED_READ_MS);
+    await vi.waitFor(() => expect(vi.getTimerCount()).toBe(2));
+  };
+  await readOnce();
+  expect(applied).toHaveLength(1);
+
+  const edited = JSON.parse(fixture);
+  delete edited.providers["my-local-server"];
+  writeFileSync(path, JSON.stringify(edited));
+  await readOnce();
+  expect(applied.slice(1)).toEqual([["my-provider"]]);
+
+  // A watch the system takes again ends the reads: the retry comes due before
+  // the next read does, and that read then leaves no timer behind.
+  system.watch = "silent";
+  vi.advanceTimersByTime(UNWATCHED_READ_MS / 2);
+  vi.advanceTimersByTime(UNWATCHED_READ_MS);
+  expect(vi.getTimerCount()).toBe(0);
 });
 
 it("refuses a path that is not a full one", async () => {

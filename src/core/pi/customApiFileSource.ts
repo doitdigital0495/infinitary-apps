@@ -12,22 +12,32 @@ const MAX_FILE_BYTES = 1024 * 1024;
 const SETTLE_MS = 250;
 /** How often to try watching again while the file's folder cannot be watched, such as before it exists. */
 const WATCH_RETRY_MS = 10_000;
+/**
+ * How often to read the file while its folder cannot be watched, as on a Linux
+ * computer where other programs have used up the inotify limits. Kept apart
+ * from the retry above because setting a watch blocks the main thread, long
+ * for a network folder that does not answer, and a read does not.
+ */
+export const UNWATCHED_READ_MS = 2_000;
 
 /**
  * The connection file this computer reads custom connections from. It reads
- * at launch without holding it up, whenever the file or its folder changes,
- * and when a file is chosen. It never writes the file. A read that fails
- * keeps the last good one, so a half-synced or briefly missing file pauses
- * and forgets nothing; only a good reading reaches `apply`.
+ * at launch without holding it up, whenever the file or its folder changes
+ * (every two seconds while the folder cannot be watched), and when a file is
+ * chosen. It never writes the file. A read that fails keeps the last good
+ * one, so a half-synced or briefly missing file pauses and forgets nothing;
+ * only a good reading reaches `apply`.
  */
 export class CustomApiFileSource {
   private connections: CustomFileConnection[] = [];
-  /** Whether the chosen file has had a good reading yet. */
-  private goodReading = false;
+  /** The chosen file's text at its last good reading; undefined before the first. */
+  private goodText?: string;
   private failure?: CustomApiFileView["failure"];
   private watcher?: FSWatcher;
   private timer?: ReturnType<typeof setTimeout>;
   private retry?: ReturnType<typeof setTimeout>;
+  /** Set from the first read of an unwatched folder until a watch is taken, during a read too. */
+  private unwatched?: ReturnType<typeof setTimeout>;
   /** Bumped by each new path and each close, so a read of an older one lands nowhere. */
   private generation = 0;
   private closed = false;
@@ -59,7 +69,7 @@ export class CustomApiFileSource {
     if (path !== null && !isAbsolute(path)) throw new Error("Choose the file by its full path.");
     this.options.save(path);
     this.connections = [];
-    this.goodReading = false;
+    this.goodText = undefined;
     this.failure = undefined;
     if (path === null) this.options.apply(null);
     await this.follow();
@@ -68,7 +78,8 @@ export class CustomApiFileSource {
 
   /** Applies the last good reading again, such as once a connection from it is saved. */
   reapply(): void {
-    if (this.options.path() !== null && this.goodReading) this.options.apply(this.connections);
+    if (this.options.path() !== null && this.goodText !== undefined)
+      this.options.apply(this.connections);
   }
 
   close(): void {
@@ -78,6 +89,7 @@ export class CustomApiFileSource {
     this.watcher = undefined;
     clearTimeout(this.timer);
     clearTimeout(this.retry);
+    clearTimeout(this.unwatched);
   }
 
   private follow(): Promise<void> {
@@ -85,6 +97,8 @@ export class CustomApiFileSource {
     this.watcher = undefined;
     clearTimeout(this.timer);
     clearTimeout(this.retry);
+    clearTimeout(this.unwatched);
+    this.unwatched = undefined;
     const generation = ++this.generation;
     const path = this.options.path();
     if (this.closed || path === null) return Promise.resolve();
@@ -93,12 +107,14 @@ export class CustomApiFileSource {
   }
 
   /**
-   * Watches the file's folder. One not there yet, or a watch that ends with
-   * an error, is tried again on a timer; once watched, the file is read, since
-   * it may have arrived meanwhile.
+   * Watches the file's folder. One not there yet or refused, or a watch that
+   * ends with an error, is tried again on a timer while the file is read on a
+   * faster one; once watched, the file is read, since it may have changed
+   * meanwhile.
    */
   private watch(path: string, generation: number): void {
     const again = () => {
+      if (!this.unwatched) this.readUnwatched(path, generation);
       clearTimeout(this.retry);
       this.retry = setTimeout(() => {
         if (generation !== this.generation) return;
@@ -119,13 +135,24 @@ export class CustomApiFileSource {
         if (generation === this.generation) again();
       });
     } catch {
-      // A folder that is not there yet is read as a missing file meanwhile.
+      // Thrown for a folder not there yet and for one the system refuses to watch.
       this.watcher = undefined;
       again();
     }
   }
 
-  private async read(path: string, generation: number): Promise<void> {
+  /** Each read starts after the last one ends, so a folder that stops answering holds one read, not a pile. */
+  private readUnwatched(path: string, generation: number): void {
+    this.unwatched = setTimeout(async () => {
+      if (!this.watcher) await this.read(path, generation, true);
+      if (generation !== this.generation) return;
+      this.unwatched = undefined;
+      if (!this.watcher) this.readUnwatched(path, generation);
+    }, UNWATCHED_READ_MS);
+  }
+
+  /** `onlyChanged` leaves a file that reads as it last did alone, since applying tells the whole app. */
+  private async read(path: string, generation: number, onlyChanged = false): Promise<void> {
     let text: string;
     try {
       const facts = await stat(path);
@@ -137,6 +164,7 @@ export class CustomApiFileSource {
       return;
     }
     if (generation !== this.generation) return;
+    if (onlyChanged && text === this.goodText && !this.failure) return;
     const reading = readCustomApiFile(text);
     if (reading.failure) {
       this.failure = reading.failure;
@@ -144,7 +172,7 @@ export class CustomApiFileSource {
     }
     this.failure = undefined;
     this.connections = reading.connections;
-    this.goodReading = true;
+    this.goodText = text;
     this.options.apply(this.connections);
   }
 }
