@@ -26,16 +26,21 @@ function icacls(...args: string[]): void {
 }
 
 /**
- * The folder's list as Windows gives it to .NET, with no cmdlet of a module,
- * so no module path can change this reading.
+ * Runs a line of Windows PowerShell on a folder with .NET alone and no cmdlet of
+ * a module, so no module path can change what it reads or sets.
  */
-function accessList(folder: string): string {
-  const script =
-    "[System.IO.Directory]::GetAccessControl($env:CHECKED_FOLDER, 'Access').GetSecurityDescriptorSddlForm('Access')";
+function onFolder(folder: string, script: string): string {
   return execFileSync(POWERSHELL, ["-NoProfile", "-NonInteractive", "-Command", script], {
     encoding: "utf8",
     env: { ...process.env, CHECKED_FOLDER: folder },
   }).trim();
+}
+
+function accessList(folder: string): string {
+  return onFolder(
+    folder,
+    "[System.IO.Directory]::GetAccessControl($env:CHECKED_FOLDER, 'Access').GetSecurityDescriptorSddlForm('Access')",
+  );
 }
 
 /** A data folder every account in the PC's Users group (`BU`) can read. */
@@ -48,14 +53,20 @@ function sharedFolder(): string {
 }
 
 /**
- * A folder whose list this account may not read: its only entry gives the
- * owner the right to list files, which takes away an owner's usual right to
- * read and change the list.
+ * A folder whose list holds a conditional entry, which the check cannot read
+ * whole. A list Windows refuses to show would not do: Get-Acl turns on the
+ * backup privilege, so an administrator, as a hosted runner is, reads every list.
  */
-function unreadableFolder(): string {
+function halfReadFolder(): string {
   const folder = join(scratchDir("infinitary-owner-only-"), "data");
   mkdirSync(folder);
-  icacls(folder, "/inheritance:r", "/grant", "*S-1-3-4:(RD)");
+  onFolder(
+    folder,
+    "$list = [System.Security.AccessControl.DirectorySecurity]::new(); " +
+      "$list.SetSecurityDescriptorSddlForm('D:P(A;OICI;FA;;;BA)(A;OICI;FA;;;OW)(XA;OICI;FR;;;BU;(Member_of {SID(BA)}))', 'Access'); " +
+      "[System.IO.Directory]::SetAccessControl($env:CHECKED_FOLDER, $list)",
+  );
+  expect(accessList(folder)).toContain("(XA;");
   return folder;
 }
 
@@ -117,9 +128,9 @@ describe.runIf(process.platform === "win32")("the data folder's check on Windows
   );
 
   it(
-    "refuses a folder whose list it cannot read though a planted module calls it owner-only",
+    "refuses a folder whose list it cannot read whole though a planted module calls it owner-only",
     async () => {
-      const folder = unreadableFolder();
+      const folder = halfReadFolder();
       vi.stubEnv("PSModulePath", plantedModulePath());
       expect((await check(folder)).refused?.why).toBe("unread");
     },
