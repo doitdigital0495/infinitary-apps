@@ -283,8 +283,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       ),
       doer: Type.Optional(
         stringEnum(["firstmate"], {
-          description:
-            "firstmate assigns it to you, for work only you can do with your own tools, such as a change in the app: its start (start_now, the captain's Start, or blocked_by closing for when-ready) hands it to you and no crewmate starts on it; close it with settle_task done, why finished, with evidence, or update_task drop with a reason. Omit for crew work.",
+          description: "Its rule is in the task-fields guide, read before setting it.",
         }),
       ),
       // Their rule is said once, in the served sequences guide (INF-799).
@@ -505,7 +504,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       unstick: Type.Optional(
         stringEnum(["restart", "move"], {
           description:
-            "Provider-stuck or crash-held tasks, or restart for one whose conversation is full: restart continues in a fresh conversation; move takes the app's pick on another provider.",
+            "Recovers a stuck task; its two ways are in the conditions guide, read first.",
         }),
       ),
       refusal: Type.Optional(
@@ -532,8 +531,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       ),
       decision_cards: Type.Optional(
         stringEnum(["ask", "recommend", "choose", "project"], {
-          description:
-            "The captain's Decision cards for this task alone: ask waits for them; recommend waits with its crewmate's recommended answers picked; choose takes its crewmate's default action and recommended answers at once and shows a note; project follows the project's",
+          description: "Its rule is in the task-fields guide, read before setting it.",
         }),
       ),
       rigor: Type.Optional(
@@ -562,8 +560,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       start_now: Type.Optional(Type.Boolean()),
       from: Type.Optional(
         Type.String({
-          description:
-            "With start_now on a task its crew stopped: where the captain's words to start it are (as override's from); omit for this turn's, or pass reason naming how what the stop waited for cleared instead.",
+          description: "Its rule is in the task-fields guide, read before setting it.",
         }),
       ),
       // The description says how to drop a task (drop true with reason), and the

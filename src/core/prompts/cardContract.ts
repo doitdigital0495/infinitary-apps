@@ -77,7 +77,13 @@ type InstructionReader = "firstmate" | "crewmate" | "answer" | "basis" | Firstma
  * (INF-10098, `firstmateGuides.ts`): the first mate reads it whole when its
  * moment comes, so every request does not carry it.
  */
-type FirstmateGuideReader = "plans" | "tradeoffs" | "questions" | "figures" | "outside-actions";
+type FirstmateGuideReader =
+  | "plans"
+  | "tradeoffs"
+  | "questions"
+  | "figures"
+  | "outside-actions"
+  | "card-writing";
 type InstructionPart = string | { readers: readonly InstructionReader[]; text: string };
 const PROMPT_READERS: readonly InstructionReader[] = ["firstmate", "crewmate"];
 const readBy = (readers: readonly InstructionReader[], text: string): InstructionPart => ({
@@ -171,7 +177,10 @@ const CARD_AUTHORING_PARTS: readonly InstructionPart[] = [
   ),
   // INF-11387's plan, part any-card-wording (outside request #406): every author,
   // the first mate included, confirms reworded guidance in one element the app marks.
-  "A card that asks to confirm a change to wording already in force - a standing direction, an automation rule's prompt, a runbook, a project's instructions file - shows it in <figure data-inf-wording>, the wording in force in <blockquote data-inf-before> and the proposed wording in <blockquote data-inf-after>, plain text, whole when short and otherwise one figure per changed paragraph; the app marks what changed.",
+  readBy(
+    ["crewmate", "card-writing"],
+    "A card that asks to confirm a change to wording already in force - a standing direction, an automation rule's prompt, a runbook, a project's instructions file - shows it in <figure data-inf-wording>, the wording in force in <blockquote data-inf-before> and the proposed wording in <blockquote data-inf-after>, plain text, whole when short and otherwise one figure per changed paragraph; the app marks what changed.",
+  ),
   readBy(
     ["answer"],
     "A preview or drawing of a project's screens takes that project's own look from its source (colors, type, spacing, controls; for Infinitary, the design system above). It may bring its own <style>, classes, CSS lengths and colors, and data-* hooks for its script, and restyles every element it draws. The card's own answer, explanation and questions keep the app's look. A preview loads a font file only by path: an @font-face src url() naming a WOFF2, WOFF, TTF or OTF file by its working-copy path or absolute evidence-folder path, which the host checks, keeps and serves like a picture; nothing else loads.",
@@ -181,9 +190,18 @@ const CARD_AUTHORING_PARTS: readonly InstructionPart[] = [
   "Say file only for the backlog and start for now or with its moment; a decision proposing new tasks offers both for each. A key or a file path sits in mono.",
   // INF-2326 piece 2 and INF-13270's stakes rule: measured by the replay gate's
   // change_effect_share and change_stakes_share (docs/replay-harness.md).
-  "A card about a change says near its start whether people will notice it, naming any loss beside any gain, or that it changes only how the project is built, checked or documented. A card recommending for or against a change says in the open, in one or two sentences beside its recommendation, how serious the problem is and which quality it touches, such as privacy, reliability or speed, as far as its evidence shows, and what people would notice, lose or risk if the recommendation is followed, or that nothing changes for them; one recommending against a change also says what the change would put at risk. Another choice it offers gets a sentence only for a cost beyond leaving things as they are.",
-  'A pull request a body names by its number is a link to its page: <a class="inf-mono" href="its page">PR #N</a>. A task\'s pull request page is the change on its tasks row; a number whose page no tool answer gave you stays plain mono.',
-  "A runbook's card voice, length, layout, opening and button names override core author guidance; fixed card shape, consent and host effects always hold.",
+  readBy(
+    ["crewmate", "card-writing"],
+    "A card about a change says near its start whether people will notice it, naming any loss beside any gain, or that it changes only how the project is built, checked or documented. A card recommending for or against a change says in the open, in one or two sentences beside its recommendation, how serious the problem is and which quality it touches, such as privacy, reliability or speed, as far as its evidence shows, and what people would notice, lose or risk if the recommendation is followed, or that nothing changes for them; one recommending against a change also says what the change would put at risk. Another choice it offers gets a sentence only for a cost beyond leaving things as they are.",
+  ),
+  readBy(
+    ["crewmate", "card-writing"],
+    'A pull request a body names by its number is a link to its page: <a class="inf-mono" href="its page">PR #N</a>. A task\'s pull request page is the change on its tasks row; a number whose page no tool answer gave you stays plain mono.',
+  ),
+  readBy(
+    ["crewmate", "card-writing"],
+    "A runbook's card voice, length, layout, opening and button names override core author guidance; fixed card shape, consent and host effects always hold.",
+  ),
   // INF-3674, the captain's answer: "Your language for anything written to
   // you; the project's own language for commits and pull requests".
   "Write times on cards, replies and reports in the captain's context-named local time zone (9:05 AM), converted from UTC and never UTC alone, and the text in their context-named language unless they ask otherwise; quotes keep theirs.",
@@ -210,6 +228,11 @@ export const FIRSTMATE_TRADEOFFS_GUIDE = renderInstructions(CARD_AUTHORING_PARTS
 export const FIRSTMATE_QUESTIONS_GUIDE = renderInstructions(CARD_AUTHORING_PARTS, "questions");
 /** The first mate's figures guide: how a card's figure is drawn. */
 export const FIRSTMATE_FIGURES_GUIDE = renderInstructions(CARD_AUTHORING_PARTS, "figures");
+/** The first mate's card-writing guide: a card's noticeability line, a recommendation, a pull request link, a wording change and a runbook's card voice. */
+export const FIRSTMATE_CARD_WRITING_GUIDE = renderInstructions(
+  CARD_AUTHORING_PARTS,
+  "card-writing",
+);
 
 /**
  * The card-reply contract (cards-as-threads phase 1, contract v4.2; the
@@ -516,21 +539,16 @@ const ACTIONS_OPEN_TARGETS =
   " or kind open with target settings|subscriptions|projects and sign_in naming the host whose sign-in the projects section starts, exactly as a not-signed-in refusal's way names it; section and item with target settings open one Settings row with its control ringed, such as integrations and inbox for the Infinitary command switch";
 /** A crewmate's reader for an account's allowance reader sheet (docs/quota.md, "Offering a reader"). */
 const ACTIONS_OPEN_READER = `${ACTIONS_OPEN_TARGETS}; reader_account (an account id) and reader_command with target subscriptions open that account's allowance reader sheet filled in, which only the captain's Save sets.`;
-/**
- * The Firstmate's open effect also makes a Choose folder button (docs/fleet.md,
- * "A folder that is not there") and opens Wrapped (docs/usage.md, "The December door").
- */
-const ACTIONS_OPEN_FOLDER = `${ACTIONS_OPEN_TARGETS}; folder true with target projects makes a Choose folder button, adding the folder the captain picks as a project; target wrapped opens the captain's Wrapped picture; an ask to see it gets a decision defaulting to Open Wrapped.`;
 
 /**
  * A put-off choice ("Not until…", INF-3846 piece 3): the app keeps the card
  * and raises the same card again, so its author sets no reminder of its own.
  */
-const ACTIONS_UNTIL =
-  " until on an action with no effect offers Not until: kind close with task (a task key; back when that task closes, merged or not), date with at (an ISO time), event with integration, event and filter (any event an automation rule can wait for) or word (back when the captain asks). A rule raises the same card then; set no reminder.";
+export const ACTIONS_UNTIL =
+  "until on an action with no effect offers Not until: kind close with task (a task key; back when that task closes, merged or not), date with at (an ISO time), event with integration, event and filter (any event an automation rule can wait for) or word (back when the captain asks). A rule raises the same card then; set no reminder.";
 
 export function crewCardActionsDescription(mode?: AppToolWordsMode): string {
-  return `${actionsEffects(mode)} or kind request_write with ask naming the id ${appTool("github_write", mode)} returned;${ACTIONS_OPEN_READER}${ACTIONS_UNTIL}`;
+  return `${actionsEffects(mode)} or kind request_write with ask naming the id ${appTool("github_write", mode)} returned;${ACTIONS_OPEN_READER} ${ACTIONS_UNTIL}`;
 }
 
 export const CARD_PARAMS = {
@@ -557,7 +575,7 @@ export const CARD_PARAMS = {
   interim: "True when reply is a progress note; the captain's reply still waits.",
   width:
     "Body: short text narrow; wide 800 px; full ≤1,040 px; pass it only to require more room; it only widens.",
-  actions: `${ACTIONS_EFFECTS}${ACTIONS_OPEN_FOLDER}${ACTIONS_UNTIL}`,
+  actions: `${ACTIONS_EFFECTS}${ACTIONS_OPEN_TARGETS}. A folder picker, Wrapped and Not until are in the conditions guide, read before a card uses one.`,
   risk: RISK_PARAM,
   asking: "True on a question card, not a ready plan.",
   design_only: "True only as the declared design-only fact.",

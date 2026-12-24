@@ -43,6 +43,7 @@ import { FOLLOWUP_AFTER_MERGE_RULE } from "../pi/crewmateTaskTools";
 import { createTasksQueryTool, parseTasksFieldPage, parseTasksQueryText } from "../pi/taskTools";
 import { piToolOf } from "../pi/toolSpec";
 import { CLAUDE_TOOL_DESCRIPTION_CAP } from "../prompts/cardContract";
+import { FIRSTMATE_GUIDES } from "../prompts/firstmateGuides";
 import { LOCAL_MACHINE_ID } from "../session/session";
 import { type BoundTool, bindTool, FIRSTMATE_TOOLS } from "../session/tools";
 import {
@@ -651,10 +652,25 @@ describe("what the Claude client serves the Firstmate equals the source (contrac
       ),
       "every nested emit_card field names its carrier",
     ).toEqual([]);
+    // The entry fields and the until and folder rules are read in the guide
+    // each pointer names, so the carrier is checked there (its guide is read
+    // whole when its moment comes); the pointers themselves must be served.
+    expect(servedCardText, "emit_card points to the required-actions guide").toContain(
+      "Read the required-actions guide before declaring one",
+    );
+    expect(servedCardText, "emit_card points to the conditions guide").toContain(
+      "A folder picker, Wrapped and Not until are in the conditions guide",
+    );
     for (const [path, carrier] of Object.entries(EMIT_CARD_NESTED_CARRIERS)) {
-      expect(servedCardText, `emit_card ${path} is not carried by what is served`).toContain(
-        carrier,
-      );
+      const guide = path.startsWith("required_actions[]")
+        ? FIRSTMATE_GUIDES["required-actions"]
+        : path.startsWith("actions[].until") || path === "actions[].effect<open>.folder"
+          ? FIRSTMATE_GUIDES.conditions
+          : undefined;
+      expect(
+        guide === undefined ? servedCardText : guide,
+        `emit_card ${path} is not carried by what is served or its guide`,
+      ).toContain(carrier);
     }
   });
 });

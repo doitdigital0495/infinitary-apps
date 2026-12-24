@@ -50,8 +50,7 @@ export function createScheduleTools(delegate: ScheduleDelegate) {
       event_filter: Type.Optional(Type.Unsafe<Record<string, string>>({ type: "object" })),
       event_waits_for: Type.Optional(
         Type.String({
-          description:
-            "With on_event: the rule's Only if in plain words; act only on matching events. With the event screen on, an event plainly not that skips your turn and is listed in the rule's history. Omit to act on all.",
+          description: "Its rule is in the task-fields guide, read before setting it.",
         }),
       ),
       name: Type.Optional(Type.String()),

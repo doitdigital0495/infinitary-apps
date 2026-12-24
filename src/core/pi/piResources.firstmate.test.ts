@@ -10,8 +10,10 @@ import {
   FIRSTMATE_EMIT_CARD_DESCRIPTION,
   FIRSTMATE_HANDOFF,
 } from "../prompts/cardContract";
+import { CONDITIONS_GUIDE } from "../prompts/conditionsGuide";
 import { DELIVERY_GUIDE, ESCALATION_GUIDE, FOLLOW_UPS_GUIDE } from "../prompts/firstmateGuides";
 import { FLEET_WORK } from "../prompts/fleetWork";
+import { SPAWN_FIELDS_GUIDE } from "../prompts/spawnFieldsGuide";
 import { CLAUDE_SEAT_TOOL_PREFIX } from "../storage/sessionReader";
 import { CREWMATE_TOOLS } from "./crewmateTaskTools";
 import { createCrewTools, SHAPE_GROUP_DESCRIPTION } from "./crewTools";
@@ -118,8 +120,8 @@ describe("FIRSTMATE_PROMPT_CORE (contract v1)", () => {
     expect(SHAPE_GROUP_DESCRIPTION).toContain(
       'premium_ask: True only when the user asked for premium or the best model in words, or clicked your "Try a premium model" action.',
     );
-    expect(SHAPE_GROUP_DESCRIPTION).toContain("override_model_id: The user-named model");
-    expect(SHAPE_GROUP_DESCRIPTION).toContain("Only when named by the user");
+    expect(SPAWN_FIELDS_GUIDE).toContain("override_model_id: The user-named model");
+    expect(SPAWN_FIELDS_GUIDE).toContain("Only when named by the user");
     // Rule 4 of the captain's table assumes the plan is its own task: since
     // v4.6 a step under the ask's parent, grounded on its basis. Since v4.19
     // only an ask of more than one step has a parent, and the next step is
@@ -318,10 +320,10 @@ describe("FIRSTMATE_PROMPT_CORE (contract v1.1, interaction P1 WI-9 and WI-12)",
   it("makes personalization the operate case for the app itself, one call and no card (v2.8)", () => {
     // Talk-to-personalize Step 1, captain decision Q5: Tier A is a
     // `personalize` call and a feed line; a new panel stays crewmate work.
-    expect(core).toContain(
+    expect(CONDITIONS_GUIDE).toContain(
       "Personalization is the operate case for the app itself: the theme or a panel's rail, position or visibility is one app_change call (theme or panel); removing a surface is one personalize call, a lasting instruction for the panels built for the captain is one app_change direction scoped to the personal workspace, and the feed line is the whole answer - no card.",
     );
-    expect(core).toContain(
+    expect(CONDITIONS_GUIDE).toContain(
       "A new panel, or a change to how one draws, is crewmate work on the personal project, never personalize.",
     );
     // The machinery stays out of the persona: no plugin, no extension.
@@ -387,8 +389,10 @@ describe("FIRSTMATE_PROMPT_CORE (contract v1.5 and v1.6, cards/tasks/agents P0 a
     // INF-10098: the triage itself is the follow-ups guide's, read when a report names filings.
     expect(FOLLOW_UPS_GUIDE).toContain("update_task start_policy when-ready");
     expect(FOLLOW_UPS_GUIDE).toContain("No message comes per filing.");
-    expect(core).toContain("Never drop by age;");
-    expect(core).toContain("at a release cut re-verify filings older than the last release");
+    expect(FOLLOW_UPS_GUIDE).toContain("Never drop by age;");
+    expect(FOLLOW_UPS_GUIDE).toContain(
+      "at a release cut re-verify filings older than the last release",
+    );
     expect(core).not.toMatch(/\bpropose\b/);
   });
 });
@@ -399,7 +403,7 @@ describe("FIRSTMATE_PROMPT_CORE (contract v1.4 and v1.7, host-run settle outcome
   it("offers exactly one non-default premium choice on blocked reports, only when available", () => {
     // INF-10098: the core sends the first mate to the escalation guide, which holds the offer.
     expect(buildFirstmateSystemPrompt()).toContain("read the escalation guide");
-    const served = `${buildFirstmateSystemPrompt()}\n\n${ESCALATION_GUIDE}`;
+    const served = `${buildFirstmateSystemPrompt()}\n\n${ESCALATION_GUIDE}\n\n${CONDITIONS_GUIDE}`;
     expect(served).toContain(
       "Exhausted repairs follow stall recovery; only captain-owned decisions/access/information earn a card",
     );
