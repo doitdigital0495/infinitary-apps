@@ -151,7 +151,7 @@ export async function deleteLeftOutside(
     return undefined;
   } catch (caught) {
     if (!(caught instanceof DeviceOutOfReachError))
-      reach.log(`could not delete files from outside ${taskId} left there: ${errorText(caught)}`);
+      reach.log(`could not delete what ${taskId} left there yet: ${errorText(caught)}`);
     return { computer, until: "reach" };
   }
 }
