@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "direct-vitest-run-asks-first",
+      "reason": "Only how this repository's own tests are run changes: a direct vitest run asks the computer's load line before Vitest loads. The app a person uses is unchanged."
+    }
+  ]
+}

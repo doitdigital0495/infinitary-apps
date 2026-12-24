@@ -1,7 +1,7 @@
 diff --git a/dist/chunks/test.DNmyFkvJ.js b/dist/chunks/test.DNmyFkvJ.js
 index 5e59edbaa734215b8c920201c4ec23a65afe872d..57199e664cb2af0d37e6eb41952a7118c7f9e6f3 100644
 --- a/dist/chunks/test.DNmyFkvJ.js
-+++ b/dist/chunks/test.DNmyFkvJ.js	
++++ b/dist/chunks/test.DNmyFkvJ.js
 @@ -3356,6 +3356,19 @@ function copyStackTrace$1(target, source) {
  	if (source.stack !== void 0) target.stack = source.stack.replace(source.message, target.message);
  	return target;
@@ -61,3 +61,17 @@ index 5e59edbaa734215b8c920201c4ec23a65afe872d..57199e664cb2af0d37e6eb41952a7118
  					}
  				};
  				let awaited = false;
+diff --git a/vitest.mjs b/vitest.mjs
+index 02dd4714b90340442ab2b2b72a704a99c9b5e4b8..3344126dbb3cdad2e7e57222b39d028cfe46af3b 100755
+--- a/vitest.mjs
++++ b/vitest.mjs
+@@ -1,2 +1,8 @@
+ #!/usr/bin/env node
+-import './dist/cli.js'
++// Infinitary (INA-627): the repository asks this computer's load line before Vitest
++// loads, so a direct run waiting there holds only this Node process (docs/heavy-runs.md).
++import { existsSync } from 'node:fs'
++
++const before = new URL(`${import.meta.url.split('/node_modules/')[0]}/scripts/vitest-run.ts`)
++if (existsSync(before)) await (await import(before.href)).askBeforeVitest()
++await import('./dist/cli.js')
