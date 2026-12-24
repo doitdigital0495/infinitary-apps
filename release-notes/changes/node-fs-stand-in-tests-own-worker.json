@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "node-fs-stand-in-tests-own-worker",
+      "reason": "Internal: two Windows work-folder test files run in their own test workers, so another test file cannot take away their file-system stand-ins; nothing a person sees changes."
+    }
+  ]
+}

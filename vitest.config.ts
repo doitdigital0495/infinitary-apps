@@ -73,6 +73,11 @@ const isolatedUnit = [
   // Stands in for the policy folder's watch by mocking node:fs, which a shared
   // worker may already hold through another file's import of managedPolicy.
   "src/core/policy/managedPolicy.test.ts",
+  // Stand in for a deaf folder watch and a held file's refused rename by
+  // mocking node:fs, which a shared worker may already hold through another
+  // file's import of windowsTask or joinedHome.
+  "src/core/helper/windowsTask.test.ts",
+  "src/core/helper/workRecordHeld.test.ts",
   // Writes half a step-log line and fails, as on a full disk, by mocking node:fs.
   "src/core/homeMove/handOverJournal.test.ts",
   // Builds every catalog line's request from any value by mocking ../pi/appTools,
