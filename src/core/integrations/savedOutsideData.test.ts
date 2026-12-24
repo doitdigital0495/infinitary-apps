@@ -2,7 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { BANK_DATA_FENCE, BANK_DATA_KEPT } from "@shared/bank";
-import { GOOGLE_DATA_FENCE, GOOGLE_DATA_KEPT, NOTICE_ACCEPTED } from "@shared/integrations";
+import { GOOGLE_DATA_KEPT, NOTICE_ACCEPTED } from "@shared/integrations";
 import { fencedAnswer, fencedSpans } from "@shared/outsideData";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import { outsideDataDeletedNote } from "@shared/savedOutsideData";
@@ -30,6 +30,7 @@ import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
 import {
   FIRSTMATE_READER,
+  GOOGLE_DATA_FENCE,
   googleIntegration,
   googleSetup,
   IntegrationSettingsStore,

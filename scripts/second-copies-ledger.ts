@@ -47,6 +47,11 @@ export const LEDGER: Ledger = {
     "src/core/homeMove/wiring.ts": [stands("link", "moving the home finds the tasks that run on the home itself", 1)],
     "src/core/integrations/savedOutsideData.ts": [
       stands("owns", "a conversation on a computer that runs work is replaced there, by the computer that holds it", 1),
+      stands(
+        "link",
+        "retiring or undoing a move's copy on another computer waits over the connection, while this Mac's copy goes in this pass",
+        2,
+      ),
     ],
     "src/core/observe/transcriptSource.ts": [
       stands("link", "a conversation on another computer is read from the copy the home keeps of it", 1),
