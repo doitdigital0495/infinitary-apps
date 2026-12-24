@@ -151,6 +151,7 @@ export async function deleteLeftOutside(
     return undefined;
   } catch (caught) {
     if (!(caught instanceof DeviceOutOfReachError))
+      // i18n-exempt: a line of the app's own log, which no view shows.
       reach.log(`could not delete what ${taskId} left there yet: ${errorText(caught)}`);
     return { computer, until: "reach" };
   }
