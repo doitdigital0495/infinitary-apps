@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Card } from "@shared/cards";
@@ -702,6 +703,42 @@ describe("an ask on a first mate's computer with no screen", () => {
     const asked = f.settings.askToKeep("task-a", { id: "a", reason: "Tests", secrets: [STRIPE] });
     await expect.poll(() => readings.length).toBe(1);
     expect(f.settings.cancelAsk("task-a", "a")).toBe(true);
+    readings[0]?.(false);
+    await asked;
+    expect(f.cards).toHaveLength(0);
+  });
+
+  // Intent: INA-654's goal: an ask that still waits for a just-started home to
+  // open its task's conversation "ends when that task closes meanwhile, and
+  // raises no card". It reaches Secrets only once that opening is done, with
+  // its task already closed (docs/secrets.md, "Asking to keep a secret").
+  it("ends an ask whose task closed before it arrived, and raises no card", async () => {
+    const asksFile = join(scratchDir("secret-asks-file-"), "secret-asks.json");
+    const f = fixture({ asksFile, taskOpen: (task) => task !== "task-a" });
+    await f.settings.askElsewhere("task-a", {
+      op: "ask",
+      id: "a",
+      reason: "Tests",
+      secrets: [STRIPE],
+    });
+    expect(f.cards).toHaveLength(0);
+    expect(existsSync(asksFile)).toBe(false);
+    expect(await f.settings.askElsewhere("task-a", { op: "status", id: "a" })).toEqual({
+      status: { ask: "a", state: "withdrawn", why: SECRET_ASK_WORDS.closed },
+    });
+  });
+
+  it("raises no card for an ask whose task closed while its screen was read", async () => {
+    const readings: ((screen: boolean) => void)[] = [];
+    let open = true;
+    const f = fixture({
+      screen: () => new Promise<boolean>((answer) => readings.push(answer)),
+      taskOpen: () => open,
+    });
+    f.custody.lacks = "no-keyring";
+    const asked = f.settings.askToKeep("task-a", { id: "a", reason: "Tests", secrets: [STRIPE] });
+    await expect.poll(() => readings.length).toBe(1);
+    open = false;
     readings[0]?.(false);
     await asked;
     expect(f.cards).toHaveLength(0);
