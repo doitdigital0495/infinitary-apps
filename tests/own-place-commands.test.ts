@@ -12,14 +12,14 @@ it("lists each self-placing check, test and journey in a settings file that sets
   const listed = ownPlaceCommandsOf(text);
 
   expect(settingsOf({ text })).toEqual({ settings: {} });
-  const journeysAndPhone = ["pnpm test:phone", "playwright test", "pnpm exec playwright test"];
-  expect(listed).toEqual(expect.arrayContaining(journeysAndPhone));
-  // The phone gate and journeys print no wrapped line. Every other kind's wrapped line opens with the command a
+  const unworded = ["pnpm test:phone", "playwright test", "pnpm exec playwright test", "pnpm test"];
+  expect(listed).toEqual(expect.arrayContaining(unworded));
+  // The phone gate, journeys and Vitest print no wrapped line. Every other kind's wrapped line opens with the command a
   // person starts; it is read from there because scripts/heavy-run-place.ts does not export its command map, and
   // any edit to that file selects every phone part (docs/testing.md, "Native phone checks").
   const kinds = Object.keys(HEAVY_RUN_NEEDS) as HeavyRunKind[];
   const wrappedKinds = kinds.filter(
-    (each): each is WrappedKind => each !== "phone" && each !== "journeys",
+    (each): each is WrappedKind => each !== "phone" && each !== "journeys" && each !== "vitest",
   );
   for (const line of wrappedKinds.map((kind) => heavyRunWords.wrapped(kind))) {
     expect(

@@ -38,9 +38,15 @@ export const LOCAL_RUN_MAX_PROCESSORS = 4;
 /** INF-10863 captain choice (`vitest-two`): a busy shared load line starts 2-processor asks far sooner than 4. */
 export const VITEST_RUN_MAX_PROCESSORS = 2;
 
-/** Measured on the 14-core Mac mini: a 1-file Vitest run took 1.04 avg processors and 1.76 GiB RSS. */
-const VITEST_WORKER_MIB = 1024;
-const VITEST_RUNNER_MIB = 1024;
+/**
+ * MiB a Vitest run asks, per worker and for its runner. Mac: a 1-file run took 1.04 avg
+ * processors and 1.76 GiB RSS on the 14-core Mac mini. Linux runs use several times that:
+ * the Ubuntu line's learned asks (95th percentile peak plus headroom) were 6283 MiB for one
+ * worker and 8971 for two, and admitting on the Mac figure let runs fill memory (INA-521).
+ */
+function vitestMemoryMib(workers: number, platform: NodeJS.Platform): number {
+  return platform === "linux" ? 3072 * workers + 3072 : 1024 * workers + 1024;
+}
 
 /**
  * The most files a full `check:changed` lints and still asks the small place.
@@ -79,6 +85,7 @@ export function checkChangedLanes(needs: HeavyRunNeeds): number {
 export function vitestRunNeeds(
   files: number,
   maxWorkers?: number,
+  platform: NodeJS.Platform = process.platform,
 ): { workers: number; needs: HeavyRunNeeds } {
   const limit =
     maxWorkers !== undefined && maxWorkers > 0
@@ -87,7 +94,7 @@ export function vitestRunNeeds(
   const workers = Math.max(1, Math.min(Math.max(1, files), limit));
   return {
     workers,
-    needs: { processors: workers, memoryMib: workers * VITEST_WORKER_MIB + VITEST_RUNNER_MIB },
+    needs: { processors: workers, memoryMib: vitestMemoryMib(workers, platform) },
   };
 }
 
@@ -159,10 +166,9 @@ export const HEAVY_RUN_NEEDS: Record<HeavyRunKind, HeavyRunNeeds> = {
 };
 
 /** How a person starts each run that takes its own place, for the line it prints when it finds itself wrapped. */
-const SELF_PLACING_COMMAND: Record<Exclude<HeavyRunKind, "phone" | "journeys">, string> = {
+const SELF_PLACING_COMMAND: Record<Exclude<HeavyRunKind, "phone" | "journeys" | "vitest">, string> = {
   "check-changed": "pnpm check:changed",
   "unit-repeats": "pnpm test:repeats",
-  vitest: "pnpm test",
   typecheck: "pnpm typecheck",
   build: "pnpm build",
 };
@@ -173,6 +179,15 @@ const SELF_PLACING_COMMAND: Record<Exclude<HeavyRunKind, "phone" | "journeys">, 
  * the place and only an outside wrapper's hold draws the wrapped line.
  */
 export const PASSED_HOLD_ENV = "INFINITARY_HEAVY_RUN_PASSED_HOLD";
+
+/**
+ * What a run gives its child commands for the place it got. Only a place it asked the line for is
+ * marked as passed on: riding a caller's hold, marking it would let a Vitest child skip the line's
+ * check of that caller's declaration (INA-521).
+ */
+export function passOwnPlace(place: HeavyRunPlace): NodeJS.ProcessEnv {
+  return place.hold && place.needs ? passHold(place.hold) : {};
+}
 
 /**
  * Set on the program a self-placing run starts as its own hold's payload: the
@@ -461,10 +476,13 @@ export async function takeHeavyRunPlace(
   }
   // Local repo check/test runs ride an already-held load place without asking again,
   // including child processes spawned under a sidecar hold from an outer repo script.
-  // Phone and journey gates still verify against the line when nested.
-  if (env.INFINITARY_LOAD_HOLD && kind !== "phone" && kind !== "journeys") {
+  // Phone and journey gates still verify against the line when nested, and so does Vitest
+  // under a hold no repo script passed on: a caller's smaller declaration is refused (INA-521).
+  const passed = env[PASSED_HOLD_ENV] === env.INFINITARY_LOAD_HOLD;
+  const verified = kind === "phone" || kind === "journeys" || (kind === "vitest" && !passed);
+  if (env.INFINITARY_LOAD_HOLD && !verified) {
     log(
-      env[PASSED_HOLD_ENV] === env.INFINITARY_LOAD_HOLD
+      passed || kind === "vitest"
         ? heavyRunWords.held(env.INFINITARY_LOAD_HOLD)
         : heavyRunWords.wrapped(kind, options.needs),
     );
@@ -482,7 +500,8 @@ export async function takeHeavyRunPlace(
     // A payload its line started with no hold, as a listed command, keeps a place beside
     // itself rather than start itself again. Only `rerun` puts the real work inside the
     // measured hold, so only it names a scope-specific learning kind.
-    if (options.rerun && !env[OWN_HOLD_ENV]) {
+    // Inside a caller's run the claim must stay in that run's group, which only `takeLine` does.
+    if (options.rerun && !env[OWN_HOLD_ENV] && !env.INFINITARY_LOAD_HOLD) {
       const candidate =
         kind !== "phone" && kind !== "journeys"
           ? learningKind(kind, needs, options.scope)

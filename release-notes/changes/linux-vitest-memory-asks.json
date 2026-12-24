@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "linux-vitest-memory-asks",
+      "reason": "How this project's own tests wait for memory on a Linux development computer; the app does not change."
+    }
+  ]
+}
