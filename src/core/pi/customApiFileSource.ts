@@ -18,7 +18,7 @@ const WATCH_RETRY_MS = 10_000;
  * from the retry above because setting a watch blocks the main thread, long
  * for a network folder that does not answer, and a read does not.
  */
-export const UNWATCHED_READ_MS = 2_000;
+const UNWATCHED_READ_MS = 2_000;
 
 /**
  * The connection file this computer reads custom connections from. It reads
@@ -30,8 +30,10 @@ export const UNWATCHED_READ_MS = 2_000;
  */
 export class CustomApiFileSource {
   private connections: CustomFileConnection[] = [];
-  /** The chosen file's text at its last good reading; undefined before the first. */
-  private goodText?: string;
+  /** Whether the chosen file has had a good reading yet. */
+  private goodReading = false;
+  /** The text now applied whole; none after an apply that threw, so the next read applies whatever it finds. */
+  private appliedText?: string;
   private failure?: CustomApiFileView["failure"];
   private watcher?: FSWatcher;
   private timer?: ReturnType<typeof setTimeout>;
@@ -69,7 +71,8 @@ export class CustomApiFileSource {
     if (path !== null && !isAbsolute(path)) throw new Error("Choose the file by its full path.");
     this.options.save(path);
     this.connections = [];
-    this.goodText = undefined;
+    this.goodReading = false;
+    this.appliedText = undefined;
     this.failure = undefined;
     if (path === null) this.options.apply(null);
     await this.follow();
@@ -78,8 +81,7 @@ export class CustomApiFileSource {
 
   /** Applies the last good reading again, such as once a connection from it is saved. */
   reapply(): void {
-    if (this.options.path() !== null && this.goodText !== undefined)
-      this.options.apply(this.connections);
+    if (this.options.path() !== null && this.goodReading) this.options.apply(this.connections);
   }
 
   close(): void {
@@ -144,7 +146,12 @@ export class CustomApiFileSource {
   /** Each read starts after the last one ends, so a folder that stops answering holds one read, not a pile. */
   private readUnwatched(path: string, generation: number): void {
     this.unwatched = setTimeout(async () => {
-      if (!this.watcher) await this.read(path, generation, true);
+      try {
+        if (!this.watcher) await this.read(path, generation, true);
+      } catch (error) {
+        // Applying writes to disk; one failed write must not end the reads.
+        console.warn("Could not apply the connection file; the next read tries again", error);
+      }
       if (generation !== this.generation) return;
       this.unwatched = undefined;
       if (!this.watcher) this.readUnwatched(path, generation);
@@ -164,7 +171,7 @@ export class CustomApiFileSource {
       return;
     }
     if (generation !== this.generation) return;
-    if (onlyChanged && text === this.goodText && !this.failure) return;
+    if (onlyChanged && text === this.appliedText && !this.failure) return;
     const reading = readCustomApiFile(text);
     if (reading.failure) {
       this.failure = reading.failure;
@@ -172,8 +179,10 @@ export class CustomApiFileSource {
     }
     this.failure = undefined;
     this.connections = reading.connections;
-    this.goodText = text;
+    this.goodReading = true;
+    this.appliedText = undefined;
     this.options.apply(this.connections);
+    this.appliedText = text;
   }
 }
 
