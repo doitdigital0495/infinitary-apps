@@ -377,8 +377,12 @@ export class SecretBrings {
   private readonly unlocks = new Map<string, PreparedBringUnlock>();
   private readonly ended = new Map<string, SecretBringEnded>();
   private readonly timers = new Map<string, ReturnType<typeof setTimeout>>();
-  /** Brings whose press is running: a second press does nothing. */
-  private readonly running = new Set<string>();
+  /**
+   * Brings whose press is running: a second press does nothing. Each press's
+   * signal aborts once its computer's conversation is gone, which can happen
+   * before the press offers its run there, when `there` holds nothing to settle.
+   */
+  private readonly running = new Map<string, AbortController>();
   /** Presses waiting on the computer that runs work each bring's source is on. */
   private readonly there = new Map<string, RunThere>();
   /** That computer's `next` calls waiting for a press, by bring. */
@@ -558,6 +562,8 @@ export class SecretBrings {
     names: string[] | null,
     keys?: KeysThere,
   ): Promise<BringRead | { ended: SecretBringEnded }> {
+    if (this.running.get(bring.key)?.signal.aborted)
+      return Promise.resolve({ ended: goneThere(bring) });
     return new Promise((resolve) => {
       let done = false;
       const settle = (read: BringRead | { ended: SecretBringEnded }) => {
@@ -616,18 +622,18 @@ export class SecretBrings {
   /**
    * The task's conversation on that computer closed for good or restarted
    * there, so nothing there runs its brings any more: each one waiting ends
-   * withdrawn, and a press waiting on it ends the same way.
+   * withdrawn, and so does a running press, offered there yet or not, unless
+   * its values already arrived for it to keep.
    */
   gone(task: string, computer: BringComputer): void {
     for (const bring of this.book.all()) {
       if (bring.task !== task || bring.computer?.id !== computer.id) continue;
-      const ended: SecretBringEnded = {
-        bring: bring.id,
-        state: "withdrawn",
-        why: SECRET_BRING_WORDS.gone,
-      };
-      if (this.running.has(bring.key)) this.there.get(bring.key)?.settle({ ended });
-      else this.end(bring.key, ended);
+      const ended = goneThere(bring);
+      const press = this.running.get(bring.key);
+      if (press) {
+        press.abort();
+        this.there.get(bring.key)?.settle({ ended });
+      } else this.end(bring.key, ended);
     }
   }
 
@@ -915,7 +921,7 @@ export class SecretBrings {
       return;
     }
     if (!this.taskStillOpen(bring)) return;
-    this.running.add(bring.key);
+    const press = this.pressing(bring.key);
     for (const [id, one] of this.offers) if (one.key === bring.key) this.offers.delete(id);
     try {
       const owner = await this.options.owner(true).catch(() => undefined);
@@ -934,6 +940,10 @@ export class SecretBrings {
       const entries = owner
         ? (await owner.metadata().catch(() => [])).filter((one) => one.discoverable)
         : [];
+      if (press.signal.aborted) {
+        zeroFill(read.values.values());
+        return;
+      }
       const rows: BringRow[] = [];
       for (const [name, value] of read.values) {
         const row = this.row(`s${rows.length + 1}`, name, name, "", entries);
@@ -952,8 +962,21 @@ export class SecretBrings {
       this.arm(bring.key);
       this.raise(next, SECRET_BRING_CARD_WORDS.found(rows.length));
     } finally {
-      this.running.delete(bring.key);
+      this.pressed(bring);
     }
+  }
+
+  private pressing(key: string): AbortController {
+    const press = new AbortController();
+    this.running.set(key, press);
+    return press;
+  }
+
+  /** A press returned: one that left its bring waiting ends it when its computer went meanwhile. */
+  private pressed(bring: WaitingBring): void {
+    const gone = this.running.get(bring.key)?.signal.aborted;
+    this.running.delete(bring.key);
+    if (gone && this.book.get(bring.key)) this.end(bring.key, goneThere(bring));
   }
 
   private taskStillOpen(bring: WaitingBring): boolean {
@@ -1051,7 +1074,7 @@ export class SecretBrings {
     )
       return { brought: false, words: words.gone };
     // Spent before anything runs, so a second press in flight does nothing.
-    this.running.add(bring.key);
+    const press = this.pressing(bring.key);
     for (const [id, one] of this.offers) if (one.key === bring.key) this.offers.delete(id);
     let values = this.held.get(bring.key);
     this.held.delete(bring.key);
@@ -1082,7 +1105,7 @@ export class SecretBrings {
         let read: { values: Map<string, ReadValue> } | { ended: SecretBringEnded } | undefined;
         if (bring.unlocks) {
           this.pressNames.set(bring.key, names);
-          const unlocked = await this.captureWithUnlock(owner, bring, signed);
+          const unlocked = await this.captureWithUnlock(owner, bring, signed, press.signal);
           if ("ended" in unlocked) {
             await use.ended(unlocked.ended);
             this.end(bring.key, unlocked.ended);
@@ -1140,7 +1163,7 @@ export class SecretBrings {
       if (left && "values" in left) zeroFill(left.values.values());
       this.readThere.delete(bring.key);
       this.pressNames.delete(bring.key);
-      this.running.delete(bring.key);
+      this.pressed(bring);
     }
   }
 
@@ -1155,6 +1178,7 @@ export class SecretBrings {
     owner: ProtectedSecrets,
     bring: WaitingBring,
     signed: RemoteDecision | undefined,
+    signal: AbortSignal,
   ): Promise<
     { output: SourceOutput } | { values: Map<string, ReadValue> } | { ended: SecretBringEnded }
   > {
@@ -1167,7 +1191,10 @@ export class SecretBrings {
       if (!(await use.current())) return changed;
       const expires = bring.at + this.lifetime;
       const proof =
-        signed ?? (await owner.confirmUse(request, use.digest, expires, words.confirmUnlock));
+        signed ??
+        (await owner.confirmUse(request, use.digest, expires, words.confirmUnlock, signal));
+      // Before the decision is spent or a key is opened, since neither has anywhere to go.
+      if (signal.aborted) return { ended: goneThere(bring) };
       if (!proof || this.now() >= expires)
         return { ended: { bring: bring.id, state: "not-brought" } };
       if (!(await owner.authenticate(request, use.digest, expires, proof)))
@@ -1197,7 +1224,8 @@ export class SecretBrings {
 
   /** A press that could not start: the card stays, with new passes and why. */
   private reraise(bring: WaitingBring, notice: string): void {
-    if (this.book.get(bring.key)) this.raise(bring, notice);
+    if (this.book.get(bring.key) && !this.running.get(bring.key)?.signal.aborted)
+      this.raise(bring, notice);
   }
 
   /** The bring ended: its passes stop working, held values are zero-filled, its card goes and its asker hears once. */
@@ -1284,6 +1312,11 @@ async function journaled(
       await owner.journalBring(line).catch(() => undefined);
     },
   };
+}
+
+/** How a bring ends once the task's conversation on its computer closed or restarted. */
+function goneThere(bring: WaitingBring): Extract<SecretBringEnded, { state: "withdrawn" }> {
+  return { bring: bring.id, state: "withdrawn", why: SECRET_BRING_WORDS.gone };
 }
 
 /** A read's values, or how the bring ended without them. */
