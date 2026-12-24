@@ -64,8 +64,12 @@ export class IntegrationPlaceKeeps {
    * The newest choice that stopped the place asking about the call `action`
    * is named for, on the connection `ref`; a step's choice is not one.
    */
-  keptFor(ref: string, action: string): IntegrationPlaceKeep | undefined {
-    return (this.store.placeKeeps()[ref] ?? [])
+  keptFor(
+    ref: string,
+    action: string,
+    keeps: Record<string, IntegrationPlaceKeep[]> = this.store.placeKeeps(),
+  ): IntegrationPlaceKeep | undefined {
+    return (keeps[ref] ?? [])
       .filter((kept) => kept.action === action && kept.tool === action)
       .reduce<IntegrationPlaceKeep | undefined>(
         (newest, kept) => (!newest || kept.at >= newest.at ? kept : newest),
