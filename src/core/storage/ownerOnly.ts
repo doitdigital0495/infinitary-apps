@@ -2,6 +2,7 @@ import { spawn } from "node:child_process";
 import { access, mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { hostEnv } from "../hostEnv";
+import { powershellEnv } from "../windowsPowerShell";
 
 /**
  * Owner-only folders on Windows (docs/windows-private-files.md).
@@ -419,8 +420,9 @@ function asArray<T>(value: T | readonly T[] | null | undefined): T[] {
 
 export const powerShellAccess: AccessRun = (ask) =>
   new Promise((resolve, reject) => {
+    const powershell = windowsPowerShell();
     const child = spawn(
-      windowsPowerShell(),
+      powershell,
       [
         "-NoLogo",
         "-NoProfile",
@@ -431,7 +433,10 @@ export const powerShellAccess: AccessRun = (ask) =>
         encodedCommand(ACCESS_SCRIPT),
       ],
       {
-        env: { ...hostEnv(), INFINITARY_ACCESS_ASK: JSON.stringify(ask) },
+        env: {
+          ...powershellEnv(hostEnv(), powershell),
+          INFINITARY_ACCESS_ASK: JSON.stringify(ask),
+        },
         stdio: ["ignore", "pipe", "pipe"],
         windowsHide: true,
       },

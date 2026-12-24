@@ -420,6 +420,16 @@ jobs:
       - name: Add a plugin from npm through Windows' own npm launcher
         if: ${{ !steps.reuse.outputs.run && hashFiles('src/core/plugins/pluginSource.windows.integration.test.ts') != '' }}
         run: pnpm exec vitest run src/core/plugins/pluginSource.windows.integration.test.ts
+      # The data folder's owner-only check against real access lists and the
+      # real Windows PowerShell (docs/windows-private-files.md, "How the lists
+      # are read and written"): it answers from Windows' own modules when the
+      # app was started from PowerShell 7 or with a module planted in its module
+      # path. It writes only throwaway folders under the runner account's
+      # temporary folder. A release that builds source from before this test
+      # skips it (docs/windows.md, "The checks").
+      - name: Keep a data folder private whatever module path the app was given
+        if: ${{ !steps.reuse.outputs.run && hashFiles('src/core/storage/ownerOnly.windows.integration.test.ts') != '' }}
+        run: pnpm exec vitest run src/core/storage/ownerOnly.windows.integration.test.ts
       # A release packages the notes job's verified catalog and its hero
       # pictures, as its Mac build and Linux packages do, never the
       # development placeholder `pnpm build` leaves, which the installed app

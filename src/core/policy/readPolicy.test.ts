@@ -3,12 +3,12 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { LIST_RULES } from "../../../tests/fixtures/policyListRules";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { powershellEnv } from "../windowsPowerShell";
 import {
   POLICY_REGISTRY_KEY,
   type PolicyIo,
   type PolicyPlaces,
   policyPlacesFor,
-  powershellEnv,
   readPolicySources,
   registryObject,
   systemPolicyIo,
