@@ -2,7 +2,7 @@ import type { Card } from "@shared/cards";
 import type { KeptPutOff, PutOffUntil } from "@shared/putOff";
 import { cutText } from "@shared/textCut";
 import { appEventSource } from "../integrations/appEvents";
-import type { CardStore } from "../storage/cardStore";
+import type { CardStore, PutOffRef } from "../storage/cardStore";
 import type { InboxRow } from "../storage/inboxStore";
 import type { ScheduleRecord, ScheduleSpec } from "../storage/scheduleStore";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -81,6 +81,14 @@ export function putOffRule(until: PutOffUntil, now: number): ScheduleSpec | unde
 /** The rule's prompt, which Automation lists it by. */
 const ruleWords = (card: Card) => `Show the card "${cutText(card.title, 80)}" again`;
 
+const EMPTY_REFS: readonly PutOffRef[] = [];
+
+type PutOffSnapshot = {
+  all: readonly PutOffRef[];
+  byTask: ReadonlyMap<string, readonly PutOffRef[]>;
+  holding: Map<string, readonly PutOffRef[]>;
+};
+
 /**
  * The put-offs the host keeps (INF-3846 piece 3, docs/card-authoring.md
  * "Not until"): a choice its author offered with `until`, which the captain
@@ -91,6 +99,7 @@ const ruleWords = (card: Card) => `Show the card "${cutText(card.title, 80)}" ag
  */
 export class PutOffs {
   private rules: PutOffRules | undefined;
+  private readonly snapshotFact = Symbol("put-off refs");
 
   constructor(private readonly host: PutOffsHost) {
     // A put-off whose own task closed has no one left to answer it.
@@ -145,9 +154,43 @@ export class PutOffs {
     return this.host.cardStore.putOffOf(cardId);
   }
 
-  /** The cards put off on a task, as its witness and its record read them. */
+  /**
+   * One indexed snapshot of all kept put-offs, shared across a synchronous
+   * `tasks.readProjection` pass and invalidated automatically on any put-off,
+   * card resolution, or task write.
+   */
+  private snapshot(): PutOffSnapshot {
+    return this.host.tasks.projectedFact(
+      this.host.cardStore.putOffSnapshotKey(),
+      this.snapshotFact,
+      () => {
+        const all = this.host.cardStore.listPutOffRefs();
+        const byTask = new Map<string, PutOffRef[]>();
+        for (const ref of all) {
+          const task = ref.putOff.task;
+          if (!task) continue;
+          let list = byTask.get(task);
+          if (!list) {
+            list = [];
+            byTask.set(task, list);
+          }
+          list.push(ref);
+        }
+        return { all, byTask, holding: new Map() };
+      },
+    );
+  }
+
+  private refsForTask(taskId: string): readonly PutOffRef[] {
+    return this.snapshot().byTask.get(taskId) ?? EMPTY_REFS;
+  }
+
+  /** The cards put off on a task, loaded whole only for callers that need full Card objects. */
   forTask(taskId: string): { card: Card; putOff: KeptPutOff }[] {
-    return this.host.cardStore.listPutOff().filter((entry) => entry.putOff.task === taskId);
+    return this.refsForTask(taskId).flatMap(({ cardId, putOff }) => {
+      const card = this.host.cardStore.get(cardId);
+      return card ? [{ card, putOff }] : [];
+    });
   }
 
   /**
@@ -156,9 +199,9 @@ export class PutOffs {
    * and which tasks their close put-offs wait for.
    */
   onTasks(): (KeptPutOff & { task: string })[] {
-    return this.host.cardStore
-      .listPutOff()
-      .flatMap(({ putOff }) => (putOff.task ? [{ ...putOff, task: putOff.task }] : []));
+    return this.snapshot().all.flatMap(({ putOff }) =>
+      putOff.task ? [{ ...putOff, task: putOff.task }] : [],
+    );
   }
 
   /**
@@ -173,13 +216,24 @@ export class PutOffs {
    * holding. A put-off that stops holding is still kept: its card comes
    * back at its moment.
    */
-  private holding(taskId: string): { card: Card; putOff: KeptPutOff }[] {
-    const entries = this.forTask(taskId);
-    const cards = entries.map(({ card }) => card.id);
-    return entries.filter(({ putOff }) => {
+  private holding(taskId: string): readonly PutOffRef[] {
+    const snap = this.snapshot();
+    const cached = snap.holding.get(taskId);
+    if (cached) return cached;
+    const entries = snap.byTask.get(taskId);
+    if (!entries || entries.length === 0) {
+      snap.holding.set(taskId, EMPTY_REFS);
+      return EMPTY_REFS;
+    }
+    const cards = entries.map(({ cardId }) => cardId);
+    let ownMovedAt: number | undefined;
+    const held = entries.filter(({ putOff }) => {
       if (putOff.moved !== undefined) return false;
-      return (this.host.tasks.ownMovedAt(taskId, cards) ?? -1) <= putOff.at;
+      if (ownMovedAt === undefined) ownMovedAt = this.host.tasks.ownMovedAt(taskId, cards) ?? -1;
+      return ownMovedAt <= putOff.at;
     });
+    snap.holding.set(taskId, held);
+    return held;
   }
 
   /**
@@ -192,16 +246,17 @@ export class PutOffs {
    */
   noteRowsOut(taskId: string, rows: readonly InboxRow[]): void {
     const now = this.host.now();
-    const entries = this.forTask(taskId);
-    const cards = new Set(entries.map(({ card }) => card.id));
+    const entries = this.refsForTask(taskId);
+    if (entries.length === 0) return;
+    const cards = new Set(entries.map(({ cardId }) => cardId));
     const moves = (row: InboxRow) =>
       !cards.has(rowCardId(row) ?? "") &&
       !isStandingNotice(row) &&
       !CARRIES_ON_KINDS.has(row.facts?.kind ?? "");
     if (!rows.some(moves)) return;
-    for (const { card, putOff } of entries)
+    for (const { cardId, putOff } of entries)
       if (putOff.moved === undefined && now > putOff.at)
-        this.host.cardStore.keepPutOff(card.id, { ...putOff, moved: now });
+        this.host.cardStore.keepPutOff(cardId, { ...putOff, moved: now });
   }
 
   /**
@@ -276,16 +331,16 @@ export class PutOffs {
   }
 
   private raise(card: Card, putOff: KeptPutOff): void {
-    this.drop(card, putOff);
+    this.drop(card.id, putOff);
     this.host.raise(card);
   }
 
   private letGo(taskId: string): void {
-    for (const { card, putOff } of this.forTask(taskId)) this.drop(card, putOff);
+    for (const { cardId, putOff } of this.refsForTask(taskId)) this.drop(cardId, putOff);
   }
 
-  private drop(card: Card, putOff: KeptPutOff): void {
-    this.host.cardStore.keepPutOff(card.id, undefined);
+  private drop(cardId: string, putOff: KeptPutOff): void {
+    this.host.cardStore.keepPutOff(cardId, undefined);
     if (putOff.rule) this.rules?.cancel(putOff.rule);
   }
 }

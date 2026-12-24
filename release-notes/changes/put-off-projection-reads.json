@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "put-off-projection-reads",
+      "kind": "fix",
+      "area": "tasks",
+      "title": "Fewer window freezes while any card is put off with Not until",
+      "body": "While a card was put off, every task-board refresh re-read and parsed every put-off card's full body multiple times per active task, holding the window for a fraction of a second on each pass. The app now reads only the put-off metadata once per refresh and loads a card's full body only when raising or inspecting it.",
+      "noPicture": "The fix changes how the app reads put-off metadata during board refreshes, not how any view looks.",
+      "noDocsSite": "No docs site page describes how the app reads put-off cards during board refreshes.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

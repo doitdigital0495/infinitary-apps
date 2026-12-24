@@ -481,7 +481,7 @@ export class IdleLadder {
     record: TaskRecord,
   ): Pick<Witnesses, "waitsOnUnstarted" | "waitsOnUnderway" | "waitsOnStopped"> {
     const waits = this.awaited(record);
-    const unstarted = this.unstartedWaits(record);
+    const unstarted = this.unstartedFrom(record, waits);
     const stopped =
       unstarted.length > 0 &&
       unstarted.every((task) => this.host.tasks.starts.startIsCaptains(task));
@@ -582,9 +582,13 @@ export class IdleLadder {
    * names nothing here.
    */
   unstartedWaits(record: TaskRecord): TaskRecord[] {
+    return this.unstartedFrom(record, this.awaited(record));
+  }
+
+  private unstartedFrom(record: TaskRecord, waits: readonly TaskRecord[]): TaskRecord[] {
     return [
       ...new Map(
-        this.awaited(record)
+        waits
           .flatMap((task) => this.chainOf(task, new Set([record.id])).unstarted)
           .map((task) => [task.id, task]),
       ).values(),

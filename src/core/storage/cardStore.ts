@@ -124,6 +124,9 @@ export type CardHead = Pick<Card, "id" | "status" | "awaiting"> & {
   actions: number;
 };
 
+/** A closed card's id and kept put-off without its HTML body or full card validation. */
+export type PutOffRef = { cardId: string; putOff: KeptPutOff };
+
 /** Every outcome of flagging a duplicate; refusals are values, never throws. */
 export type DuplicateResult =
   | { status: "flagged"; card: DuplicateCardRef; original: DuplicateCardRef; at: number }
@@ -224,6 +227,8 @@ function refOf(row: Row): DuplicateCardRef {
 export class CardStore {
   private readonly threads: CardThreadStore;
   private readonly evidence: CardEvidenceStore;
+  /** Rotated whenever put-off or resolution state changes so projection caches invalidate. */
+  private putOffScope: object = {};
   /** Which released updates are quiet, and which updates a sighting reads through. */
   readonly quiet: QuietUpdates;
   constructor(private readonly db: AppDatabase) {
@@ -419,6 +424,12 @@ export class CardStore {
       putOff ? JSON.stringify(putOff) : null,
       cardId,
     );
+    this.putOffScope = {};
+  }
+
+  /** Identity token for projection caching of put-off refs; rotates on every put-off or resolution write. */
+  putOffSnapshotKey(): object {
+    return this.putOffScope;
   }
 
   putOffOf(cardId: string): KeptPutOff | undefined {
@@ -434,23 +445,24 @@ export class CardStore {
     }
   }
 
-  /** Every closed card with a kept put-off, oldest first, as `PutOffs` reads them by task. */
-  listPutOff(): { card: Card; putOff: KeptPutOff }[] {
+  /**
+   * Every closed card's id and kept put-off, oldest first, reading only
+   * `id` and `put_off_json` so posture and projection passes never decode
+   * card HTML bodies or run `cardSchema.safeParse`.
+   */
+  listPutOffRefs(): PutOffRef[] {
     const rows = prepared(
       this.db,
-      "SELECT * FROM cards WHERE put_off_json IS NOT NULL ORDER BY created_at",
-    ).all() as Row[];
+      // i18n-exempt: SQL, never shown
+      "SELECT id, put_off_json FROM cards WHERE put_off_json IS NOT NULL AND resolved_at IS NOT NULL ORDER BY created_at",
+    ).all() as { id: string; put_off_json: string }[];
     return rows.flatMap((row) => {
-      if (row.resolved_at === null) return [];
-      const card = fromRow(row);
-      let putOff: KeptPutOff | undefined;
       try {
-        const parsed = keptPutOffSchema.safeParse(JSON.parse(row.put_off_json ?? "null"));
-        putOff = parsed.success ? parsed.data : undefined;
+        const parsed = keptPutOffSchema.safeParse(JSON.parse(row.put_off_json));
+        return parsed.success ? [{ cardId: row.id, putOff: parsed.data }] : [];
       } catch {
-        putOff = undefined;
+        return [];
       }
-      return card && putOff ? [{ card, putOff }] : [];
     });
   }
 
@@ -486,6 +498,7 @@ export class CardStore {
         throughNow() ?? null,
         cardId,
       );
+    this.putOffScope = {};
   }
 
   /**
@@ -833,6 +846,7 @@ export class CardStore {
         "UPDATE cards SET resolved_at = NULL, chosen_action = NULL, ended_json = NULL, put_off_json = NULL, resolved_through = NULL WHERE id = ?",
       )
       .run(cardId);
+    this.putOffScope = {};
   }
 
   /**
@@ -1070,6 +1084,7 @@ export class CardStore {
       this.db.prepare("DELETE FROM card_observations WHERE task_id = ?").run(taskId);
       this.db.prepare("DELETE FROM cards WHERE task_id = ?").run(taskId);
     })();
+    this.putOffScope = {};
   }
 
   deleteEvidenceFor(cardIds: readonly string[]): void {
