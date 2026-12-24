@@ -2103,11 +2103,6 @@
       "why": "reads published builds and quotes PowerShell words"
     },
     {
-      "from": "update",
-      "to": "storage",
-      "why": "finds Windows' own PowerShell"
-    },
-    {
       "from": "devices",
       "to": "release feeds",
       "why": "reads published builds for other computers"

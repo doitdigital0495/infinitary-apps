@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { DnsSdRun } from "@core/devices/dnsSd";
-import { windowsFirewallKeepsOut } from "@core/devices/firewall";
+import { windowsFirewallReading } from "@core/devices/firewall";
 import { runWindowsAnnouncement, windowsAnnounceArgs } from "@core/devices/windowsAnnounce";
 import { runWindowsDnsSd } from "@core/devices/windowsDnsSd";
 import { powerShellTaskLookup } from "@core/helper/windowsTask";
@@ -157,11 +157,14 @@ describe.runIf(process.platform === "win32")("the app's own Windows PowerShell",
     POWERSHELL_WAIT_MS,
   );
 
+  // Windows always has a firewall profile in use, so a reading that names
+  // none is a script that did not run.
   it(
     "reads the firewall with no planted module",
     async () => {
       const planted = plantMarkedModules();
-      await windowsFirewallKeepsOut(9, process.execPath);
+      const reading = await windowsFirewallReading(process.execPath);
+      expect(reading?.profiles.length).toBeGreaterThan(0);
       expect(planted()).toBe(false);
     },
     POWERSHELL_WAIT_MS,
