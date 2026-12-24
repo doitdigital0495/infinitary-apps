@@ -239,6 +239,7 @@ export class PlacedRequests {
     const contact = device.contact;
     const session = await this.live(this.reach.load(task, deviceId));
     if (device.contact !== contact)
+      // i18n-exempt: answered on a connection that is gone; no person reads it.
       throw new NotHeldHere("The connection this was asked on is gone.");
     const record = this.options.tasks.get(task);
     if (!ended && (!record || TaskService.isClosed(record)))
