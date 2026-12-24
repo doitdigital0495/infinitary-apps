@@ -97,6 +97,7 @@ export {
 } from "./providers/standIn";
 export {
   type OutsideDue,
+  type OutsideLater,
   type PlacedOutsideVisit,
   SavedOutsideData,
   type SavedOutsideDataOptions,

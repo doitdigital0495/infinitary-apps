@@ -350,6 +350,7 @@ describe("BankIntegration over PA-80 stand-in Enable Banking with real Secrets c
       claudeConfigDirs: () => [],
       firstmateClaudeSessions: () => [],
       placed: async () => "gone",
+      left: async () => undefined,
       onDelete: (label) => {
         if (!label) service.bank.clearCache();
       },

@@ -39,7 +39,7 @@ import {
   SavedOutsideData,
 } from ".";
 import { GMAIL_MESSAGE_EVENT } from "./providers/google/gmail";
-import type { OutsideDue, PlacedOutsideVisit } from "./savedOutsideData";
+import type { OutsideDue, OutsideLater, PlacedOutsideVisit } from "./savedOutsideData";
 
 /** An agent's reason, which every call to Google carries (docs/integrations.md, "The rules"). */
 const CALL_REASON = "Find the invoice the captain asked about.";
@@ -177,6 +177,11 @@ async function world() {
       return placed.answers.shift() ?? "gone";
     },
   };
+  // The folders tasks left on computers they moved off, as `PlacedSessions.deleteLeftOutside` answers.
+  const left: {
+    calls: { task: string; computer: string; files: readonly string[] }[];
+    waits: Map<string, OutsideLater>;
+  } = { calls: [], waits: new Map() };
   // The live conversations' owners, as the supervisor and the first mate answer.
   const busy = new Set<string>();
   const released: string[] = [];
@@ -207,6 +212,10 @@ async function world() {
     },
     // No computer runs work for this Mac, unless a test names one.
     placed: (record, due, files) => placed.visit(record.id, due, files),
+    left: async (task, computer, _due, files) => {
+      left.calls.push({ task, computer, files });
+      return left.waits.get(computer);
+    },
     computers: () => [...computers],
     runs: { rewrite: (scrub) => store.rewriteRuns(scrub) },
     inbox: { rewrite: (scrub) => inbox.rewritePending(scrub) },
@@ -305,6 +314,7 @@ async function world() {
     deleting: () => deleting,
     computers,
     placed,
+    left,
     crewSaves,
     crewReads,
     piTurn,
@@ -734,6 +744,82 @@ describe("words from outside in saved conversations", () => {
     expect(await w.saved.deleteNow()).toMatchObject({ waiting: 0 });
   });
 
+  // INA-559: "When a task moved off a computer that was out of reach, a file from outside left in
+  // its hand-over folder there is also deleted once it is due or the person deletes outside content."
+  it("keep a due attachment listed until each computer its task moved off out of reach removed its copy, asking none twice and repeating no other work", async () => {
+    const w = await world();
+    const mini = "875ece86-3e09-4c54-a108-15fafad9b31b";
+    const air = "2b0dc9bc-6906-445e-a6b9-684888ef2bf1";
+    const path = await w.crewSaves("task-1", randomBytes(1_024));
+    const file = path.split("/").at(-1);
+    w.append(w.piFile, w.piTurn("call-1", await w.crewReads("task-1")));
+    const head = "3f1c9a0d5be27a4460c1f6d2e8b7a95310fd42c6";
+    w.tasks.placement.setAwayCopies("task-1", [
+      { from: mini, head, at: w.clock.now },
+      { from: air, head, at: w.clock.now },
+    ]);
+    const listed = () => w.reads.filesOf("task-1").map((entry) => entry.file);
+    w.left.waits.set(mini, { computer: "Mac mini", until: "reach" });
+
+    // The task's own copy and conversation go now; the answer names the computer that follows.
+    expect(await w.saved.deleteNow()).toEqual({
+      conversations: 0,
+      waiting: 0,
+      elsewhere: [{ computer: "Mac mini", conversations: 1, until: "reach" }],
+    });
+    expect(existsSync(path)).toBe(false);
+    expect(readFileSync(w.piFile, "utf8")).toContain(NOTE);
+    expect(w.left.calls).toEqual([
+      { task: "task-1", computer: mini, files: [file] },
+      { task: "task-1", computer: air, files: [file] },
+    ]);
+    expect(listed()).toEqual([file]);
+
+    // Each later sweep asks only the one that still holds it, and reads no conversation again.
+    const busy = vi.spyOn(w.busy, "has");
+    w.clock.now += 60_000;
+    await w.saved.sweep();
+    expect(w.left.calls.slice(2)).toEqual([{ task: "task-1", computer: mini, files: [file] }]);
+    expect(busy).not.toHaveBeenCalled();
+    busy.mockRestore();
+    expect(listed()).toEqual([file]);
+
+    w.left.waits.delete(mini);
+    w.clock.now += 60_000;
+    await w.saved.sweep();
+    expect(listed()).toEqual([]);
+  });
+
+  // INA-559's wait ends where nothing is left to delete: the computer left the Devices list, its
+  // copy went, or the file was saved only after the move.
+  it("wait on no computer that holds no copy of a due attachment, and end the wait once it leaves the list", async () => {
+    const w = await world();
+    const mini = "875ece86-3e09-4c54-a108-15fafad9b31b";
+    const air = "2b0dc9bc-6906-445e-a6b9-684888ef2bf1";
+    const head = "3f1c9a0d5be27a4460c1f6d2e8b7a95310fd42c6";
+    w.left.waits.set(mini, { computer: "Mac mini", until: "reach" });
+    w.left.waits.set(air, { computer: "MacBook Air", until: "reach" });
+    const before = (await w.crewSaves("task-1", randomBytes(1_024))).split("/").at(-1);
+    const moved = w.clock.now;
+    w.tasks.placement.setAwayCopies("task-1", [
+      { from: mini, head, at: moved },
+      { from: air, head, at: moved, kept: { at: moved, removed: moved } },
+    ]);
+    w.clock.now += 60_000;
+    const after = (await w.crewSaves("task-1", randomBytes(1_024))).split("/").at(-1);
+    expect(after).not.toBe(before);
+
+    w.clock.now += 31 * DAY;
+    await w.saved.sweep();
+    expect(w.left.calls).toEqual([{ task: "task-1", computer: mini, files: [before] }]);
+
+    w.computers.delete(mini);
+    w.clock.now += 60_000;
+    await w.saved.sweep();
+    expect(w.left.calls).toHaveLength(1);
+    expect(w.reads.filesOf("task-1")).toEqual([]);
+  });
+
   it("wait for a crewmate still working, and clean its conversation once it pauses", async () => {
     const w = await world();
     w.append(w.piFile, w.piTurn("call-1", await w.crewReads("task-1")));
@@ -951,6 +1037,7 @@ describe("words from outside in saved conversations", () => {
       claudeConfigDirs: () => [],
       firstmateClaudeSessions: () => [],
       placed: async () => "gone",
+      left: async () => undefined,
       now: () => w.clock.now,
       log: () => {},
     });

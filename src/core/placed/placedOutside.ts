@@ -4,9 +4,11 @@ import type { ContractChangeName } from "../connection/contractChanges";
 import {
   dueRule,
   type OutsideDue,
+  type OutsideLater,
   type PlacedOutsideVisit,
   rewriteOutsideData,
 } from "../integrations";
+import { errorText } from "../personal/errorText";
 import type { TaskRecord } from "../storage/taskRecords";
 import { type PlacedHost, REATTACH_ONLY_OPEN } from "./crewMachines";
 import type { PlacedSession } from "./placedSession";
@@ -28,6 +30,9 @@ export type OutsideReach = {
   computers(): readonly string[];
   nameOf(deviceId: string): string;
   takesOutsideFiles(deviceId: string): boolean;
+  /** It answered what it holds since it came into reach. */
+  answered(deviceId: string): boolean;
+  log(line: string): void;
   listsChange(deviceId: string, change: ContractChangeName): boolean;
   /** Whether a conversation held here is refused there until accepted again (`PlacedLedger.refused`). */
   refusedHeld(taskId: string): boolean;
@@ -88,19 +93,8 @@ export async function deleteOutside(
   let answer: WorkOrderResponse<"inf:session:delete-outside"> | undefined;
   let lost: unknown;
   try {
-    answer = workOrders["inf:session:delete-outside"].response.parse(
-      await reach.devices.ask(deviceId, "inf:session:delete-outside", [
-        {
-          orderId: `delete-outside:${record.id}:${reach.now()}`,
-          task: record.id,
-          kinds: due.kinds,
-          legacy: due.legacy,
-          ...(files.length > 0 ? { files: [...files] } : {}),
-          // The home opens it again after routing it (`reattach-only-open.md`).
-          ...(older ? {} : { holdReopen: true }),
-        },
-      ]),
-    );
+    // The home opens it again after routing it (`reattach-only-open.md`).
+    answer = await askDelete(reach, deviceId, record.id, due, files, !older);
   } catch (caught) {
     lost = caught;
   }
@@ -123,4 +117,63 @@ export async function deleteOutside(
   const copied = await placed.record.replaceDue(answer.files, rule, due.legacy);
   if (copied.short) return "waiting";
   return answer.status === "changed" || answers > 0 || copied.any ? "changed" : "unchanged";
+}
+
+/**
+ * The files from outside due in the hand-over folder a task left on a
+ * computer it moved off while that computer was out of reach (docs/helper.md,
+ * "Moving a task off a computer that is out of reach"). That computer removes
+ * them before it looks at the conversation, so any answer means they are
+ * gone. Nothing opens that conversation again: it is closed there for good
+ * once the computer is back (`keepAwayCopy`). One that has not said what it
+ * holds since it came back may answer nothing at all, so it is not asked.
+ */
+export async function deleteLeftOutside(
+  reach: OutsideReach,
+  taskId: string,
+  deviceId: string,
+  due: OutsideDue,
+  files: readonly string[],
+): Promise<OutsideLater | undefined> {
+  const computer = reach.nameOf(deviceId);
+  if (!reach.devices.inReach(deviceId) || !reach.answered(deviceId))
+    return { computer, until: "reach" };
+  if (!reach.takesOutsideFiles(deviceId)) return { computer, until: "update" };
+  try {
+    await askDelete(
+      reach,
+      deviceId,
+      taskId,
+      due,
+      files,
+      reach.listsChange(deviceId, REATTACH_ONLY_OPEN),
+    );
+    return undefined;
+  } catch (caught) {
+    if (!(caught instanceof DeviceOutOfReachError))
+      reach.log(`could not delete files from outside ${taskId} left there: ${errorText(caught)}`);
+    return { computer, until: "reach" };
+  }
+}
+
+async function askDelete(
+  reach: OutsideReach,
+  deviceId: string,
+  taskId: string,
+  due: OutsideDue,
+  files: readonly string[],
+  holdReopen: boolean,
+): Promise<WorkOrderResponse<"inf:session:delete-outside">> {
+  return workOrders["inf:session:delete-outside"].response.parse(
+    await reach.devices.ask(deviceId, "inf:session:delete-outside", [
+      {
+        orderId: `delete-outside:${taskId}:${reach.now()}`,
+        task: taskId,
+        kinds: due.kinds,
+        legacy: due.legacy,
+        ...(files.length > 0 ? { files: [...files] } : {}),
+        ...(holdReopen ? { holdReopen: true } : {}),
+      },
+    ]),
+  );
 }
