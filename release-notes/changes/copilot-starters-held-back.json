@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "copilot-starters-held-back",
+      "reason": "Internal: the model catalog check records why two GitHub Copilot starting models stay a generation behind; which models anyone starts with does not change."
+    }
+  ]
+}

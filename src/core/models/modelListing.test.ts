@@ -184,8 +184,13 @@ describe("what a live check fails on", () => {
       { id: "claude-fable-5.1", newer: "claude-fable-5.2", heldBack: reason },
     ]);
     expect(checkCatalog({ providerId: "github-copilot", served }).failures).toEqual([]);
-    // The hold names only that starter: Opus and Sonnet are already current.
-    expect(Object.keys(HELD_BACK["github-copilot"] ?? {})).toEqual(["claude-fable-5.1"]);
+    // Opus and Sonnet are held for their 5.6 generation, which the bundled Pi
+    // does not carry. No other Copilot starter may be exempted from the check.
+    expect(Object.keys(HELD_BACK["github-copilot"] ?? {})).toEqual([
+      "claude-fable-5.1",
+      "claude-opus-5.5",
+      "claude-sonnet-5.5",
+    ]);
   });
 
   // The Gemini models Infinitary serves from a Google AI plan's Antigravity
