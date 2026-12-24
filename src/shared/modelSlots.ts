@@ -263,6 +263,10 @@ export const HELD_BACK: Readonly<Record<string, Readonly<Record<string, string>>
   "github-copilot": {
     "claude-fable-5.1":
       "Pi 1.10.0 bundles claude-fable-5.2 for Copilot, but moving the premium starter to it is a captain call, not part of a Pi update",
+    "claude-opus-5.5":
+      "pi.dev serves claude-opus-5.6 for Copilot, but the bundled Pi 1.10.0 does not carry it, so a starter on it would be dead until the catalog refreshes",
+    "claude-sonnet-5.5":
+      "pi.dev serves claude-sonnet-5.6 for Copilot, but the bundled Pi 1.10.0 does not carry it, so a starter on it would be dead until the catalog refreshes",
   },
 };
 
