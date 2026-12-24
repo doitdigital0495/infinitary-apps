@@ -115,7 +115,7 @@ export class PlacedRequests {
       const contact = device.contact;
       const uses = TaskService.isClosed(record)
         ? this.secretUses.get(asked.task)
-        : (await this.live(this.reach.load(asked.task, deviceId))).callbacks?.secretUses;
+        : await this.usesStillAsked(asked.task, deviceId, secretEnded);
       if (!uses) throw new Error("That tool is not this task's.");
       this.secretUses.set(asked.task, uses);
       const computer = { id: deviceId, label: this.reach.nameOf(deviceId) };
@@ -145,7 +145,7 @@ export class PlacedRequests {
     // A bring there is raised on this Mac's own card; its delivery carries
     // values, so it is never kept in the call ledger.
     if (channel === "inf:work:secret-bring") {
-      const uses = (await this.live(this.reach.load(asked.task, deviceId))).callbacks?.secretUses;
+      const uses = await this.usesStillAsked(asked.task, deviceId);
       if (!uses?.bring) throw new Error("That tool is not this task's.");
       // Kept so a restart or close there withdraws a waiting bring (`secretUsesGone`).
       this.secretUses.set(asked.task, uses);
@@ -219,6 +219,32 @@ export class PlacedRequests {
     } finally {
       placed.calling.delete(callId);
     }
+  }
+
+  /**
+   * The home's Secrets for a use or bring asked there, once its conversation
+   * is open on this Mac. A restart or close read during that wait has nothing
+   * of the ask to end yet (`secretUsesGone`), so the ask ends here, before any
+   * card. A connection that went meanwhile is enough to end it: that computer
+   * asks an unanswered request again on its next one, unless it restarted.
+   * A close ends every ask but the report of how a program ended (`ended`),
+   * which counts after the close too.
+   */
+  private async usesStillAsked(
+    task: string,
+    deviceId: string,
+    ended = false,
+  ): Promise<SecretUsesElsewhere | undefined> {
+    const device = this.reach.device(deviceId);
+    const contact = device.contact;
+    const session = await this.live(this.reach.load(task, deviceId));
+    if (device.contact !== contact)
+      // i18n-exempt: answered on a connection that is gone; no person reads it.
+      throw new NotHeldHere("The connection this was asked on is gone.");
+    const record = this.options.tasks.get(task);
+    if (!ended && (!record || TaskService.isClosed(record)))
+      throw new Error(`That task is closed on ${HERE.this}.`);
+    return session.callbacks?.secretUses;
   }
 
   /** The task's conversation, open on this Mac: opened by the supervisor when nothing holds it. */
