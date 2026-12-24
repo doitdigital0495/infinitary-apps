@@ -69,10 +69,13 @@ export class OutsideReads {
     this.note(reader, 0);
   }
 
-  /** A file from outside was saved into a task's hand-over folder at `at`. */
+  /**
+   * A file from outside was saved into a task's hand-over folder at `at`.
+   * The same content saved again has the same name, and its earlier save
+   * stays listed: a computer the task left in between still holds that copy.
+   */
   saved(reader: string, file: string, label: string, at: number): void {
-    const files = (this.state.files[reader] ?? []).filter((entry) => entry.file !== file);
-    this.state.files[reader] = [...files, { file, label, at }];
+    this.state.files[reader] = [...(this.state.files[reader] ?? []), { file, label, at }];
     this.write();
   }
 
@@ -80,11 +83,21 @@ export class OutsideReads {
     return this.state.files[reader] ?? [];
   }
 
-  /** These files are gone from the task's hand-over folder. */
+  /** These files are gone from the task's hand-over folder, however often each was saved. */
   removed(reader: string, files: readonly string[]): void {
+    this.dropSaves(reader, (entry) => files.includes(entry.file));
+  }
+
+  /** No copy these saves (entries of `filesOf`) made is left; a later save of the same file stays listed. */
+  savesGone(reader: string, saves: readonly OutsideFile[]): void {
+    this.dropSaves(reader, (entry) => saves.includes(entry));
+  }
+
+  private dropSaves(reader: string, gone: (entry: OutsideFile) => boolean): void {
     const kept = this.state.files[reader];
-    if (!kept || files.length === 0) return;
-    const left = kept.filter((entry) => !files.includes(entry.file));
+    if (!kept) return;
+    const left = kept.filter((entry) => !gone(entry));
+    if (left.length === kept.length) return;
     if (left.length) this.state.files[reader] = left;
     else delete this.state.files[reader];
     this.write();

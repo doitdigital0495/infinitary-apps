@@ -1,7 +1,7 @@
 import { existsSync, readdirSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { join } from "node:path";
-import type { ComputerMove } from "@shared/placement";
+import type { AwayCopy, ComputerMove } from "@shared/placement";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import {
   type KeptOutsideData,
@@ -29,7 +29,7 @@ import {
   sessionIdsIn,
   textFilesUnder,
 } from "./outsideDataFiles";
-import { FIRSTMATE_READER, type OutsideReads } from "./outsideReads";
+import { FIRSTMATE_READER, type OutsideFile, type OutsideReads } from "./outsideReads";
 
 /**
  * Words from outside, kept no longer than their kind declares (INF-952,
@@ -85,6 +85,40 @@ function moveHoldsAnotherCopy(
   return false;
 }
 
+/**
+ * The files whose last save by `before` is due: saving a file again replaced
+ * the copy in the folder, which goes by that later save's own time.
+ */
+function dueNames(
+  saves: readonly OutsideFile[],
+  due: readonly OutsideFile[],
+  before = Number.POSITIVE_INFINITY,
+): string[] {
+  const last = new Map<string, OutsideFile>();
+  for (const save of saves)
+    if (save.at <= before && save.at >= (last.get(save.file)?.at ?? Number.NEGATIVE_INFINITY))
+      last.set(save.file, save);
+  return [...last.values()].filter((save) => due.includes(save)).map((save) => save.file);
+}
+
+/**
+ * The due files to remove from the first mate's own copy of the folder. A task
+ * on another computer saves there, so what stands here is an original from
+ * before its move, which no later save replaced.
+ */
+function dueInHomeFolder(
+  record: TaskRecord,
+  dueEntries: readonly OutsideFile[],
+  dueSaved: readonly string[],
+): readonly string[] {
+  if (record.deviceId) return dueEntries.map((entry) => entry.file);
+  return dueSaved;
+}
+
+function leftKey(copy: AwayCopy, file: string): string {
+  return `${copy.from}:${copy.at}:${file}`;
+}
+
 function hasMovePack(moveDir: string): boolean {
   if (!existsSync(moveDir)) return false;
   try {
@@ -109,7 +143,10 @@ export type PlacedOutsideVisit =
   | "waiting"
   | "unasked"
   | "gone"
-  | { computer: string; until: "reach" | "update" };
+  | OutsideLater;
+
+/** A conversation or folder that follows once its computer is back in reach, or updated. */
+export type OutsideLater = { computer: string; until: "reach" | "update" };
 
 /** What is due in one pass, as data a computer that runs work can be sent. */
 export type OutsideDue = { kinds: readonly DueKind[]; legacy: readonly LegacyCalls[] };
@@ -148,7 +185,20 @@ export type SavedOutsideDataOptions = {
     due: OutsideDue,
     files: readonly string[],
   ) => Promise<PlacedOutsideVisit>;
-  /** Computers currently on the Devices list; a retiring or undoing computer removed from it holds nothing. */
+  /**
+   * The files from outside due in the folder a task left on a computer it
+   * moved off while that computer was out of reach
+   * (`PlacedSessions.deleteLeftOutside`), by kept name: undefined once that
+   * computer removed them. It never throws, so what one left computer cannot
+   * do holds back neither the task's own files nor another task's.
+   */
+  left: (
+    taskId: string,
+    deviceId: string,
+    due: OutsideDue,
+    files: readonly string[],
+  ) => Promise<OutsideLater | undefined>;
+  /** Computers currently on the Devices list; a retiring, undoing or left computer removed from it holds nothing. */
   computers?: () => readonly string[];
   /** The rules' runs: their prompts and events, rewritten by their one writer. */
   runs: { rewrite: (scrub: (text: string, at: number) => Scrubbed<string>) => number };
@@ -171,15 +221,26 @@ export type SavedOutsideDataOptions = {
   onSweep?: () => void;
 };
 
-/** A conversation that follows once its computer is back in reach, or updated. */
-type Later = { computer: string; until: "reach" | "update" };
+/** `left` marks one whose own conversation is done: only a folder it left elsewhere still waits. */
+type Later = OutsideLater & { left?: true };
 
 type Visit = "changed" | "unchanged" | "waiting" | "held" | "gone" | Later;
 
+/** This pass is through with the conversation, though a copy of a due file elsewhere keeps its name listed. */
+function holdsNameOnly(visit: Visit): boolean {
+  return visit === "held" || (typeof visit === "object" && visit.left === true);
+}
+
 export class SavedOutsideData {
   private pass: Promise<unknown> = Promise.resolve();
-  /** Move holds whose reachable copies are already cleaned, keyed by task id (`moveHoldKey`). */
+  /** Holds whose reachable copies are already cleaned, keyed by task id (`moveHoldKey`). */
   private readonly heldMove = new Map<string, string>();
+  /**
+   * What each left computer already removed while another copy still keeps
+   * the names listed, by task (`leftKey`), so no sweep asks it again. Lost at
+   * a restart, which only asks once more.
+   */
+  private readonly leftDone = new Map<string, Set<string>>();
 
   constructor(private readonly options: SavedOutsideDataOptions) {}
 
@@ -203,11 +264,15 @@ export class SavedOutsideData {
       this.options.onDelete?.(label);
       const readers = [FIRSTMATE_READER, ...this.options.tasks().map((task) => task.id)];
       const visits = await this.visitAll(readers, { full: true, onlyLabel: label });
-      const later = new Map<string, Later & { conversations: number }>();
+      const later = new Map<string, OutsideLater & { conversations: number }>();
       for (const visit of visits) {
         if (typeof visit !== "object") continue;
         const key = `${visit.until}:${visit.computer}`;
-        const counted = later.get(key) ?? { ...visit, conversations: 0 };
+        const counted = later.get(key) ?? {
+          computer: visit.computer,
+          until: visit.until,
+          conversations: 0,
+        };
         counted.conversations += 1;
         later.set(key, counted);
       }
@@ -315,15 +380,18 @@ export class SavedOutsideData {
         );
         visit = "waiting";
       }
-      if (visit === "changed" || visit === "unchanged" || visit === "held") {
+      if (visit === "changed" || visit === "unchanged" || holdsNameOnly(visit)) {
         // Only settle shared ledger hours on an all-provider pass so a scoped
         // provider removal never hides older data from other providers.
         if (!mode.onlyLabel) this.options.reads.settle(reader, cutoff);
-      } else if (visit === "gone") this.options.reads.forget(reader);
+      } else if (visit === "gone") {
+        this.options.reads.forget(reader);
+        this.leftDone.delete(reader);
+      }
       // A conversation still working, one this pass could not finish, and
       // one whose computer it could not ask are read again, whole, on the next sweep.
       else this.options.reads.retry(reader);
-      if (visit !== "held") this.heldMove.delete(reader);
+      if (!holdsNameOnly(visit)) this.heldMove.delete(reader);
       visits.push(visit);
     }
     return visits;
@@ -341,6 +409,7 @@ export class SavedOutsideData {
     const legacy = due.legacy;
     let records = 0;
     let holdKey: string | undefined;
+    let left: Later | undefined;
     let files: string[];
     if (reader === FIRSTMATE_READER) {
       // A rule's events reach the first mate: its runs, and its messages still waiting.
@@ -349,78 +418,74 @@ export class SavedOutsideData {
       records += this.options.inbox.rewrite((payload) => scrubValue(payload, rule, at));
       files = this.firstmateFiles(claude);
     } else {
-      let current = this.options.task(reader);
-      if (!current) return "gone";
+      const record = this.options.task(reader);
+      if (!record) return "gone";
       // While a move crosses, touching either side's folders races with the pack
       // and could drop a file's name before its packed copy lands on the destination.
-      if (current.shape?.computer_move?.phase === "moving") return "waiting";
-      const record = current;
+      let current = this.whereItWas(record);
+      if (typeof current === "string") return current;
       // Files from outside saved into its hand-over folder go once their kind's words do.
       const cutoffs = this.cutoffs();
-      const dueSaved = this.options.reads
+      const dueEntries = this.options.reads
         .filesOf(reader)
         .filter(
           (entry) =>
             (!onlyLabel || entry.label === onlyLabel) &&
             entry.at <= (cutoffs.get(entry.label) ?? cutoff),
-        )
-        .map((entry) => entry.file);
+        );
       const handoverDir = join(
         crewmateTempDir(this.options.paths, record.id),
         HANDOVER_IN_DIR_NAME,
       );
-      // On later sweeps under the same move hold, skip rereading conversations or
+      // Before the skip below, which a left computer that is back must not wait behind.
+      left = await this.clearLeft(record, due, dueEntries);
+      // A move may have started, or ended, while a left computer answered.
+      current = this.whereItWas(record);
+      if (typeof current === "string") return current;
+      // Read again for a file saved while a left computer answered.
+      const dueSaved = dueNames(this.options.reads.filesOf(reader), dueEntries);
+      const dueHere = dueInHomeFolder(record, dueEntries, dueSaved);
+      // On later sweeps under the same hold, skip rereading conversations or
       // ordering the active computer once every reachable copy is already cleaned.
       if (
         !full &&
         !onlyLabel &&
-        this.holdsMoveCopy(record, dueSaved, handoverDir) &&
-        !dueSaved.some((file) => existsSync(join(handoverDir, file))) &&
+        (left || this.holdsMoveCopy(record, dueSaved, handoverDir)) &&
+        !dueHere.some((file) => existsSync(join(handoverDir, file))) &&
         this.options.reads.earliestDue(reader, cutoff) === undefined &&
         this.heldMove.get(reader) === this.moveHoldKey(record, dueSaved)
       ) {
-        return "held";
+        return left ?? "held";
       }
-      if (dueSaved.length > 0) {
-        // Here for a task on another computer too: one that moved left the originals here.
-        for (const file of dueSaved) await rm(join(handoverDir, file), { force: true });
-        current = this.options.task(reader);
-        if (!current) return "gone";
-        if (
-          current.deviceId !== record.deviceId ||
-          current.shape?.computer_move?.phase === "moving"
-        )
-          return "waiting";
+      if (dueHere.length > 0) {
+        for (const file of dueHere) await rm(join(handoverDir, file), { force: true });
+        current = this.whereItWas(record);
+        if (typeof current === "string") return current;
       }
       if (record.deviceId) {
         // Its conversation is on the computer that runs it: that computer replaces it there.
         const there = await this.options.placed(record, due, dueSaved);
         if (there === "unasked") return "waiting";
         if (typeof there === "object") return there;
-        current = this.options.task(reader);
-        if (!current) return "gone";
-        if (
-          current.deviceId !== record.deviceId ||
-          current.shape?.computer_move?.phase === "moving"
-        )
-          return "waiting";
+        current = this.whereItWas(record);
+        if (typeof current === "string") return current;
         if (there !== "gone") {
-          if (this.holdsMoveCopy(current, dueSaved, handoverDir)) {
+          if (left || this.holdsMoveCopy(current, dueSaved, handoverDir)) {
             if (there === "changed" || there === "unchanged") {
               if (!onlyLabel) this.heldMove.set(reader, this.moveHoldKey(current, dueSaved));
-              return "held";
+              return left ?? "held";
             }
             return "waiting";
           }
-          this.options.reads.removed(reader, dueSaved);
+          this.dropSaves(reader, dueEntries);
           return there;
         }
         // That computer is no longer on the list, so this Mac's copy is all that is left.
       }
-      if (this.holdsMoveCopy(current, dueSaved, handoverDir)) {
+      if (left || this.holdsMoveCopy(current, dueSaved, handoverDir)) {
         holdKey = this.moveHoldKey(current, dueSaved);
       } else {
-        this.options.reads.removed(reader, dueSaved);
+        this.dropSaves(reader, dueEntries);
       }
       files = conversationFiles(
         {
@@ -448,9 +513,55 @@ export class SavedOutsideData {
     }
     if (holdKey !== undefined) {
       if (!onlyLabel) this.heldMove.set(reader, holdKey);
-      return "held";
+      return left ?? "held";
     }
     return changed ? "changed" : "unchanged";
+  }
+
+  /** The task as it is now, unless it went, runs elsewhere than `record` says, or its work is crossing. */
+  private whereItWas(record: TaskRecord): TaskRecord | "gone" | "waiting" {
+    const now = this.options.task(record.id);
+    if (!now) return "gone";
+    return now.deviceId !== record.deviceId || now.shape?.computer_move?.phase === "moving"
+      ? "waiting"
+      : now;
+  }
+
+  /**
+   * Has each computer the task left a copy on, moving off it while it was out
+   * of reach, remove the due files saved before that move
+   * (`WorkShape.away_copies`; docs/helper.md, "Moving a task off a computer
+   * that is out of reach"). Answers a computer that still has to, if one
+   * does; one no longer on the list, or whose copy went, holds nothing.
+   */
+  private async clearLeft(
+    record: TaskRecord,
+    due: OutsideDue,
+    dueEntries: readonly OutsideFile[],
+  ): Promise<Later | undefined> {
+    const saves = this.options.reads.filesOf(record.id);
+    const done = this.leftDone.get(record.id) ?? new Set<string>();
+    const computers = this.options.computers?.();
+    let later: Later | undefined;
+    for (const copy of record.shape?.away_copies ?? []) {
+      if (copy.kept?.removed !== undefined) continue;
+      if (computers && !computers.includes(copy.from)) continue;
+      const files = dueNames(saves, dueEntries, copy.at).filter(
+        (file) => !done.has(leftKey(copy, file)),
+      );
+      if (files.length === 0) continue;
+      const waits = await this.options.left(record.id, copy.from, due, files);
+      if (waits) later ??= { ...waits, left: true };
+      else for (const file of files) done.add(leftKey(copy, file));
+    }
+    if (done.size > 0) this.leftDone.set(record.id, done);
+    return later;
+  }
+
+  /** No copy these saves made is left anywhere the pass reaches: they are listed no longer. */
+  private dropSaves(reader: string, saves: readonly OutsideFile[]): void {
+    this.options.reads.savesGone(reader, saves);
+    if (this.options.reads.filesOf(reader).length === 0) this.leftDone.delete(reader);
   }
 
   private holdsMoveCopy(

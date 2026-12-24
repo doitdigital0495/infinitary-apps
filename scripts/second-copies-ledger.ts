@@ -47,6 +47,7 @@ export const LEDGER: Ledger = {
     "src/core/homeMove/wiring.ts": [stands("link", "moving the home finds the tasks that run on the home itself", 1)],
     "src/core/integrations/savedOutsideData.ts": [
       stands("owns", "a conversation on a computer that runs work is replaced there, by the computer that holds it", 1),
+      stands("owns", "a task on a computer that runs work saves its files there, so the home's folder keeps only originals from before its move", 1),
       stands(
         "link",
         "retiring or undoing a move's copy on another computer waits over the connection, while this Mac's copy goes in this pass",
@@ -386,6 +387,7 @@ export const LEDGER: Ledger = {
   names: {
     "src/core/accounts/homeAccountCards.ts": [stands("owns", "a task on a computer that runs work has its account bound by that computer, which its session there reports", 2)],
     "src/core/browser/homeBrowsers.ts": [stands("link", HANDS_IN_ADAPTER, 3)],
+    "src/core/integrations/homeSavedOutsideData.ts": [stands("link", HANDS_IN_ADAPTER, 4)],
     "src/core/orchestrator/crewSupervisorOptions.ts": [merges("secrets-there", 1)],
     "src/core/orchestrator/homeChangeDelivery.ts": [stands("one record", BRANCH_HOME, 10), stands("link", HANDS_IN_ADAPTER, 1)],
     "src/core/orchestrator/homeCrew.ts": [stands("link", HANDS_IN_ADAPTER, 6)],

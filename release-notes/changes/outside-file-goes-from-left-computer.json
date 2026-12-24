@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "outside-file-goes-from-left-computer",
+      "kind": "fix",
+      "title": "A file from outside no longer stays on a computer a task left",
+      "body": "When you moved a task off a computer that was out of reach, a file it had saved there from outside, such as a mail attachment, stayed on that computer after its 30 days ended or you deleted it. The app now deletes it there as soon as that computer is back.",
+      "area": "tasks",
+      "noPicture": "Only when files from outside are deleted on a computer a task left changes; no view looks different.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ]
+}

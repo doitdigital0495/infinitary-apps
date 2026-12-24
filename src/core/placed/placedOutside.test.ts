@@ -17,6 +17,7 @@ import type { Card } from "@shared/cards";
 import { FILES_COMMAND } from "@shared/files";
 import { AHEAD_CARD_WORDS, GOOGLE_DATA_KEPT, NOTICE_ACCEPTED } from "@shared/integrations";
 import { PROTOCOL_VERSION } from "@shared/ipc";
+import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import { outsideDataDeletedNote } from "@shared/savedOutsideData";
 import { secretBringRows } from "@shared/secretBring";
 import { SECRET_APPROVAL_CARD_WORDS, SECRETS_WORDS, secretKeepFields } from "@shared/secrets";
@@ -30,8 +31,13 @@ import { disposableCustody } from "../../../tests/helpers/disposableCustody";
 import { startGoogleStandIn } from "../../../tests/helpers/googleStandIn";
 import { allowIntegrationReads } from "../../../tests/helpers/integrationApprovals";
 import {
+  adoptHere,
   api,
+  computerAccount,
+  gitProject,
+  MODEL,
   model,
+  PROVIDER,
   placedWorldHooks,
   said,
   stops,
@@ -1235,6 +1241,77 @@ describe("Google content on a computer that runs work", () => {
 
     await outsideData.deleteNow();
     expect(existsSync(path)).toBe(false);
+  });
+
+  // INA-559: "When a task moved off a computer that was out of reach, a file from outside left in
+  // its hand-over folder there is also deleted once it is due or the person deletes outside content."
+  it("deletes an attachment a task left on a computer it moved off while out of reach once that computer is back, and nothing else it left there", async () => {
+    const google = await startGoogleStandIn();
+    stops.push(() => google.close());
+    const project = await gitProject();
+    const at = await world(() => project.forge(Buffer.from("")), {
+      runsHere: true,
+      signedInTo: [computerAccount("acct_placed_there", PROVIDER)],
+      served: [{ accountId: "acct_placed_there", models: [{ provider: PROVIDER, id: MODEL }] }],
+      google: { base: google.base },
+    });
+    const home = at.home();
+    const { integrations, outsideData } = home;
+    if (!integrations || !outsideData) throw new Error("The home composes Google here.");
+    await integrations.signIn("google", NOTICE_ACCEPTED);
+    allowIntegrationReads(integrations);
+    const { repo } = await adoptHere(home.repos, project.home);
+    model([{ text: "Started on the invoice." }]);
+    await at.start("t-left", "File Lena's invoice.", repo.id);
+    await expect.poll(() => home.tasks.get("t-left")?.activity).toBe("idle");
+    const work = at.folders("t-left").work;
+    await expect.poll(() => home.tasks.get("t-left")?.shape?.home_copy?.sha).toBeDefined();
+    const pdf = randomBytes(2_048);
+    const id = google.deliver({
+      ...LENA,
+      attachment: {
+        name: "invoice-2214.pdf",
+        type: "application/pdf",
+        size: pdf.length,
+        bytes: pdf,
+      },
+    });
+    await integrations
+      .forTask("t-left")
+      .call("Google", "save_attachment", { id, part: "1" }, undefined, REASON);
+    const handover = join(at.folders("t-left").temp, "handover");
+    const saved = () => readdirSync(handover).filter((name) => name.endsWith("invoice-2214.pdf"));
+    expect(saved()).toHaveLength(1);
+    writeFileSync(join(handover, "mine.txt"), "the captain's own note\n");
+    writeFileSync(join(work, "notes.txt"), "still thinking\n");
+
+    await home.drop();
+    await expect.poll(() => home.devices.inReach(at.deviceId)).toBe(false);
+    expect(
+      await home.supervisor.moves.requestComputerMove(
+        "t-left",
+        RUNS_ON_THIS_MAC,
+        "captain",
+        [],
+        true,
+      ),
+    ).toMatchObject({ ok: true });
+    await expect.poll(() => home.tasks.get("t-left")?.shape?.computer_move).toBeUndefined();
+    await expect.poll(() => home.tasks.get("t-left")?.activity).toBe("idle");
+
+    expect(await outsideData.deleteNow()).toEqual({
+      conversations: 0,
+      waiting: 0,
+      elsewhere: [{ computer: "Mac mini", conversations: 1, until: "reach" }],
+    });
+    expect(saved()).toHaveLength(1);
+
+    await home.listen();
+    await expect.poll(() => home.tasks.get("t-left")?.shape?.away_copies?.[0]?.kept).toBeDefined();
+    await outsideData.sweep();
+    expect(readdirSync(handover)).toEqual(["mine.txt"]);
+    expect(readFileSync(join(work, "notes.txt"), "utf8")).toBe("still thinking\n");
+    expect(await outsideData.deleteNow()).toEqual({ conversations: 0, waiting: 0 });
   });
 
   it("replaces what it read there and in this Mac's copy on the captain's delete, counts it, and its next turn reads the note", async () => {

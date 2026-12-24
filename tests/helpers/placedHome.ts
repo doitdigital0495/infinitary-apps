@@ -635,6 +635,9 @@ export function startPlacedHome(options: {
               reader !== FIRSTMATE_READER && supervisor.sessions.conversationHeld(reader),
           },
           placed: (record, due, files) => placed.deleteOutside(record, due, files),
+          left: (taskId, deviceId, due, files) =>
+            placed.deleteLeftOutside(taskId, deviceId, due, files),
+          computers: () => placed.computers(),
           runs: { rewrite: () => 0 },
           inbox: { rewrite: (scrub) => inbox.rewritePending(scrub) },
           now,

@@ -162,6 +162,7 @@ describe("a hold a connected source's event ends (INF-5145 part 2)", () => {
       firstmateClaudeSessions: () => [],
       conversations: { busy: () => false, release: async () => true, held: () => false },
       placed: async () => "gone",
+      left: async () => undefined,
       runs: { rewrite: (scrub) => store.rewriteRuns(scrub) },
       inbox: { rewrite: () => 0 },
       now: () => clock.now,

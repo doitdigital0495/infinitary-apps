@@ -24,7 +24,7 @@ import {
 } from "../connection/contractChanges";
 import { frameRoom } from "../connection/orderFrame";
 import { saveThereFor } from "../devices/saveThere";
-import type { OutsideDue, PlacedOutsideVisit } from "../integrations";
+import type { OutsideDue, OutsideLater, PlacedOutsideVisit } from "../integrations";
 import type { SaveThere } from "../orchestrator/crewUpdates";
 import { type AppPaths, crewmatePlacedDir, crewmateSessionsDir } from "../paths";
 import { errorText } from "../personal/errorText";
@@ -61,7 +61,7 @@ import {
 } from "./placedCopies";
 import { PlacedLedger } from "./placedLedger";
 import { PlacedOpens } from "./placedOpens";
-import { deleteOutside, type OutsideReach } from "./placedOutside";
+import { deleteLeftOutside, deleteOutside, type OutsideReach } from "./placedOutside";
 import { PlacedRequests } from "./placedRequests";
 import { type PlacedSession, working } from "./placedSession";
 import {
@@ -318,6 +318,8 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
       computers: () => this.computers(),
       nameOf: (deviceId) => this.nameOf(deviceId),
       takesOutsideFiles: (deviceId) => this.takesOutsideFiles(deviceId),
+      answered: (deviceId) => this.devices.get(deviceId)?.roster !== undefined,
+      log: this.log,
       listsChange: (deviceId, change) => this.listsChange(deviceId, change),
       refusedHeld: (taskId) => this.refusedHeld(taskId),
       refuseHeld: (taskId, refused) => this.refuseHeld(taskId, refused),
@@ -1213,6 +1215,16 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     files: readonly string[] = [],
   ): Promise<PlacedOutsideVisit> {
     return deleteOutside(this.outsideReach, record, due, files);
+  }
+
+  /** The files from outside due in the folder a task left on a computer it moved off (`placedOutside.ts`). */
+  deleteLeftOutside(
+    taskId: string,
+    deviceId: string,
+    due: OutsideDue,
+    files: readonly string[],
+  ): Promise<OutsideLater | undefined> {
+    return deleteLeftOutside(this.outsideReach, taskId, deviceId, due, files);
   }
 
   /**
