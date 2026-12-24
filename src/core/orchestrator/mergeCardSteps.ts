@@ -511,6 +511,10 @@ export class MergeCardSteps {
             ? MERGE_CARD_WORDS.batchConfirmed(branch)
             : `${open ? "Published the story on" : "Opened"} ${changeWords(forge, read)}${open ? "" : " with the story"} and read it back.`,
       );
+      const text = onBranch(read)
+        ? ""
+        : presentations.projectTextNote(taskId, forge, changeBranch, read).said;
+      if (text) did.push(text);
     }
     return { did, ready: { revision: shown, title, head, ...target } };
   }

@@ -112,6 +112,102 @@ describe("the words around a published story", () => {
   });
 });
 
+// INA-534 (its goal: "publish a changed pull request story to a pull request that is already open
+// without pushing a new version"): a revision that changed only its project text published as
+// "already open" and left the description as it was.
+describe("a republished story's own project text", () => {
+  const CLOSES = "Closes #24";
+  const REPAIRS = "Repairs queue test: supabase/test/model-search-scale.test.js";
+  async function opened(projectText = CLOSES) {
+    const at = await arrange();
+    const prepare = (text: string) =>
+      at.service.prepare(TASK, { ...at.staged, projectText: text }, at.forge);
+    await prepare(projectText);
+    const first = await at.publish();
+    const region = at.tasks.delivery.changePresentation(TASK)?.published?.region ?? "";
+    const edit = (from: string, to: string) => {
+      if (!at.change?.body?.includes(from)) throw new Error("Nothing to edit");
+      at.change = { ...at.change, body: at.change.body.replace(from, to) };
+    };
+    return { at, first, prepare, region, edit };
+  }
+
+  it("adds a line to an open pull request at the same version, with no push or second upload", async () => {
+    const { at, first, prepare, region } = await opened("");
+    expect(first.body).toBe(region);
+    const changed = await at.publish(await prepare(REPAIRS));
+    expect(changed.body).toBe(`${REPAIRS}\n\n${region}`);
+    expect(changed.headSha).toBe(first.headSha);
+    expect(at.upload).toHaveBeenCalledTimes(2);
+  });
+
+  it("replaces the lines it published before and keeps a person's words around them", async () => {
+    const { at, prepare, region, edit } = await opened();
+    edit(CLOSES, `A person's opening note.\n\n${CLOSES}`);
+    const changed = await at.publish(await prepare(`${CLOSES}\n\n${REPAIRS}`));
+    expect(changed.body).toBe(`A person's opening note.\n\n${CLOSES}\n\n${REPAIRS}\n\n${region}`);
+  });
+
+  it("leaves the lines alone when the new story names none, and replaces them when a later one does", async () => {
+    const { at, prepare, region } = await opened();
+    const without = await at.publish(await prepare(""));
+    expect(without.body).toBe(`${CLOSES}\n\n${region}`);
+    const later = await at.publish(await prepare(REPAIRS));
+    expect(later.body).toBe(`${REPAIRS}\n\n${region}`);
+  });
+
+  it("sends nothing when a person rewrote the lines, and takes the new ones with around", async () => {
+    const { at, prepare, region, edit } = await opened();
+    edit(CLOSES, "Part of #24");
+    const revision = await prepare(REPAIRS);
+    await expect(at.publish(revision)).rejects.toThrow(
+      /^Nothing was sent: the story's projectText changed[\s\S]*Part of #24/,
+    );
+    expect(at.update).not.toHaveBeenCalled();
+    const changed = await at.publish(revision, undefined, { from: "Part of #24", to: REPAIRS });
+    expect(changed.body).toBe(`${REPAIRS}\n\n${region}`);
+  });
+
+  // INA-612's review: the advice named the passage a person wrote as the one to replace.
+  it("says how to keep a person's note where its lines are gone", async () => {
+    const { at, prepare, region, edit } = await opened();
+    const note = "A person's note.";
+    edit(CLOSES, note);
+    const revision = await prepare(REPAIRS);
+    await expect(at.publish(revision)).rejects.toThrow(
+      /empty when nothing surrounds the story[\s\S]*beside every word of that passage someone else wrote/,
+    );
+    const around = { from: note, to: `${REPAIRS}\n\n${note}` };
+    expect((await at.publish(revision, undefined, around)).body).toBe(
+      `${REPAIRS}\n\n${note}\n\n${region}`,
+    );
+  });
+
+  it("does not take the unchanged story as proof that a lost write of its lines landed", async () => {
+    const { at, prepare, region } = await opened();
+    const revision = await prepare(REPAIRS);
+    at.update.mockRejectedValueOnce(new Error("socket hang up"));
+    await expect(at.publish(revision)).rejects.toThrow("socket hang up");
+    await expect(at.publish(revision)).rejects.toThrow(/last confirmed story is still on GitHub/);
+    expect(at.tasks.delivery.changePresentation(TASK)?.published?.revision).toBe(1);
+    expect((await at.publish(revision)).body).toBe(`${REPAIRS}\n\n${region}`);
+  });
+
+  it("confirms a write of its lines that landed though its answer was lost", async () => {
+    const { at, prepare } = await opened();
+    const revision = await prepare(REPAIRS);
+    at.update.mockImplementationOnce(async (_current, body) => {
+      if (!at.change) throw new Error("No open change");
+      at.change = { ...at.change, body };
+      throw new Error("socket hang up");
+    });
+    await expect(at.publish(revision)).rejects.toThrow("socket hang up");
+    await at.publish(revision);
+    expect(at.update).toHaveBeenCalledTimes(1);
+    expect(at.tasks.delivery.changePresentation(TASK)?.published?.revision).toBe(revision);
+  });
+});
+
 // INF-717: republishing keeps the change's title the story's, or says a person's rename.
 // The stand-in journeys own the ordinary rename and refusal; these own the races and old records.
 describe("the title of a republished story", () => {

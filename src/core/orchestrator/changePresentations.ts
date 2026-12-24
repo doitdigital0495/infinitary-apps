@@ -14,6 +14,7 @@ import {
   readyPresentation,
   type StoryAround,
 } from "@shared/changePresentation";
+import { hasChangeRequests } from "@shared/forge";
 import { changeRequestHost } from "@shared/forgeKinds";
 import { servedNumber } from "@shared/i18n/format";
 import {
@@ -37,8 +38,10 @@ import {
   type ForgeChange,
   ForgeWriteError,
   neutralizePipelineAttestation,
+  PROJECT_TEXT_WITH_AROUND,
   PresentationAroundError,
   pipelineAttestationSection,
+  placeProjectText,
   presentationAround,
   presentationBodyLimit,
   presentationCardBody,
@@ -51,7 +54,9 @@ import {
   readPresentationRegion,
   replaceAroundPresentation,
   replacePresentationRegion,
+  replaceProjectText,
   sameAroundPresentation,
+  standingProjectText,
   storyAlone,
 } from "../forge";
 import { type RecordSectionLookup, recordFallbackWords } from "../forge/recordSections";
@@ -586,6 +591,7 @@ export class ChangePresentations {
       ? storyAlone(recovery.replaceRegion, taskId, written)
       : ledger.reconciled?.story === true;
     const findable = reviewed ? [...written, previousRegion] : written;
+    const projectText = { previous: publishedProjectText(ledger), next: story.projectText };
     const bodyFor = (region: string, current: ForgeChange | null): string => {
       if (around && !current)
         throw new PresentationAroundError(
@@ -595,15 +601,15 @@ export class ChangePresentations {
         current && previousRegion !== undefined
           ? replacePresentationRegion(current.body ?? "", previousRegion, region, taskId, findable)
           : [current?.body?.trim(), story.projectText, region].filter(Boolean).join("\n\n");
-      const changed = around
-        ? replaceAroundPresentation(
-            replaced,
-            around,
-            taskId,
-            changeRequestHost(forge.kind)?.quickActions ?? false,
-            [region],
-          )
+      const quickActions = changeRequestHost(forge.kind)?.quickActions ?? false;
+      const reworded = around
+        ? replaceAroundPresentation(replaced, around, taskId, quickActions, [region])
         : replaced;
+      // After around, whose passage is quoted from the description as it reads now.
+      const changed =
+        current && previousRegion !== undefined
+          ? replaceProjectText(reworded, projectText, taskId, quickActions, [region])
+          : reworded;
       // The check reads the first attestation it finds; words around the region carry none live.
       const outside = region.includes(pipelineAttestationSection(story.head, story.liveValidation))
         ? presentationAround(changed, taskId, [region])
@@ -669,6 +675,7 @@ export class ChangePresentations {
       state: "sending",
       region,
       regionHash: hash(region),
+      projectText: projectText.next.trim() ? projectText.next : projectText.previous,
       contentHash: inherited?.contentHash ?? kept?.contentHash ?? presentationContentHash(story),
       ...(inherited
         ? { refreshOf: inherited.refreshOf }
@@ -734,7 +741,8 @@ export class ChangePresentations {
       throw error;
     }
     // The story is the app's and is confirmed; the words around it are a person's too.
-    if (around && !sameAroundPresentation(read.body ?? "", body, taskId, [region]))
+    const reworded = around || (fresh && publication.projectText !== projectText.previous);
+    if (reworded && !sameAroundPresentation(read.body ?? "", body, taskId, [region]))
       throw new PresentationAroundError(
         `The story is published, but ${words.place} shows different words around it than you sent; someone may have edited them at the same time. Read the description with ${appTool("github_read")} before changing them again.`,
       );
@@ -931,6 +939,43 @@ export class ChangePresentations {
   }
 
   /**
+   * What a publication says of the story's project text beside it. Missing lines are named and never
+   * added again: the record cannot tell lines a person took away from lines a home before INA-534
+   * recorded and never sent. Earlier lines a story no longer names stay, so they are named too.
+   */
+  projectTextNote(
+    taskId: string,
+    forge: Forge,
+    branch: string,
+    change: ForgeChange,
+  ): { missing: boolean; said: string } {
+    const record = this.options.tasks.delivery.changePresentation(taskId, branch);
+    const published = record?.published;
+    if (!record || !published || !hasChangeRequests(forge.kind))
+      return { missing: false, said: "" };
+    const quickActions = changeRequestHost(forge.kind)?.quickActions ?? false;
+    const standing = (text: string) =>
+      standingProjectText(change.body ?? "", text, taskId, quickActions, [published.region]);
+    const story = record.revisions.find((saved) => saved.revision === published.revision);
+    if (story?.projectText.trim())
+      return standing(story.projectText) !== undefined
+        ? { missing: false, said: "" }
+        : {
+            missing: true,
+            // i18n-exempt: a crewmate's tool answer, served to a model.
+            said: `The description lacks the story's projectText. The app has it on record as published, so it did not add it again. If it belongs there, call ${appTool("open_change")} with the same presentation and around: ${PROJECT_TEXT_WITH_AROUND}`,
+          };
+    const kept = standing(publishedProjectText(record));
+    return {
+      missing: false,
+      said: kept
+        ? // i18n-exempt: a crewmate's tool answer, served to a model.
+          `The story names no projectText, so the lines published before still stand around it:\n${kept}\nTo take them away, call ${appTool("open_change")} with the same presentation and around: from is those lines and to is empty.`
+        : "",
+    };
+  }
+
+  /**
    * Confirm a story on its pushed branch where its change takes no pull
    * request of its own (docs/forge.md, "Batches of your own"): the pushed
    * code is this story's, and the story is published later, on its batch's
@@ -1094,7 +1139,22 @@ export class ChangePresentations {
     const written = [publication.region, ledger.published?.region];
     if (found && (publication.number === undefined || publication.number === found.number)) {
       const region = readPresentationRegion(found.body ?? "", story.taskId, written);
-      if (region === presentationLines(publication.region)) {
+      // A write of project text alone leaves the region as it was, so only that text tells whether
+      // it landed; a person's later change to it does not undo a write.
+      const sent =
+        ledger.published &&
+        publication.projectText !== undefined &&
+        presentationLines(ledger.published.region) === presentationLines(publication.region)
+          ? placeProjectText(
+              found.body ?? "",
+              { previous: publishedProjectText(ledger), next: publication.projectText },
+              story.taskId,
+              changeRequestHost(forge.kind)?.quickActions ?? false,
+              written,
+            )
+          : undefined;
+      const landed = sent === undefined || sent === presentationLines(found.body ?? "");
+      if (region === presentationLines(publication.region) && landed) {
         await this.confirm(story.taskId, branch, { ...publication, number: found.number });
         return found;
       }
@@ -1576,6 +1636,15 @@ export class ChangePresentations {
       this.active.delete(taskId);
     }
   }
+}
+
+/** The project text the app last left beside the published story; none before a publication. */
+function publishedProjectText({ published, revisions }: ChangePresentationRecord): string {
+  return (
+    published?.projectText ??
+    revisions.find((saved) => saved.revision === published?.revision)?.projectText ??
+    ""
+  );
 }
 
 /**

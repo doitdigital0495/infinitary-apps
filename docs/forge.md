@@ -2362,7 +2362,7 @@ In the pull request a view containing a recording stacks, because GitHub's and G
 Version-1 stories retain the author's optional adjacent grouping within each state.
 The author judges relevance, safe publication and continued applicability; the host checks the typed relationships and byte identity, never natural-language intent.
 Meaningful drawn figures need inspected raster exports; arbitrary card HTML, interactive controls, host chrome and private threads are not exported.
-Public project-template text and issue references are supplied as `projectText` outside the generated region on the first publication; after it, `around` changes those words (below).
+Public project-template text and issue references are supplied as `projectText` outside the generated region, on the first publication and on each later revision ("A later revision's project text" below).
 A saved story carries its own squash subject and body, independent of the public description.
 The author supplies intended footers in `squash`; omitting it at preparation chooses the title and `whatChanged` paragraphs.
 When a public title or description differs from the prepared one, or an older saved story has no squash text, delivery waits for the agent to reconcile the message against the current reading.
@@ -2579,6 +2579,18 @@ Before the first publication the app has written no description, so the words go
 A home before `STORY_AROUND_SINCE` (10.1.0) would drop `around` and answer as if nothing was asked, so a work computer refuses the call to it and sends nothing.
 Evidence: `presentation.test.ts` and `changePresentations.words.test.ts` ("the words around a published story"), `changePublication.stories.test.ts` (open_change's answers) and `sessionHost.test.ts` (the older home).
 
+A later revision's project text: a story republished on its open pull or merge request carries its changed `projectText` too, at the same version and with no push (INA-534).
+The new text takes the place of the text published before, or goes directly above the story where there was none; where a person already put the new text there as whole lines, only the earlier text is taken away.
+A revision that names no `projectText` leaves the earlier lines; the answer quotes them and names `around` as the way to take them away.
+The publication record keeps the text it sent (`PresentationPublication.projectText`), so the next revision finds it.
+When the earlier text no longer stands there exactly once on lines of its own, someone may have changed it, so nothing is sent; the answer quotes the words as they read now, and the same call with `around` puts the new text there, with a person's words repeated beside it.
+On GitLab a line of the new text that starts with a quick action is escaped, as in `around`; the lines GitLab ran and removed at the opening count as neither missing nor edited, and so does a quoted attestation the app made inert.
+A write that changed only this text leaves the story's region as it was, so after a lost answer the text itself tells whether the write landed.
+`open_change` answers that the description now shows the revision it published.
+Lines the record counts as published but the description lacks are not added again: a person may have taken them away, and before INA-534 a later revision's lines were recorded and never sent, which reads the same.
+`open_change` and `show_merge_card` then say that those lines are missing and that `around` adds them.
+Evidence: `presentation.test.ts` ("a republished story's project text"), `changePresentations.words.test.ts` ("a republished story's own project text"), `tests/gitlabStub.test.ts` (the quick actions) and `changePublication.projectText.test.ts` (the answers).
+
 Missing or mismatched evidence holds the merge card and the final own-task merge boundary independently of checks and merge authority.
 The completion call gives `emit_card presentation` and one merge action, or omits actions for a note when the task merges on its own, without a second body, risk declaration or required-action list.
 The shared Pi and Claude tool forwards either shape; the supervisor checks the task's autonomy before accepting a note (INF-968).
@@ -2630,7 +2642,7 @@ An uncertain opening relies on GitLab permitting only one open merge request for
 GitLab offers no lookup of an upload by digest either, so a lost upload receipt is disclosed as a possible orphan exactly as on GitHub.
 Raw gateway writes cannot open the task's own merge request (`POST .../merge_requests`) or replace its saved description (`PUT .../merge_requests/<N>` with `description` in the body or the query string, which GitLab also reads), however the path is encoded; its other fields and other merge requests stay writable.
 GitLab runs a description line that starts with a quick action (`/merge`, `/close`) when it saves the text, so every line of the author's prose and captions escapes its leading slash (`\/` reads as `/` on both hosts).
-A project template's own quick actions in `projectText` are the project's choice and run; GitLab removes their lines, which the region-only read-back allows.
+A project template's own quick actions in `projectText` are the project's choice and run at the opening alone; GitLab removes their lines, which the region-only read-back allows, and a later revision's stand there as text.
 The squash uses the authored subject and body, including the agent’s choice of footers, never the rendered description ("GitLab merge requests" above).
 
 Evidence: `providers/gitlab/attachments.test.ts` (the multipart upload, media protection, identity, role and returned-reference rules), `providers/gitlab/gitlabForge.test.ts` ("saved-story writes"), `presentation.test.ts` ("the layout GitLab can actually display"), `providers/gitlab/gateway.test.ts` (the raw-write refusals), `tests/gitlabStub.test.ts` ("a saved story through the real GitLab forge and the stand-in": a refused private upload, uploads before the opening read back byte for byte, a lost upload answer, a restart with a person's words and the squash), and `tests/e2e/gitlab-delivery.spec.ts`, whose public and self-hosted journeys open the story and squash its summary.

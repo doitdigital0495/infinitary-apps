@@ -107,7 +107,9 @@ export {
 export {
   BATCH_STORIES_MARKER,
   messageWithoutPresentation,
+  PROJECT_TEXT_WITH_AROUND,
   PresentationAroundError,
+  placeProjectText,
   presentationAround,
   presentationBodyLimit,
   presentationCardBody,
@@ -123,7 +125,9 @@ export {
   readPresentationRegion,
   replaceAroundPresentation,
   replacePresentationRegion,
+  replaceProjectText,
   sameAroundPresentation,
+  standingProjectText,
   storyAlone,
 } from "./presentation";
 export type { RemoteHost } from "./projects";

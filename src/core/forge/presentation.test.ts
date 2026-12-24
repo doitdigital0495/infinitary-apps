@@ -13,8 +13,13 @@ import {
 } from "../../../tests/helpers/cardSectionRunbook";
 import { readCardSections } from "../runbooks/cardSections";
 import {
+  NO_MISTAKES_ATTESTATION_PREFIX,
+  neutralizePipelineAttestation,
+} from "./pipelineAttestation";
+import {
   messageWithoutPresentation,
   PresentationAroundError,
+  placeProjectText,
   presentationCardBody,
   presentationCommitMessage,
   presentationMarkdown,
@@ -620,6 +625,67 @@ describe("the words around a published story", () => {
     expect(replaceAroundPresentation(body, { from: obsolete, to }, task, false, written)).toContain(
       to,
     );
+  });
+});
+
+// INA-534: a republished story's changed project text reaches the description, whole lines at a time.
+describe("a republished story's project text", () => {
+  const region = "## Why\n\nThe story the captain approved.";
+  const place = (words: string, previous: string, next: string, gitlab = false) =>
+    placeProjectText(`${words}${region}`, { previous, next }, "ab12cd34", gitlab, [region]);
+
+  it("takes lines away as well as adding them", () => {
+    expect(place("Closes #24\nCloses #30\n\n", "Closes #24\nCloses #30", "Closes #24")).toBe(
+      `Closes #24\n\n${region}`,
+    );
+  });
+
+  it("never takes part of a line for the text", () => {
+    expect(place("Closes #24\n\n", "", "Closes #2")).toBe(`Closes #24\n\nCloses #2\n\n${region}`);
+    expect(place("Closes #24\n\n", "Closes #2", "Closes #3")).toBeUndefined();
+  });
+
+  it("adds nothing a person already put there", () => {
+    const held = "Closes #24\nCloses #30\n\n";
+    expect(place(held, "Closes #24", "Closes #24\nCloses #30")).toBe(`${held}${region}`);
+  });
+
+  it("does not choose between two copies of the earlier text", () => {
+    expect(place("Closes #24\nCloses #24\n\n", "Closes #24", "Closes #30")).toBeUndefined();
+  });
+
+  // INA-612's review: the merge would close #24, which the new text no longer names.
+  it("takes the earlier text away where a person already put the new one", () => {
+    expect(place("Closes #24\n\nA note.\nCloses #30\n\n", "Closes #24", "Closes #30")).toBe(
+      `A note.\nCloses #30\n\n${region}`,
+    );
+    expect(place("Closes #30\nCloses #24\n\n", "Closes #24", "Closes #30")).toBe(
+      `Closes #30\n\n${region}`,
+    );
+    const shared = "Closes #24\nRefs #7\nCloses #30\n\n";
+    expect(place(shared, "Closes #24\nRefs #7", "Refs #7\nCloses #30")).toBeUndefined();
+  });
+
+  it("finds earlier text whose quoted attestation the app made inert", () => {
+    const quoted = `Closes #24\n${NO_MISTAKES_ATTESTATION_PREFIX}{} -->`;
+    const inert = neutralizePipelineAttestation(quoted);
+    expect(inert).not.toBe(quoted);
+    expect(place(`${inert}\n\n`, quoted, "Closes #30")).toBe(`Closes #30\n\n${region}`);
+  });
+
+  // INF-290 F2: GitLab runs a line that starts with a quick action; only the captain's click merges.
+  it("never starts a line with a quick action on GitLab, and finds the escaped text again", () => {
+    const sent = `Closes #24\n\\/merge\n\n${region}`;
+    expect(place("Closes #24\n\n", "Closes #24", "Closes #24\n/merge", true)).toBe(sent);
+    expect(
+      placeProjectText(
+        sent,
+        { previous: "Closes #24\n/merge", next: "Closes #30" },
+        "ab12cd34",
+        true,
+        [region],
+      ),
+    ).toBe(`Closes #30\n\n${region}`);
   });
 });
 
