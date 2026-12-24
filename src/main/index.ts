@@ -170,7 +170,7 @@ if (word) {
     // only once no early end is left: Electron on Linux can crash with a signal when the
     // process exits while the reading thread is still starting.
     await trustComputerRootsInBackground();
-    runWorkMode(work, dirname(fileURLToPath(import.meta.url)));
+    void runWorkMode(work, dirname(fileURLToPath(import.meta.url)));
   }
 } else if (status) {
   // Read before readiness: no screen, lock, core, migration or saved-data write.

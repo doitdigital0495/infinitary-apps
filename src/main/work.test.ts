@@ -24,6 +24,7 @@ const electronApp = vi.hoisted(() => {
     getAppPath: vi.fn(() => "/Applications/Infinitary.app/Contents/Resources/app.asar"),
     getVersion: vi.fn(() => "0.0.0"),
     exit: vi.fn(),
+    whenReady: vi.fn(async () => {}),
   };
 });
 const platform = vi.hoisted(() => ({ current: process.platform as NodeJS.Platform }));
@@ -107,6 +108,21 @@ afterEach(() => {
   platform.current = process.platform;
   electronApp.listeners.clear();
   vi.clearAllMocks();
+});
+
+// INA-427: Git is looked for only by the commands that draw, as before it moved
+// after Electron's readiness.
+it("starts a quick command on Windows without waiting for Electron or looking for Git", () => {
+  platform.current = "win32";
+  Object.defineProperty(process, "resourcesPath", {
+    value: "C:\\Program Files\\Infinitary\\resources",
+    configurable: true,
+    writable: true,
+  });
+  void runWorkMode(["status"], "/main");
+  expect(electronApp.whenReady).not.toHaveBeenCalled();
+  expect(execFile).not.toHaveBeenCalled();
+  expect(runCli).toHaveBeenCalledOnce();
 });
 
 /**

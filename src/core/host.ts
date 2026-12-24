@@ -861,6 +861,13 @@ export type HostCapabilities = {
    * `sql` read has no engine and every query fails.
    */
   readonly sqlProcess?: HostChildSpawner;
+  /**
+   * Starts the process that starts git for the app
+   * (src/core/workspace/gitStarterProcess.ts), so a start never holds the
+   * thread the core runs on. Electron spawns a utility process; a test forks
+   * the same entry with Node. Absent, git starts from the core's own process.
+   */
+  readonly gitProcess?: HostChildSpawner;
   /** Read-only placement scoring and bounded task selection, apart from the window. */
   readonly recordProcess?: HostChildSpawner;
   readonly diskDiscovery?: import("./placed/diskVolumes").DiskDiscovery;

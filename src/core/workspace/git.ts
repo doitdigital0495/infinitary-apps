@@ -1,4 +1,3 @@
-import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { createWriteStream } from "node:fs";
 import { appendFile, open, readFile, realpath, rename, rm, stat } from "node:fs/promises";
@@ -8,7 +7,7 @@ import { cutText } from "@shared/textCut";
 import { RENAMED_FROM_LIMIT, UNPUSHED_LIMIT, type Unpushed } from "@shared/workCopies";
 import { bundledGit, gitHelperResetParameters, hostEnv } from "../hostEnv";
 import { atUtilityQos } from "../utilityQos";
-import { runGitProcess } from "./gitProcess";
+import { runGitProcess, streamGitProcess } from "./gitProcess";
 
 /**
  * The one identity the app commits under for itself (a fresh fleet init, the
@@ -367,28 +366,22 @@ async function runGit(
 export async function writeGitBlob(repoDir: string, object: string, to: string): Promise<void> {
   const app = bundledGit();
   const command = atUtilityQos(app?.binary ?? "git", ["-C", repoDir, "cat-file", "blob", object]);
-  const child = spawn(command.file, command.args, {
+  const { stream, done, stop } = streamGitProcess(command.file, command.args, {
     env: { ...hostEnv(), ...app?.env },
-    stdio: ["ignore", "pipe", "pipe"],
   });
-  const stderr: Buffer[] = [];
-  child.stderr.on("data", (chunk: Buffer) => stderr.push(chunk));
-  const exited = new Promise<number | null>((resolve, reject) => {
-    child.once("error", reject);
-    child.once("close", resolve);
+  const exited = done.catch((error: { stderr?: string }) => {
+    throw Object.assign(new Error(`git cat-file blob ${object} failed`), { stderr: error.stderr });
   });
+  // Looked at once the file is written, or after a failed write stops git.
+  exited.catch(() => {});
   try {
-    await pipeline(child.stdout, createWriteStream(to, { flags: "wx", mode: 0o600 }));
+    await pipeline(stream, createWriteStream(to, { flags: "wx", mode: 0o600 }));
   } catch (caught) {
-    child.kill("SIGTERM");
+    stop();
     await exited.catch(() => {});
     throw caught;
   }
-  const code = await exited;
-  if (code !== 0)
-    throw Object.assign(new Error(`git cat-file blob ${object} failed`), {
-      stderr: Buffer.concat(stderr).toString("utf8"),
-    });
+  await exited;
 }
 
 /** A git failure's first meaningful line, for a timeline-sized reason. */

@@ -1,6 +1,13 @@
 import { resolvedWorkBranch } from "@shared/workingBranch";
 import { git } from "../../workspace/git";
-import { type Forge, type ForgeChange, ForgeError, type ForgeLocation } from "../forge";
+import { isGitInterrupted } from "../../workspace/gitProcess";
+import {
+  type Forge,
+  type ForgeChange,
+  ForgeError,
+  type ForgeLocation,
+  ForgeWriteError,
+} from "../forge";
 
 /**
  * A plain Git host (`git`) (the captain's Q4 and Q5, 2026-09-24): a proposed change is the
@@ -81,6 +88,13 @@ export class PlainGitForge implements Forge {
   }
 
   async putIn(change: ForgeChange, headSha: string): Promise<undefined> {
+    const target = await this.beforeSending(() => this.targetFor(change, headSha));
+    await this.run(["push", "origin", `${headSha}:refs/heads/${target}`]);
+    return undefined;
+  }
+
+  /** The branch `headSha` goes into, once every read before the push has passed. */
+  private async targetFor(change: ForgeChange, headSha: string): Promise<string> {
     const current = await this.changeFor(change.branch);
     if (!current) {
       throw new ForgeError("not-found", `${change.branch} is no longer where the project lives`);
@@ -93,8 +107,17 @@ export class PlainGitForge implements Forge {
     }
     const target = await resolvedWorkBranch(this.workingBranch, () => this.defaultBranch());
     await this.assertWriteRoute();
-    await this.run(["push", "origin", `${headSha}:refs/heads/${target}`]);
-    return undefined;
+    return target;
+  }
+
+  /** A failure here left nothing sent, which a merge's record must know. */
+  private async beforeSending<T>(read: () => Promise<T>): Promise<T> {
+    try {
+      return await read();
+    } catch (caught) {
+      if (!(caught instanceof ForgeError)) throw caught;
+      throw new ForgeError(caught.failure, caught.message, true);
+    }
   }
 
   async close(change: ForgeChange): Promise<void> {
@@ -123,7 +146,11 @@ export class PlainGitForge implements Forge {
       this.run(["config", "--get-all", "remote.origin.url"]),
       this.run(["remote", "get-url", "--all", "origin"]),
       this.run(["remote", "get-url", "--push", "--all", "origin"]),
-    ]).catch(() => undefined);
+    ]).catch((caught) => {
+      // A read that never answered says nothing about the addresses.
+      if (caught instanceof ForgeError && caught.failure === "transient") throw caught;
+      return undefined;
+    });
     if (
       !checked ||
       checked[0] !== this.approvedOrigin ||
@@ -143,6 +170,13 @@ export class PlainGitForge implements Forge {
         timeoutMs: GIT_TIMEOUT_MS,
       });
     } catch (caught) {
+      // A push cut off on this computer may have arrived.
+      if (args[0] === "push" && isGitInterrupted(caught) && !unsent(caught))
+        throw new ForgeWriteError(
+          "uncertain",
+          "transient",
+          "git was interrupted on this computer while sending; the push may or may not have arrived",
+        );
       throw gitFailure(caught);
     }
   }
@@ -154,13 +188,30 @@ const SIGN_IN =
 const TRANSIENT =
   /Could not resolve host|Failed to connect|Connection timed out|Connection refused|Operation timed out|The remote end hung up unexpectedly/i;
 
+/** Whether no git ran at all, so a push sent nothing. */
+function unsent(caught: unknown): boolean {
+  return (caught as { unsent?: unknown }).unsent === true;
+}
+
 function gitFailure(caught: unknown): ForgeError {
+  // This computer's own fault, whatever git had done: never the host's verdict.
+  if (isGitInterrupted(caught))
+    return new ForgeError(
+      "transient",
+      "git was interrupted on this computer before it answered",
+      unsent(caught),
+    );
   const stderr = (caught as { stderr?: unknown }).stderr;
   const killed = (caught as { killed?: unknown }).killed === true;
   const message =
     (typeof stderr === "string" && stderr.trim()) ||
     (caught instanceof Error ? caught.message : String(caught));
-  if (killed) return new ForgeError("transient", `the project's host did not answer: ${message}`);
+  if (killed)
+    return new ForgeError(
+      "transient",
+      `the project's host did not answer: ${message}`,
+      unsent(caught),
+    );
   if (SIGN_IN.test(message)) return new ForgeError("sign-in", message);
   if (TRANSIENT.test(message)) return new ForgeError("transient", message);
   // Everything else is the host's verdict on the push itself: a default

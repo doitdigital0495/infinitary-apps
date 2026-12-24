@@ -11,6 +11,7 @@ import { fseventsdHelperPath } from "@core/placed/fseventsdAutoRestart";
 import { dataFolderRefusal } from "@core/storage/dataFolderRefusal";
 import { keepDataFolderPrivate } from "@core/storage/ownerOnly";
 import { configureWindowsGit, findWindowsGit } from "@core/windowsGit";
+import { gitGateLocation, installGitStarter } from "@core/workspace/gitProcess";
 import { settingFrom } from "@shared/envSettings";
 import { app } from "electron";
 import { hostPlatform } from "../core/platform";
@@ -132,8 +133,7 @@ export async function prepareWorkMode(args: readonly string[]): Promise<boolean>
  * On Windows, before anything writes the work folder (docs/helper.md, "On
  * Windows"): the folder takes an owner-only access list, as the app's own
  * data folder does (docs/windows-private-files.md), or the work mode says
- * why it cannot and ends; and the Git for Windows the window found or
- * installed runs its commands and git (src/core/windowsGit.ts).
+ * why it cannot and ends.
  */
 async function prepareOnWindows(): Promise<boolean> {
   const { place } = workContext();
@@ -150,12 +150,11 @@ async function prepareOnWindows(): Promise<boolean> {
     );
     return false;
   }
-  configureWindowsGit(await findWindowsGit(process.env));
   return true;
 }
 
 /** `mainDir` is where the main process's built entries are, the task command's among them. */
-export function runWorkMode(args: readonly string[], mainDir: string): void {
+export async function runWorkMode(args: readonly string[], mainDir: string): Promise<void> {
   // No Dock icon, no menu bar, never brought forward: macOS lists it as
   // background-only. macOS still lists it under the app's own identity, so
   // a click on the app that reaches it - one that runs the app a person
@@ -228,6 +227,17 @@ export function runWorkMode(args: readonly string[], mainDir: string): void {
       "Infinitary Confirmation Check",
     ),
   );
+  // Git starts in a process of its own here too (`gitProcess.ts`).
+  installGitStarter(
+    // i18n-exempt: Electron utility process service name
+    createSetAsideProcessSpawner(join(mainDir, "gitStarterProcess.js"), "Infinitary Git"),
+    gitGateLocation({
+      packaged: app.isPackaged,
+      appDir: app.getAppPath(),
+      resourcesDir: process.resourcesPath,
+    }),
+  );
+
   const standbyLock = isolated
     ? undefined
     : nativeStandbyLock({
@@ -237,6 +247,19 @@ export function runWorkMode(args: readonly string[], mainDir: string): void {
 
   // The yes at this computer asks its person with a notification while the work runs here.
   const ask = askNotification({ isolated, packaged: app.isPackaged });
+  // On Windows, the Git for Windows the window found or installed runs the
+  // work's commands and git (src/core/windowsGit.ts). Its version is asked
+  // once Electron is ready, when the process that starts git can be made.
+  if (hostPlatform() === "win32" && DRAWING_COMMANDS.has(args[0] ?? "")) {
+    await app.whenReady();
+    try {
+      configureWindowsGit(await findWindowsGit(process.env));
+    } catch (error) {
+      // The process that starts git failed, which says nothing about Git itself.
+      process.stdout.write(`${(error as Error).message}\n`, () => app.exit(1));
+      return;
+    }
+  }
   void runCli(args, {
     version: app.getVersion(),
     ...(ask ? { notifications: { ask } } : {}),

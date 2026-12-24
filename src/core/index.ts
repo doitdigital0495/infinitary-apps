@@ -28,6 +28,7 @@ import { type Standbys, standbyCopies } from "./standby/wiring";
 import { schedulePendingQueryIndexes } from "./storage/queryIndexes";
 import { recordStartAtLogin } from "./storage/startAtLoginRecord";
 import { homeViewWindows } from "./viewWindows";
+import { gitGateLocation, installGitStarter } from "./workspace/gitProcess";
 
 /**
  * The application core, entire (daemon study D1,
@@ -154,6 +155,8 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
   // keeps its first mate stopped and asks again (docs/devices.md, "The stop").
   const paused =
     options.onHomeMoved !== undefined && movePending(homeMoveStaging(host.app.userDataDir));
+  // Before the first git this start runs, the join's included (docs/architecture.md, section 4).
+  installGitStarter(host.gitProcess, gitGateLocation(host.app));
   // Before the record opens, so nothing reads it while the work joins it; a
   // home stopped for its own move joins nothing until it starts here again.
   if (

@@ -663,6 +663,8 @@
         "!src/core/workspace/repoRegistry.addBack.test.ts",
         "!src/core/workspace/projectContributions.test.ts",
         "!src/core/workspace/git.test.ts",
+        "!src/core/workspace/gitProcess.test.ts",
+        "!src/core/forge/providers/plainGitInterrupted.test.ts",
         "!src/core/workspace/projectTags.integration.test.ts",
         "!src/core/workspace/commitName.test.ts",
         "!src/core/workspace/gitWorktreeCommands.test.ts",

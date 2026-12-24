@@ -1,5 +1,6 @@
+import { createRequire } from "node:module";
 import { basename } from "node:path";
-import koffi from "koffi";
+import type Koffi from "koffi";
 import type { ProcessReading } from "./processResources";
 
 /**
@@ -287,13 +288,23 @@ type Native = {
 };
 
 let native: Native | undefined;
+let loaded: typeof Koffi | undefined;
+
+/**
+ * Loaded at the first call, not on import: a test script that bundles the app's
+ * git reaches this module, and cannot load a native addon from its bundle.
+ */
+function koffi(): typeof Koffi {
+  loaded ??= createRequire(import.meta.url)("koffi") as typeof Koffi;
+  return loaded;
+}
 
 /** The system's own functions, loaded once and only on Windows. */
 function system(): Native {
   if (native) return native;
-  const ntdll = koffi.load("ntdll.dll");
-  const kernel32 = koffi.load("kernel32.dll");
-  const iphlpapi = koffi.load("iphlpapi.dll");
+  const ntdll = koffi().load("ntdll.dll");
+  const kernel32 = koffi().load("kernel32.dll");
+  const iphlpapi = koffi().load("iphlpapi.dll");
   native = {
     querySystem: ntdll.func(
       "int32_t __stdcall NtQuerySystemInformation(int32_t kind, _Out_ void *buffer, uint32_t size, _Out_ uint32_t *needed)",
@@ -372,7 +383,7 @@ export function readWindowsTable(): ProcessReading[] | null {
 /** Image names from the same table, or null when the system would not give it. */
 export function readWindowsImages(): WindowsImage[] | null {
   const buffer = systemInformationBuffer();
-  return buffer ? imagesFromSystemInformation(buffer, koffi.address(buffer)) : null;
+  return buffer ? imagesFromSystemInformation(buffer, koffi().address(buffer)) : null;
 }
 
 /** Working set of the one `vmmemWSL`, or nothing when the table lists none or more than one. */

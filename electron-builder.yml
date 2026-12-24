@@ -89,7 +89,7 @@ extraResources:
     to: licenses/pdfjs-LICENSE.txt
   - from: vendor/load-bin
     to: load-bin
-    filter: [infinitary-load-supervisor, infinitary-fseventsd-restart]
+    filter: [infinitary-load-supervisor, infinitary-fseventsd-restart, infinitary-git-gate]
   - from: packaging/app-update.yml
     to: app-update.yml
   - from: packaging/generated/self-source

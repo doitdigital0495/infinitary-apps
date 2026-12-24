@@ -38,6 +38,7 @@ import { DEV_STARTER_SETTING, markStarted } from "@core/update/devStarter";
 import { createInstalledUpdateChecker } from "@core/update/updateChecker";
 import { crewWorkHeldThere } from "@core/update/updateHold";
 import { configureWindowsGit, findWindowsGit } from "@core/windowsGit";
+import { installGitStarter } from "@core/workspace/gitProcess";
 import { APP_IDENTITIES, OWN_IDENTITY, readSpellings } from "@shared/codeNames";
 import { settingFrom } from "@shared/envSettings";
 import { computerLanguagesArgument } from "@shared/fonts";
@@ -772,6 +773,12 @@ export async function startApp(
       // it opens (./windowsGitSetup.ts). A run has nobody to ask, and a run
       // from source keeps Pi's own lookup.
       if (hostPlatform() === "win32") {
+        // Git's version is asked from the process that starts git; the core
+        // installs its own once it starts.
+        installGitStarter(
+          // i18n-exempt: Electron utility process service name
+          createSetAsideProcessSpawner(join(mainDir, "gitStarterProcess.js"), "Infinitary Git"),
+        );
         const setup = await ensureWindowsGit(
           windowsGitDeps(process.env, app.getPath("temp"), async (words) => {
             if (windowless || !app.isPackaged) {
@@ -791,7 +798,17 @@ export async function startApp(
             });
             return response;
           }),
-        );
+        ).catch((error: Error) => error);
+        // The process that starts git failed, which says nothing about Git itself.
+        if (setup instanceof Error) {
+          if (windowless) {
+            life.exitCode = 1;
+            life.end = { reason: "start-failed", exitCode: 1, lines: [setup.message] };
+          } else dialog.showErrorBox("Infinitary", setup.message);
+          // Not the person's quit: this start failed, and stays counted (./reset/wiring.ts).
+          app.quit();
+          return;
+        }
         if ("git" in setup) configureWindowsGit(setup.git);
         else if (app.isPackaged) {
           if (windowless) {
@@ -930,6 +947,7 @@ export async function startApp(
         frameLib,
         keychainProcessPath: join(mainDir, "keychainProcessMain.js"),
         sqlProcessPath: join(mainDir, "sqlProcess.js"),
+        gitProcessPath: join(mainDir, "gitStarterProcess.js"),
         diskVolumeProcessPath: join(mainDir, "diskVolumeProcess.js"),
         recordProcessPath: join(mainDir, "recordProcess.js"),
         selfSourceWorkerPath: join(mainDir, "selfSourceWorker.js"),
