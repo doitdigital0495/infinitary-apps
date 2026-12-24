@@ -993,28 +993,17 @@ export class TaskEventStore {
   listForKinds(taskId: string, kinds: readonly TaskEventKind[]): TaskEvent[] {
     if (kinds.length === 0) return [];
     const unique = kinds.length === 1 ? kinds : [...new Set(kinds)].sort();
-    if (unique.length === 1) {
-      const first = unique[0];
-      if (first === undefined) return [];
-      // i18n-exempt: SQL, never shown to a person
-      const literal = `'${first.replaceAll("'", "''")}'`;
-      const rows = prepared(
-        this.db,
-        // i18n-exempt: SQL, never shown to a person
-        `SELECT * FROM task_events WHERE task_id = ? AND kind = ${literal} ORDER BY at, id`,
-      ).all(taskId) as Row[];
-      return rows.map(fromRow);
-    }
     const branches = unique.map(
       // i18n-exempt: SQL, never shown to a person
       (kind) =>
         `SELECT * FROM task_events WHERE task_id = ? AND kind = '${kind.replaceAll("'", "''")}'`,
     );
-    const rows = prepared(
-      this.db,
-      // i18n-exempt: SQL, never shown to a person
-      `SELECT * FROM (${branches.join(" UNION ALL ")}) ORDER BY at, id`,
-    ).all(...unique.map(() => taskId)) as Row[];
+    // i18n-exempt: SQL, never shown to a person
+    const sql =
+      branches.length === 1
+        ? `${branches[0]} ORDER BY at, id`
+        : `SELECT * FROM (${branches.join(" UNION ALL ")}) ORDER BY at, id`;
+    const rows = prepared(this.db, sql).all(...unique.map(() => taskId)) as Row[];
     return rows.map(fromRow);
   }
 
