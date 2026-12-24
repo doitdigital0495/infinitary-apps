@@ -117,7 +117,7 @@ describe.runIf(process.platform === "win32")("the app's own Windows PowerShell",
     "looks up a task with no planted module",
     async () => {
       const planted = plantMarkedModules();
-      expect(await powerShellTaskLookup(process.env, "Infinitary test: no such task")).toBe("gone");
+      expect(await powerShellTaskLookup(process.env, "Infinitary test no such task")).toBe("gone");
       expect(planted()).toBe(false);
     },
     POWERSHELL_WAIT_MS,
