@@ -16,6 +16,7 @@ import {
   placedSecretBringInputSchema,
 } from "@shared/workSecrets";
 import { describe, expect, it, vi } from "vitest";
+import { deferred } from "../../../tests/helpers/deferred";
 import { disposableCustody } from "../../../tests/helpers/disposableCustody";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { SecretBringsThere } from "../helper/secretBrings";
@@ -65,7 +66,11 @@ const runs = (dir: string) =>
     : 0;
 
 async function fixture(
-  options: { lifetimeMs?: number; keys?: boolean; confirm?: () => Promise<boolean> } = {},
+  options: {
+    lifetimeMs?: number;
+    keys?: boolean;
+    confirm?: (reason: string, signal?: AbortSignal) => Promise<boolean>;
+  } = {},
 ) {
   const dir = scratchDir("secret-brings-home-");
   // The other computer's own folder, where its tool is.
@@ -394,6 +399,61 @@ describe("bringing secrets from a tool on a computer that runs work", () => {
   });
 });
 
+// Intent: INA-601, "Pressing Bring into Secrets or Read it ends withdrawn at
+// once when the home reads that the bring's computer restarted, or closed the
+// task's conversation, before the press's run is offered there". A run offered
+// after that waited the whole lifetime for a computer that asks for nothing.
+// `at` holds the press at that journal line, so the order never rests on speed.
+describe("a press whose computer is gone before its run is offered there", () => {
+  it.each([
+    { label: "Bring into Secrets", at: "requested", ran: 0 },
+    { label: "Read it", at: "requested", ran: 0 },
+    // The names it read wait for a pick, and that computer is already gone.
+    { label: "Read it", at: "completed", ran: 1 },
+  ] as const)(
+    "ends $label withdrawn once and raises no card, gone as the press is $at",
+    BUDGET,
+    async ({ label, at, ran }) => {
+      const f = await fixture();
+      const av = tool(f.there, "av", `printf 'DEPLOY_TOKEN=${MARKER}\\n'`);
+      await f.command.bring(
+        bring(
+          { run: [av], folder: f.there },
+          {
+            reads: "lines",
+            ...(label === "Read it" ? {} : { secrets: [{ name: "DEPLOY_TOKEN" }] }),
+          },
+        ),
+      );
+      const reached = deferred<void>();
+      const held = deferred<void>();
+      const journal = f.owner.journalBring.bind(f.owner);
+      vi.spyOn(f.owner, "journalBring").mockImplementation(async (line) => {
+        if (line.kind === at) {
+          reached.resolve();
+          await held.promise;
+        }
+        return journal(line);
+      });
+      const pressed =
+        label === "Read it"
+          ? f.press(label)
+          : f.brings.bringInto({ pass: f.offer().pass, picked: ["s1"] });
+      await reached.promise;
+      f.brings.gone(TASK, BUILD_MAC);
+      held.resolve();
+      await pressed;
+
+      expect(f.heard.map(({ ended }) => ended)).toEqual([
+        { bring: "build-keys", state: "withdrawn", why: SECRET_BRING_WORDS.gone },
+      ]);
+      expect(f.cards).toHaveLength(1);
+      expect(runs(f.there)).toBe(ran);
+      expect(await f.owner.metadata()).toEqual([]);
+    },
+  );
+});
+
 // Intent: INF-11366's plan, part 7, approved by the captain: "a secret bring
 // with uses works on a work computer", as at home, "approved where Bring into
 // Secrets is pressed", tested "with stand-in secrets only". The unlock key is
@@ -549,6 +609,36 @@ describe("a bring from a computer that runs work whose tool needs a kept key", (
       await vi.waitFor(() => expect(readdirSync(f.keysRuns)).toEqual([]), SETTLED);
     },
   );
+});
+
+// Intent: INA-601, as above, for the press's longest wait: the confirmation.
+describe("a bring with a kept key whose computer is gone while the confirmation is open", () => {
+  it("ends withdrawn once, closes the confirmation and hands no key", BUDGET, async () => {
+    const asked = deferred<AbortSignal | undefined>();
+    // Nobody answers it: like the system's own prompt, it closes only when told to.
+    const f = await fixture({
+      keys: true,
+      confirm: (_reason, signal) =>
+        new Promise((resolve) => {
+          signal?.addEventListener("abort", () => resolve(false), { once: true });
+          asked.resolve(signal);
+        }),
+    });
+    await f.owner.putSecret("unlock", "Vault unlock", Buffer.from(UNLOCK), { discoverable: true });
+    await f.command.bring(keyedBring(unlockTool(f.there), f.there));
+    const pressed = f.brings.bringInto({ pass: f.offer().pass, picked: ["s1"] });
+    const signal = await asked.promise;
+    f.brings.gone(TASK, BUILD_MAC);
+    await pressed;
+
+    expect(signal?.aborted).toBe(true);
+    expect(f.heard.map(({ ended }) => ended)).toEqual([
+      { bring: "keyed", state: "withdrawn", why: SECRET_BRING_WORDS.gone },
+    ]);
+    expect(runs(f.there)).toBe(0);
+    expect(keyAnswers(f.route)).toEqual([]);
+    expect((await f.owner.metadata()).map((entry) => entry.label)).toEqual(["Vault unlock"]);
+  });
 });
 
 // Formal verification, bounded check. The rule, from docs/secrets.md's custody
