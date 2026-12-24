@@ -101,6 +101,20 @@ function dueNames(
   return [...last.values()].filter((save) => due.includes(save)).map((save) => save.file);
 }
 
+/**
+ * The due files to remove from the first mate's own copy of the folder. A task
+ * on another computer saves there, so what stands here is an original from
+ * before its move, which no later save replaced.
+ */
+function dueInHomeFolder(
+  record: TaskRecord,
+  dueEntries: readonly OutsideFile[],
+  dueSaved: readonly string[],
+): readonly string[] {
+  if (record.deviceId) return dueEntries.map((entry) => entry.file);
+  return dueSaved;
+}
+
 function leftKey(copy: AwayCopy, file: string): string {
   return `${copy.from}:${copy.at}:${file}`;
 }
@@ -430,8 +444,7 @@ export class SavedOutsideData {
       if (typeof current === "string") return current;
       // Read again for a file saved while a left computer answered.
       const dueSaved = dueNames(this.options.reads.filesOf(reader), dueEntries);
-      // A task on another computer saves there, so this folder holds only originals from before its move.
-      const dueHere = record.deviceId ? dueEntries.map((entry) => entry.file) : dueSaved;
+      const dueHere = dueInHomeFolder(record, dueEntries, dueSaved);
       // On later sweeps under the same hold, skip rereading conversations or
       // ordering the active computer once every reachable copy is already cleaned.
       if (
