@@ -1620,4 +1620,138 @@ describe("a task that runs on a computer that runs work", () => {
     await home.supervisor.sessions.interruptCrewmate("t-bring", "cancel");
     await expect.poll(() => heard.at(-1)).toEqual(["gone", "t-bring", at.deviceId]);
   });
+
+  // Intent: INA-646's goal: "A bring or secret use still waiting for a
+  // just-started home to open the task's conversation ends when the home reads
+  // that its computer restarted or closed that conversation, and leaves no card
+  // to press." An ask that never reaches the home's Secrets raises no card.
+  // Secrets on the home are a recording stand-in; the live opening is held just
+  // before it returns, with the conversation already open.
+  describe("a bring or secret use waiting for a just-started home to open its conversation", () => {
+    const FACTS = {
+      executable: { path: "/usr/bin/env", sha256: "0".repeat(64), copied: true },
+      argv: ["env"],
+      inputs: [],
+      cwd: "/",
+      env: { DATABASE_PASSWORD: "staging-db" },
+      delivery: "environment" as const,
+    };
+    const ASKS = {
+      use: { op: "inject" as const, id: "migrate", reason: "Run the migration", facts: FACTS },
+      bring: {
+        op: "bring" as const,
+        id: "build-keys",
+        reason: "Move the keys",
+        from: {
+          tool: "Automic Vault",
+          reads: "env0" as const,
+          secrets: [{ name: "DEPLOY_TOKEN" }],
+        },
+        source: {
+          kind: "file" as const,
+          file: { path: "/srv/build/keys.env", sha256: "0".repeat(64) },
+        },
+      },
+    };
+
+    /** A home that has just started, asked by its computer while it opens the task's conversation. */
+    async function waitingAsk(kind: keyof typeof ASKS) {
+      const reachedSecrets: string[] = [];
+      const at = await world(undefined, {
+        taskChannel: await bundleAxiProcess(),
+        secrets: {
+          forTask: () => ({
+            list: async () => [],
+            receipts: () => [],
+            check: async () => ({ problem: "unavailable" }),
+            inject: async (input) => ({ request: input.id, state: "unavailable" }),
+            cancel: async () => undefined,
+            status: () => undefined,
+          }),
+          elsewhere: () => ({
+            use: async (_computer, input) => {
+              reachedSecrets.push(input.op);
+              return { receipt: null };
+            },
+            take: async () => ({ state: "unavailable" }),
+            gone: () => {},
+            bring: async (_computer, input) => {
+              reachedSecrets.push(input.op);
+              return { ok: true };
+            },
+          }),
+        },
+      });
+      model([{ text: "Deploying." }]);
+      await at.start("t-ask");
+      await expect.poll(() => at.home().tasks.get("t-ask")?.activity).toBe("idle");
+      const opened = gate();
+      const opening = gate();
+      await at.restartHome(undefined, (home) => {
+        const adopt = home.supervisor.adoptPlaced.bind(home.supervisor);
+        vi.spyOn(home.supervisor, "adoptPlaced").mockImplementation(async (task) => {
+          await adopt(task);
+          opened.open();
+          await opening.held;
+        });
+      });
+      await at.inReach("t-ask");
+      const ask = () =>
+        kind === "use"
+          ? at.home().placed.answer(at.deviceId, "inf:work:secret-use", {
+              task: "t-ask",
+              callId: "ask-1",
+              input: ASKS.use,
+            })
+          : at.home().placed.answer(at.deviceId, "inf:work:secret-bring", {
+              task: "t-ask",
+              callId: "ask-1",
+              input: ASKS.bring,
+            });
+      const waiting = ask().then(
+        () => "answered",
+        () => "ended",
+      );
+      await opened.held;
+      return { at, ask, waiting, letOpen: opening.open, reachedSecrets };
+    }
+
+    for (const kind of ["use", "bring"] as const) {
+      const op = ASKS[kind].op;
+
+      it(`ends a ${kind} once its computer restarted, and takes the same one asked after that`, async () => {
+        const { at, ask, waiting, letOpen, reachedSecrets } = await waitingAsk(kind);
+        const opens = () => at.ordered.filter((channel) => channel === "inf:session:open").length;
+        const before = opens();
+        await at.restartComputer();
+        // The home read the restarted computer's roster: it opens the conversation there again.
+        await expect.poll(opens).toBeGreaterThan(before);
+        letOpen();
+        expect(await waiting).toBe("ended");
+        expect(reachedSecrets).toEqual([]);
+        await ask();
+        expect(reachedSecrets).toEqual([op]);
+      });
+
+      it(`ends a ${kind} once its conversation there closed`, async () => {
+        const { at, waiting, letOpen, reachedSecrets } = await waitingAsk(kind);
+        at.home().tasks.close("t-ask", {
+          status: "dropped",
+          reason: "cancelled",
+          actor: "captain",
+        });
+        await expect.poll(() => at.ordered).toContain("inf:session:close");
+        letOpen();
+        expect(await waiting).toBe("ended");
+        expect(reachedSecrets).toEqual([]);
+      });
+
+      it(`carries a ${kind} on when its computer stayed`, async () => {
+        const { waiting, letOpen, reachedSecrets } = await waitingAsk(kind);
+        letOpen();
+        expect(await waiting).toBe("answered");
+        expect(reachedSecrets).toEqual([op]);
+      });
+    }
+  });
 });
