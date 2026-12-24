@@ -11,9 +11,10 @@ import type { WorkDevices } from "./workDevices";
 // INA-574 part narrow-timeline-reads: closeThere must deduplicate leftovers
 // notes without scanning unrelated task_events history.
 describe("PlacedCloses narrow leftovers deduplication", () => {
-  function setup(report: LeftoversReport) {
+  function setup(initialReport: LeftoversReport) {
     const db = openInMemoryDatabase();
     let now = 1_000;
+    let currentReport = initialReport;
     const tick = () => {
       now += 1;
       return now;
@@ -35,7 +36,7 @@ describe("PlacedCloses narrow leftovers deduplication", () => {
       tasks.note("remote-1", `Unrelated note ${i}`, { news: false, data: { step: i } });
     }
     const devices = {
-      ask: vi.fn(async () => ({ ok: true, leftovers: report })),
+      ask: vi.fn(async () => ({ ok: true, leftovers: currentReport })),
       inReach: () => true,
       version: () => ({ contract: "99.0.0" }),
     } as unknown as WorkDevices;
@@ -48,7 +49,10 @@ describe("PlacedCloses narrow leftovers deduplication", () => {
         listsStops: () => true,
         log: () => {},
       });
-    return { db, tasks, makeCloses };
+    const setReport = (next: LeftoversReport) => {
+      currentReport = next;
+    };
+    return { db, tasks, makeCloses, setReport };
   }
 
   it("records leftovers once and deduplicates across restarts without reading unrelated events", async () => {
@@ -57,7 +61,7 @@ describe("PlacedCloses narrow leftovers deduplication", () => {
       programs: [],
       holders: "checked",
     };
-    const { db, tasks, makeCloses } = setup(report);
+    const { db, tasks, makeCloses, setReport } = setup(report);
     try {
       const firstRead = await tableRowsReadSettled("task_events", () =>
         makeCloses().closeThere("worker-1", "remote-1"),
@@ -74,6 +78,15 @@ describe("PlacedCloses narrow leftovers deduplication", () => {
       expect(secondRead.rows).toHaveLength(1);
       expect(secondRead.rows[0]?.kind).toBe("note");
       expect(tasks.notesWith("remote-1", "leftoversComputerId", "worker-1")).toHaveLength(1);
+
+      // A different leftovers report from the same computer is not falsely deduplicated.
+      setReport({
+        stops: [{ label: "db container", outcome: "failed", exitCode: 1 }],
+        programs: [],
+        holders: "checked",
+      });
+      await makeCloses().closeThere("worker-1", "remote-1");
+      expect(tasks.notesWith("remote-1", "leftoversComputerId", "worker-1")).toHaveLength(2);
 
       // A leftovers report from another computer is not falsely deduplicated.
       await makeCloses().closeThere("worker-2", "remote-1");
