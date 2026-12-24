@@ -54,6 +54,8 @@ function installer(
     spawns?: Outcome;
     onSpawn?: (dataRoot: string) => void;
     openedOn?: string;
+    /** The module path the app was started with, absent as on a desktop launch. */
+    modulePath?: string;
   } = {},
 ) {
   const dataRoot = join(scratchDir("inf-windows-install-"), "data");
@@ -72,7 +74,10 @@ function installer(
   const install = createWindowsInstaller({
     dataRoot,
     fetchImpl: vi.fn(async () => options.body?.() ?? new Response(INSTALLER)),
-    env: () => ({ SystemRoot: "C:\\Windows" }),
+    env: () => ({
+      SystemRoot: "C:\\Windows",
+      ...(options.modulePath ? { PSModulePath: options.modulePath } : {}),
+    }),
     end,
     pid: 4242,
     currentVersion: RUNNING,
@@ -131,6 +136,21 @@ describe("the in-app Windows update", () => {
       channel: "alpha",
       version: VERSION,
     });
+  });
+
+  // Under PowerShell 7's module path Windows PowerShell takes its process
+  // commands from that shell's folder, so the start is given Windows' own.
+  it("starts Windows PowerShell with Windows' own modules when the app was started from PowerShell 7", async () => {
+    const f = installer({ modulePath: "C:\\Program Files\\PowerShell\\7\\Modules" });
+    await f.install(f.plan, f.saved);
+    const [, , spawned] = f.spawnImpl.mock.calls[0] as [
+      string,
+      string[],
+      { env: NodeJS.ProcessEnv },
+    ];
+    expect(spawned.env.PSModulePath).toBe(
+      "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules",
+    );
   });
 
   it("hands over the data folder the copy was opened on, to open it again there", async () => {

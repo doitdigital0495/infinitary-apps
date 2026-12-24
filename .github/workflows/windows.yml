@@ -430,6 +430,17 @@ jobs:
       - name: Keep a data folder private whatever module path the app was given
         if: ${{ !steps.reuse.outputs.run && hashFiles('src/core/storage/ownerOnly.windows.integration.test.ts') != '' }}
         run: pnpm exec vitest run src/core/storage/ownerOnly.windows.integration.test.ts
+      # The app's other Windows PowerShell callers against the real Windows
+      # PowerShell (docs/windows.md, "Windows PowerShell"): each uses Windows'
+      # own modules when the app was started from PowerShell 7 or with modules
+      # planted in its module path. It announces a throwaway name on the job's
+      # network for as long as one line takes, starts one Node program through
+      # Windows' process service, and writes only throwaway files under the
+      # runner account's temporary folder. A release that builds source from
+      # before this test skips it (docs/windows.md, "The checks").
+      - name: Run Windows PowerShell with Windows' own modules only
+        if: ${{ !steps.reuse.outputs.run && hashFiles('src/main/windowsPowerShellCallers.windows.integration.test.ts') != '' }}
+        run: pnpm exec vitest run src/main/windowsPowerShellCallers.windows.integration.test.ts
       # A release packages the notes job's verified catalog and its hero
       # pictures, as its Mac build and Linux packages do, never the
       # development placeholder `pnpm build` leaves, which the installed app

@@ -4,8 +4,8 @@ import { CONNECTION_PORT } from "@shared/connection";
 import type { DeviceFirewall, HomeFirewall, WindowsFirewall } from "@shared/devices";
 import { hostEnv } from "../hostEnv";
 import { hostPlatform } from "../platform";
-import { encodedCommand, windowsPowerShell } from "../storage/ownerOnly";
 import { findOnPath } from "../userBin";
+import { encodedCommand, powershellEnv, windowsPowerShell } from "../windowsPowerShell";
 
 /**
  * Whether a Linux home's own firewall may keep its devices out
@@ -238,7 +238,7 @@ ConvertTo-Json -Compress -Depth 4 -InputObject ([pscustomobject]@{ profiles = $p
 export async function windowsFirewallKeepsOut(
   port: number,
   program: string,
-  run: FirewallRun = runProgramWith({ INFINITARY_FIREWALL_PROGRAM: program }),
+  run: FirewallRun = runPowerShellWith({ INFINITARY_FIREWALL_PROGRAM: program }),
 ): Promise<WindowsFirewall | null> {
   const ran = await run(windowsPowerShell(), [
     "-NoLogo",
@@ -253,13 +253,17 @@ export async function windowsFirewallKeepsOut(
   return reading ? windowsFirewallFrom(reading, port, program) : null;
 }
 
-function runProgramWith(env: NodeJS.ProcessEnv): FirewallRun {
-  return (program, args) =>
+function runPowerShellWith(env: NodeJS.ProcessEnv): FirewallRun {
+  return (powershell, args) =>
     new Promise((resolve) => {
       execFile(
-        program,
+        powershell,
         [...args],
-        { env: { ...hostEnv(), ...env }, timeout: 20_000, windowsHide: true },
+        {
+          env: { ...powershellEnv(hostEnv(), powershell), ...env },
+          timeout: 20_000,
+          windowsHide: true,
+        },
         (error, stdout) => resolve({ ok: !error, output: String(stdout).trim() }),
       );
     });

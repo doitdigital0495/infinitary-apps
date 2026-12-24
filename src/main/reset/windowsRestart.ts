@@ -1,8 +1,8 @@
 import { spawn } from "node:child_process";
 import { powerShellWord } from "@core/devices/joinCommand";
 import { hostEnv } from "@core/hostEnv";
-import { windowsPowerShell } from "@core/storage/ownerOnly";
 import { RUN_INSTALLER_SCRIPT } from "@core/update/windowsInstall";
+import { powershellEnv, windowsPowerShell } from "@core/windowsPowerShell";
 
 /** How long the hand-over waits for this program to end before it starts the app anyway. */
 const EXIT_WAIT_S = 120;
@@ -42,13 +42,14 @@ export function restartOnWindows(
 ): Promise<boolean> {
   return new Promise((resolve) => {
     const env = hostEnv();
+    const powershell = windowsPowerShell(env);
     try {
       const child = spawnImpl(
-        windowsPowerShell(env),
+        powershell,
         ["-NoProfile", "-NonInteractive", "-Command", RUN_INSTALLER_SCRIPT],
         {
           env: {
-            ...env,
+            ...powershellEnv(env, powershell),
             INFINITARY_UPDATE_HAND_OVER: Buffer.from(
               windowsRestartScript(values),
               "utf16le",
