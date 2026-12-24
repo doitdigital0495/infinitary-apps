@@ -9,7 +9,8 @@ import {
   SECRETS_WORDS,
   type SecretEntryInput,
 } from "@shared/secrets";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
+import { deferred } from "../../../tests/helpers/deferred";
 import { disposableCustody } from "../../../tests/helpers/disposableCustody";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { SecretUsesThere } from "../helper/secretUses";
@@ -334,6 +335,136 @@ describe("Secrets used from a computer that runs work", () => {
       expect(
         await h.settings.take({ task: TASK, computer: BUILD_MAC }, asked.request, "take-1"),
       ).toEqual({ state: "unavailable" });
+      expect(await run.lines()).toEqual([]);
+    },
+  );
+
+  // Intent: INA-630, "A bring or secret use whose computer's restart or closed
+  // conversation the home reads while the ask is still being set up ends at
+  // once and leaves no card to press". The next four cases hold that setup,
+  // so the order never rests on speed.
+  const heldPrepare = () => {
+    const reached = deferred<void>();
+    const held = deferred<void>();
+    const prepare = ProtectedSecrets.prototype.prepareElsewhere;
+    const spy = vi
+      .spyOn(ProtectedSecrets.prototype, "prepareElsewhere")
+      .mockImplementationOnce(async function (this: ProtectedSecrets, ...input) {
+        const prepared = await prepare.apply(this, input);
+        reached.resolve();
+        await held.promise;
+        return prepared;
+      });
+    onTestFinished(() => spy.mockRestore());
+    return { reached: reached.promise, release: () => held.resolve() };
+  };
+
+  it(
+    "a use whose conversation there is gone while it is set up is cancelled and raises no card",
+    BUDGET,
+    async () => {
+      const h = home();
+      await h.settings.put(INPUT);
+      const run = await program();
+      const setup = heldPrepare();
+      const asked = workComputer(h.settings, BUILD_MAC).inject(run.use("deploy-setup"));
+      await setup.reached;
+      h.settings.elsewhereGone({ task: TASK, computer: BUILD_MAC.id });
+      // The conversation opened again there asks for another use meanwhile.
+      const next = await workComputer(h.settings, BUILD_MAC).inject(run.use("deploy-next"));
+      expect(next.state).toBe("waiting");
+      expect(h.cards).toHaveLength(1);
+      setup.release();
+      expect((await asked).state).toBe("cancelled");
+      await vi.waitFor(() =>
+        expect(h.ended.map(({ task, receipt }) => [task, receipt.state])).toEqual([
+          [TASK, "cancelled"],
+        ]),
+      );
+      expect(h.cards).toHaveLength(1);
+
+      // The later use keeps its card, and its press runs its program.
+      await h.click(SECRETS_WORDS.once);
+      await vi.waitFor(async () => expect(await run.lines()).toEqual([TOKEN]), BUDGET);
+    },
+  );
+
+  it(
+    "an always allowed use whose conversation there is gone while it is set up ends unsent",
+    BUDGET,
+    async () => {
+      const h = home();
+      await h.settings.put(INPUT);
+      const run = await program();
+      await workComputer(h.settings, BUILD_MAC).inject(run.use("deploy-saved"));
+      await h.click(SECRETS_WORDS.always);
+      await vi.waitFor(async () => expect(await run.lines()).toEqual([TOKEN]), BUDGET);
+      await vi.waitFor(() => expect(h.ended).toHaveLength(1), BUDGET);
+
+      const setup = heldPrepare();
+      void workComputer(h.settings, BUILD_MAC).inject(run.use("deploy-setup"));
+      await setup.reached;
+      h.settings.elsewhereGone({ task: TASK, computer: BUILD_MAC.id });
+      setup.release();
+      // Its values wait for no take from that computer.
+      await vi.waitFor(() =>
+        expect(h.ended.map(({ receipt }) => receipt.state)).toEqual(["completed", "unavailable"]),
+      );
+      expect(await run.lines()).toEqual([TOKEN]);
+    },
+  );
+
+  it("another task's or computer's end leaves a use still being set up", BUDGET, async () => {
+    const h = home();
+    await h.settings.put(INPUT);
+    const run = await program();
+    const setup = heldPrepare();
+    const asked = workComputer(h.settings, BUILD_MAC).inject(run.use("deploy-other"));
+    await setup.reached;
+    h.settings.elsewhereGone({ task: "another-task", computer: BUILD_MAC.id });
+    h.settings.elsewhereGone({ task: TASK, computer: OTHER_MAC.id });
+    setup.release();
+    expect((await asked).state).toBe("waiting");
+    expect(h.cards).toHaveLength(1);
+  });
+
+  it(
+    "a card being drawn for two uses is not raised once their conversation there is gone",
+    BUDGET,
+    async () => {
+      const h = home();
+      await h.settings.put(INPUT);
+      const run = await program();
+      const there = workComputer(h.settings, BUILD_MAC);
+      await there.inject(run.use("deploy-first"));
+      expect(h.cards).toHaveLength(1);
+      // The second use joins that card; its drawing waits for the saved secrets it names.
+      const reached = deferred<void>();
+      const held = deferred<void>();
+      const metadata = ProtectedSecrets.prototype.metadata;
+      const setup = heldPrepare();
+      // Another program: the same one would revise the first use's row in place.
+      const check = join(await realpath(scratchDir("secrets-elsewhere-check-")), "check.sh");
+      await writeFile(check, "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+      const second = there.inject({ ...run.use("deploy-second"), argv: [check] });
+      await setup.reached;
+      const spy = vi
+        .spyOn(ProtectedSecrets.prototype, "metadata")
+        .mockImplementation(async function (this: ProtectedSecrets) {
+          reached.resolve();
+          await held.promise;
+          return metadata.apply(this);
+        });
+      onTestFinished(() => spy.mockRestore());
+      setup.release();
+      await reached.promise;
+      h.settings.elsewhereGone({ task: TASK, computer: BUILD_MAC.id });
+      held.resolve();
+      expect((await second).state).toBe("cancelled");
+      await vi.waitFor(() =>
+        expect(h.ended.map(({ receipt }) => receipt.state)).toEqual(["cancelled", "cancelled"]),
+      );
+      expect(h.cards).toHaveLength(1);
       expect(await run.lines()).toEqual([]);
     },
   );

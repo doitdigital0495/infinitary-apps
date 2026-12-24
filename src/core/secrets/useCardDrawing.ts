@@ -120,11 +120,13 @@ export class SecretUseCardDrawing {
    * joined in this drawing.
    */
   async drawCard(owner: Owner, card: string, notice?: string, joined?: string): Promise<void> {
-    const rows = this.host.useCards.on(card).filter((one) => owner.requests.pending(one));
     const group = cardGroupOf(card);
-    if (rows.length === 0) return;
     const saved = await savedIdentities(owner);
     const where = await secretAllowsWhere(owner.protected);
+    // Read after the waits: a use that ended during them already withdrew its
+    // card, which a drawing with its row would raise again for good.
+    const rows = this.host.useCards.on(card).filter((one) => owner.requests.pending(one));
+    if (rows.length === 0) return;
     const say = (message: string) => {
       this.host.say(message);
     };
