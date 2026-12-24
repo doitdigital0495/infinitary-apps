@@ -4,8 +4,8 @@ import { CONNECTION_PORT } from "@shared/connection";
 import type { DeviceFirewall, HomeFirewall, WindowsFirewall } from "@shared/devices";
 import { hostEnv } from "../hostEnv";
 import { hostPlatform } from "../platform";
-import { encodedCommand, windowsPowerShell } from "../storage/ownerOnly";
 import { findOnPath } from "../userBin";
+import { encodedCommand, powershellEnv, windowsPowerShell } from "../windowsPowerShell";
 
 /**
  * Whether a Linux home's own firewall may keep its devices out
@@ -229,17 +229,11 @@ foreach ($rule in $policy.Rules) {
 ConvertTo-Json -Compress -Depth 4 -InputObject ([pscustomobject]@{ profiles = $profiles; rules = $rules })
 `;
 
-/**
- * Whether Windows Defender Firewall may keep devices out of this Windows
- * home, read through Windows' own PowerShell; null when it does not, or when
- * the reading failed: a firewall it cannot read is never said to keep
- * devices out.
- */
-export async function windowsFirewallKeepsOut(
-  port: number,
+/** Windows' firewall policy, read through Windows' own PowerShell; null when the reading failed. */
+export async function windowsFirewallReading(
   program: string,
-  run: FirewallRun = runProgramWith({ INFINITARY_FIREWALL_PROGRAM: program }),
-): Promise<WindowsFirewall | null> {
+  run: FirewallRun = runPowerShellWith({ INFINITARY_FIREWALL_PROGRAM: program }),
+): Promise<WindowsFirewallReading | null> {
   const ran = await run(windowsPowerShell(), [
     "-NoLogo",
     "-NoProfile",
@@ -249,17 +243,34 @@ export async function windowsFirewallKeepsOut(
     "-EncodedCommand",
     encodedCommand(WINDOWS_FIREWALL_SCRIPT),
   ]);
-  const reading = ran.ok ? readWindowsFirewall(ran.output) : null;
+  return ran.ok ? readWindowsFirewall(ran.output) : null;
+}
+
+/**
+ * Whether Windows Defender Firewall may keep devices out of this Windows
+ * home; null when it does not, or when the reading failed: a firewall it
+ * cannot read is never said to keep devices out.
+ */
+export async function windowsFirewallKeepsOut(
+  port: number,
+  program: string,
+  run?: FirewallRun,
+): Promise<WindowsFirewall | null> {
+  const reading = await windowsFirewallReading(program, run);
   return reading ? windowsFirewallFrom(reading, port, program) : null;
 }
 
-function runProgramWith(env: NodeJS.ProcessEnv): FirewallRun {
-  return (program, args) =>
+function runPowerShellWith(env: NodeJS.ProcessEnv): FirewallRun {
+  return (powershell, args) =>
     new Promise((resolve) => {
       execFile(
-        program,
+        powershell,
         [...args],
-        { env: { ...hostEnv(), ...env }, timeout: 20_000, windowsHide: true },
+        {
+          env: { ...powershellEnv(hostEnv(), powershell), ...env },
+          timeout: 20_000,
+          windowsHide: true,
+        },
         (error, stdout) => resolve({ ok: !error, output: String(stdout).trim() }),
       );
     });

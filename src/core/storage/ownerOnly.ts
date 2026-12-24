@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import { access, mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { hostEnv } from "../hostEnv";
-import { powershellEnv } from "../windowsPowerShell";
+import { encodedCommand, powershellEnv, windowsPowerShell } from "../windowsPowerShell";
 
 /**
  * Owner-only folders on Windows (docs/windows-private-files.md).
@@ -393,17 +393,6 @@ foreach ($p in @($ask.read)) {
 $json = ConvertTo-Json -InputObject @{ user = $user; local = $local; set = @($sets); read = @($reads) } -Depth 4 -Compress
 [regex]::Replace($json, '[^\x00-\x7F]', { param($m) '\u{0:x4}' -f [int][char]$m.Value })
 `;
-
-/** Windows' own PowerShell, by its path, so a different one earlier on the search path never answers. */
-export function windowsPowerShell(env: NodeJS.ProcessEnv = process.env): string {
-  const root = env.SystemRoot || env.SYSTEMROOT || "C:\\Windows";
-  return join(root, "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
-}
-
-/** PowerShell's `-EncodedCommand`: the script in UTF-16LE, base64. */
-export function encodedCommand(script: string): string {
-  return Buffer.from(script, "utf16le").toString("base64");
-}
 
 /**
  * How long a run that only reads may take before it counts as failed;

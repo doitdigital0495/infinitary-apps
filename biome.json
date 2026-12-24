@@ -711,6 +711,7 @@
         "!src/main/host/keychainProcess.integration.test.ts",
         "!src/main/faultSignals.integration.test.ts",
         "!src/main/runHandOver.integration.test.ts",
+        "!src/main/windowsPowerShellCallers.windows.integration.test.ts",
         "!tests/bench-attempt.test.ts",
         "!tests/eval-auth-turn-taking.test.ts",
         "!tests/account-eval.test.ts",

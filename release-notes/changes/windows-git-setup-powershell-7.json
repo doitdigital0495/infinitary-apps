@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "windows-git-setup-powershell-7",
+      "kind": "fix",
+      "area": "other",
+      "title": "On Windows, Infinitary can install Git when you start it from PowerShell 7",
+      "body": "Started from PowerShell 7, the app could refuse the genuine Git for Windows installer because it could not read its signature. It now reads the signature, and it still installs only a download signed by Git for Windows' publisher.",
+      "noPicture": "Only a message that no longer appears changes; Git setup keeps its look and words.",
+      "noDocsSite": "The docs site does not describe starting the app from a command line on Windows.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}
