@@ -23,8 +23,10 @@ import { powershellEnv, windowsPowerShell } from "@core/windowsPowerShell";
  * the pinned release from Git for Windows' own releases, checks its SHA-256
  * and its publisher's signature before anything runs, installs it with no
  * question and no ask for administrator rights (Git's own window shows the
- * progress), and checks the version the new git answers. Nothing else changes: the person's search path and Git
- * settings stay as they were, and removing Infinitary leaves Git installed.
+ * progress), and checks the version the new git answers. The app itself
+ * changes neither the search path nor Git settings, though Git's installer
+ * adds its `cmd` folder to the search path; removing Infinitary leaves Git
+ * installed.
  */
 
 export const GIT_SETUP_WORDS = {

@@ -14,8 +14,8 @@ import { isGitInterrupted, runGitProcess } from "./workspace/gitProcess";
  * A suitable Git is a folder that holds both `cmd\git.exe` and
  * `bin\bash.exe`, whose git answers `--version`: Git for Windows' own
  * layout, wherever it was installed. The choice stays the app's: its
- * children find that `git` on their search path (`hostEnv.ts`), and
- * nothing changes the PC's own search path or Git settings.
+ * children find that `git` on their search path (`hostEnv.ts`), and the
+ * app changes neither the PC's own search path nor its Git settings.
  */
 export type WindowsGit = {
   /** The install's folder, such as `C:\Program Files\Git`. */

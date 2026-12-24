@@ -34,7 +34,7 @@ Windows ships neither Git nor a bash, and the app needs both: Git keeps each tas
 Before its window opens, the installed app looks for a suitable Git for Windows (`src/core/windowsGit.ts`): a folder holding both `cmd\git.exe` and `bin\bash.exe` whose git answers `--version`.
 It looks in Git for Windows' Program Files folders, then in its install for one person, `%LOCALAPPDATA%\Programs\Git`, then in the install each `git.exe` on the search path belongs to.
 The app uses the first one it finds: its children find that `git` on their search path (`src/core/hostEnv.ts`), and Pi runs commands in its Git Bash (`src/core/pi/windowsBash.ts`).
-Nothing changes the PC's own search path or Git settings.
+The app changes neither the PC's own search path nor its Git settings; Git's own installer, when the app runs it, adds its `cmd` folder to the search path.
 
 With no suitable Git, the app asks once in a system dialog whether to install Git for Windows (`src/main/windowsGitSetup.ts`), with Install Git for Windows and Quit.
 On the person's yes it downloads the pinned release, `GIT_FOR_WINDOWS` in `src/core/windowsGit.ts`, from Git for Windows' own GitHub releases.
@@ -43,7 +43,7 @@ It runs the installer silently but with its own progress window, then checks tha
 Git for Windows' installer chooses the folder itself and takes no per-person switch (its script sets `PrivilegesRequired=none` and allows no override, so `/CURRENTUSER` does nothing).
 Without administrator rights it cannot write to Program Files, so Git goes to `%LOCALAPPDATA%\Programs\Git` for this person alone.
 When the app itself runs as an administrator, Git goes to Program Files for everyone on the PC, and the dialog says so.
-The app does not force the person's own folder there: the installer would still put it on every account's search path, where that person could change the Git the others run.
+The app does not force the person's own folder there: the installer would still add it to every account's search path, where that person could change the Git the others run.
 A failed step says what failed, installs nothing further, and offers to try again or quit.
 A run of the app with no window (`docs/run.md`) has nobody to ask, so it ends with the reason, and a run from source keeps Pi's own lookup.
 Moving to a newer Git for Windows changes the version, file, address, SHA-256 and size together, each read from the release's own page.
