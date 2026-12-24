@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "windows-git-setup-says-who-gets-git",
+      "kind": "fix",
+      "area": "other",
+      "title": "On Windows, the offer to install Git says who gets it",
+      "body": "If you run the app as an administrator, Git for Windows installs for everyone on the PC, but the offer said it was for you alone. The offer now says both: for you alone, or for everyone when the app runs as an administrator.",
+      "noPicture": "One sentence changes in a Windows system dialog.",
+      "noDocsSite": "The install page says the app offers Git for Windows, which stays true, and says nothing about which accounts get it.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}
