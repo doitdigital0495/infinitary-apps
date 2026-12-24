@@ -1,17 +1,6 @@
-import { spawn } from "node:child_process";
 import { statSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 import { mayAskLine, takeHeavyRunPlace, thisRun, vitestRunNeeds } from "./heavy-run-place.ts";
-
-/**
- * `pnpm test`: `vitest run` with its arguments, which asks this computer's load
- * line before Vitest starts, so a run waiting in line holds no Vitest runner or
- * transform service, and the admitted Vitest is the hold's own program, whose
- * memory the line measures (docs/heavy-runs.md). A direct `vitest run` asks the
- * same way, through `askBeforeVitest`.
- */
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 /** Vitest options that take the next argument as their value, so it names no test file. */
 const VALUE_OPTIONS = new Set([
@@ -96,39 +85,18 @@ export function oneShotRunArgs(args: string[], interactive: boolean): string[] |
 }
 
 /**
- * Asks the line for a `vitest` command line's run before Vitest is loaded: the
- * patched `vitest` command calls this first (patches/vitest@4.1.12.patch), so a
- * direct run waits as a bare Node process. Where the line answers, `command`
- * does the run inside the hold and this never returns; elsewhere it returns and
- * Vitest goes on, its global setup taking any place still owed.
+ * Asks the line for a `vitest` command line's run, `pnpm test` included, before
+ * Vitest is loaded: the patched `vitest` command calls this first
+ * (patches/vitest@4.1.12.patch), so a run waiting in line holds only a bare Node
+ * process, no Vitest runner or transform service. Where the line answers, the
+ * command starts itself again as the hold's own program, whose memory the line
+ * measures (docs/heavy-runs.md), and this never returns; elsewhere it returns
+ * and Vitest goes on, its global setup taking any place still owed.
  */
-export async function askBeforeVitest(
-  command: string[] = thisRun(),
-  args: string[] = process.argv.slice(2),
-  interactive = Boolean(process.stdin.isTTY),
-): Promise<void> {
-  const run = oneShotRunArgs(args, interactive);
+export async function askBeforeVitest(): Promise<void> {
+  const run = oneShotRunArgs(process.argv.slice(2), Boolean(process.stdin.isTTY));
   if (!run || !mayAskLine()) return;
   const size = vitestArgsSize(run, process.cwd());
   const { needs } = vitestRunNeeds(size.files, size.maxWorkers);
-  await takeHeavyRunPlace("vitest", { needs, rerun: command });
-}
-
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const args = process.argv.slice(2);
-  const vitest = [process.execPath, join(root, "node_modules", "vitest", "vitest.mjs"), "run", ...args];
-  // Where the line answers, the admitted Vitest does the run and this process exits with its status.
-  await askBeforeVitest(vitest, ["run", ...args]);
-  const [command, ...rest] = vitest as [string, ...string[]];
-  const child = spawn(command, rest, { stdio: "inherit" });
-  // A terminal's interrupt reaches Vitest in this process group itself; other stops pass on.
-  process.on("SIGINT", () => {});
-  for (const signal of ["SIGTERM", "SIGHUP"] as const) process.on(signal, () => child.kill(signal));
-  child.once("error", (error) => {
-    console.error(error);
-    process.exitCode = 1;
-  });
-  child.once("close", (code, signal) => {
-    process.exit(code ?? (signal ? 1 : 0));
-  });
+  await takeHeavyRunPlace("vitest", { needs, rerun: thisRun() });
 }

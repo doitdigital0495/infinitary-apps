@@ -631,66 +631,63 @@ process.stdin.resume();
   // INA-627: a direct run loaded Vitest and its transform service before it asked, so each one
   // waiting held memory the line did not count, 3404 MiB measured in one. The patched `vitest`
   // command asks first.
-  it.each([
-    { name: "pnpm test", command: ["scripts/vitest-run.ts"] },
-    { name: "a direct vitest run", command: ["node_modules/vitest/vitest.mjs", "run"] },
-  ])(
-    "$name asks the line before Vitest loads and runs Vitest as its hold's program",
-    {
-      timeout: COLD_VITEST_BUDGET_MS,
-    },
-    async ({ command }) => {
-      const { line, shell, runs } = await computerLine();
-      const needs = vitestRunNeeds(1).needs;
-      const env: NodeJS.ProcessEnv = {
-        ...shell("pnpm-test"),
-        TMPDIR: scratchDir("infinitary-heavy-vitest-tmp-"),
-      };
-      delete env.INFINITARY_UNIT_TEMP_ROOT_OWNED;
-      const vitestIn = (group: number) =>
-        execFileSync("ps", ["-axo", "pgid=,command="], { encoding: "utf8" })
-          .split("\n")
-          .map((row) => row.trim().split(/\s+(.*)/s))
-          .some(
-            ([pgid, command]) =>
-              Number(pgid) === group &&
-              command?.startsWith(`${process.execPath} `) &&
-              command.includes("vitest.mjs run"),
-          );
-      const run = start(process.execPath, [...command, "tests/job-cores.test.ts"], env);
-      try {
-        await expect
-          .poll(runs)
-          .toEqual([{ taskId: "pnpm-test", state: "waiting", demand: declared("vitest", needs) }]);
-        const [waiting] = line.forTask("pnpm-test").groups();
-        // Waiting, the run holds no Vitest: its group has only the waiting wrapper.
-        expect(vitestIn(waiting?.pid as number)).toBe(false);
-        // A bare Node process and the waiting wrapper; a loaded Vitest holds several times this.
-        expect(residentTreeMib(run.child.pid as number)).toBeLessThan(WAITING_TREE_MIB);
-        expect(run.output()).toContain(heavyRunWords.asking("vitest", needs));
-        line.observe(reading, null);
-        let seen = false;
-        await expect
-          .poll(
-            () => {
-              const [held] = line.forTask("pnpm-test").groups();
-              seen ||= held !== undefined && vitestIn(held.pid);
-              return seen || runs().length === 0;
-            },
-            { interval: 50 },
-          )
-          .toBe(true);
-        expect(await run.exited).toBe(0);
-        expect(seen).toBe(true);
-        await expect.poll(runs).toEqual([]);
-        // The asking process and the admitted Vitest each say their part once.
-        expect(run.output().split(heavyRunWords.asking("vitest", needs)).length).toBe(2);
-        expect(run.output().split(heavyRunWords.admitted("vitest", needs)).length).toBe(2);
-      } finally {
-        run.child.kill("SIGKILL");
-      }
-    },
-  );
+  it("a direct vitest run, as pnpm test is, asks the line before Vitest loads and runs Vitest as its hold's program", {
+    timeout: COLD_VITEST_BUDGET_MS,
+  }, async () => {
+    const { line, shell, runs } = await computerLine();
+    const needs = vitestRunNeeds(1).needs;
+    const env: NodeJS.ProcessEnv = {
+      ...shell("vitest-one"),
+      TMPDIR: scratchDir("infinitary-heavy-vitest-tmp-"),
+    };
+    delete env.INFINITARY_UNIT_TEMP_ROOT_OWNED;
+    const vitestIn = (group: number) =>
+      execFileSync("ps", ["-axo", "pgid=,command="], { encoding: "utf8" })
+        .split("\n")
+        .map((row) => row.trim().split(/\s+(.*)/s))
+        .some(
+          ([pgid, command]) =>
+            Number(pgid) === group &&
+            command?.startsWith(`${process.execPath} `) &&
+            command.includes("vitest.mjs run"),
+        );
+    const run = start(
+      process.execPath,
+      [join(repoRoot, "node_modules", "vitest", "vitest.mjs"), "run", "tests/job-cores.test.ts"],
+      env,
+    );
+    try {
+      await expect
+        .poll(runs)
+        .toEqual([{ taskId: "vitest-one", state: "waiting", demand: declared("vitest", needs) }]);
+      const [waiting] = line.forTask("vitest-one").groups();
+      // Waiting, the run holds no Vitest: its group has only the waiting wrapper.
+      expect(vitestIn(waiting?.pid as number)).toBe(false);
+      // A bare Node process and the waiting wrapper; a loaded Vitest holds several times this.
+      expect(residentTreeMib(run.child.pid as number)).toBeLessThan(WAITING_TREE_MIB);
+      expect(run.output()).toContain(heavyRunWords.asking("vitest", needs));
+      line.observe(reading, null);
+      let seen = false;
+      await expect
+        .poll(
+          () => {
+            const [held] = line.forTask("vitest-one").groups();
+            seen ||= held !== undefined && vitestIn(held.pid);
+            return seen || runs().length === 0;
+          },
+          { interval: 50 },
+        )
+        .toBe(true);
+      expect(await run.exited).toBe(0);
+      expect(seen).toBe(true);
+      await expect.poll(runs).toEqual([]);
+      // The asking process and the admitted Vitest each say their part once.
+      expect(run.output().split(heavyRunWords.asking("vitest", needs)).length).toBe(2);
+      expect(run.output().split(heavyRunWords.admitted("vitest", needs)).length).toBe(2);
+    } finally {
+      run.child.kill("SIGKILL");
+    }
+  });
 
   it("finds a vitest command line's one-shot run, whose files size its place", () => {
     const file = "tests/job-cores.test.ts";

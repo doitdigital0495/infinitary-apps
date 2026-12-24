@@ -17,7 +17,7 @@
     "build:tailscale": "node scripts/build-tailscale.ts",
     "start": "electron-vite preview",
     "typecheck": "node scripts/checks-mode.ts typecheck && node scripts/typecheck.ts --pretty",
-    "test": "node scripts/vitest-run.ts",
+    "test": "vitest run",
     "test:e2e": "pnpm build && playwright test",
     "test:phone": "node scripts/checks-mode.ts phone && node scripts/test-phone.ts",
     "test:probes": "node scripts/affected-probes.ts --run",
