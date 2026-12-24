@@ -70,9 +70,9 @@ Changing the starting levels is a commit to that file in the tap; a development 
 Claude ships Haiku 5.5 (`claude-haiku-5-5`) as its low starter; Sonnet 5.5 remains medium, Opus 5.5 high and Fable 5.2 premium.
 Copilot's starters are the same Claude rows as Copilot serves them - Fable 5.1 premium, Opus 5.5 high, Sonnet 5.5 medium - with no low row: the captain left out Haiku 4.5 (INF-560).
 Copilot's Fable 5.1 is in `HELD_BACK`: Pi 1.10.0 bundles Fable 5.2 there, which lists in no level, and moving the premium starter to it is a captain call.
-Copilot's Opus 5.5 and Sonnet 5.5 are in `HELD_BACK` too: pi.dev serves their 5.6 generation, which lists in no level, but the bundled Pi 1.10.0 does not carry it, so a starter on it would be dead until the catalog refreshes.
 OpenCode Go's starters (INF-6873) are Kimi K3 high, Grok 4.7 medium, and GPT-6 Luna and Claude Haiku 5.5 low, with nothing in premium; its other families get a row in no level, by the listing rule above.
 Codex's GPT-6.1 Sol (high) and GPT-6 Astra (premium) are in `HELD_BACK` for the same reason: Pi 1.10.0 bundles GPT-6.2 Sol, GPT-6.2 Astra and GPT-6.3 Astra for Codex, which list in no level.
+Copilot's Opus 5.5 and Sonnet 5.5 are in `HELD_BACK` too: pi.dev serves their 5.6 generation, which lists in no level, but the bundled Pi 1.10.0 does not carry it, so a starter on it would be dead until the catalog refreshes.
 Moving any of these starters is a captain call, through the served starter list or a release.
 Antigravity's starters (captain, INF-9032: "hydrogen on simple, neon on normal, carbon on hard") are Gemini 4 Hydrogen low, Gemini 4 Neon medium and Gemini 4 Carbon high; Orchestrator models are left out everywhere because they work only inside Antigravity, and a plan that offers only Hydrogen seeds only that row.
 The shipped Antigravity list names Hydrogen alone, so Neon and Carbon are seeded when the program first offers them, as models the install has not seen.

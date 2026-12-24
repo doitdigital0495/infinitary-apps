@@ -253,6 +253,7 @@ export const TRACKED_FAMILIES: Readonly<
  * generation (docs/model-lists.md); an entry here is how a person answers
  * that failure without moving the default. Keyed provider, then starter id.
  */
+// i18n-exempt: the reasons are read by the catalog checks only, never shown in the app.
 export const HELD_BACK: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   "openai-codex": {
     "gpt-6.1-sol":
