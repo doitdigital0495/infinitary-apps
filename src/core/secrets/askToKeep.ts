@@ -221,10 +221,7 @@ export class SecretAsks {
   async resumeAsks(): Promise<void> {
     const raised: Promise<void>[] = [];
     for (const ask of this.asks.all()) {
-      if (ask.task && this.host.options.taskOpen && !this.host.options.taskOpen(ask.task)) {
-        this.endAsk(ask.key, { ask: ask.id, state: "withdrawn", why: SECRET_ASK_WORDS.closed });
-        continue;
-      }
+      if (this.endedWithTask(ask)) continue;
       raised.push(this.raiseAsItStands(ask));
     }
     await Promise.all(raised);
@@ -278,6 +275,9 @@ export class SecretAsks {
     const noScreen =
       (locked || setup === "no-keyring") && screen !== undefined && !(await screen());
     if (this.raises.get(ask.key) !== raise || !this.asks.get(ask.key)) return;
+    // A task's close takes down only the cards already up, and an ask can wait long
+    // before this one: for its conversation to open here, for storage, for the screen.
+    if (this.endedWithTask(ask)) return;
     const group = `ask-${ask.key}`;
     for (const [id, offer] of this.host.offers)
       if (offer.group === group) this.host.offers.delete(id);
@@ -388,6 +388,13 @@ export class SecretAsks {
     });
   }
 
+  /** Ends an ask whose task has closed; false while the task is open, or for the first mate's own. */
+  private endedWithTask(ask: WaitingSecretAsk): boolean {
+    if (!ask.task || this.host.options.taskOpen?.(ask.task) !== false) return false;
+    this.endAsk(ask.key, { ask: ask.id, state: "withdrawn", why: SECRET_ASK_WORDS.closed });
+    return true;
+  }
+
   /** The ask ended: its passes stop working, its card goes, and its asker hears once. */
   private endAsk(key: string, ended: SecretAskEnded, tell = true): void {
     const ask = this.asks.drop(key);
@@ -443,10 +450,7 @@ export class SecretAsks {
     const offer = this.host.offers.get(input.pass);
     const ask = offer?.place === "keep" && offer.ask ? this.asks.get(offer.ask) : undefined;
     if (!offer || !ask) return { kept: false, words: words.gone };
-    if (ask.task && this.host.options.taskOpen && !this.host.options.taskOpen(ask.task)) {
-      this.endAsk(ask.key, { ask: ask.id, state: "withdrawn", why: SECRET_ASK_WORDS.closed });
-      return { kept: false, words: words.closed };
-    }
+    if (this.endedWithTask(ask)) return { kept: false, words: words.closed };
     const values = new Map<string, string>();
     const links = new Map<string, NonNullable<SecretKeepInput["values"][number]["linked"]>>();
     for (const one of input.values) {

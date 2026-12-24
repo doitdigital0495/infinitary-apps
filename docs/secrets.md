@@ -357,6 +357,7 @@ Asking again with a waiting ask's id raises nothing new, and `cancel <ask>` (or 
 An ended ask's outcome is remembered only until the app restarts, since it already reached the asker's inbox once.
 A task on a computer that runs work reads it from the home with the work route's `status` order when the home lists `secret-ask-status`; with an older home, `status` answers that an ask's state cannot be read from that computer.
 A waiting ask is kept in `<userData>/secret-asks.json`, which holds names, places, reasons, how-tos and references and never a value (`SecretAskBook`, `asks.ts`); after a restart each comes back with new passes, and a closed task's ask ends.
+An ask whose task closed before its card went up, such as one from another computer that waited for a just-started home to open the task's conversation, ends without a card (`SecretAsks.raiseAsk`); a restart or a lost connection of that computer does not end it.
 `SecretsSettings` answers each ask through `SecretAsks` (`askToKeep.ts`), which raises the ask's card and spends its Save with the controller's own passes and protected owner.
 
 The card is Infinitary's own (`askCard.ts`, INF-5516's plan), one column at one measure.
