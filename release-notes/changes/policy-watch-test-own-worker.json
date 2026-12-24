@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "policy-watch-test-own-worker",
+      "reason": "Internal: the policy folder watch test runs in its own test worker, so another test file cannot change its result; nothing a person sees changes."
+    }
+  ]
+}

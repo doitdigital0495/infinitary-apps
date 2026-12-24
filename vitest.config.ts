@@ -70,6 +70,9 @@ const isolatedUnit = [
   // shared worker may already hold through another file's import.
   "src/core/devices/joinedHome.test.ts",
   "src/core/devices/firstMates.test.ts",
+  // Stands in for the policy folder's watch by mocking node:fs, which a shared
+  // worker may already hold through another file's import of managedPolicy.
+  "src/core/policy/managedPolicy.test.ts",
   // Writes half a step-log line and fails, as on a full disk, by mocking node:fs.
   "src/core/homeMove/handOverJournal.test.ts",
   // Builds every catalog line's request from any value by mocking ../pi/appTools,
