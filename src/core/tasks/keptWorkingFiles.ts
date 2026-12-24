@@ -262,6 +262,6 @@ export class KeptWorkingFiles {
   }
 
   private outsideOf(taskId: string): string[] {
-    return this.options.outside.filesOf(taskId).map((entry) => entry.file);
+    return [...new Set(this.options.outside.filesOf(taskId).map((entry) => entry.file))];
   }
 }

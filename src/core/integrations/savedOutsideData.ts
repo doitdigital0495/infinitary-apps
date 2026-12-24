@@ -85,6 +85,22 @@ function moveHoldsAnotherCopy(
   return false;
 }
 
+/**
+ * The files whose last save by `before` is due: saving a file again replaced
+ * the copy in the folder, which goes by that later save's own time.
+ */
+function dueNames(
+  saves: readonly OutsideFile[],
+  due: readonly OutsideFile[],
+  before = Number.POSITIVE_INFINITY,
+): string[] {
+  const last = new Map<string, OutsideFile>();
+  for (const save of saves)
+    if (save.at <= before && save.at >= (last.get(save.file)?.at ?? Number.NEGATIVE_INFINITY))
+      last.set(save.file, save);
+  return [...last.values()].filter((save) => due.includes(save)).map((save) => save.file);
+}
+
 function leftKey(copy: AwayCopy, file: string): string {
   return `${copy.from}:${copy.at}:${file}`;
 }
@@ -403,7 +419,6 @@ export class SavedOutsideData {
             (!onlyLabel || entry.label === onlyLabel) &&
             entry.at <= (cutoffs.get(entry.label) ?? cutoff),
         );
-      const dueSaved = dueEntries.map((entry) => entry.file);
       const handoverDir = join(
         crewmateTempDir(this.options.paths, record.id),
         HANDOVER_IN_DIR_NAME,
@@ -413,21 +428,24 @@ export class SavedOutsideData {
       // A move may have started, or ended, while a left computer answered.
       current = this.whereItWas(record);
       if (typeof current === "string") return current;
+      // Read again for a file saved while a left computer answered.
+      const dueSaved = dueNames(this.options.reads.filesOf(reader), dueEntries);
+      // A task on another computer saves there, so this folder holds only originals from before its move.
+      const dueHere = record.deviceId ? dueEntries.map((entry) => entry.file) : dueSaved;
       // On later sweeps under the same hold, skip rereading conversations or
       // ordering the active computer once every reachable copy is already cleaned.
       if (
         !full &&
         !onlyLabel &&
         (left || this.holdsMoveCopy(record, dueSaved, handoverDir)) &&
-        !dueSaved.some((file) => existsSync(join(handoverDir, file))) &&
+        !dueHere.some((file) => existsSync(join(handoverDir, file))) &&
         this.options.reads.earliestDue(reader, cutoff) === undefined &&
         this.heldMove.get(reader) === this.moveHoldKey(record, dueSaved)
       ) {
         return left ?? "held";
       }
-      if (dueSaved.length > 0) {
-        // Here for a task on another computer too: one that moved left the originals here.
-        for (const file of dueSaved) await rm(join(handoverDir, file), { force: true });
+      if (dueHere.length > 0) {
+        for (const file of dueHere) await rm(join(handoverDir, file), { force: true });
         current = this.whereItWas(record);
         if (typeof current === "string") return current;
       }
@@ -446,7 +464,7 @@ export class SavedOutsideData {
             }
             return "waiting";
           }
-          this.dropNames(reader, dueSaved);
+          this.dropSaves(reader, dueEntries);
           return there;
         }
         // That computer is no longer on the list, so this Mac's copy is all that is left.
@@ -454,7 +472,7 @@ export class SavedOutsideData {
       if (left || this.holdsMoveCopy(current, dueSaved, handoverDir)) {
         holdKey = this.moveHoldKey(current, dueSaved);
       } else {
-        this.dropNames(reader, dueSaved);
+        this.dropSaves(reader, dueEntries);
       }
       files = conversationFiles(
         {
@@ -506,17 +524,18 @@ export class SavedOutsideData {
   private async clearLeft(
     record: TaskRecord,
     due: OutsideDue,
-    entries: readonly OutsideFile[],
+    dueEntries: readonly OutsideFile[],
   ): Promise<Later | undefined> {
+    const saves = this.options.reads.filesOf(record.id);
     const done = this.leftDone.get(record.id) ?? new Set<string>();
     const computers = this.options.computers?.();
     let later: Later | undefined;
     for (const copy of record.shape?.away_copies ?? []) {
       if (copy.kept?.removed !== undefined) continue;
       if (computers && !computers.includes(copy.from)) continue;
-      const files = entries
-        .filter((entry) => entry.at <= copy.at && !done.has(leftKey(copy, entry.file)))
-        .map((entry) => entry.file);
+      const files = dueNames(saves, dueEntries, copy.at).filter(
+        (file) => !done.has(leftKey(copy, file)),
+      );
       if (files.length === 0) continue;
       const waits = await this.options.left(record.id, copy.from, due, files);
       if (waits) later ??= { ...waits, left: true };
@@ -526,9 +545,9 @@ export class SavedOutsideData {
     return later;
   }
 
-  /** No copy of these files is left anywhere the pass reaches: their names go. */
-  private dropNames(reader: string, files: readonly string[]): void {
-    this.options.reads.removed(reader, files);
+  /** No copy these saves made is left anywhere the pass reaches: they are listed no longer. */
+  private dropSaves(reader: string, saves: readonly OutsideFile[]): void {
+    this.options.reads.savesGone(reader, saves);
     if (this.options.reads.filesOf(reader).length === 0) this.leftDone.delete(reader);
   }
 

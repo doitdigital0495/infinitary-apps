@@ -258,6 +258,7 @@ Undo and retirement remove the first mate's `move` folder (which is also never k
 A task that moved off a computer out of reach left its hand-over folder there (`WorkShape.away_copies`), so the pass asks that computer too, by the same order, to remove the due files saved before that move (`PlacedSessions.deleteLeftOutside`).
 Their names stay in `OutsideReads` until each such computer has answered, one out of reach being asked on the first sweep after it says what it holds again; the task's own conversation and files are cleaned meanwhile, no other task waits, and Delete's answer names that computer.
 A left computer removed from Devices, or whose kept copy has gone, holds no name back.
+The same content saved again keeps its name, so `OutsideReads` lists each save: the copy in the folder the task uses now goes by its last save, and a copy the task left behind goes once the save that made it is due.
 The task's close removes the folder sooner.
 Words a crewmate read inside such a file are not fenced, so no pass finds them; Google's notice says so.
 

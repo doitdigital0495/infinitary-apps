@@ -401,6 +401,29 @@ describe("words from outside in saved conversations", () => {
     expect(existsSync(left)).toBe(false);
   });
 
+  // INA-559, the same attachment saved again on the other computer, which gives both saves one name.
+  it("remove a moved task's due attachment from the folder it left here though the task saved it again there, and spare that later copy", async () => {
+    const w = await world();
+    seedTask(w.tasks, {
+      id: "task-3",
+      title: "File the invoice there",
+      status: "running",
+      deviceId: "875ece86-3e09-4c54-a108-15fafad9b31b",
+    });
+    const left = await w.crewSaves("task-3", randomBytes(1_024));
+    const file = left.split("/").at(-1) ?? "";
+    w.clock.now += 5 * DAY;
+    w.reads.saved("task-3", file, GOOGLE_DATA_FENCE, w.clock.now);
+    const later = w.clock.now;
+
+    w.clock.now += 26 * DAY;
+    w.placed.answers.push("unchanged");
+    await w.saved.sweep();
+    expect(existsSync(left)).toBe(false);
+    expect(w.placed.calls).toEqual([{ task: "task-3", files: [] }]);
+    expect(w.reads.filesOf("task-3")).toEqual([{ file, label: GOOGLE_DATA_FENCE, at: later }]);
+  });
+
   it("name a due attachment to the computer that runs its task, and keep it listed until that computer took the order", async () => {
     const w = await world();
     seedTask(w.tasks, {
@@ -818,6 +841,55 @@ describe("words from outside in saved conversations", () => {
     await w.saved.sweep();
     expect(w.left.calls).toHaveLength(1);
     expect(w.reads.filesOf("task-1")).toEqual([]);
+  });
+
+  // INA-559, the same attachment saved again after the move: its name comes from its content, so
+  // both saves share one, and each copy still goes by its own save's time.
+  it("delete the copy of an attachment on a computer its task left when that copy is due, though the task saved the same attachment again", async () => {
+    const w = await world();
+    const mini = "875ece86-3e09-4c54-a108-15fafad9b31b";
+    const head = "3f1c9a0d5be27a4460c1f6d2e8b7a95310fd42c6";
+    const invoice = randomBytes(1_024);
+    const path = await w.crewSaves("task-1", invoice);
+    const asked = { task: "task-1", computer: mini, files: [path.split("/").at(-1)] };
+    w.tasks.placement.setAwayCopies("task-1", [{ from: mini, head, at: w.clock.now }]);
+    w.clock.now += 5 * DAY;
+    expect(await w.crewSaves("task-1", invoice)).toBe(path);
+
+    // Its 30 days there are over; the copy the task uses now has five more.
+    w.clock.now += 26 * DAY;
+    await w.saved.sweep();
+    expect(w.left.calls).toEqual([asked]);
+    expect(existsSync(path)).toBe(true);
+
+    // That copy goes on its own day, and the computer that already removed its own is not asked again.
+    w.clock.now += 5 * DAY;
+    await w.saved.sweep();
+    expect(existsSync(path)).toBe(false);
+    expect(w.left.calls).toEqual([asked]);
+    expect(w.reads.filesOf("task-1")).toEqual([]);
+  });
+
+  it("keep Delete's wait for a computer a task left when the task saves the same attachment again, and spare the new copy", async () => {
+    const w = await world();
+    const mini = "875ece86-3e09-4c54-a108-15fafad9b31b";
+    const head = "3f1c9a0d5be27a4460c1f6d2e8b7a95310fd42c6";
+    const invoice = randomBytes(1_024);
+    const path = await w.crewSaves("task-1", invoice);
+    const asked = { task: "task-1", computer: mini, files: [path.split("/").at(-1)] };
+    w.tasks.placement.setAwayCopies("task-1", [{ from: mini, head, at: w.clock.now }]);
+    w.left.waits.set(mini, { computer: "Mac mini", until: "reach" });
+    w.clock.now += 60_000;
+    await w.saved.deleteNow();
+    expect(existsSync(path)).toBe(false);
+
+    w.clock.now += 60_000;
+    expect(await w.crewSaves("task-1", invoice)).toBe(path);
+    w.left.waits.delete(mini);
+    w.clock.now += 60_000;
+    await w.saved.sweep();
+    expect(w.left.calls).toEqual([asked, asked]);
+    expect(existsSync(path)).toBe(true);
   });
 
   it("wait for a crewmate still working, and clean its conversation once it pauses", async () => {
