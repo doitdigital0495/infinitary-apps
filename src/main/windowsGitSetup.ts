@@ -19,19 +19,20 @@ import { powershellEnv, windowsPowerShell } from "@core/windowsPowerShell";
  * Git for Windows on an installed Windows app's first launch
  * (docs/windows.md, "Git for Windows"). Before the window opens the app
  * looks for a suitable Git (`@core/windowsGit`); with none it asks, in a
- * system dialog, to install Git for Windows for this person alone, or to
- * quit. On yes it downloads the pinned release from Git for Windows' own
- * releases, checks its SHA-256 and its publisher's signature before
- * anything runs, installs it with no administrator rights and no question
- * (Git's own window shows the progress), and checks the version the new
- * git answers. Nothing else changes: the person's search path and Git
- * settings stay as they were, and removing Infinitary leaves Git installed.
+ * system dialog, to install Git for Windows or to quit. On yes it downloads
+ * the pinned release from Git for Windows' own releases, checks its SHA-256
+ * and its publisher's signature before anything runs, installs it with no
+ * question and no ask for administrator rights (Git's own window shows the
+ * progress), and checks the version the new git answers. The app itself
+ * changes neither the search path nor Git settings, though Git's installer
+ * adds its `cmd` folder to the search path; removing Infinitary leaves Git
+ * installed.
  */
 
 export const GIT_SETUP_WORDS = {
   ask: {
     message: "Infinitary needs Git for Windows.",
-    detail: `Infinitary keeps each task's work apart with Git, and the crew runs its commands in Git Bash. This PC has neither. Infinitary can download Git for Windows ${GIT_FOR_WINDOWS.version} from its makers, check it, and install it for you alone. It needs no administrator rights.`,
+    detail: `Infinitary keeps each task's work apart with Git, and the crew runs its commands in Git Bash. This PC has neither. Infinitary can download Git for Windows ${GIT_FOR_WINDOWS.version} from its makers, check it, and install it. It needs no administrator rights and installs for you alone; if Infinitary is running as an administrator, it installs for everyone on this PC.`,
     buttons: ["Install Git for Windows", "Quit"],
   },
   downloading: {
@@ -169,15 +170,20 @@ export function readSignature(
 }
 
 /**
- * Runs Git for Windows' installer for this person alone, with its defaults:
- * no question, no restart, and its own progress window.
+ * Runs Git for Windows' installer with its defaults: no question, no
+ * restart, and its own progress window. The installer alone chooses the
+ * folder, Program Files when this process may write there and the person's
+ * own otherwise, and it ignores `/CURRENTUSER`. `/DIR` could force the
+ * person's folder, but an administrator's install would still put that
+ * folder on every account's search path, where this person could change the
+ * Git the others run.
  */
 export function runGitInstaller(env: NodeJS.ProcessEnv): (file: string) => Promise<number> {
   return (file) =>
     new Promise((resolve) => {
       const child = spawn(
         file,
-        ["/SILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/NOCANCEL", "/SP-", "/CURRENTUSER"],
+        ["/SILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/NOCANCEL", "/SP-"],
         { env, windowsHide: false },
       );
       child.on("error", () => resolve(-1));
