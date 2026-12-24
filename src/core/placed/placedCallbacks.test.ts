@@ -1638,6 +1638,7 @@ describe("a task that runs on a computer that runs work", () => {
     };
     const ASKS = {
       use: { op: "inject" as const, id: "migrate", reason: "Run the migration", facts: FACTS },
+      ended: { op: "ended" as const, request: "migrate", result: { exitCode: 0 } },
       bring: {
         op: "bring" as const,
         id: "build-keys",
@@ -1697,16 +1698,16 @@ describe("a task that runs on a computer that runs work", () => {
       });
       await at.inReach("t-ask");
       const ask = () =>
-        kind === "use"
-          ? at.home().placed.answer(at.deviceId, "inf:work:secret-use", {
-              task: "t-ask",
-              callId: "ask-1",
-              input: ASKS.use,
-            })
-          : at.home().placed.answer(at.deviceId, "inf:work:secret-bring", {
+        kind === "bring"
+          ? at.home().placed.answer(at.deviceId, "inf:work:secret-bring", {
               task: "t-ask",
               callId: "ask-1",
               input: ASKS.bring,
+            })
+          : at.home().placed.answer(at.deviceId, "inf:work:secret-use", {
+              task: "t-ask",
+              callId: "ask-1",
+              input: ASKS[kind],
             });
       const waiting = ask().then(
         () => "answered",
@@ -1715,6 +1716,26 @@ describe("a task that runs on a computer that runs work", () => {
       await opened.held;
       return { at, ask, waiting, letOpen: opening.open, reachedSecrets };
     }
+
+    /** Closes the task, and returns once its computer was asked to close its conversation. */
+    async function closeThere(at: Awaited<ReturnType<typeof waitingAsk>>["at"]) {
+      at.home().tasks.close("t-ask", {
+        status: "dropped",
+        reason: "cancelled",
+        actor: "captain",
+      });
+      await expect.poll(() => at.ordered).toContain("inf:session:close");
+    }
+
+    // Intent: docs/secrets.md, "On a computer that runs work": a report of how
+    // a program ended counts until the home hears its conversation is gone.
+    it("takes the report of how a program ended when its task closed meanwhile", async () => {
+      const { at, waiting, letOpen, reachedSecrets } = await waitingAsk("ended");
+      await closeThere(at);
+      letOpen();
+      expect(await waiting).toBe("answered");
+      expect(reachedSecrets).toEqual(["ended"]);
+    });
 
     for (const kind of ["use", "bring"] as const) {
       const op = ASKS[kind].op;
@@ -1735,12 +1756,7 @@ describe("a task that runs on a computer that runs work", () => {
 
       it(`ends a ${kind} once its conversation there closed`, async () => {
         const { at, waiting, letOpen, reachedSecrets } = await waitingAsk(kind);
-        at.home().tasks.close("t-ask", {
-          status: "dropped",
-          reason: "cancelled",
-          actor: "captain",
-        });
-        await expect.poll(() => at.ordered).toContain("inf:session:close");
+        await closeThere(at);
         letOpen();
         expect(await waiting).toBe("ended");
         expect(reachedSecrets).toEqual([]);

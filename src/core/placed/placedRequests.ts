@@ -115,7 +115,7 @@ export class PlacedRequests {
       const contact = device.contact;
       const uses = TaskService.isClosed(record)
         ? this.secretUses.get(asked.task)
-        : await this.usesStillAsked(asked.task, deviceId);
+        : await this.usesStillAsked(asked.task, deviceId, secretEnded);
       if (!uses) throw new Error("That tool is not this task's.");
       this.secretUses.set(asked.task, uses);
       const computer = { id: deviceId, label: this.reach.nameOf(deviceId) };
@@ -227,10 +227,13 @@ export class PlacedRequests {
    * of the ask to end yet (`secretUsesGone`), so the ask ends here, before any
    * card. A connection that went meanwhile is enough to end it: that computer
    * asks an unanswered request again on its next one, unless it restarted.
+   * A close ends every ask but the report of how a program ended (`ended`),
+   * which counts after the close too.
    */
   private async usesStillAsked(
     task: string,
     deviceId: string,
+    ended = false,
   ): Promise<SecretUsesElsewhere | undefined> {
     const device = this.reach.device(deviceId);
     const contact = device.contact;
@@ -238,7 +241,7 @@ export class PlacedRequests {
     if (device.contact !== contact)
       throw new NotHeldHere("The connection this was asked on is gone.");
     const record = this.options.tasks.get(task);
-    if (!record || TaskService.isClosed(record))
+    if (!ended && (!record || TaskService.isClosed(record)))
       throw new Error(`That task is closed on ${HERE.this}.`);
     return session.callbacks?.secretUses;
   }
