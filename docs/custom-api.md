@@ -471,7 +471,8 @@ A limit the file leaves out is unknown (0), for the server's model list or this 
 
 The file is chosen on the **Connection file** row of Settings → Intelligence (app action `custom-connection-file`), with the system's file picker on this computer or a typed full path from a view window.
 `CustomApiFileSource` (`src/core/pi/customApiFileSource.ts`) keeps the path in Settings, reads the file at launch, on choice and whenever its folder changes (after 250 ms of quiet), and never writes it.
-A folder that cannot be watched, such as one not there yet, is tried again every 10 seconds.
+A folder that cannot be watched, such as one not there yet or one on a Linux computer with no inotify watcher instances or watches left, is tried again every 10 seconds.
+Until a watch is set, the file is read every 2 seconds, and a reading that changed is applied.
 A read that fails (missing, unreadable, over 1 MB or not valid) is shown on the row and keeps the last good reading, so a half-synced file pauses nothing and forgets nothing.
 
 Nothing in the file is used until this computer approves it.

@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "connection-file-edits-without-a-watch",
+      "kind": "fix",
+      "area": "subscriptions",
+      "title": "Edits to your connection file apply within seconds on a busy Linux computer",
+      "body": "On a Linux computer where other programs use all the file watchers, an edit to the connection file you chose in Settings → Intelligence could wait until the app restarted. It now applies within a few seconds.",
+      "noPicture": "No screen changes: the same settings update sooner.",
+      "noDocsSite": "The page on connections from a file already says Infinitary follows the file.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
