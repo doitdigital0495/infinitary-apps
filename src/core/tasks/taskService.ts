@@ -32,6 +32,7 @@ import type {
   TaskConcern,
   TaskEvent,
   TaskEventActor,
+  TaskEventKind,
 } from "../storage/taskEventStore";
 import type {
   PartCounts,
@@ -693,6 +694,11 @@ export class TaskService {
     return this.writer.events.listFor(id);
   }
 
+  /** Events of only the named `kinds` for a task, oldest first, seeking the kind index. */
+  timelineKinds(id: string, kinds: readonly TaskEventKind[]): TaskEvent[] {
+    return this.writer.events.listForKinds(id, kinds);
+  }
+
   /** The task's oldest event of `kind` holding an object under `key` (and text under `textKey`), decoding no other. */
   firstWithObject(
     id: string,
@@ -706,6 +712,11 @@ export class TaskService {
   /** Whether one of the task's notes holds `value` under `key` in its data, decoding none of its history. */
   hasNoteWith(id: string, key: string, value: string | number): boolean {
     return this.writer.events.hasNoteWith(id, key, value);
+  }
+
+  /** The task's `note` events holding `value` under `key`, decoding no other rows. */
+  notesWith(id: string, key: string, value: string | number): TaskEvent[] {
+    return this.writer.events.listNotesWith(id, key, value);
   }
 
   /** Recorded unresolved leftovers, seeking only this computer's close reports. */
@@ -734,10 +745,7 @@ export class TaskService {
 
   /** Every report on the task as its typed entry, oldest first (docs/task-record.md). */
   reportEntries(id: string): ReportEntry[] {
-    return this.writer.events
-      .listFor(id)
-      .filter((event) => event.kind === "report")
-      .map(reportEntryOf);
+    return this.writer.events.listForKinds(id, ["report"]).map(reportEntryOf);
   }
 
   /** Current and previous reports, the two entries the report sorter compares. */
@@ -835,7 +843,7 @@ export class TaskService {
     return expandBrief(receipt.text, receipt.data, (ref) => {
       let own = reports.get(ref.task);
       if (!own) {
-        own = this.writer.events.listFor(ref.task).filter((event) => event.kind === "report");
+        own = this.writer.events.listForKinds(ref.task, ["report"]);
         reports.set(ref.task, own);
       }
       const named = own.find((event) => event.id === ref.event);

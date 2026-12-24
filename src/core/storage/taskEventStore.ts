@@ -670,6 +670,23 @@ export class TaskEventStore {
   }
 
   /**
+   * A task's `note` events whose data holds `value` under `key`, oldest first.
+   * Uses `task_events_task_kind_at` for `note` rows when present and filters in
+   * SQLite so unrelated history and other notes are never decoded.
+   */
+  listNotesWith(taskId: string, key: string, value: string | number): TaskEvent[] {
+    const rows = prepared(
+      this.db,
+      // i18n-exempt: SQL, never shown to a person
+      `SELECT * FROM task_events
+       WHERE task_id = ? AND kind = 'note'
+       AND CASE WHEN json_valid(data_json) THEN json_extract(data_json, '$.' || ?) END = ?
+       ORDER BY at, id`,
+    ).all(taskId, key, value) as Row[];
+    return rows.map(fromRow);
+  }
+
+  /**
    * Whether one of the task's notes holds `value` under `key` in its data.
    * It seeks the task's notes by kind and tests their data in SQLite, so
    * none of the task's history is decoded: the pass over closed tasks'
@@ -987,6 +1004,28 @@ export class TaskEventStore {
     const rows = this.db
       .prepare("SELECT * FROM task_events WHERE task_id = ? ORDER BY at, id")
       .all(taskId) as Row[];
+    return rows.map(fromRow);
+  }
+
+  /**
+   * Events of one or more `kinds` for a task, oldest first. Uses literal kinds
+   * and one `UNION ALL` branch per kind so SQLite seeks `task_events_task_kind_at`
+   * without `INDEXED BY`, keeping pre-migration databases working too.
+   */
+  listForKinds(taskId: string, kinds: readonly TaskEventKind[]): TaskEvent[] {
+    if (kinds.length === 0) return [];
+    const unique = kinds.length === 1 ? kinds : [...new Set(kinds)].sort();
+    const branches = unique.map(
+      // i18n-exempt: SQL, never shown to a person
+      (kind) =>
+        `SELECT * FROM task_events WHERE task_id = ? AND kind = '${kind.replaceAll("'", "''")}'`,
+    );
+    // i18n-exempt: SQL, never shown to a person
+    const sql =
+      branches.length === 1
+        ? `${branches[0]} ORDER BY at, id`
+        : `SELECT * FROM (${branches.join(" UNION ALL ")}) ORDER BY at, id`;
+    const rows = prepared(this.db, sql).all(...unique.map(() => taskId)) as Row[];
     return rows.map(fromRow);
   }
 
