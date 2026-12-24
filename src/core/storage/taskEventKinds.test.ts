@@ -81,10 +81,13 @@ describe("TaskEventStore narrow kind-filtered readers", () => {
         prepare.mockRestore();
       }
 
-      for (const sql of [twoKindSql, oneKindSql]) {
+      for (const [sql, params] of [
+        [twoKindSql, ["t1", "t1"]],
+        [oneKindSql, ["t1"]],
+      ] as const) {
         if (typeof sql !== "string") throw new Error("Expected a prepared SQL statement.");
         const plan = (
-          db.prepare(`EXPLAIN QUERY PLAN ${sql}`).all("t1") as { detail: string }[]
+          db.prepare(`EXPLAIN QUERY PLAN ${sql}`).all(...params) as { detail: string }[]
         ).map((step) => step.detail);
         expect(plan.some((step) => step.includes("USING INDEX task_events_task_kind_at"))).toBe(
           true,
@@ -159,6 +162,52 @@ describe("TaskEventStore narrow kind-filtered readers", () => {
         }[]
       ).map((step) => step.detail);
       expect(plan.some((step) => step.includes("USING INDEX task_events_task_kind_at"))).toBe(true);
+    } finally {
+      db.close();
+    }
+  });
+
+  it("works on a pre-migration database without task_events_task_kind_at", () => {
+    const db = openInMemoryDatabase();
+    let now = 1_000;
+    const tasks = new TaskService({ db, now: () => (now += 1) });
+    try {
+      seedTask(tasks, { id: "legacy", title: "Pre-index profile", status: "running" });
+      const events = new TaskEventStore(db);
+      events.insert({
+        taskId: "legacy",
+        at: 2_000,
+        actor: "host",
+        kind: "briefed",
+        text: "legacy brief",
+      });
+      events.insert({
+        taskId: "legacy",
+        at: 2_001,
+        actor: "captain",
+        kind: "card_resolved",
+        text: "legacy decision",
+        ref: "card-legacy",
+      });
+      events.insert({
+        taskId: "legacy",
+        at: 2_002,
+        actor: "host",
+        kind: "note",
+        text: "legacy leftovers",
+        data: { leftoversComputerId: "worker-legacy" },
+      });
+      db.exec("DROP INDEX task_events_task_kind_at");
+
+      expect(events.listForKinds("legacy", ["note"]).map((event) => event.text)).toEqual([
+        "legacy leftovers",
+      ]);
+      expect(
+        events.listForKinds("legacy", ["briefed", "card_resolved"]).map((event) => event.kind),
+      ).toEqual(["briefed", "card_resolved"]);
+      expect(
+        events.listNotesWith("legacy", "leftoversComputerId", "worker-legacy").map((e) => e.text),
+      ).toEqual(["legacy leftovers"]);
     } finally {
       db.close();
     }

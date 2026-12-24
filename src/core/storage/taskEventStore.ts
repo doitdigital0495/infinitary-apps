@@ -649,14 +649,14 @@ export class TaskEventStore {
 
   /**
    * A task's `note` events whose data holds `value` under `key`, oldest first.
-   * Seeks `task_events_task_kind_at` for `note` rows and filters in SQLite so
-   * unrelated history and other notes are never decoded.
+   * Uses `task_events_task_kind_at` for `note` rows when present and filters in
+   * SQLite so unrelated history and other notes are never decoded.
    */
   listNotesWith(taskId: string, key: string, value: string | number): TaskEvent[] {
     const rows = prepared(
       this.db,
       // i18n-exempt: SQL, never shown to a person
-      `SELECT * FROM task_events ${indexedBy(this.db, "task_events_task_kind_at")}
+      `SELECT * FROM task_events
        WHERE task_id = ? AND kind = 'note'
        AND CASE WHEN json_valid(data_json) THEN json_extract(data_json, '$.' || ?) END = ?
        ORDER BY at, id`,
@@ -986,25 +986,35 @@ export class TaskEventStore {
   }
 
   /**
-   * Events of one or more `kinds` for a task, oldest first. Seeks
-   * `task_events_task_kind_at` with literal kinds so SQLite avoids scanning
-   * unrelated history and never re-plans bound parameters against partial indexes.
+   * Events of one or more `kinds` for a task, oldest first. Uses literal kinds
+   * and one `UNION ALL` branch per kind so SQLite seeks `task_events_task_kind_at`
+   * without `INDEXED BY`, keeping pre-migration databases working too.
    */
   listForKinds(taskId: string, kinds: readonly TaskEventKind[]): TaskEvent[] {
     if (kinds.length === 0) return [];
     const unique = kinds.length === 1 ? kinds : [...new Set(kinds)].sort();
-    const first = unique[0];
-    // i18n-exempt: SQL, never shown to a person
-    const clause =
-      unique.length === 1 && first !== undefined
-        ? `kind = '${first.replaceAll("'", "''")}'`
-        : `kind IN (${unique.map((kind) => `'${kind.replaceAll("'", "''")}'`).join(", ")})`;
+    if (unique.length === 1) {
+      const first = unique[0];
+      if (first === undefined) return [];
+      // i18n-exempt: SQL, never shown to a person
+      const literal = `'${first.replaceAll("'", "''")}'`;
+      const rows = prepared(
+        this.db,
+        // i18n-exempt: SQL, never shown to a person
+        `SELECT * FROM task_events WHERE task_id = ? AND kind = ${literal} ORDER BY at, id`,
+      ).all(taskId) as Row[];
+      return rows.map(fromRow);
+    }
+    const branches = unique.map(
+      // i18n-exempt: SQL, never shown to a person
+      (kind) =>
+        `SELECT * FROM task_events WHERE task_id = ? AND kind = '${kind.replaceAll("'", "''")}'`,
+    );
     const rows = prepared(
       this.db,
       // i18n-exempt: SQL, never shown to a person
-      `SELECT * FROM task_events ${indexedBy(this.db, "task_events_task_kind_at")}
-       WHERE task_id = ? AND ${clause} ORDER BY at, id`,
-    ).all(taskId) as Row[];
+      `SELECT * FROM (${branches.join(" UNION ALL ")}) ORDER BY at, id`,
+    ).all(...unique.map(() => taskId)) as Row[];
     return rows.map(fromRow);
   }
 
