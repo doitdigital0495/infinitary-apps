@@ -12,11 +12,14 @@ import { PLACED_COPY_CHUNK_BYTES } from "@shared/work";
 import { workingCopyOrders } from "@shared/workCopyOrders";
 import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { HANDOVER_IN_DIR_NAME } from "../tasks/handoverFiles";
 import { bundleRef, takeBundle } from "../workspace/bundles";
 import * as gitModule from "../workspace/git";
 import { git, inheritWorktreeRemotes, taskRemoteName } from "../workspace/git";
 import { packWork } from "../workspace/workMove";
 import { keptRefFor, keptRefsFor, WorkspaceService } from "../workspace/workspaceService";
+import { PlacedTasks } from "./placedTasks";
+import { SessionHost } from "./sessionHost";
 import { WorkingCopies } from "./workingCopies";
 
 /**
@@ -1038,5 +1041,51 @@ describe("the working copies a computer that runs work keeps", () => {
     const ordinary = await copies.status(task);
     expect(ordinary.markedBranches).toBeUndefined();
     expect(workingCopyOrders["inf:working-copy:status"].response.parse(ordinary)).toEqual(ordinary);
+  });
+
+  // INA-532 (review finding move-pack-outlives-name): a failed move back home leaves
+  // bundles/<task>-move.pack on this computer; inf:session:delete-outside naming files removes
+  // both the hand-over file and the leftover move pack before answering.
+  it("removes a leftover move-out pack when delete-outside removes due hand-over files", async () => {
+    const { origin } = await project();
+    const { dataDir, copies } = computer();
+    const tasks = new PlacedTasks(dataDir);
+    const taskId = "t-pack-delete";
+    await copies.prepare(taskId, { origin });
+    const folders = tasks.ensure(taskId);
+    const handoverDir = join(folders.temp, HANDOVER_IN_DIR_NAME);
+    mkdirSync(handoverDir, { recursive: true });
+    const outsideFile = "0123456789abcdef-invoice.pdf";
+    writeFileSync(join(handoverDir, outsideFile), "outside-attachment");
+
+    await copies.moveOut(taskId, { handover: handoverDir });
+    const movePack = join(dataDir, "bundles", `${taskId}-move.pack`);
+    expect(existsSync(movePack)).toBe(true);
+
+    const host = new SessionHost({
+      tasks,
+      copies,
+      ask: async () => ({ ok: true }),
+      factories: {},
+      bind: async () => {
+        throw new Error("no session opens here");
+      },
+    });
+    try {
+      const answer = await host.answer("inf:session:delete-outside", [
+        {
+          orderId: "outside:pack:1",
+          task: taskId,
+          kinds: [{ label: "google-data", until: Date.now(), note: "[Google content deleted]" }],
+          legacy: [],
+          files: [outsideFile],
+        },
+      ]);
+      expect(answer).toEqual({ status: "unchanged", files: [] });
+      expect(existsSync(join(handoverDir, outsideFile))).toBe(false);
+      expect(existsSync(movePack)).toBe(false);
+    } finally {
+      await host.close();
+    }
   });
 });

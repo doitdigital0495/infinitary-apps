@@ -1178,6 +1178,7 @@ export class TaskMoves {
     for (const record of this.options.tasks.listWithComputerMove()) {
       if (!TaskService.isClosed(record)) continue;
       if (this.computerMoving.has(record.id)) continue;
+      await rm(this.moveDir(record.id), { recursive: true, force: true }).catch(() => {});
       this.options.tasks.placement.setComputerMove(record.id, null);
     }
   }
@@ -1341,7 +1342,7 @@ export class TaskMoves {
     this.computerMoving.add(taskId);
     const machines = this.options.machines;
     const attempt = String(this.host.now());
-    const pack = join(this.options.paths.crewmatesDir, taskId, "move", `move-${attempt}.pack`);
+    const pack = join(this.moveDir(taskId), `move-${attempt}.pack`);
     let committed = false;
     try {
       const runtime = this.host.runtime(taskId);
@@ -1483,7 +1484,7 @@ export class TaskMoves {
       // A computer that runs work binds its own account there again.
       this.options.tasks.placement.setAccountId(taskId, accountId ?? null);
       this.host.broadcastCrewCounts();
-      await rm(pack, { force: true });
+      await rm(this.moveDir(taskId), { recursive: true, force: true });
       // Still held: nothing on its lane starts a turn before it reopened there.
       await this.reopenMovedTask(taskId, true);
     } catch (caught) {
@@ -1501,7 +1502,7 @@ export class TaskMoves {
         );
       }
     } finally {
-      await rm(pack, { force: true }).catch(() => {});
+      await rm(this.moveDir(taskId), { recursive: true, force: true }).catch(() => {});
       this.computerMoving.delete(taskId);
       this.host.broadcastCrewCounts();
     }
@@ -1629,6 +1630,9 @@ export class TaskMoves {
     if (!record || move?.phase !== "undoing" || this.clearingMoves.has(taskId)) return;
     this.clearingMoves.add(taskId);
     try {
+      // Remove any home move pack left by a cut-off crossing before asking the
+      // destination, so it never outlives the move or waits on an unreachable computer.
+      await rm(this.moveDir(taskId), { recursive: true, force: true });
       if (move.to === RUNS_ON_THIS_MAC) {
         const cwd = join(this.options.paths.worktreesDir, taskId);
         // The branch here is the copy this Mac holds of a task on another
@@ -1655,6 +1659,10 @@ export class TaskMoves {
     }
   }
 
+  private moveDir(taskId: string): string {
+    return join(this.options.paths.crewmatesDir, taskId, "move");
+  }
+
   /** The task's move is still `move` in the same phase: a newer ask is never cleared by an older one's end. */
   private sameMove(taskId: string, move: Pick<ComputerMove, "at" | "to" | "phase">): boolean {
     const now = this.options.tasks.get(taskId)?.shape?.computer_move;
@@ -1672,6 +1680,8 @@ export class TaskMoves {
     const record = this.options.tasks.get(taskId);
     const move = record?.shape?.computer_move;
     if (!record || move?.phase !== "retiring" || this.clearingMoves.has(taskId)) return;
+    // Remove any home move pack left by a cut-off quit between commit and cleanup.
+    await rm(this.moveDir(taskId), { recursive: true, force: true }).catch(() => {});
     // Its old conversation stays until a new one opened where it runs now.
     if (move.restartFrom !== undefined || move.preparing) return;
     // A copy left on a computer out of reach stays there; its return keeps

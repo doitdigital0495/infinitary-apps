@@ -768,7 +768,8 @@ export class WorkingCopies {
   /**
    * Packs the task's work to move it to another computer
    * (`inf:working-copy:move-out`): the pack waits in `bundles/` for the
-   * home to read with `move`, until the next one or until the task retires.
+   * home to read with `move`, until the next one, a due outside-file delete
+   * (`clearMovePack`), or the task's retirement.
    * Its conversation must already be idle and let go (`SessionHost`).
    */
   moveOut(
@@ -789,6 +790,11 @@ export class WorkingCopies {
       );
       return { head: manifest.head, branch, pack };
     });
+  }
+
+  /** Removes a move pack left behind after a move out did not finish (`SessionHost.deleteOutside`). */
+  clearMovePack(task: string): Promise<void> {
+    return this.serial(task, () => rm(this.bundleFile(task, "move"), { force: true }));
   }
 
   /**
