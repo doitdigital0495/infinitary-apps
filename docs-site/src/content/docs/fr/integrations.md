@@ -11,7 +11,7 @@ source:
   "#banks":
     "cf0703054743e7e2"
   "#clickup":
-    "7795b830cca2d436"
+    "e026ca51ea6a9449"
   "#mcp-servers":
     "c0484ebbf4f55513"
   "#on-a-computer-your-organization-manages":
@@ -218,9 +218,11 @@ ClickUp se connecte avec votre jeton d'API personnel, avec une ligne pour chaque
 3. Collez le jeton dans le champ et cliquez sur **Connecter ClickUp**.
 
 Infinitary vérifie le jeton auprès de ClickUp, le garde dans [Secrets](/fr/secrets/), caché de votre équipage, et ne l'envoie qu'à `api.clickup.com`.
-Chaque ligne propose trois actions, **read**, **change** et **comment**, toutes réglées par défaut sur **Vous demande**.
-**change** et **comment** sont demandées pour un seul endroit à la fois : une liste ClickUp, un Doc, un canal ou un message de discussion, ou les entrées de temps d'un espace de travail.
-Rien ne peut supprimer une tâche, une liste, un commentaire ni un document.
+Les actions de chaque ligne sont petites et réparties en 11 groupes, de **Lire les tâches** à **Docs** et **Chat** ; chacune fait une seule chose, comme fixer une échéance, ajouter une étiquette ou créer un Doc.
+Chaque action commence sur **Vous demande**, sauf les trois qui suppriment une checklist, un de ses éléments ou une saisie de temps, qui commencent sur **Désactivée**.
+Une modification, un commentaire ou un message est demandé pour un seul endroit à la fois, comme une liste ClickUp, un Doc, un canal de discussion ou les saisies de temps d'un espace de travail.
+Une tâche peut être archivée, et rien ne peut supprimer une tâche, une liste, un dossier, un commentaire ni un Doc.
+Votre équipage peut enregistrer la pièce jointe d'une tâche ou joindre un fichier à une tâche, jusqu'à 25 Mo.
 Quand la limite de requêtes de ClickUp arrête une lecture, Infinitary attend et réessaie ; une modification ou un commentaire est envoyé une seule fois et jamais répété à votre place.
 Les réponses de ClickUp sont marquées comme données externes (`clickup-data`) et remplacées par une note dans les conversations enregistrées après 30 jours, ou aussitôt depuis **Données** en bas de l'onglet.
 Quand ClickUp n'accepte plus le jeton, la ligne affiche **Se reconnecter**, qui ouvre le champ du jeton.

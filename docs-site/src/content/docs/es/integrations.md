@@ -11,7 +11,7 @@ source:
   "#banks":
     "cf0703054743e7e2"
   "#clickup":
-    "7795b830cca2d436"
+    "e026ca51ea6a9449"
   "#mcp-servers":
     "c0484ebbf4f55513"
   "#on-a-computer-your-organization-manages":
@@ -218,9 +218,11 @@ ClickUp se conecta con tu token de API personal, con una fila por cada espacio d
 3. Pega el token en el campo y pulsa **Conectar ClickUp**.
 
 Infinitary comprueba el token con ClickUp, lo guarda en [Secrets](/es/secrets/), oculto para tu tripulación, y solo lo envía a `api.clickup.com`.
-Cada fila ofrece tres acciones, **read**, **change** y **comment**, todas configuradas inicialmente en **Te pregunta**.
-**change** y **comment** se piden para un lugar cada vez: una lista de ClickUp, un Doc, un canal o mensaje de chat, o las entradas de tiempo de un espacio de trabajo.
-Nada puede eliminar una tarea, lista, comentario ni documento.
+Las acciones de cada fila son pequeñas y están en 11 grupos, desde **Leer tareas** hasta **Docs** y **Chat**; cada una hace una sola cosa, como fijar una fecha límite, añadir una etiqueta o crear un Doc.
+Todas las acciones empiezan en **Te pregunta**, salvo las tres que eliminan una lista de comprobación, uno de sus puntos o un registro de tiempo, que empiezan en **Desactivada**.
+Un cambio, un comentario o un mensaje se pide para un lugar cada vez, como una lista de ClickUp, un Doc, un canal de chat o los registros de tiempo de un espacio de trabajo.
+Una tarea se puede archivar, y nada puede eliminar una tarea, lista, carpeta, comentario ni Doc.
+Tu tripulación puede guardar el adjunto de una tarea o adjuntar un archivo a una tarea, de hasta 25 MB.
 Si el límite de peticiones de ClickUp detiene una lectura, Infinitary espera y vuelve a intentarlo; un cambio o comentario se envía una sola vez y nunca se repite por ti.
 Las respuestas de ClickUp se marcan como datos externos (`clickup-data`) y se sustituyen por una nota en las conversaciones guardadas tras 30 días, o al instante desde **Datos** al final de la pestaña.
 Cuando ClickUp deja de aceptar el token, la fila muestra **Volver a iniciar sesión**, que abre el campo del token.

@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "clickup-named-actions",
+      "kind": "feature",
+      "area": "settings",
+      "title": "ClickUp has 113 actions, each with its own permission",
+      "body": "Each ClickUp workspace in Settings → Integrations now offers 113 small actions in 11 groups instead of three broad ones, so you choose exactly what your crew may do: read tasks, set a due date, tag, link, tick off a checklist, attach a file, create a List or a Doc, or answer in chat. Reads, changes and messages start by asking you, and the three deletes, of a checklist, a checklist item and a time entry, start off. A task can be archived, and nothing can delete a task, List, folder, comment or Doc. If reading was Always allowed, it stays so; changes and comments ask you again.",
+      "picture": {
+        "dark": "clickup-named-actions-dark.webp",
+        "light": "clickup-named-actions-light.webp",
+        "alt": "ClickUp in Settings, open on its 11 groups of actions, from Workspace and Lists to Chat, each with how many actions it holds and set to Asks you; two checklist deletes and one time entry delete are off"
+      },
+      "docsSite": ["integrations"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

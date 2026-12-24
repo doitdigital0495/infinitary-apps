@@ -2251,10 +2251,37 @@ public enum PhoneMessages {
     public static func `integrationsBankTypeLabel`() -> String { PhoneWords.format("integrationsBankTypeLabel", []) }
     public static func `integrationsBankTypePersonal`() -> String { PhoneWords.format("integrationsBankTypePersonal", []) }
     public static func `integrationsClickUpAccount`(`user`: String, `workspace`: String) -> String { PhoneWords.format("integrationsClickUpAccount", [`user`, `workspace`]) }
-    public static func `integrationsClickUpActionChange`() -> String { PhoneWords.format("integrationsClickUpActionChange", []) }
-    public static func `integrationsClickUpActionComment`() -> String { PhoneWords.format("integrationsClickUpActionComment", []) }
-    public static func `integrationsClickUpActionRead`() -> String { PhoneWords.format("integrationsClickUpActionRead", []) }
+    public static func `integrationsClickUpAddChecklistItem`() -> String { PhoneWords.format("integrationsClickUpAddChecklistItem", []) }
+    public static func `integrationsClickUpAddDependency`() -> String { PhoneWords.format("integrationsClickUpAddDependency", []) }
+    public static func `integrationsClickUpAddTag`() -> String { PhoneWords.format("integrationsClickUpAddTag", []) }
+    public static func `integrationsClickUpAddTaskToList`() -> String { PhoneWords.format("integrationsClickUpAddTaskToList", []) }
+    public static func `integrationsClickUpAppendDocPage`() -> String { PhoneWords.format("integrationsClickUpAppendDocPage", []) }
+    public static func `integrationsClickUpAppendListDescription`() -> String { PhoneWords.format("integrationsClickUpAppendListDescription", []) }
+    public static func `integrationsClickUpAppendTaskDescription`() -> String { PhoneWords.format("integrationsClickUpAppendTaskDescription", []) }
+    public static func `integrationsClickUpArchiveTask`() -> String { PhoneWords.format("integrationsClickUpArchiveTask", []) }
+    public static func `integrationsClickUpAssignComment`() -> String { PhoneWords.format("integrationsClickUpAssignComment", []) }
+    public static func `integrationsClickUpAttachFileToTask`() -> String { PhoneWords.format("integrationsClickUpAttachFileToTask", []) }
+    public static func `integrationsClickUpClearCustomField`() -> String { PhoneWords.format("integrationsClickUpClearCustomField", []) }
+    public static func `integrationsClickUpCommentOnList`() -> String { PhoneWords.format("integrationsClickUpCommentOnList", []) }
+    public static func `integrationsClickUpCommentOnTask`() -> String { PhoneWords.format("integrationsClickUpCommentOnTask", []) }
+    public static func `integrationsClickUpCommentOnView`() -> String { PhoneWords.format("integrationsClickUpCommentOnView", []) }
     public static func `integrationsClickUpConnect`() -> String { PhoneWords.format("integrationsClickUpConnect", []) }
+    public static func `integrationsClickUpCreateChecklist`() -> String { PhoneWords.format("integrationsClickUpCreateChecklist", []) }
+    public static func `integrationsClickUpCreateDoc`() -> String { PhoneWords.format("integrationsClickUpCreateDoc", []) }
+    public static func `integrationsClickUpCreateDocPage`() -> String { PhoneWords.format("integrationsClickUpCreateDocPage", []) }
+    public static func `integrationsClickUpCreateFolder`() -> String { PhoneWords.format("integrationsClickUpCreateFolder", []) }
+    public static func `integrationsClickUpCreateList`() -> String { PhoneWords.format("integrationsClickUpCreateList", []) }
+    public static func `integrationsClickUpCreateSpaceTag`() -> String { PhoneWords.format("integrationsClickUpCreateSpaceTag", []) }
+    public static func `integrationsClickUpCreateSubtask`() -> String { PhoneWords.format("integrationsClickUpCreateSubtask", []) }
+    public static func `integrationsClickUpCreateTask`() -> String { PhoneWords.format("integrationsClickUpCreateTask", []) }
+    public static func `integrationsClickUpCreateTaskFromTemplate`() -> String { PhoneWords.format("integrationsClickUpCreateTaskFromTemplate", []) }
+    public static func `integrationsClickUpCreateTimeEntry`() -> String { PhoneWords.format("integrationsClickUpCreateTimeEntry", []) }
+    public static func `integrationsClickUpDeleteChecklist`() -> String { PhoneWords.format("integrationsClickUpDeleteChecklist", []) }
+    public static func `integrationsClickUpDeleteChecklistItem`() -> String { PhoneWords.format("integrationsClickUpDeleteChecklistItem", []) }
+    public static func `integrationsClickUpDeleteTimeEntry`() -> String { PhoneWords.format("integrationsClickUpDeleteTimeEntry", []) }
+    public static func `integrationsClickUpEditChatMessage`() -> String { PhoneWords.format("integrationsClickUpEditChatMessage", []) }
+    public static func `integrationsClickUpEditChecklistItem`() -> String { PhoneWords.format("integrationsClickUpEditChecklistItem", []) }
+    public static func `integrationsClickUpEditComment`() -> String { PhoneWords.format("integrationsClickUpEditComment", []) }
     public static func `integrationsClickUpErrorBadToken`() -> String { PhoneWords.format("integrationsClickUpErrorBadToken", []) }
     public static func `integrationsClickUpErrorNoSecrets`() -> String { PhoneWords.format("integrationsClickUpErrorNoSecrets", []) }
     public static func `integrationsClickUpErrorNoWorkspaces`() -> String { PhoneWords.format("integrationsClickUpErrorNoWorkspaces", []) }
@@ -2262,10 +2289,104 @@ public enum PhoneMessages {
     public static func `integrationsClickUpErrorRequestFailed`(`status`: String) -> String { PhoneWords.format("integrationsClickUpErrorRequestFailed", [`status`]) }
     public static func `integrationsClickUpErrorSecretsLocked`() -> String { PhoneWords.format("integrationsClickUpErrorSecretsLocked", []) }
     public static func `integrationsClickUpErrorUnreachable`() -> String { PhoneWords.format("integrationsClickUpErrorUnreachable", []) }
+    public static func `integrationsClickUpFilterTasks`() -> String { PhoneWords.format("integrationsClickUpFilterTasks", []) }
+    public static func `integrationsClickUpGetChannel`() -> String { PhoneWords.format("integrationsClickUpGetChannel", []) }
+    public static func `integrationsClickUpGetCurrentUser`() -> String { PhoneWords.format("integrationsClickUpGetCurrentUser", []) }
+    public static func `integrationsClickUpGetDoc`() -> String { PhoneWords.format("integrationsClickUpGetDoc", []) }
+    public static func `integrationsClickUpGetFolder`() -> String { PhoneWords.format("integrationsClickUpGetFolder", []) }
+    public static func `integrationsClickUpGetGoal`() -> String { PhoneWords.format("integrationsClickUpGetGoal", []) }
+    public static func `integrationsClickUpGetList`() -> String { PhoneWords.format("integrationsClickUpGetList", []) }
+    public static func `integrationsClickUpGetRunningTimer`() -> String { PhoneWords.format("integrationsClickUpGetRunningTimer", []) }
+    public static func `integrationsClickUpGetSpace`() -> String { PhoneWords.format("integrationsClickUpGetSpace", []) }
+    public static func `integrationsClickUpGetTask`() -> String { PhoneWords.format("integrationsClickUpGetTask", []) }
+    public static func `integrationsClickUpGetTimeEntry`() -> String { PhoneWords.format("integrationsClickUpGetTimeEntry", []) }
+    public static func `integrationsClickUpGetTimeInStatus`() -> String { PhoneWords.format("integrationsClickUpGetTimeInStatus", []) }
+    public static func `integrationsClickUpGetView`() -> String { PhoneWords.format("integrationsClickUpGetView", []) }
+    public static func `integrationsClickUpGroupChat`() -> String { PhoneWords.format("integrationsClickUpGroupChat", []) }
+    public static func `integrationsClickUpGroupComments`() -> String { PhoneWords.format("integrationsClickUpGroupComments", []) }
+    public static func `integrationsClickUpGroupCreateTasks`() -> String { PhoneWords.format("integrationsClickUpGroupCreateTasks", []) }
+    public static func `integrationsClickUpGroupDocs`() -> String { PhoneWords.format("integrationsClickUpGroupDocs", []) }
+    public static func `integrationsClickUpGroupFoldersLists`() -> String { PhoneWords.format("integrationsClickUpGroupFoldersLists", []) }
+    public static func `integrationsClickUpGroupReadTasks`() -> String { PhoneWords.format("integrationsClickUpGroupReadTasks", []) }
+    public static func `integrationsClickUpGroupTagsLinksChecklists`() -> String { PhoneWords.format("integrationsClickUpGroupTagsLinksChecklists", []) }
+    public static func `integrationsClickUpGroupTaskFields`() -> String { PhoneWords.format("integrationsClickUpGroupTaskFields", []) }
+    public static func `integrationsClickUpGroupTime`() -> String { PhoneWords.format("integrationsClickUpGroupTime", []) }
+    public static func `integrationsClickUpGroupViewsGoals`() -> String { PhoneWords.format("integrationsClickUpGroupViewsGoals", []) }
+    public static func `integrationsClickUpGroupWorkspace`() -> String { PhoneWords.format("integrationsClickUpGroupWorkspace", []) }
+    public static func `integrationsClickUpLinkTasks`() -> String { PhoneWords.format("integrationsClickUpLinkTasks", []) }
+    public static func `integrationsClickUpListChannelMembers`() -> String { PhoneWords.format("integrationsClickUpListChannelMembers", []) }
+    public static func `integrationsClickUpListChannelMessages`() -> String { PhoneWords.format("integrationsClickUpListChannelMessages", []) }
+    public static func `integrationsClickUpListChannels`() -> String { PhoneWords.format("integrationsClickUpListChannels", []) }
+    public static func `integrationsClickUpListCommentReplies`() -> String { PhoneWords.format("integrationsClickUpListCommentReplies", []) }
+    public static func `integrationsClickUpListCustomFields`() -> String { PhoneWords.format("integrationsClickUpListCustomFields", []) }
+    public static func `integrationsClickUpListDocPages`() -> String { PhoneWords.format("integrationsClickUpListDocPages", []) }
+    public static func `integrationsClickUpListDocs`() -> String { PhoneWords.format("integrationsClickUpListDocs", []) }
+    public static func `integrationsClickUpListFolders`() -> String { PhoneWords.format("integrationsClickUpListFolders", []) }
+    public static func `integrationsClickUpListGoals`() -> String { PhoneWords.format("integrationsClickUpListGoals", []) }
+    public static func `integrationsClickUpListListComments`() -> String { PhoneWords.format("integrationsClickUpListListComments", []) }
+    public static func `integrationsClickUpListListMembers`() -> String { PhoneWords.format("integrationsClickUpListListMembers", []) }
+    public static func `integrationsClickUpListLists`() -> String { PhoneWords.format("integrationsClickUpListLists", []) }
+    public static func `integrationsClickUpListMessageReplies`() -> String { PhoneWords.format("integrationsClickUpListMessageReplies", []) }
+    public static func `integrationsClickUpListSpaceTags`() -> String { PhoneWords.format("integrationsClickUpListSpaceTags", []) }
+    public static func `integrationsClickUpListSpaces`() -> String { PhoneWords.format("integrationsClickUpListSpaces", []) }
+    public static func `integrationsClickUpListSubtasks`() -> String { PhoneWords.format("integrationsClickUpListSubtasks", []) }
+    public static func `integrationsClickUpListTaskAttachments`() -> String { PhoneWords.format("integrationsClickUpListTaskAttachments", []) }
+    public static func `integrationsClickUpListTaskComments`() -> String { PhoneWords.format("integrationsClickUpListTaskComments", []) }
+    public static func `integrationsClickUpListTaskLists`() -> String { PhoneWords.format("integrationsClickUpListTaskLists", []) }
+    public static func `integrationsClickUpListTaskMembers`() -> String { PhoneWords.format("integrationsClickUpListTaskMembers", []) }
+    public static func `integrationsClickUpListTaskTags`() -> String { PhoneWords.format("integrationsClickUpListTaskTags", []) }
+    public static func `integrationsClickUpListTaskTemplates`() -> String { PhoneWords.format("integrationsClickUpListTaskTemplates", []) }
+    public static func `integrationsClickUpListTaskTypes`() -> String { PhoneWords.format("integrationsClickUpListTaskTypes", []) }
+    public static func `integrationsClickUpListTasks`() -> String { PhoneWords.format("integrationsClickUpListTasks", []) }
+    public static func `integrationsClickUpListTimeEntries`() -> String { PhoneWords.format("integrationsClickUpListTimeEntries", []) }
+    public static func `integrationsClickUpListViewComments`() -> String { PhoneWords.format("integrationsClickUpListViewComments", []) }
+    public static func `integrationsClickUpListViewTasks`() -> String { PhoneWords.format("integrationsClickUpListViewTasks", []) }
+    public static func `integrationsClickUpListViews`() -> String { PhoneWords.format("integrationsClickUpListViews", []) }
+    public static func `integrationsClickUpListWorkspaceLists`() -> String { PhoneWords.format("integrationsClickUpListWorkspaceLists", []) }
+    public static func `integrationsClickUpListWorkspaces`() -> String { PhoneWords.format("integrationsClickUpListWorkspaces", []) }
+    public static func `integrationsClickUpMoveTask`() -> String { PhoneWords.format("integrationsClickUpMoveTask", []) }
+    public static func `integrationsClickUpOpenDirectMessage`() -> String { PhoneWords.format("integrationsClickUpOpenDirectMessage", []) }
+    public static func `integrationsClickUpReactToMessage`() -> String { PhoneWords.format("integrationsClickUpReactToMessage", []) }
+    public static func `integrationsClickUpReadDocPage`() -> String { PhoneWords.format("integrationsClickUpReadDocPage", []) }
+    public static func `integrationsClickUpReadDocPages`() -> String { PhoneWords.format("integrationsClickUpReadDocPages", []) }
+    public static func `integrationsClickUpRemoveDependency`() -> String { PhoneWords.format("integrationsClickUpRemoveDependency", []) }
+    public static func `integrationsClickUpRemoveTag`() -> String { PhoneWords.format("integrationsClickUpRemoveTag", []) }
+    public static func `integrationsClickUpRemoveTaskFromList`() -> String { PhoneWords.format("integrationsClickUpRemoveTaskFromList", []) }
+    public static func `integrationsClickUpRenameChecklist`() -> String { PhoneWords.format("integrationsClickUpRenameChecklist", []) }
+    public static func `integrationsClickUpRenameDocPage`() -> String { PhoneWords.format("integrationsClickUpRenameDocPage", []) }
+    public static func `integrationsClickUpRenameFolder`() -> String { PhoneWords.format("integrationsClickUpRenameFolder", []) }
+    public static func `integrationsClickUpRenameList`() -> String { PhoneWords.format("integrationsClickUpRenameList", []) }
+    public static func `integrationsClickUpRenameTask`() -> String { PhoneWords.format("integrationsClickUpRenameTask", []) }
     public static func `integrationsClickUpReplace`() -> String { PhoneWords.format("integrationsClickUpReplace", []) }
+    public static func `integrationsClickUpReplyToChannelMessage`() -> String { PhoneWords.format("integrationsClickUpReplyToChannelMessage", []) }
+    public static func `integrationsClickUpReplyToComment`() -> String { PhoneWords.format("integrationsClickUpReplyToComment", []) }
+    public static func `integrationsClickUpResolveComment`() -> String { PhoneWords.format("integrationsClickUpResolveComment", []) }
+    public static func `integrationsClickUpSaveTaskAttachment`() -> String { PhoneWords.format("integrationsClickUpSaveTaskAttachment", []) }
+    public static func `integrationsClickUpSearchSpaces`() -> String { PhoneWords.format("integrationsClickUpSearchSpaces", []) }
+    public static func `integrationsClickUpSearchTasks`() -> String { PhoneWords.format("integrationsClickUpSearchTasks", []) }
+    public static func `integrationsClickUpSendChannelMessage`() -> String { PhoneWords.format("integrationsClickUpSendChannelMessage", []) }
+    public static func `integrationsClickUpSetCustomField`() -> String { PhoneWords.format("integrationsClickUpSetCustomField", []) }
+    public static func `integrationsClickUpSetListDetails`() -> String { PhoneWords.format("integrationsClickUpSetListDetails", []) }
+    public static func `integrationsClickUpSetTaskAssignees`() -> String { PhoneWords.format("integrationsClickUpSetTaskAssignees", []) }
+    public static func `integrationsClickUpSetTaskDescription`() -> String { PhoneWords.format("integrationsClickUpSetTaskDescription", []) }
+    public static func `integrationsClickUpSetTaskDueDate`() -> String { PhoneWords.format("integrationsClickUpSetTaskDueDate", []) }
+    public static func `integrationsClickUpSetTaskParent`() -> String { PhoneWords.format("integrationsClickUpSetTaskParent", []) }
+    public static func `integrationsClickUpSetTaskPriority`() -> String { PhoneWords.format("integrationsClickUpSetTaskPriority", []) }
+    public static func `integrationsClickUpSetTaskStartDate`() -> String { PhoneWords.format("integrationsClickUpSetTaskStartDate", []) }
+    public static func `integrationsClickUpSetTaskStatus`() -> String { PhoneWords.format("integrationsClickUpSetTaskStatus", []) }
+    public static func `integrationsClickUpSetTaskTimeEstimate`() -> String { PhoneWords.format("integrationsClickUpSetTaskTimeEstimate", []) }
+    public static func `integrationsClickUpSetTaskType`() -> String { PhoneWords.format("integrationsClickUpSetTaskType", []) }
     public static func `integrationsClickUpSetupLead`() -> String { PhoneWords.format("integrationsClickUpSetupLead", []) }
+    public static func `integrationsClickUpStartTimer`() -> String { PhoneWords.format("integrationsClickUpStartTimer", []) }
+    public static func `integrationsClickUpStopTimer`() -> String { PhoneWords.format("integrationsClickUpStopTimer", []) }
+    public static func `integrationsClickUpTickChecklistItem`() -> String { PhoneWords.format("integrationsClickUpTickChecklistItem", []) }
     public static func `integrationsClickUpToken`() -> String { PhoneWords.format("integrationsClickUpToken", []) }
     public static func `integrationsClickUpTokenPlaceholder`() -> String { PhoneWords.format("integrationsClickUpTokenPlaceholder", []) }
+    public static func `integrationsClickUpUnarchiveTask`() -> String { PhoneWords.format("integrationsClickUpUnarchiveTask", []) }
+    public static func `integrationsClickUpUnlinkTasks`() -> String { PhoneWords.format("integrationsClickUpUnlinkTasks", []) }
+    public static func `integrationsClickUpUpdateDocPage`() -> String { PhoneWords.format("integrationsClickUpUpdateDocPage", []) }
+    public static func `integrationsClickUpUpdateListDescription`() -> String { PhoneWords.format("integrationsClickUpUpdateListDescription", []) }
+    public static func `integrationsClickUpUpdateTimeEntry`() -> String { PhoneWords.format("integrationsClickUpUpdateTimeEntry", []) }
     public static func `integrationsClientFileNotTaken`(`name`: String) -> String { PhoneWords.format("integrationsClientFileNotTaken", [`name`]) }
     public static func `integrationsConfirmKeeps`(`asker`: String) -> String { PhoneWords.format("integrationsConfirmKeeps", [`asker`]) }
     public static func `integrationsConfirmNotNow`() -> String { PhoneWords.format("integrationsConfirmNotNow", []) }
@@ -10534,10 +10655,37 @@ extension PhoneWords {
         "integrationsBankTypeLabel": [],
         "integrationsBankTypePersonal": [],
         "integrationsClickUpAccount": ["user", "workspace"],
-        "integrationsClickUpActionChange": [],
-        "integrationsClickUpActionComment": [],
-        "integrationsClickUpActionRead": [],
+        "integrationsClickUpAddChecklistItem": [],
+        "integrationsClickUpAddDependency": [],
+        "integrationsClickUpAddTag": [],
+        "integrationsClickUpAddTaskToList": [],
+        "integrationsClickUpAppendDocPage": [],
+        "integrationsClickUpAppendListDescription": [],
+        "integrationsClickUpAppendTaskDescription": [],
+        "integrationsClickUpArchiveTask": [],
+        "integrationsClickUpAssignComment": [],
+        "integrationsClickUpAttachFileToTask": [],
+        "integrationsClickUpClearCustomField": [],
+        "integrationsClickUpCommentOnList": [],
+        "integrationsClickUpCommentOnTask": [],
+        "integrationsClickUpCommentOnView": [],
         "integrationsClickUpConnect": [],
+        "integrationsClickUpCreateChecklist": [],
+        "integrationsClickUpCreateDoc": [],
+        "integrationsClickUpCreateDocPage": [],
+        "integrationsClickUpCreateFolder": [],
+        "integrationsClickUpCreateList": [],
+        "integrationsClickUpCreateSpaceTag": [],
+        "integrationsClickUpCreateSubtask": [],
+        "integrationsClickUpCreateTask": [],
+        "integrationsClickUpCreateTaskFromTemplate": [],
+        "integrationsClickUpCreateTimeEntry": [],
+        "integrationsClickUpDeleteChecklist": [],
+        "integrationsClickUpDeleteChecklistItem": [],
+        "integrationsClickUpDeleteTimeEntry": [],
+        "integrationsClickUpEditChatMessage": [],
+        "integrationsClickUpEditChecklistItem": [],
+        "integrationsClickUpEditComment": [],
         "integrationsClickUpErrorBadToken": [],
         "integrationsClickUpErrorNoSecrets": [],
         "integrationsClickUpErrorNoWorkspaces": [],
@@ -10545,10 +10693,104 @@ extension PhoneWords {
         "integrationsClickUpErrorRequestFailed": ["status"],
         "integrationsClickUpErrorSecretsLocked": [],
         "integrationsClickUpErrorUnreachable": [],
+        "integrationsClickUpFilterTasks": [],
+        "integrationsClickUpGetChannel": [],
+        "integrationsClickUpGetCurrentUser": [],
+        "integrationsClickUpGetDoc": [],
+        "integrationsClickUpGetFolder": [],
+        "integrationsClickUpGetGoal": [],
+        "integrationsClickUpGetList": [],
+        "integrationsClickUpGetRunningTimer": [],
+        "integrationsClickUpGetSpace": [],
+        "integrationsClickUpGetTask": [],
+        "integrationsClickUpGetTimeEntry": [],
+        "integrationsClickUpGetTimeInStatus": [],
+        "integrationsClickUpGetView": [],
+        "integrationsClickUpGroupChat": [],
+        "integrationsClickUpGroupComments": [],
+        "integrationsClickUpGroupCreateTasks": [],
+        "integrationsClickUpGroupDocs": [],
+        "integrationsClickUpGroupFoldersLists": [],
+        "integrationsClickUpGroupReadTasks": [],
+        "integrationsClickUpGroupTagsLinksChecklists": [],
+        "integrationsClickUpGroupTaskFields": [],
+        "integrationsClickUpGroupTime": [],
+        "integrationsClickUpGroupViewsGoals": [],
+        "integrationsClickUpGroupWorkspace": [],
+        "integrationsClickUpLinkTasks": [],
+        "integrationsClickUpListChannelMembers": [],
+        "integrationsClickUpListChannelMessages": [],
+        "integrationsClickUpListChannels": [],
+        "integrationsClickUpListCommentReplies": [],
+        "integrationsClickUpListCustomFields": [],
+        "integrationsClickUpListDocPages": [],
+        "integrationsClickUpListDocs": [],
+        "integrationsClickUpListFolders": [],
+        "integrationsClickUpListGoals": [],
+        "integrationsClickUpListListComments": [],
+        "integrationsClickUpListListMembers": [],
+        "integrationsClickUpListLists": [],
+        "integrationsClickUpListMessageReplies": [],
+        "integrationsClickUpListSpaceTags": [],
+        "integrationsClickUpListSpaces": [],
+        "integrationsClickUpListSubtasks": [],
+        "integrationsClickUpListTaskAttachments": [],
+        "integrationsClickUpListTaskComments": [],
+        "integrationsClickUpListTaskLists": [],
+        "integrationsClickUpListTaskMembers": [],
+        "integrationsClickUpListTaskTags": [],
+        "integrationsClickUpListTaskTemplates": [],
+        "integrationsClickUpListTaskTypes": [],
+        "integrationsClickUpListTasks": [],
+        "integrationsClickUpListTimeEntries": [],
+        "integrationsClickUpListViewComments": [],
+        "integrationsClickUpListViewTasks": [],
+        "integrationsClickUpListViews": [],
+        "integrationsClickUpListWorkspaceLists": [],
+        "integrationsClickUpListWorkspaces": [],
+        "integrationsClickUpMoveTask": [],
+        "integrationsClickUpOpenDirectMessage": [],
+        "integrationsClickUpReactToMessage": [],
+        "integrationsClickUpReadDocPage": [],
+        "integrationsClickUpReadDocPages": [],
+        "integrationsClickUpRemoveDependency": [],
+        "integrationsClickUpRemoveTag": [],
+        "integrationsClickUpRemoveTaskFromList": [],
+        "integrationsClickUpRenameChecklist": [],
+        "integrationsClickUpRenameDocPage": [],
+        "integrationsClickUpRenameFolder": [],
+        "integrationsClickUpRenameList": [],
+        "integrationsClickUpRenameTask": [],
         "integrationsClickUpReplace": [],
+        "integrationsClickUpReplyToChannelMessage": [],
+        "integrationsClickUpReplyToComment": [],
+        "integrationsClickUpResolveComment": [],
+        "integrationsClickUpSaveTaskAttachment": [],
+        "integrationsClickUpSearchSpaces": [],
+        "integrationsClickUpSearchTasks": [],
+        "integrationsClickUpSendChannelMessage": [],
+        "integrationsClickUpSetCustomField": [],
+        "integrationsClickUpSetListDetails": [],
+        "integrationsClickUpSetTaskAssignees": [],
+        "integrationsClickUpSetTaskDescription": [],
+        "integrationsClickUpSetTaskDueDate": [],
+        "integrationsClickUpSetTaskParent": [],
+        "integrationsClickUpSetTaskPriority": [],
+        "integrationsClickUpSetTaskStartDate": [],
+        "integrationsClickUpSetTaskStatus": [],
+        "integrationsClickUpSetTaskTimeEstimate": [],
+        "integrationsClickUpSetTaskType": [],
         "integrationsClickUpSetupLead": [],
+        "integrationsClickUpStartTimer": [],
+        "integrationsClickUpStopTimer": [],
+        "integrationsClickUpTickChecklistItem": [],
         "integrationsClickUpToken": [],
         "integrationsClickUpTokenPlaceholder": [],
+        "integrationsClickUpUnarchiveTask": [],
+        "integrationsClickUpUnlinkTasks": [],
+        "integrationsClickUpUpdateDocPage": [],
+        "integrationsClickUpUpdateListDescription": [],
+        "integrationsClickUpUpdateTimeEntry": [],
         "integrationsClientFileNotTaken": ["name"],
         "integrationsConfirmKeeps": ["asker"],
         "integrationsConfirmNotNow": [],

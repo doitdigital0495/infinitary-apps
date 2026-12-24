@@ -68,6 +68,13 @@ The home keeps nothing of it: each piece goes on to the window that asked, which
 The home asks only for a copy whose name is that file's kept name.
 The copy there goes with that task's folder (`docs/task-retention.md`), so a Save or Open after that answers that the app no longer keeps the file.
 
+## A file an integration sends
+
+An integration's action can send one file from the computer its task runs on, such as ClickUp's `attach_file_to_task` ([Integrations](integrations.md), "ClickUp").
+`FileRouter.readForTask` sets the file aside there as the command does, reads it whole at the home, and lets the copy go; a file over the action's own limit is refused before it is fetched.
+What the command refuses is refused here too, so the app's own sign-ins and keys are never sent, and the action then checks the file's sha256 against the one the captain was asked about.
+The answer names where the file really is, links followed, so an action can refuse a private file behind an ordinary name.
+
 ## What is refused
 
 The command follows that computer's own file permissions, and refuses the app's own sign-ins and keys by place, with links followed, so a link elsewhere that points into one is refused too (`protectedPlaces`).

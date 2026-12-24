@@ -425,6 +425,57 @@ describe("the files command at the home", () => {
     expect(homeReads).toHaveBeenCalledTimes(1);
   });
 
+  // The accepted plan's file actions of an integration: one file, whole, from the computer the task runs on.
+  it("reads a file for an integration where the task runs, and keeps no copy of it", async () => {
+    const { home, mini, router, orders, fetchedDir } = setUp();
+    const long = Buffer.from("clip,length\nintro,12\n".repeat(400_000));
+    writeFileSync(join(mini.home, "Documents", "clips.csv"), long);
+    writeFileSync(join(home.home, "Documents", "clips.csv"), "home\n");
+    const there = await router.readForTask("task-mini", "~/Documents/clips.csv", 25_000_000);
+    expect(there.name).toBe("clips.csv");
+    expect(there.bytes.equals(long)).toBe(true);
+    expect(there.sha256).toBe(sha256(long));
+    const here = await router.readForTask("task-home", "~/Documents/clips.csv", 25_000_000);
+    expect(here.bytes.toString()).toBe("home\n");
+    expect(new Set(orders.map((order) => order.machine))).toEqual(new Set([MINI]));
+    for (const dir of [home.stagingDir, mini.stagingDir, fetchedDir])
+      expect(leftIn(dir)).toEqual([]);
+  });
+
+  it("tells an integration where a link leads, so it can refuse a private file behind it", async () => {
+    const { home, mini, router } = setUp();
+    for (const [task, computer] of [
+      ["task-mini", mini],
+      ["task-home", home],
+    ] as const) {
+      const real = join(computer.home, ".aws", "credentials");
+      mkdirSync(join(computer.home, ".aws"));
+      writeFileSync(real, "[default]\n");
+      symlinkSync(real, join(computer.home, "Documents", "notes.txt"));
+      const read = await router.readForTask(task, "~/Documents/notes.txt", 100);
+      expect(read).toMatchObject({ name: "credentials", path: real });
+    }
+  });
+
+  it("refuses an integration a file over its limit before it crosses, and the app's own sign-ins", async () => {
+    const { home, mini, router, asked, fetchedDir } = setUp();
+    writeFileSync(join(mini.home, "Documents", "film.mov"), Buffer.alloc(2_000));
+    await expect(router.readForTask("task-mini", "~/Documents/film.mov", 1_999)).rejects.toThrow(
+      "that can be sent",
+    );
+    expect(asked).not.toContain("inf:files:read");
+    for (const [task, computer] of [
+      ["task-mini", mini],
+      ["task-home", home],
+    ] as const)
+      await expect(
+        router.readForTask(task, join(computer.userData, "accounts", "registry.json"), 25_000_000),
+      ).rejects.toThrow();
+    await expect(router.readForTask("task-home", "~/Documents/none.pdf", 100)).rejects.toThrow();
+    for (const dir of [home.stagingDir, mini.stagingDir, fetchedDir])
+      expect(leftIn(dir)).toEqual([]);
+  });
+
   it("splits a target at the colon that starts its path", () => {
     expect(splitTarget("Kun's Mac mini:~/Documents")).toEqual({
       computer: "Kun's Mac mini",

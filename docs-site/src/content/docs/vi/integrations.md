@@ -11,7 +11,7 @@ source:
   "#banks":
     "cf0703054743e7e2"
   "#clickup":
-    "7795b830cca2d436"
+    "e026ca51ea6a9449"
   "#mcp-servers":
     "c0484ebbf4f55513"
   "#on-a-computer-your-organization-manages":
@@ -218,9 +218,11 @@ ClickUp kết nối bằng mã API cá nhân của bạn, với một hàng cho 
 3. Dán mã vào ô và nhấn **Kết nối ClickUp**.
 
 Infinitary kiểm tra mã với ClickUp, giữ trong [Bí mật](/vi/secrets/), ẩn với thủy thủ đoàn, và chỉ gửi tới `api.clickup.com`.
-Mỗi hàng có ba hành động, **read**, **change** và **comment**, đều bắt đầu ở **Hỏi bạn**.
-**change** và **comment** được hỏi cho một nơi mỗi lần: một danh sách ClickUp, một Doc, một kênh hoặc tin nhắn trò chuyện, hoặc các mục thời gian của một workspace.
-Không gì có thể xóa một tác vụ, danh sách, bình luận hay tài liệu.
+Các thao tác của mỗi hàng đều nhỏ và nằm trong 11 nhóm, từ **Đọc tác vụ** đến **Tài liệu** và **Trò chuyện**; mỗi thao tác làm một việc, chẳng hạn đặt ngày đến hạn, thêm nhãn hoặc tạo một tài liệu.
+Mọi thao tác bắt đầu ở **Hỏi bạn**, trừ ba thao tác xóa danh sách kiểm tra, một mục của nó hoặc một mục thời gian, bắt đầu ở **Tắt**.
+Một thay đổi, bình luận hoặc tin nhắn được hỏi cho một nơi mỗi lần, chẳng hạn một danh sách ClickUp, một tài liệu, một kênh trò chuyện hoặc các mục thời gian của một workspace.
+Một tác vụ có thể được lưu trữ, và không gì có thể xóa một tác vụ, danh sách, thư mục, bình luận hay tài liệu.
+Thủy thủ đoàn của bạn có thể lưu tệp đính kèm của một tác vụ hoặc đính kèm một tệp vào tác vụ, tối đa 25 MB.
 Khi giới hạn tốc độ của ClickUp chặn một lần đọc, Infinitary chờ rồi thử lại; một thay đổi hoặc bình luận chỉ gửi một lần và không bao giờ được lặp lại thay bạn.
 Câu trả lời của ClickUp được đánh dấu là dữ liệu từ bên ngoài (`clickup-data`) và được thay bằng ghi chú trong các cuộc trò chuyện đã lưu sau 30 ngày, hoặc ngay từ **Dữ liệu** ở cuối tab.
 Khi ClickUp không còn chấp nhận mã, hàng hiện **Đăng nhập lại**, mở ô nhập mã.
