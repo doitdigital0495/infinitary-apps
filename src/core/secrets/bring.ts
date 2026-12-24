@@ -321,6 +321,9 @@ export type KeyBring = {
   secrets: string[];
 };
 
+/** A bring being set up for a task on a computer that runs work: its key, id, task and computer's id. */
+type SettingUp = { key: string; id: string; task: string; computer: string };
+
 /** A computer that runs work, by its id and the name the person knows it by. */
 export type BringComputer = { id: string; label: string };
 
@@ -383,6 +386,11 @@ export class SecretBrings {
    * before the press offers its run there, when `there` holds nothing to settle.
    */
   private readonly running = new Map<string, AbortController>();
+  /**
+   * Brings from a computer that runs work still being set up, before the book
+   * holds them. `gone` takes out each it ended, so its setup raises no card.
+   */
+  private readonly settingUp = new Set<SettingUp>();
   /** Presses waiting on the computer that runs work each bring's source is on. */
   private readonly there = new Map<string, RunThere>();
   /** That computer's `next` calls waiting for a press, by bring. */
@@ -461,13 +469,20 @@ export class SecretBrings {
         ...(facts ? { uses: { ...facts.env } } : {}),
       },
     };
-    return {
-      bring: await this.start(task, request, undefined, {
-        computer,
-        source,
-        ...(facts ? { facts } : {}),
-      }),
-    };
+    const setup: SettingUp = { key, id: input.id, task, computer: computer.id };
+    this.settingUp.add(setup);
+    try {
+      return {
+        bring: await this.start(task, request, undefined, {
+          computer,
+          source,
+          ...(facts ? { facts } : {}),
+          gone: () => !this.settingUp.has(setup),
+        }),
+      };
+    } finally {
+      this.settingUp.delete(setup);
+    }
   }
 
   /**
@@ -623,9 +638,23 @@ export class SecretBrings {
    * The task's conversation on that computer closed for good or restarted
    * there, so nothing there runs its brings any more: each one waiting ends
    * withdrawn, and so does a running press, offered there yet or not, unless
-   * its values already arrived for it to keep.
+   * its values already arrived for it to keep. One still being set up ends
+   * withdrawn now too, and its setup then raises no card.
    */
   gone(task: string, computer: BringComputer): void {
+    const unbooked = new Map<string, SettingUp>();
+    for (const setup of this.settingUp) {
+      if (setup.task !== task || setup.computer !== computer.id) continue;
+      this.settingUp.delete(setup);
+      // A cut-off call asked again sets the same bring up twice: it ends once,
+      // here or below when the book already holds it.
+      if (!this.book.get(setup.key)) unbooked.set(setup.key, setup);
+    }
+    for (const setup of unbooked.values()) {
+      const ended = goneThere(setup);
+      this.ended.set(setup.key, ended);
+      this.options.brought(task, ended);
+    }
     for (const bring of this.book.all()) {
       if (bring.task !== task || bring.computer?.id !== computer.id) continue;
       const ended = goneThere(bring);
@@ -654,7 +683,13 @@ export class SecretBrings {
     task: string,
     input: SecretBringRequest,
     cwd?: string,
-    there?: { computer: BringComputer; source: BoundSource; facts?: RecipientFacts },
+    there?: {
+      computer: BringComputer;
+      source: BoundSource;
+      facts?: RecipientFacts;
+      /** Its conversation there ended since it asked, and `gone` already told its asker. */
+      gone: () => boolean;
+    },
   ): Promise<SecretBringStarted> {
     const copied = structuredClone(input);
     if (!validSecretBring(copied)) throw new Error("Invalid bring.");
@@ -744,10 +779,10 @@ export class SecretBrings {
           ).catch(() => undefined)
         : undefined;
     if (copied.from.uses && !prepared) return unavailable(SECRET_BRING_WORDS.unlockUnavailable);
-    const existing = this.book.get(key);
-    if (existing) {
+    const gone = there?.gone();
+    if (gone || this.book.get(key)) {
       await prepared?.use.dispose("cancelled").catch(() => undefined);
-      return { bring: copied.id, state: "waiting" };
+      return gone ? unavailable(SECRET_BRING_WORDS.gone) : { bring: copied.id, state: "waiting" };
     }
     const unlocks =
       prepared &&
@@ -1315,7 +1350,7 @@ async function journaled(
 }
 
 /** How a bring ends once the task's conversation on its computer closed or restarted. */
-function goneThere(bring: WaitingBring): Extract<SecretBringEnded, { state: "withdrawn" }> {
+function goneThere(bring: { id: string }): Extract<SecretBringEnded, { state: "withdrawn" }> {
   return { bring: bring.id, state: "withdrawn", why: SECRET_BRING_WORDS.gone };
 }
 

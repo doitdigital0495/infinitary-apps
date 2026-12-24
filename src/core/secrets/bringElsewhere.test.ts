@@ -51,6 +51,7 @@ const leaks = (text: string, marker = MARKER) =>
 
 const TASK = "task-there";
 const BUILD_MAC = { id: "work-mac-1", label: "Build Mac" };
+const OTHER_MAC = { id: "work-mac-2", label: "Studio Mac" };
 type Raised = Omit<Card, "author" | "priority" | "status" | "createdAt">;
 
 /** A program as a password tool ships one; each run leaves one line in `runs`. */
@@ -641,6 +642,85 @@ describe("a bring with a kept key whose computer is gone while the confirmation 
   });
 });
 
+// Intent: INA-630, "A bring or secret use whose computer's restart or closed
+// conversation the home reads while the ask is still being set up ends at once
+// and leaves no card to press". A card that went up after that waited the
+// whole lifetime. Each case holds the setup at that call, so the order never
+// rests on speed.
+describe("a bring whose computer is gone while it is still being set up", () => {
+  it.each([
+    { label: "its secrets are looked up", at: "metadata", keyed: false },
+    { label: "its kept key's run is prepared", at: "prepareBringElsewhere", keyed: true },
+  ] as const)(
+    "ends withdrawn at once and raises no card, gone as $label, while the same ask after that gets one",
+    BUDGET,
+    async ({ at, keyed }) => {
+      const f = await fixture({ keys: true });
+      await f.owner.putSecret("unlock", "Vault unlock", Buffer.from(UNLOCK), {
+        discoverable: true,
+      });
+      const av = unlockTool(f.there);
+      const asked = keyed
+        ? keyedBring(av, f.there)
+        : bring({ run: [av], folder: f.there }, { secrets: [{ name: "DEPLOY_TOKEN" }] }, "keyed");
+      const reached = deferred<void>();
+      const held = deferred<void>();
+      const hold = async () => {
+        reached.resolve();
+        await held.promise;
+      };
+      if (at === "metadata") {
+        const read = f.owner.metadata.bind(f.owner);
+        vi.spyOn(f.owner, "metadata").mockImplementationOnce(async () => {
+          await hold();
+          return read();
+        });
+      } else {
+        const prepare = f.owner.prepareBringElsewhere.bind(f.owner);
+        vi.spyOn(f.owner, "prepareBringElsewhere").mockImplementationOnce(async (...input) => {
+          const prepared = await prepare(...input);
+          await hold();
+          return prepared;
+        });
+      }
+      const first = f.command.bring(asked);
+      await reached.promise;
+      // Another task's or computer's end is not this one's.
+      f.brings.gone("another-task", BUILD_MAC);
+      f.brings.gone(TASK, OTHER_MAC);
+      expect(f.heard).toEqual([]);
+      f.brings.gone(TASK, BUILD_MAC);
+      const withdrawn = { bring: "keyed", state: "withdrawn", why: SECRET_BRING_WORDS.gone };
+      // It ends as the restart is read, before its setup returns.
+      expect(f.heard.map(({ ended }) => ended)).toEqual([withdrawn]);
+
+      // The conversation opened again there asks once more under the same id.
+      expect(await f.command.bring(asked)).toEqual({ bring: "keyed", state: "waiting" });
+      expect(f.cards).toHaveLength(1);
+      held.resolve();
+      expect(await first).toEqual({
+        bring: "keyed",
+        state: "unavailable",
+        help: SECRET_BRING_WORDS.gone,
+      });
+      expect(f.cards).toHaveLength(1);
+      expect(f.heard).toHaveLength(1);
+      if (keyed)
+        expect(
+          f.owner
+            .history()
+            .map(({ state }) => state)
+            .sort(),
+        ).toEqual(["cancelled", "waiting"]);
+
+      f.brings.gone(TASK, BUILD_MAC);
+      expect(f.heard.map(({ ended }) => ended)).toEqual([withdrawn, withdrawn]);
+      expect(runs(f.there)).toBe(0);
+      expect(keyAnswers(f.route)).toEqual([]);
+    },
+  );
+});
+
 // Formal verification, bounded check. The rule, from docs/secrets.md's custody
 // rules ("its values go once") and the plan's "approved where Bring into
 // Secrets is pressed": a bring's kept keys are answered only to the computer
@@ -649,7 +729,6 @@ describe("a bring with a kept key whose computer is gone while the confirmation 
 // other computer, receives them, in any order of asks while the tool runs.
 // Bound: every sequence of one or two further `next` asks, each one of four
 // kinds, while the tool there holds the keys (4 + 16 = 20 cases).
-const OTHER_MAC = { id: "work-mac-2", label: "Studio Mac" };
 const ASKS = ["same call", "new call", "other computer, same call", "other computer"] as const;
 const SEQUENCES = [
   ...ASKS.map((one) => [one]),

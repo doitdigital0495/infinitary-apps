@@ -62,6 +62,12 @@ export class SecretUsesElsewhere {
    * status or a take that computer kept asking.
    */
   private readonly endedBefore = new Map<string, { computer: string; task: string }>();
+  /**
+   * How often each task's conversation on a computer was gone (`placeKey`). A
+   * use has no request to end until its setup returns, so one whose count
+   * moved meanwhile ends then, before any card.
+   */
+  private readonly timesGone = new Map<string, number>();
 
   constructor(private readonly host: ElsewhereHost) {}
 
@@ -86,6 +92,8 @@ export class SecretUsesElsewhere {
     context: { task: string; computer: UseComputer },
     input: PlacedSecretUseInput,
   ): Promise<PlacedSecretUseAnswer> {
+    const place = placeKey({ task: context.task, computer: context.computer.id });
+    const goneBefore = this.timesGone.get(place);
     const owner = await this.host.ready();
     const mine = (request: string) => {
       const placed = this.elsewhereOf.get(request);
@@ -147,7 +155,8 @@ export class SecretUsesElsewhere {
           });
         oneOperation(mine(handed.request));
         this.host.track(owner, handed, context.task);
-        if (handed.state === "waiting")
+        if (this.timesGone.get(place) !== goneBefore) this.leave(handed.request);
+        else if (handed.state === "waiting")
           await this.host.offerUse(
             owner,
             handed.request,
@@ -243,22 +252,34 @@ export class SecretUsesElsewhere {
    * there, so nothing there follows its uses any more: a use whose values it
    * took ends unknown, one started but not taken ends unsent, one still
    * waiting is cancelled, and a take still waiting from before answers
-   * unavailable instead of spending values later.
+   * unavailable instead of spending values later. A use still being set up
+   * ends the same way as its setup returns.
    */
   elsewhereGone(context: { task: string; computer: string }): void {
-    for (const [request, placed] of [...this.elsewhereOf]) {
-      if (placed.computer !== context.computer || placed.task !== context.task) continue;
-      this.elsewhereOf.delete(request);
-      this.formerlyOf.set(request, placed);
-      this.handoffs.gone(request);
-      if (this.host.owner()?.requests.status(request)?.state === "waiting")
-        void this.host
-          .owner()
-          ?.requests.cancel(request)
-          .catch(() => undefined);
-      this.handoffs.wake(request);
-    }
+    const place = placeKey(context);
+    this.timesGone.set(place, (this.timesGone.get(place) ?? 0) + 1);
+    for (const [request, placed] of [...this.elsewhereOf])
+      if (placed.computer === context.computer && placed.task === context.task) this.leave(request);
   }
+
+  /** Ends one use whose conversation there is gone, as far as it got. */
+  private leave(request: string): void {
+    const placed = this.elsewhereOf.get(request);
+    if (!placed) return;
+    this.elsewhereOf.delete(request);
+    this.formerlyOf.set(request, placed);
+    this.handoffs.gone(request);
+    if (this.host.owner()?.requests.status(request)?.state === "waiting")
+      void this.host
+        .owner()
+        ?.requests.cancel(request)
+        .catch(() => undefined);
+    this.handoffs.wake(request);
+  }
+}
+
+function placeKey(place: { task: string; computer: string }): string {
+  return JSON.stringify([place.task, place.computer]);
 }
 
 function exitOf(receipt: UseReceipt): { exitCode?: number } {
