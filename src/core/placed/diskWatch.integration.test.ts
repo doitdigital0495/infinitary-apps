@@ -15,12 +15,7 @@ import { readDiskOpenFiles } from "./diskOpenFiles";
 import { READ_VOLUME } from "./diskVolumeProbe";
 import { type DiskDiscovery, DiskVolumeReader, type PathReading } from "./diskVolumes";
 import { DiskWatch } from "./diskWatch";
-import {
-  descendsFrom,
-  ProcessAttribution,
-  readProcesses,
-  readProcessPass,
-} from "./processResources";
+import { ProcessAttribution, readProcesses, readProcessPass } from "./processResources";
 import { ResourceSampler } from "./resourceSampler";
 import { folderOwners, readWorkingFolders } from "./workingFolders";
 
@@ -515,9 +510,9 @@ it.skipIf(process.platform !== "linux" && process.platform !== "darwin")(
       if (!processes || !root) throw new Error("Native process table did not include the shell");
       const { ino } = await stat(path, { bigint: true });
       // Only the fixture's files are read: the reader stops at 3 seconds, which a busy
-      // computer's whole table can spend before it reaches the shell.
-      const byPid = new Map(processes.map((row) => [row.pid, row]));
-      const fixture = processes.filter(({ pid }) => pid === root || descendsFrom(pid, root, byPid));
+      // computer's whole table can spend before it reaches the shell or its direct child,
+      // the follower.
+      const fixture = processes.filter(({ pid, parent }) => pid === root || parent === root);
       const raw = (await readDiskOpenFiles(fixture)).filter((file) => file.inode === ino);
       const owners = attribution.owners(processes, new Map([[root, taskId]]));
       return { at, processes, entries: ownedDiskFiles(raw, processes, owners, folders) };
