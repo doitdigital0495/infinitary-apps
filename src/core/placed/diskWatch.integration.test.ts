@@ -410,7 +410,10 @@ it.skipIf(process.platform !== "linux" && process.platform !== "darwin")(
       const processes = await readProcesses();
       if (!processes || !child.pid)
         throw new Error("Native process table did not include the fixture");
-      const raw = (await readDiskOpenFiles(processes)).filter((file) => file.pid === child.pid);
+      // Only the fixture's files are read: a busy computer's whole table takes over a second a
+      // frame. The filter stays for the Mac, whose listing covers every program of the user.
+      const fixture = processes.filter(({ pid }) => pid === child.pid);
+      const raw = (await readDiskOpenFiles(fixture)).filter((file) => file.pid === child.pid);
       const working = await readWorkingFolders([child.pid]);
       const owners =
         owned && working
@@ -503,11 +506,15 @@ it.skipIf(process.platform !== "linux" && process.platform !== "darwin")(
     const attribution = new ProcessAttribution();
     const frame = async (at: number) => {
       const processes = await readProcesses();
-      if (!processes || !shell.pid)
-        throw new Error("Native process table did not include the shell");
+      const root = shell.pid;
+      if (!processes || !root) throw new Error("Native process table did not include the shell");
       const { ino } = await stat(path, { bigint: true });
-      const raw = (await readDiskOpenFiles(processes)).filter((file) => file.inode === ino);
-      const owners = attribution.owners(processes, new Map([[shell.pid, taskId]]));
+      // Only the fixture's files are read: the reader stops at 3 seconds, which a busy
+      // computer's whole table can spend before it reaches the shell or its direct child,
+      // the follower.
+      const fixture = processes.filter(({ pid, parent }) => pid === root || parent === root);
+      const raw = (await readDiskOpenFiles(fixture)).filter((file) => file.inode === ino);
+      const owners = attribution.owners(processes, new Map([[root, taskId]]));
       return { at, processes, entries: ownedDiskFiles(raw, processes, owners, folders) };
     };
     try {
